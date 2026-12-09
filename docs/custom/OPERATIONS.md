@@ -100,3 +100,12 @@ En `/jarvis › Controles rápidos de la tablet` (todo desactivado hasta que lo 
    sugerencias de un clic solo aparecen si el programa está en su ruta habitual; «Guardar accesos» valida cada ruta.
 3. **Acciones rápidas de Inicio**: escenas de OBS, silencio de micrófonos de OBS y silencio general.
 Se aplican sin reiniciar el agente (la configuración se relee sola). Detalles de seguridad y límites en `QUICK-CONTROLS.md`.
+
+## Conexión inalámbrica (Fase 11)
+Opcional y desactivada por defecto; el USB sigue igual. Guía completa, firewall, solución de problemas y reversión: [WIRELESS.md](WIRELESS.md).
+1. `/jarvis › Conexión inalámbrica`: elegir el adaptador de casa, activar y **reiniciar el agente** (también desde la bandeja: «Conexión inalámbrica y dispositivos…»).
+2. Reglas de firewall (PowerShell elevado, solo con tu autorización): `tools\orvex-wireless-firewall.ps1 -Action Add -ProgramPath "%LOCALAPPDATA%\PhoneBoxPilot\PhoneBoxAgent.exe"`; quitarlas con `-Action Remove`.
+3. Emparejar: «Iniciar emparejamiento» → QR/enlace → tablet (*Conexión de ORVEX*, botón Wi-Fi del resumen de páginas) → aprobar en el PC.
+4. Permisos de escritura por dispositivo y revocación en la misma sección. Diagnóstico inalámbrico en el cuadro de diagnóstico de `/jarvis`.
+5. Reversión: restaurar la copia `.bak` del agente y de `config.json`; o simplemente desactivar la conexión inalámbrica.
+Eficiencia: sin sondeos ni escaneos; mDNS solo anuncia al arrancar y responde a preguntas; la tablet reintenta con backoff exponencial con jitter (4 s a 2 min).
