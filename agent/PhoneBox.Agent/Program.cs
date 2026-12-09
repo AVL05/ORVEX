@@ -4,6 +4,13 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using PhoneBox.Agent;
 
+// ORVEX hook client (Phase 13B.1): a product's hook process, not an agent. It runs before anything of the agent starts.
+if (args.Length == 2 && args[0] == OrvexHookClient.Arg)
+{
+    Environment.ExitCode = await OrvexHookClient.RunAsync(args[1], Console.OpenStandardInput(), Console.OpenStandardOutput());
+    return;
+}
+
 var endpoint = AgentEndpoint.FromArgs(args);
 var Port = endpoint.Port;
 string[] SameOrigins = [$"http://127.0.0.1:{Port}", $"http://localhost:{Port}"];
@@ -153,6 +160,7 @@ if (OperatingSystem.IsLinux()) builder.Services.AddHostedService<SessionEnvironm
 #endif
 builder.Services.AddSingleton<CommandRunner>();
 builder.Services.AddSingleton<ApprovalStore>();
+if (PilotProfile.Active) { builder.Services.AddSingleton<PilotApprovals>(); builder.Services.AddHostedService<PilotApprovalsService>(); }
 builder.Services.AddSingleton<CopilotApprovals>();
 builder.Services.AddSingleton<HomeAssistant>();
 builder.Services.AddSingleton<AppConsole>();
@@ -1290,7 +1298,7 @@ app.MapGet("/api/claude/hook", (ConfigStore cfg) =>
     // installed while any file has it, so Remove stays reachable when another file couldn't be written
     return Results.Json(new { installed = targets.Any(t => t.Installed), path = ClaudeHook.SettingsPath, paths = targets });
 });
-app.MapPost("/api/claude/hook", (ConfigStore cfg) => ClaudeHook.ConfigureAll(true, Port, cfg.Get().Claude) is { } err ? Results.BadRequest(new { error = err }) : Results.Ok());
+app.MapPost("/api/claude/hook", (ConfigStore cfg) => PilotProfile.Active ? Results.NotFound() : ClaudeHook.ConfigureAll(true, Port, cfg.Get().Claude) is { } err ? Results.BadRequest(new { error = err }) : Results.Ok());
 app.MapDelete("/api/claude/hook", (ConfigStore cfg) => ClaudeHook.ConfigureAll(false, Port, cfg.Get().Claude) is { } err ? Results.BadRequest(new { error = err }) : Results.Ok());
 
 // The recent messages and steps of one running Claude Code session, for the phone's session details. Off until the user
@@ -1315,7 +1323,7 @@ app.MapPost(CodexHook.Endpoint, async (HttpRequest req, ConfigStore cfg, Approva
     return output is null ? Results.Text("") : Results.Json(output);
 });
 app.MapGet("/api/codex/hook", () => Results.Json(new { installed = CodexHook.Installed(), path = CodexHook.HooksPath }));
-app.MapPost("/api/codex/hook", (ConfigStore cfg) => CodexHook.Configure(true, Port, cfg.Get().Claude.TimeoutSec) is { } err ? Results.BadRequest(new { error = err }) : Results.Ok());
+app.MapPost("/api/codex/hook", (ConfigStore cfg) => PilotProfile.Active ? Results.NotFound() : CodexHook.Configure(true, Port, cfg.Get().Claude.TimeoutSec) is { } err ? Results.BadRequest(new { error = err }) : Results.Ok());
 app.MapDelete("/api/codex/hook", (ConfigStore cfg) => CodexHook.Configure(false, Port, cfg.Get().Claude.TimeoutSec) is { } err ? Results.BadRequest(new { error = err }) : Results.Ok());
 
 // Cursor beforeShellExecution / beforeMCPExecution hooks (local only): the same phone decision in Cursor's own shape.

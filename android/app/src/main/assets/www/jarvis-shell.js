@@ -6,13 +6,13 @@ import { h, icon, sessionLog, store, setText, LOCALE } from './main.js';
 const KEY = 'orvex.notify.v1';
 const TXT = {
   en: { hist: 'Notifications', clear: 'Clear', dnd: 'Do not disturb', none: 'No notifications', dismiss: 'Dismiss', close: 'Close', off: 'Offline', retry: 'No connection to the PC. Retrying…',
-    ev: { waiting: 'needs you on the PC', completed: 'completed a turn', aborted: 'was interrupted', approval: 'needs your approval', approved: 'approved from the tablet', denied: 'rejected from the tablet', expired: 'request expired', local: 'resolved on the PC' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notifications', online: 'Online', noPc: 'No PC' },
+    ev: { waiting: 'needs you on the PC', completed: 'completed a turn', aborted: 'was interrupted', approval: 'needs your approval', 'sent-allow': 'approval sent to the product (not confirmed by it)', 'sent-deny': 'rejection sent to the product (not confirmed by it)', unconfirmed: 'decision not confirmed', expired: 'request expired', cancelled: 'request cancelled', delegated: 'left to the product on the PC' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notifications', online: 'Online', noPc: 'No PC' },
   es: { hist: 'Notificaciones', clear: 'Limpiar', dnd: 'No molestar', none: 'Sin notificaciones', dismiss: 'Descartar', close: 'Cerrar', off: 'Sin conexión', retry: 'Sin conexión con el PC. Reintentando…',
-    ev: { waiting: 'te necesita en el PC', completed: 'completó un turno', aborted: 'fue interrumpida', approval: 'necesita tu aprobación', approved: 'aprobada desde la tablet', denied: 'rechazada desde la tablet', expired: 'la solicitud caducó', local: 'resuelta en el PC' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notificaciones', online: 'En línea', noPc: 'Sin PC' },
+    ev: { waiting: 'te necesita en el PC', completed: 'completó un turno', aborted: 'fue interrumpida', approval: 'necesita tu aprobación', 'sent-allow': 'aprobación enviada al producto (sin confirmar por él)', 'sent-deny': 'rechazo enviado al producto (sin confirmar por él)', unconfirmed: 'decisión sin confirmar', expired: 'la solicitud caducó', cancelled: 'solicitud cancelada', delegated: 'se deja al producto en el PC' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notificaciones', online: 'En línea', noPc: 'Sin PC' },
 };
 let started = false;
 
-const QUIET = new Set(['approved', 'denied', 'expired', 'local']);
+const QUIET = new Set(['sent-allow', 'sent-deny', 'unconfirmed', 'expired', 'cancelled', 'delegated']);
 
 export function startJarvisShell() {
   if (started) return; started = true;

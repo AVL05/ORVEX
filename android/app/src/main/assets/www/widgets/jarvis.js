@@ -11,7 +11,7 @@ const AI = {
     empty: (n) => `No ${n} sessions. Open one on the PC and it will appear here.`, noData: 'Waiting for data from the PC…',
     pick: 'Select a session', chat: 'Chat', noTitle: 'No title yet',
     localSome: 'What cannot be shown in full is approved only on the PC.', appr: 'Approvals', approve: 'Approve once', confirm: 'Tap again to approve', reject: 'Reject', risky: 'Can change this PC: confirm to approve', sending: 'Sending…', gone: 'No longer valid', left: (s) => s + ' s left', apNone: 'No requests waiting',
-    out: { approved: 'Approved', denied: 'Rejected', expired: 'Expired', local: 'Resolved on the PC' }, dir: 'Folder', started: 'Started', last: 'Last change', turn: 'Current turn', length: 'Open for', state: 'State',
+    out: { 'sent-allow': 'Approval sent · not confirmed by the product', 'sent-deny': 'Rejection sent · not confirmed by the product', unconfirmed: 'Result not confirmed', expired: 'Expired', cancelled: 'Cancelled', delegated: 'Left to the product on the PC' }, dir: 'Folder', started: 'Started', last: 'Last change', turn: 'Current turn', length: 'Open for', state: 'State',
     attention: (n) => `${n} needs your attention on the PC`, local: 'Approvals and rejections are only made on the PC.',
     timeline: 'Recent activity', tlEmpty: 'No changes seen since this tablet connected.', tlNote: 'Only changes seen while connected.',
     ev: { started: 'appeared', busy: 'started working', waiting: 'needs you', idle: 'went idle', completed: 'completed a turn', aborted: 'was interrupted', ended: 'ended' },
@@ -21,7 +21,7 @@ const AI = {
     empty: (n) => `Sin sesiones de ${n}. Abre una en el PC y aparecerá aquí.`, noData: 'Esperando datos del PC…',
     pick: 'Selecciona una sesión', chat: 'Conversación', noTitle: 'Sin título todavía',
     localSome: 'Lo que no se puede mostrar entero se aprueba solo en el PC.', appr: 'Aprobaciones', approve: 'Aprobar una vez', confirm: 'Toca otra vez para aprobar', reject: 'Rechazar', risky: 'Puede cambiar este PC: confirma para aprobar', sending: 'Enviando…', gone: 'Ya no está vigente', left: (s) => 'quedan ' + s + ' s', apNone: 'Sin solicitudes pendientes',
-    out: { approved: 'Aprobada', denied: 'Rechazada', expired: 'Caducada', local: 'Resuelta en el PC' }, dir: 'Carpeta', started: 'Inicio', last: 'Último cambio', turn: 'Turno actual', length: 'Abierta desde hace', state: 'Estado',
+    out: { 'sent-allow': 'Aprobación enviada · sin confirmar por el producto', 'sent-deny': 'Rechazo enviado · sin confirmar por el producto', unconfirmed: 'Resultado no confirmado', expired: 'Caducada', cancelled: 'Cancelada', delegated: 'Se deja al producto en el PC' }, dir: 'Carpeta', started: 'Inicio', last: 'Último cambio', turn: 'Turno actual', length: 'Abierta desde hace', state: 'Estado',
     attention: (n) => `${n} necesita tu atención en el PC`, local: 'Las aprobaciones y rechazos se hacen solo en el PC.',
     timeline: 'Actividad reciente', tlEmpty: 'Sin cambios desde que se conectó la tablet.', tlNote: 'Solo cambios vistos mientras estaba conectada.',
     ev: { started: 'apareció', busy: 'empezó a trabajar', waiting: 'te necesita', idle: 'pasó a inactiva', completed: 'completó un turno', aborted: 'fue interrumpida', ended: 'terminó' },
@@ -126,6 +126,7 @@ W['jv-ai'] = {
     let apSig = '';
     const busy = new Map(); // id -> 'sending' | 'gone' while an answer is on its way
     const armed = new Set(); // risky requests whose first tap has been made
+    const okey = (o) => o.outcome === 'sent' ? 'sent-' + o.decision : o.outcome;
     const labelOf = (x) => { const s = (D.work?.sessions || []).find((q) => q.id === x.session); return s ? sessLabel(s) : x.project; };
     const decide = async (a, decision, card) => {
       if (busy.has(a.id)) return;
@@ -151,7 +152,7 @@ W['jv-ai'] = {
       const sg = ap.pending.map((a) => a.id + a.digest + labelOf(a)).join('|') + '#' + ap.recent.map((o) => o.id + o.outcome).join('|');
       if (sg !== apSig) {
         apSig = sg;
-        const done = ap.recent.slice(-4).reverse().map((o) => h('div', 'ai-apo ' + o.outcome, h('span', null, labelOf(o) + ' · ' + o.action), h('b', null, T.out[o.outcome] || o.outcome)));
+        const done = ap.recent.slice(-4).reverse().map((o) => h('div', 'ai-apo ' + okey(o), h('span', null, labelOf(o) + ' · ' + o.action), h('b', null, T.out[okey(o)] || o.outcome)));
         appr.replaceChildren(h('div', 'ai-aps', h('b', null, T.appr), h('small', null, ap.pending.length ? '' : T.apNone)), ...ap.pending.map(apCard), ...(done.length ? [h('div', 'ai-apol', ...done)] : []));
       }
       // the countdown follows the agent's clock; an expired request leaves with the next frame

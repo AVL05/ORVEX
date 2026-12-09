@@ -22,10 +22,7 @@ namespace PhoneBox.Agent;
 public sealed record Approval(string Id, string Source, string Session, string Project, string Cwd, string Tool, string Detail,
     string? Description, long CreatedAt, long ExpiresAt, string Kind = "permission",
     ApprovalOption[]? Options = null, bool Custom = false, bool Always = false,
-    long AlwaysNotBefore = 0, string? AlwaysPattern = null, bool HighRisk = false, bool Reply = false, string? ToolName = null);
-
-/// <summary>How a request ended, for the tablet's history (Phase 13B): no detail, command or path is kept.</summary>
-public sealed record ApprovalOutcome(string Id, string Source, string Session, string Project, string Action, string Outcome, long At, bool HighRisk);
+    long AlwaysNotBefore = 0, string? AlwaysPattern = null, bool HighRisk = false, bool Reply = false);
 
 /// <summary>One answer an agent question can be answered with.</summary>
 public sealed record ApprovalOption(string Value, string Label, string? Description);
@@ -82,71 +79,13 @@ public sealed class ApprovalStore(PushStore events, ILogger<ApprovalStore> log)
     public void RememberedAlways(string source, string tool, string folder) =>
         log.LogInformation("{Source} Allow always remembered: {Tool} in {Folder}", source, tool, folder);
 
-    /// <summary>Restricted pilot profile: a permission prompt reaches the tablet only through <see cref="PilotRemote"/> and <see cref="PilotOffer"/>.</summary>
+    /// <summary>Restricted pilot profile: no permission prompt is offered to the tablet, so it is never "there" for one.</summary>
     internal bool Pilot { get; init; } = PilotProfile.Active;
-
-    /// <summary>Pilot only (Phase 13B): true while the owner's switch is on AND a tablet that may answer (USB switch, or a Wi-Fi
-    /// device with the approvals permission) has asked for the approvals in the last few seconds. Set where the sources are known.</summary>
-    internal Func<bool>? PilotRemote { get; set; }
-
-    private const int MaxOffered = 800;
-    private static readonly System.Text.RegularExpressions.Regex Secretish = new(
-        @"api[_-]?key|secret|token|passw(or)?d|bearer\s|authorization:|-----BEGIN|sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
-
-    /// <summary>
-    /// Why a request must be answered on the PC and not on the tablet, or null when it may be offered (Phase 13B). Fail closed:
-    /// only requests whose whole action fits the card are offered. A file change (Edit, Write, notebooks) shows only a path, not what
-    /// it writes, so it stays local; so does anything long, shaped like a credential, a question, an "always" or an unknown tool.
-    /// </summary>
-    internal static string? PilotRefusal(Approval a)
-    {
-        if (a.Source is not ("Claude Code" or "Codex")) return "only Claude Code and Codex requests reach the tablet";
-        if (a.Kind != "permission" || a.Always) return "only a plain allow-once / deny request reaches the tablet";
-        var tool = a.ToolName ?? "";
-        var known = tool is "Bash" or "Read" or "Glob" or "Grep" or "LS" or "WebFetch" or "WebSearch" || tool.StartsWith("mcp__", StringComparison.Ordinal);
-        if (!known) return "this kind of action cannot be shown in full on the tablet";
-        if (a.Detail.Length == 0 || a.Detail.Length > MaxOffered || a.Detail.EndsWith('…')) return "the action is too long to show in full";
-        if (Secretish.IsMatch(a.Detail) || a.Detail.Any(c => char.IsControl(c) && c is not ('\n' or '\r' or '\t'))) return "the action looks like it carries a credential";
-        return null;
-    }
-
-    /// <summary>What the tablet echoes back with its decision: it ties the answer to the exact request that was shown.</summary>
-    internal static string Digest(Approval a) =>
-        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(a.Id + "|" + a.ToolName + "|" + a.Detail))).ToLowerInvariant()[..16];
-
-    private readonly object _recentLock = new();
-    private readonly List<ApprovalOutcome> _recent = [];
-
-    /// <summary>The last few requests offered to the tablet and how each ended (newest last). Memory only: gone on restart.</summary>
-    public IReadOnlyList<ApprovalOutcome> Recent() { lock (_recentLock) return _recent.ToList(); }
-
-    private void Record(Approval a, string? result)
-    {
-        var now = _clock.GetUtcNow().ToUnixTimeMilliseconds();
-        var outcome = result is "allow" or "always" ? "approved" : result == "deny" ? "denied" : now >= a.ExpiresAt - 250 ? "expired" : "local";
-        lock (_recentLock) { _recent.Add(new ApprovalOutcome(a.Id, a.Source, a.Session, a.Project, a.Tool, outcome, now, a.HighRisk)); if (_recent.Count > 20) _recent.RemoveAt(0); }
-    }
-
-    /// <summary>
-    /// The tablet's answer: allow once or deny, for one request still pending, with the digest of what it showed. An unknown or
-    /// finished request, a changed one, an expired one, a second answer and anything but allow / deny are refused.
-    /// </summary>
-    internal bool DecidePilot(string id, string digest, string decision)
-    {
-        if (!Pilot || decision is not ("allow" or "deny")) return false;
-        if (!_pending.TryGetValue(id, out var p) || !string.Equals(Digest(p.Approval), digest, StringComparison.Ordinal)) return false;
-        return Decide(id, decision);
-    }
 
     public async Task<string?> AskAsync(Approval a, CancellationToken aborted)
     {
-        if (Pilot)
-        {
-            if (PilotRemote?.Invoke() != true) { Skipped(a.Source, "remote approvals are off or no tablet that may answer is connected"); return null; }
-            if (PilotRefusal(a) is { } why) { Skipped(a.Source, why + ": answer it on this computer"); return null; }
-        }
-        else if (!PhoneConnected)
+        if (Pilot) { Skipped(a.Source, "the pilot profile keeps permission decisions on this computer"); return null; }
+        if (!PhoneConnected)
         {
             // said in the log: a prompt that never reaches the phone is otherwise invisible (#497)
             var seen = Interlocked.Read(ref PhoneLastSeen);
@@ -156,7 +95,6 @@ public sealed class ApprovalStore(PushStore events, ILogger<ApprovalStore> log)
         }
         if (a.ExpiresAt <= _clock.GetUtcNow().ToUnixTimeMilliseconds()) return null;
         var pending = new Pending(a, new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously));
-        string? ended = null;
         _pending[a.Id] = pending;
         events.Emit("approval", JsonSerializer.SerializeToElement(new { id = a.Id }));
         log.LogInformation("approval {Id}: {Tool} in {Project} sent to the phone", a.Id, a.Tool, a.Project);
@@ -169,12 +107,11 @@ public sealed class ApprovalStore(PushStore events, ILogger<ApprovalStore> log)
             // The decision task is the one outcome: a timeout or cancel closes it with null, so a Decide that loses
             // the race reports false; a Decide that won before this line is returned even though the wait ended.
             pending.Decision.TrySetResult(null);
-            return ended = await pending.Decision.Task;
+            return await pending.Decision.Task;
         }
         catch (OperationCanceledException) { pending.Decision.TrySetResult(null); return null; }
         finally
         {
-            if (Pilot) Record(a, ended);
             // Only this ask's own pending entry goes: a withdrawn offer whose id was re-offered in the meantime
             // must not drop the newer card's pending (same id, newer approval)
             if (_pending.TryGetValue(a.Id, out var current) && ReferenceEquals(current, pending))

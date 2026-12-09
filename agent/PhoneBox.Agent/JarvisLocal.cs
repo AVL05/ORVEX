@@ -17,6 +17,7 @@ internal static class JarvisLocal
     internal sealed record BoolRequest(bool? Enabled);
     internal sealed record IdentityRequest(string? Field, bool? Enabled);
     internal sealed record ApprovalsRequest(string? Field, bool? Enabled);
+    internal sealed record HookRequest(string? Product, bool? Install);
     internal sealed record MicsRequest(List<string>? Mics);
     internal sealed record HomeQuickRequest(bool? Scenes, bool? Mics, bool? MasterMute);
     internal sealed record ShortcutRequest(string? Id, string? Name, string? Path, string? Arguments, bool? Enabled, int? Order, bool? Home);
@@ -56,7 +57,7 @@ internal static class JarvisLocal
             usb = new { connected = adb.Connected, devices = adb.Connected ? adb.Devices.Split(", ").Length : 0, tunnelPort = usb.Port, stablePort = usb.StablePort, detail = adb.LastState },
             adb = new { startServer = c.PilotControls.StartAdbServer, trustedAdbFound = AdbServerStarter.TrustedAdb(c.PilotControls.AdbPath, androidHome: Environment.GetEnvironmentVariable("ANDROID_HOME")) is not null },
             media = new { controls = c.PilotControls.MediaControls },
-            approvals = new { remote = c.PilotControls.RemoteApprovals, usb = c.PilotControls.RemoteApprovalsUsb, claudeHook = ClaudeHook.AllTargets(c.Claude).Any(t => t.Installed), codexHook = CodexHook.Installed() },
+            approvals = new { remote = c.PilotControls.RemoteApprovals, usb = c.PilotControls.RemoteApprovalsUsb, claudeHook = PilotHooks.Installed(ClaudeHook.SettingsPath), codexHook = PilotHooks.Installed(CodexHook.HooksPath) },
             identity = new { projects = c.PilotControls.ShowProjectNames, titles = c.PilotControls.ShowSessionTitles, dirs = c.PilotControls.ShowWorkingDirectory },
             presentMon = new { installed = File.Exists(GamingMonitor.PresentMonPath) },
             obs = new { enabled = c.Obs.Enabled, url = c.Obs.Url, passwordSet = !string.IsNullOrEmpty(c.Obs.Password), state = obsState, readOnly = true },
@@ -133,6 +134,15 @@ internal static class JarvisLocal
                 return Results.BadRequest(new { error = "invalid" });
             return Mutate(cfg, c => { if (field == "remote") { c.PilotControls.RemoteApprovals = on; if (!on) c.PilotControls.RemoteApprovalsUsb = false; } else c.PilotControls.RemoteApprovalsUsb = on && c.PilotControls.RemoteApprovals; })
                 is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true, field, enabled = on }, Out);
+        });
+        // install / remove the one ORVEX hook; only the owner, on this PC, and only when asked: the agent never edits these files on its own
+        app.MapPost("/api/jarvis/hooks", async (HttpContext ctx) =>
+        {
+            if (!Local(ctx, endpoint)) return Results.NotFound();
+            if (await Body<HookRequest>(ctx.Request) is not { Product: { } product, Install: { } install } || product is not ("claude" or "codex") || Environment.ProcessPath is not { } exe)
+                return Results.BadRequest(new { error = "invalid" });
+            return PilotHooks.Configure(install, product == "claude" ? ClaudeHook.SettingsPath : CodexHook.HooksPath, exe) is { } error
+                ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true }, Out);
         });
         app.MapPost("/api/jarvis/identity", async (HttpContext ctx, ConfigStore cfg) =>
         {
@@ -320,8 +330,8 @@ load=async function(){S=await j('/api/jarvis/status');
  $('diag').textContent=await (await fetch('/api/jarvis/diagnostics')).text();}
 $('startup').onclick=async()=>{try{await j('/api/jarvis/startup',{enabled:!S.startup.enabled})}catch(e){alert(e)}load()};
 $('apR').onclick=async()=>{await j('/api/jarvis/approvals',{field:'remote',enabled:!S.approvals.remote});load()};$('apU').onclick=async()=>{await j('/api/jarvis/approvals',{field:'usb',enabled:!S.approvals.usb});load()};
-$('apC').onclick=async()=>{if(confirm(S.approvals.claudeHook?'Se quitará el gancho de Claude Code de su configuración.':'Se añadirá el gancho de aprobaciones a ~/.claude/settings.json. ¿Continuar?')){await fetch('/api/claude/hook',{method:S.approvals.claudeHook?'DELETE':'POST'});load()}};
-$('apX').onclick=async()=>{if(confirm(S.approvals.codexHook?'Se quitará el gancho de Codex.':'Se creará/actualizará ~/.codex/hooks.json. ¿Continuar?')){await fetch('/api/codex/hook',{method:S.approvals.codexHook?'DELETE':'POST'});load()}};
+$('apC').onclick=async()=>{if(confirm(S.approvals.claudeHook?'Se quitará el gancho de Claude Code de su configuración.':'Se añadirá el gancho de aprobaciones a ~/.claude/settings.json. ¿Continuar?')){const r=await fetch('/api/jarvis/hooks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'claude',install:!S.approvals.claudeHook})});if(!r.ok)alert((await r.json()).error);load()}};
+$('apX').onclick=async()=>{if(confirm(S.approvals.codexHook?'Se quitará el gancho de Codex.':'Se creará/actualizará ~/.codex/hooks.json. ¿Continuar?')){const r=await fetch('/api/jarvis/hooks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'codex',install:!S.approvals.codexHook})});if(!r.ok)alert((await r.json()).error);load()}};
 $('idP').onclick=async()=>{await j('/api/jarvis/identity',{field:'projects',enabled:!S.identity.projects});load()};$('idT').onclick=async()=>{await j('/api/jarvis/identity',{field:'titles',enabled:!S.identity.titles});load()};$('idD').onclick=async()=>{await j('/api/jarvis/identity',{field:'dirs',enabled:!S.identity.dirs});load()};
 $('media').onclick=async()=>{await j('/api/jarvis/media-controls',{enabled:!S.media.controls});load()};
 $('obsOn').onclick=async()=>{await j('/api/jarvis/obs',{enabled:!S.obs.enabled});load()};

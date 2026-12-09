@@ -514,21 +514,21 @@ test('13B: a pending permission request shows its exact action, asks twice when 
     m.applyWork({ ...base, approvals: { now, pending: [], recent: [] } });
     const s = base.sessions.find((x) => x.tool === 'claude') || base.sessions[0];
     m.applyWork({ ...base, approvals: { now, pending: [{ id: 'aaaaaaaaaaaa', digest: 'bbbbbbbbbbbbbbbb', tool: s.tool, session: s.id, project: s.project, title: null, action: 'Run a command', detail: 'git status --short', highRisk: true, createdAt: now, expiresAt: now + 60_000 }],
-      recent: [{ id: 'cccccccccccc', tool: s.tool, session: s.id, project: s.project, action: 'Fetch a web page', outcome: 'local', at: now }] } });
+      recent: [{ id: 'cccccccccccc', tool: s.tool, session: s.id, project: s.project, action: 'Use the web', outcome: 'delegated', decision: null, confirmed: false, at: now }] } });
   });
   await page.locator('#dock button, .dock button, nav button').filter({ hasText: /agentes|agents/i }).first().click();
   const card = page.locator('.ai-ap');
   await expect(card).toHaveCount(1);
   await expect(card.locator('.ai-apd')).toHaveText('git status --short');
   await expect(card.locator('.ai-apa')).toHaveText('Run a command');
-  await expect(page.locator('.ai-apo.local')).toContainText(/Resolved on the PC|Resuelta en el PC/);
+  await expect(page.locator('.ai-apo.delegated')).toContainText(/Left to the product|Se deja al producto/);
   // risky: the first tap only arms the button
   const ok = card.locator('.ai-ap-ok');
   await ok.click();
   await expect(ok).toHaveClass(/armed/);
   // the new request reached the notification history (not the quiet outcome)
   const kinds = await page.evaluate(async () => (await import('/panel/main.js')).sessionLog.map((e) => e.kind));
-  expect(kinds).toContain('approval'); expect(kinds).toContain('local');
+  expect(kinds).toContain('approval'); expect(kinds).toContain('delegated');
   // no approvals data (switch off or no permission): nothing is drawn
   await page.evaluate(async () => { const m = await import('/panel/main.js'); m.applyWork({ ...m.D.work, approvals: null }); });
   await expect(page.locator('.ai-appr')).toBeHidden();

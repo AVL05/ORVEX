@@ -117,9 +117,7 @@ public static class ClaudeHook
     {
         // Claude Code's and Codex's own switches (Ask on the phone, Only when I am away); Cursor checks its own
         var c = cfg.Get().Claude;
-        // pilot (Phase 13B): the owner's remote-approvals switch decides, not the upstream "Ask on the phone"; WorkBuddy never reaches the tablet
-        var on = approvals.Pilot ? cfg.Get().PilotControls.RemoteApprovals && workBuddy is null : workBuddy?.PhoneApprovals ?? c.PhoneApprovals;
-        if (!on) { approvals.Skipped(source, approvals.Pilot ? "remote approvals are off" : "Ask on the phone is off"); return null; }
+        if (!(workBuddy?.PhoneApprovals ?? c.PhoneApprovals)) { approvals.Skipped(source, "Ask on the phone is off"); return null; }
         if ((workBuddy?.OnlyWhenAway ?? c.OnlyWhenAway) && Idle.Seconds() < 60)
         { approvals.Skipped(source, "the computer is in use (Only when I am away)"); return null; }
         // Only Claude Code's hook asks for this (WorkBuddy shares this code), and only with "Answer Claude Code's questions
@@ -212,8 +210,6 @@ public static class ClaudeHook
         int? timeoutSec, WorkBuddyConfig? workBuddy, string? homeDir = null)
     {
         if (Card(input, cfg, sessions, source, sessionPrefix, allowQuestions, timeoutSec) is not { } a) return null;
-        // pilot: a request counts only when a live session of that product is running it (a stray or made-up post is not offered)
-        if (approvals.Pilot && !LiveSession(sessions, source, a.Session)) { approvals.Skipped(source, "no running session matches this request"); return null; }
         // the workspace exactly as sent: on Linux and macOS a trailing space is part of a folder's name
         var cwd = Str(input, "cwd") ?? "";
         var tool = Str(input, "tool_name") ?? "";
@@ -343,16 +339,7 @@ public static class ClaudeHook
         return new Approval(ApprovalStore.NewId(), source, sessionId, project, shownCwd, ToolTitle(tool), question ? QuestionDetail(ti) : Detail(tool, ti),
             ti.ValueKind == JsonValueKind.Object ? Str(ti, "description") : null, now, now + Math.Clamp(timeoutSec ?? c.TimeoutSec, 10, 3600) * 1000L,
             question ? "question" : "permission", HighRisk: !question && IsHighRisk(tool),
-            Options: question ? choices : null, Custom: question && choices is not null && typed, ToolName: tool);
-    }
-
-    /// <summary>Whether a running session of <paramref name="source"/> has this id (Claude: its session id; Codex names its sessions by rollout file, which ends in the thread id).</summary>
-    internal static bool LiveSession(SessionMonitor sessions, string source, string sessionId)
-    {
-        if (sessionId.Length < 8) return false;
-        return sessions.PilotSnapshot().Any(s => source == "Codex"
-            ? s.Tool == "codex" && s.Id.Contains(sessionId, StringComparison.OrdinalIgnoreCase)
-            : s.Tool == "claude" && s.Id == "claude:" + sessionId);
+            Options: question ? choices : null, Custom: question && choices is not null && typed);
     }
 
     /// <summary>

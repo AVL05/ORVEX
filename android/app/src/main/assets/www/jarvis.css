@@ -292,4 +292,4 @@ body.jarvis .ai-apr { font-size: 13px; color: #f87171; } body.jarvis .ai-apn { f
 body.jarvis .ai-apb { display: flex; gap: 10px; } body.jarvis .ai-apb button { flex: 1; min-height: 48px; border-radius: 10px; font: inherit; font-size: 15px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
 body.jarvis .ai-apb .ai-ap-ok { background: var(--text); color: #0a0a0b; border-color: var(--text); } body.jarvis .ai-apb .ai-ap-ok.armed { background: #f87171; border-color: #f87171; }
 body.jarvis .ai-apol { display: flex; flex-direction: column; gap: 4px; } body.jarvis .ai-apo { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--text-3); } body.jarvis .ai-apo b { font-weight: 500; color: var(--text-2); }
-body.jarvis .ai-apo.approved b { color: #4ade80; } body.jarvis .ai-apo.denied b { color: #f87171; } body.jarvis .ai-apo.local b { color: #7dd3fc; }
+body.jarvis .ai-apo.sent-allow b { color: #4ade80; } body.jarvis .ai-apo.sent-deny b { color: #f87171; } body.jarvis .ai-apo.delegated b, body.jarvis .ai-apo.unconfirmed b { color: #7dd3fc; }

@@ -4145,7 +4145,7 @@ function logApprovalEvents(w) {
   if (!ap) { apSeen.primed = false; apSeen.pending.clear(); apSeen.recent.clear(); return; }
   const label = (x) => { const s = (w.sessions || []).find((q) => q.id === x.session); return s ? sessLabel(s) : (x.project || ''); };
   for (const a of ap.pending || []) if (!apSeen.pending.has(a.id)) { apSeen.pending.add(a.id); if (apSeen.primed) sessionLog.push({ at: Date.now(), id: a.id, tool: a.tool, name: label(a), kind: 'approval' }); }
-  for (const o of ap.recent || []) if (!apSeen.recent.has(o.id)) { apSeen.recent.add(o.id); if (apSeen.primed) sessionLog.push({ at: Date.now(), id: o.id, tool: o.tool, name: label(o), kind: o.outcome }); }
+  for (const o of ap.recent || []) if (!apSeen.recent.has(o.id)) { apSeen.recent.add(o.id); if (apSeen.primed) sessionLog.push({ at: Date.now(), id: o.id, tool: o.tool, name: label(o), kind: o.outcome === 'sent' ? 'sent-' + o.decision : o.outcome }); }
   apSeen.primed = true;
 }
 
