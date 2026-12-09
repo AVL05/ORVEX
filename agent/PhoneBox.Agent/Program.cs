@@ -58,6 +58,15 @@ var usbCert = lanCert ?? Lan.Certificate(configDir);
 // the pilot keeps one tunnel port across restarts (UsbLink.PersistentPort), so the tablet's reverse rule never goes stale
 var usb = new UsbLink(PilotProfile.Active ? UsbLink.PersistentPort(configDir) : UsbLink.FreeLoopbackPort(), Lan.Fingerprint(usbCert)) { Pilot = PilotProfile.Active, StablePort = PilotProfile.Active };
 
+// Phase 11: the dedicated wireless listener. Off unless the owner enabled it locally AND permitted an adapter (wireless.json);
+// the pilot profile must be on, the port must be free, and it never reuses the inherited Wi-Fi port or the local/USB ones.
+var wirelessStore = new WirelessSettingsStore(Path.Combine(configDir, "wireless.json"));
+var wirelessCfg = wirelessStore.Get();
+var wirelessWanted = PilotProfile.Active && wirelessCfg.Enabled && wirelessCfg.Interfaces.Count > 0
+    && wirelessCfg.Port != Port && wirelessCfg.Port != usb.Port && Lan.PortProblem(wirelessCfg.Port) is null;
+var wireless = new WirelessLink(wirelessStore, new WirelessDevices(Path.Combine(configDir, "wireless-devices.dat")), new WirelessPairing(),
+    wirelessWanted ? WirelessLink.LoadCertificate(configDir) : null, wirelessCfg.Port);
+
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
@@ -73,6 +82,19 @@ builder.WebHost.ConfigureKestrel(k =>
     k.Listen(IPAddress.Loopback, usb.Port, l => l.UseHttps(usbCert));
     // Wi-Fi / Tailscale: HTTPS with a pinned self-signed certificate, token required (see Lan.cs).
     if (lanCert is not null) k.Listen(IPAddress.Any, lanCfg.Port, l => l.UseHttps(lanCert));
+    // Phase 11 wireless: dual-stack wildcard bind (addresses change with DHCP); the connection filter admits only peers on the
+    // subnets of the adapters the owner permitted, before any TLS handshake (see WirelessLink.ConnectionFilter)
+    if (wireless.Port is { } wirelessPort && wireless.Certificate is { } wirelessCert)
+        k.Listen(System.Net.Sockets.Socket.OSSupportsIPv6 ? IPAddress.IPv6Any : IPAddress.Any, wirelessPort, l =>
+        {
+            l.Use(wireless.ConnectionFilter);
+            l.UseHttps(https =>
+            {
+                https.ServerCertificate = wirelessCert;
+                https.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
+                https.ClientCertificateMode = Microsoft.AspNetCore.Server.Kestrel.Https.ClientCertificateMode.NoCertificate;
+            });
+        });
 });
 builder.Logging.ClearProviders();
 builder.Logging.AddFilter("Microsoft", LogLevel.Warning);
@@ -83,6 +105,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.PropertyNamin
 builder.Services.AddSingleton(configStore);
 builder.Services.AddSingleton(endpoint);
 builder.Services.AddSingleton(usb);
+builder.Services.AddSingleton(wireless);
 builder.Services.AddSingleton<AudioControl>();
 builder.Services.AddSingleton<AppCatalog>();
 builder.Services.AddSingleton(_ => new ShortcutIconUploads(Path.Combine(configDir, "icons")));
@@ -183,6 +206,13 @@ builder.Services.AddSingleton(sp => new HostFailure(() => sp.GetServices<IHosted
 builder.Services.AddHostedService(sp => sp.GetRequiredService<HostFailure>());
 
 var app = builder.Build();
+// mDNS / DNS-SD announcement of the wireless listener (only while it is open; carries no trust and no secret)
+if (wireless.Port is { } mdnsPort && wireless.Fingerprint is { } mdnsFingerprint)
+{
+    var mdns = new WirelessMdns(mdnsFingerprint, mdnsPort, () => wirelessStore.Get().Interfaces);
+    app.Lifetime.ApplicationStarted.Register(mdns.Start);
+    app.Lifetime.ApplicationStopping.Register(mdns.Dispose);
+}
 
 // Spectrum bars in Now playing mode follow the shown player's own sound (ControlDeck maps it to its processes)
 {
@@ -344,12 +374,20 @@ app.MapGet("/api/latency", () => Results.Json(timings.Summary()));
 var gate = new RequestGate(Port, SameOrigins, usb, activeLanPort, configStore,
     ctx => ctx.Request.Method == "GET" && ctx.Request.Path == "/api/controls/spotify/callback"
         && app.Services.GetRequiredService<SpotifyControl>().HasPendingState(ctx.Request.Query["state"]),
-    app.Logger);
+    app.Logger, wireless: wireless);
 app.UseWebSockets();
 app.UseRouting();
+// the wireless listener authenticates, rate-limits and permission-checks its own requests before anything else sees them
+app.Use(wireless.InvokeAsync);
 app.Use(gate.InvokeAsync);
 // pilot profile: the tablet's five read-only paths are answered here from explicit DTOs and never reach an upstream handler
-if (PilotProfile.Active) app.Use(PilotApi.FromServices(app.Services, gate, usb.Port).InvokeAsync);
+if (PilotProfile.Active) app.Use(PilotApi.FromServices(app.Services, gate, usb.Port, wireless).InvokeAsync);
+// fence: whatever PilotApi did not answer on the wireless port is never routed (no management, settings, hooks or upstream API)
+app.Use(async (ctx, next) =>
+{
+    if (wireless.Port is { } fenced && ctx.Connection.LocalPort == fenced) { ctx.Response.StatusCode = StatusCodes.Status404NotFound; return; }
+    await next();
+});
 
 app.Map("/api/trackpad", TrackpadHandler.HandleEndpoint);
 
@@ -1450,7 +1488,7 @@ app.MapGet("/api/art", (MediaMonitor media) =>
 
 // A Now playing or Synced lyrics widget on screen asks every few seconds: the agent reads the players every second
 // only while one does (on macOS each reading starts nowplaying-cli, #523)
-if (PilotProfile.Active) JarvisLocal.Map(app); // the pilot's local management page (loopback only)
+if (PilotProfile.Active) { JarvisLocal.Map(app); WirelessApi.Map(app); } // the pilot's local management page (loopback only)
 app.MapGet("/api/media", (MediaMonitor media, ControlDeck deck) => Results.Json(new { media = deck.EffectiveMedia(media.Snapshot()) }));
 app.MapPost("/api/media/{action}", async (string action, long? ms, MediaMonitor media, ControlDeck deck, CancellationToken ct) =>
 {

@@ -16,7 +16,7 @@ namespace PhoneBox.Agent;
 /// <param name="lanPort">The Wi-Fi listener's port, or null when the agent did not open one.</param>
 /// <param name="spotifyCallback">True for the browser's return from the Spotify sign-in, which a foreign site starts.</param>
 internal sealed class RequestGate(int localPort, string[] sameOrigins, UsbLink usb, int? lanPort, ConfigStore config,
-    Func<HttpContext, bool> spotifyCallback, ILogger log, bool? pilot = null)
+    Func<HttpContext, bool> spotifyCallback, ILogger log, bool? pilot = null, WirelessLink? wireless = null)
 {
     /// <summary>The restricted pilot profile (see <see cref="PilotProfile"/>): decided by the caller, defaulting to the process setting.</summary>
     private readonly bool _pilot = pilot ?? PilotProfile.Active;
@@ -58,6 +58,8 @@ internal sealed class RequestGate(int localPort, string[] sameOrigins, UsbLink u
     {
         if (!isHttps) return false;
         if (port == usb.Port) return usb.Authorize(method, path, origin, authorization) == UsbLink.Access.Allowed && (!_pilot || PilotProfile.PhoneAllowed(method, path));
+        // the dedicated wireless listener (Phase 11): same pilot allow-list as USB, plus the device's own permissions
+        if (wireless?.Port is { } wp && port == wp) return _pilot && wireless.StillAllowed(method, path, authorization);
         if (lanPort is { } wifi && port == wifi && !_pilot)
             return Lan.AuthorizeRequest(config.Get().Lan, method, path, origin, authorization, null) == Lan.LanAccess.Phone;
         return false;
@@ -76,6 +78,15 @@ internal sealed class RequestGate(int localPort, string[] sameOrigins, UsbLink u
             if (access != UsbLink.Access.Allowed)
             {
                 ctx.Response.StatusCode = access == UsbLink.Access.Unauthorized ? StatusCodes.Status401Unauthorized : StatusCodes.Status403Forbidden;
+                return;
+            }
+        }
+        else if (wireless?.Port is { } wireless_ && ctx.Connection.LocalPort == wireless_)
+        {
+            // WirelessLink.InvokeAsync already authenticated the device and checked its permission; refuse anything it did not mark
+            if (!ctx.Request.IsHttps || !_pilot || !WirelessLink.WasAuthorized(ctx))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
                 return;
             }
         }

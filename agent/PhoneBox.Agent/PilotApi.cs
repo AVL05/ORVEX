@@ -124,7 +124,7 @@ internal sealed record PilotSources(Func<PcSnapshot?> Pc, Func<IReadOnlyList<Age
 /// <see cref="RequestGate"/>, which has already authenticated the key; an open stream asks the gate again every second, so a
 /// key that is revoked or a path that is not allowed any more ends it.
 /// </summary>
-internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPort)
+internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPort, WirelessLink? wireless = null)
 {
     /// <summary>The widget types the pilot tablet may show: local system and AI-session widgets and plain labels.</summary>
     internal static readonly HashSet<string> WidgetTypes = new(PilotWidgetOptions.Types, StringComparer.Ordinal);
@@ -140,7 +140,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
     private readonly Dictionary<string, int> _projects = new(StringComparer.Ordinal);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public static PilotApi FromServices(IServiceProvider sp, RequestGate gate, int usbPort) => new(new PilotSources(
+    public static PilotApi FromServices(IServiceProvider sp, RequestGate gate, int usbPort, WirelessLink? wireless = null) => new(new PilotSources(
         () => sp.GetRequiredService<SystemMonitor>().Snapshot(),
         () => sp.GetRequiredService<SessionMonitor>().Snapshot(),
         () => sp.GetRequiredService<ProcessMonitor>().Snapshot(),
@@ -148,7 +148,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         () => sp.GetRequiredService<ConfigStore>().Version.ToString(),
         () => { var p = sp.GetRequiredService<PushStore>(); return (p.Seq, p.Version); },
         () => sp.GetRequiredService<GamingMonitor>().Snapshot(),
-        MediaSources(sp), () => sp.GetRequiredService<ConfigStore>().Get().PilotControls), gate, usbPort);
+        MediaSources(sp), () => sp.GetRequiredService<ConfigStore>().Get().PilotControls), gate, usbPort, wireless);
 
     private static PilotMediaSources? MediaSources(IServiceProvider sp)
     {
@@ -226,7 +226,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
 
     public async Task InvokeAsync(HttpContext ctx, Func<Task> next)
     {
-        if (ctx.Connection.LocalPort != usbPort || !ctx.Request.IsHttps) { await next(); return; }
+        if ((ctx.Connection.LocalPort != usbPort && ctx.Connection.LocalPort != wireless?.Port) || !ctx.Request.IsHttps) { await next(); return; }
         var req = ctx.Request;
         switch (req.Path.Value?.ToLowerInvariant())
         {
@@ -258,6 +258,14 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         var req = ctx.Request;
         var (port, method, path, origin, key) = (ctx.Connection.LocalPort, req.Method, req.Path, req.Headers.Origin.ToString(), req.Headers.Authorization.ToString());
         var ct = ctx.RequestAborted;
+        // wireless: one stream per device; a newer one replaces this one, and revoking the device ends it
+        WirelessStreams.Slot? slot = null;
+        CancellationTokenSource? linked = null;
+        if (wireless is not null && port == wireless.Port && WirelessLink.DeviceOf(ctx) is { } deviceId)
+        {
+            slot = wireless.Streams.Acquire(deviceId);
+            ct = (linked = CancellationTokenSource.CreateLinkedTokenSource(ct, slot.Token)).Token;
+        }
         ctx.Response.ContentType = "text/event-stream";
         ctx.Response.Headers["X-Accel-Buffering"] = "no";
         var lastWork = "";
@@ -279,6 +287,6 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         }
         catch (OperationCanceledException) { }
         catch (IOException) { }
-        finally { Interlocked.Decrement(ref OpenStreams); }
+        finally { slot?.Dispose(); linked?.Dispose(); Interlocked.Decrement(ref OpenStreams); }
     }
 }

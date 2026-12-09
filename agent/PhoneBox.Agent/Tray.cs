@@ -183,12 +183,13 @@ public sealed class Tray : IHostedService
     private void RunJarvis(Control host)
     {
         var jarvisUrl = SettingsUrl.TrimEnd('/') + "/jarvis";
-        var title = new ToolStripMenuItem($"JARVIS {AppPaths.Version}") { Enabled = false, Font = new Font(SystemFonts.MenuFont!, FontStyle.Bold) };
+        var title = new ToolStripMenuItem($"ORVEX {AppPaths.Version}") { Enabled = false, Font = new Font(SystemFonts.MenuFont!, FontStyle.Bold) };
         var agent = new ToolStripMenuItem { Enabled = false };
         var tablet = new ToolStripMenuItem { Enabled = false };
         var open = new ToolStripMenuItem("", null, (_, _) => OpenUrl(jarvisUrl)) { Font = new Font(SystemFonts.MenuFont!, FontStyle.Bold) };
         var reconnect = new ToolStripMenuItem("", null, (_, _) => _adb.Nudge());
         var diag = new ToolStripMenuItem("", null, (_, _) => OpenUrl(jarvisUrl + "#diagnostics"));
+        var wireless = new ToolStripMenuItem("", null, (_, _) => OpenUrl(jarvisUrl + "#wireless"));
         var help = new ToolStripMenuItem("", null, (_, _) => UsbHelp());
         var editConfig = new ToolStripMenuItem("", null, (_, _) => Open("notepad.exe", AppPaths.ConfigPath));
         var openLog = new ToolStripMenuItem("", null, (_, _) => Open("notepad.exe", AppPaths.LogPath));
@@ -196,7 +197,7 @@ public sealed class Tray : IHostedService
         autostart.Click += (_, _) => { ToggleAutostart(UiCulture()); autostart.Checked = Autostart.IsEnabled; };
         var quit = new ToolStripMenuItem("", null, (_, _) => _life.StopApplication());
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([title, agent, tablet, new ToolStripSeparator(), open, reconnect, diag, help, new ToolStripSeparator(),
+        menu.Items.AddRange([title, agent, tablet, new ToolStripSeparator(), open, reconnect, wireless, diag, help, new ToolStripSeparator(),
             editConfig, openLog, new ToolStripSeparator(), autostart, new ToolStripSeparator(), quit]);
         void Texts()
         {
@@ -205,6 +206,7 @@ public sealed class Tray : IHostedService
             tablet.Text = JarvisTablet(c);
             open.Text = es ? "Abrir configuración de ORVEX" : "Open ORVEX settings";
             reconnect.Text = es ? "Reconectar la tablet" : "Reconnect the tablet";
+            wireless.Text = es ? "Conexión inalámbrica y dispositivos…" : "Wireless connection and devices…";
             diag.Text = es ? "Diagnóstico" : "Diagnostics";
             help.Text = es ? "Ayuda: conexión USB atascada…" : "Help: stuck USB connection…";
             editConfig.Text = es ? "Editar config.json" : "Edit config.json";

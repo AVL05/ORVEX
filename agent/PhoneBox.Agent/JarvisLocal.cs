@@ -88,7 +88,7 @@ internal static class JarvisLocal
         var sb = new StringBuilder();
         sb.AppendLine($"ORVEX {AppPaths.Version} · pilot={(PilotProfile.Active ? "on" : "off")} · {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine($"Agent: pid {Environment.ProcessId}, standard user: {!IsElevated()}");
-        sb.AppendLine($"Listeners: 127.0.0.1:8765 (local), 127.0.0.1:{usb.Port} (USB tunnel, {(usb.StablePort ? "stable" : "random")} port); Wi-Fi listener: never opened in the pilot");
+        sb.AppendLine($"Listeners: 127.0.0.1:8765 (local), 127.0.0.1:{usb.Port} (USB tunnel, {(usb.StablePort ? "stable" : "random")} port); inherited Wi-Fi listener: never opened in the pilot; dedicated wireless listener: see the wireless section");
         sb.AppendLine($"Tablet over USB: {(adb.Connected ? "connected" : "not connected")} ({(adb.Connected ? adb.Devices.Split(", ").Length : 0)} device(s))");
         sb.AppendLine($"Last USB state: {adb.LastState ?? "(none yet)"}");
         sb.AppendLine($"adb server start: {(c.PilotControls.StartAdbServer ? "allowed when none runs" : "off")}; trusted adb.exe found: {AdbServerStarter.TrustedAdb(c.PilotControls.AdbPath, androidHome: Environment.GetEnvironmentVariable("ANDROID_HOME")) is not null}");
@@ -264,6 +264,18 @@ pre{margin:0;white-space:pre-wrap;font:13px/1.5 Consolas,monospace;color:#c8d2dc
 <div class="row"><span>Silencio de micrófonos de OBS</span><button id="hqMics"></button></div>
 <div class="row"><span>Silencio del volumen general</span><button id="hqMaster"></button></div>
 </section>
+<section class="wide" id="wireless"><h2>Conexión inalámbrica (Wi-Fi)</h2>
+<div class="row"><span><b>Permitir la tablet por la red doméstica</b><small class="hint">Desactivada por defecto. Usa un puerto propio con TLS y credenciales por dispositivo; la administración local nunca se expone. El USB sigue funcionando igual.</small></span><button id="wEnable"></button></div>
+<div class="row"><span>Estado</span><span><span id="wState" class="pill"></span> <button id="wRestart" hidden>Reiniciar agente</button></span></div>
+<div class="row"><span>Adaptadores permitidos<small class="hint">Elige solo la red de casa. No se usa ningún otro.</small></span></div><div id="wAdapters" class="chips"></div>
+<div class="row"><span>Firewall de Windows<small class="hint" id="wFwHint"></small></span><span id="wFw" class="pill"></span></div>
+<div class="row"><span>Transporte preferido (consejo a la tablet)</span><select id="wPref"><option value="auto">Automático</option><option value="wifi">Wi-Fi preferido</option><option value="usb">USB preferido</option></select></div>
+<hr><div class="row"><span><b>Emparejar una tablet</b><small class="hint">El enlace incluye la huella del certificado de este PC: verifica que el código de comprobación coincide en la tablet. Caduca a los 3 minutos y sirve una sola vez.</small></span><button id="wPair">Iniciar emparejamiento</button></div>
+<div id="wPairBox" hidden><div class="row"><img id="wQr" alt="QR de emparejamiento" width="180" height="180" style="background:#fff;border-radius:8px"><span style="flex:1"><small class="hint">Código de comprobación: <b id="wCheck"></b> · caduca en <b id="wLeft"></b></small><input id="wLink" readonly></span></div></div>
+<div id="wPending" hidden class="row"><span><b id="wPendText"></b><small class="hint">Permisos de escritura para este dispositivo (la lectura de telemetría siempre está permitida):</small>
+<label><input type="checkbox" id="pMedia"> Multimedia</label> <label><input type="checkbox" id="pObs"> OBS</label> <label><input type="checkbox" id="pQuick"> Accesos rápidos</label></span><span><button id="wApprove" class="on">Aprobar</button> <button id="wReject">Rechazar</button></span></div>
+<hr><div class="row"><span><b>Dispositivos de confianza</b></span></div><div id="wDevices"></div>
+<pre id="wDiag"></pre></section>
 <section class="wide" id="diagnostics"><h2>Diagnóstico</h2><pre id="diag">…</pre><div class="row"><span></span><button id="refresh">Actualizar</button></div></section>
 </main>
 <script>
@@ -323,6 +335,42 @@ function drawQuick(){const q=S.quick;tog($('obsCtl'),q.obsControls);tog($('launc
  const chips=$('addChips');chips.replaceChildren();for(const s of q.suggestions){if(rows.some(r=>r.path.toLowerCase()===s.path.toLowerCase()))continue;const b=document.createElement('button');b.textContent='+ '+s.name;b.onclick=()=>{sync();if(rows.length<12){rows.push({name:s.name,path:s.path,arguments:'',enabled:true,home:true});dirty=true;drawRows()}};chips.append(b)}}
 const load0=load;load=async()=>{await load0();drawQuick()};
 load();setInterval(()=>{if(!dirty&&!document.activeElement?.matches?.('input'))load()},5000);
+
+// ---- wireless (Phase 11) ----
+let W;
+const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?'hace '+s+' s':s<3600?'hace '+Math.round(s/60)+' min':'hace '+Math.round(s/3600)+' h'};
+async function wload(){try{W=await j('/api/jarvis/wireless')}catch(e){return}
+ tog($('wEnable'),W.enabled);
+ const st=$('wState');st.textContent=!W.enabled?'Desactivada':W.noAdapter?'Elige un adaptador':W.listening?'Escuchando (puerto '+W.activePort+')':'Pendiente de reinicio';st.className='pill '+(W.listening&&W.enabled?'ok':'warn');
+ $('wRestart').hidden=!W.restartNeeded;
+ const box=$('wAdapters');if(!box.contains(document.activeElement)){box.replaceChildren();
+  for(const a of W.adapters){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=a.selected;
+   c.onchange=async()=>{const ids=[...box.querySelectorAll('input')].filter(x=>x.checked).map(x=>x.dataset.id);try{await j('/api/jarvis/wireless/interfaces',{ids})}catch(e){}wload()};c.dataset.id=a.id;
+   l.append(c,document.createTextNode(a.name+' ('+a.addresses.join(', ')+')'+(a.suggested?'':' · no recomendado')));box.append(l)}
+  if(!W.adapters.length)box.textContent='No hay adaptadores con dirección de red doméstica.'}
+ const fw=$('wFw');fw.textContent=W.firewall.found===null?'Desconocido':W.firewall.found?'Regla presente':'Sin regla';fw.className='pill '+(W.firewall.found?'ok':'warn');
+ $('wFwHint').textContent='Regla «'+W.firewall.rule+'»: solo ORVEX, solo el puerto '+W.port+', solo perfil Privado y subred local. Se crea con tools\\orvex-wireless-firewall.ps1 (administrador, con tu permiso).';
+ if(document.activeElement!==$('wPref'))$('wPref').value=W.preferred;
+ const p=W.pairing;$('wPair').textContent=p.active?'Cancelar emparejamiento':'Iniciar emparejamiento';$('wPairBox').hidden=!p.active;
+ if(p.active){$('wQr').src='data:image/svg+xml;utf8,'+encodeURIComponent(p.qr||'');$('wLink').value=p.link||'';$('wCheck').textContent=W.check||'';$('wLeft').textContent=Math.max(0,Math.round((p.expiresAt-Date.now())/1000))+' s'}
+ $('wPending').hidden=!p.pending;if(p.pending)$('wPendText').textContent='«'+p.pending.model+'» ('+p.pending.remote+') solicita emparejarse';
+ const d=$('wDevices');d.replaceChildren();
+ if(!W.devices.length)d.textContent='Ninguna tablet emparejada.';
+ for(const x of W.devices){const r=document.createElement('div');r.className='row';const n=document.createElement('span');n.textContent=x.name+' · última conexión '+ago(x.lastSeen);
+  const cb=document.createElement('span');
+  const ch={};for(const k of ['media','obs','quick']){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=x.perms.includes(k);ch[k]=c;
+   c.onchange=async()=>{await j('/api/jarvis/wireless/devices/perms',{id:x.id,media:ch.media.checked,obs:ch.obs.checked,quick:ch.quick.checked});wload()};
+   l.append(c,document.createTextNode({media:' Multimedia',obs:' OBS',quick:' Accesos'}[k]+' '));cb.append(l)}
+  const rv=document.createElement('button');rv.textContent='Revocar';rv.onclick=async()=>{if(confirm('¿Revocar «'+x.name+'»? Su conexión se cierra al instante.')){await j('/api/jarvis/wireless/devices/revoke',{id:x.id});wload()}};
+  r.append(n,cb,rv);d.append(r)}
+ try{$('wDiag').textContent=await (await fetch('/api/jarvis/wireless/diagnostics')).text()}catch(e){}}
+$('wEnable').onclick=async()=>{try{await j('/api/jarvis/wireless/enable',{enabled:!W.enabled})}catch(e){let m='No válido';try{m=JSON.parse(e).error}catch(_){}alert(m)}wload()};
+$('wRestart').onclick=async()=>{if(confirm('Se reiniciará el agente (la tablet se reconectará sola).')){await fetch('/api/restart',{method:'POST'});setTimeout(wload,4000)}};
+$('wPref').onchange=async()=>{await j('/api/jarvis/wireless/preferred',{value:$('wPref').value})};
+$('wPair').onclick=async()=>{try{await j('/api/jarvis/wireless/pairing/'+(W.pairing.active?'cancel':'start'),{})}catch(e){let m='No válido';try{m=JSON.parse(e).error}catch(_){}alert(m)}wload()};
+$('wApprove').onclick=async()=>{await j('/api/jarvis/wireless/pairing/decision',{approve:true,media:$('pMedia').checked,obs:$('pObs').checked,quick:$('pQuick').checked});wload()};
+$('wReject').onclick=async()=>{await j('/api/jarvis/wireless/pairing/decision',{approve:false});wload()};
+wload();setInterval(wload,2000);
 </script></body></html>
 """;
     }
