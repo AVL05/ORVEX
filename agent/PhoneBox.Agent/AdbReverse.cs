@@ -1030,6 +1030,29 @@ public sealed class AdbReverse(ConfigStore cfg, ILogger<AdbReverse> log, AgentEn
         log.LogWarning("pilot: {Why}; the phones' selection was dropped", why);
     }
 
+    private long _hintAt;
+    private bool _hintShown;
+
+    /// <summary>
+    /// "no phone connected" plus, on Windows, a hint when Windows does list a present ADB USB device that this adb server does not:
+    /// another adb server (an IDE, scrcpy or a client run with its own server port) can hold the USB interface, and then the pilot
+    /// cannot read the app's key or keep the tunnel. Diagnostic only: nothing is stopped, started or chosen differently. The
+    /// Windows query runs at most every 30 s.
+    /// </summary>
+    private string NoPhoneState()
+    {
+        const string plain = "no phone connected, waiting...";
+        if (!OperatingSystem.IsWindows()) return plain;
+        if (Environment.TickCount64 - _hintAt >= 30_000)
+        {
+            _hintAt = Environment.TickCount64;
+            try { _hintShown = WindowsAdbDevices()?.Count > 0; } catch (Exception ex) when (ex is not OperationCanceledException) { _hintShown = false; }
+        }
+        return _hintShown
+            ? "no phone on this adb server, but Windows lists an ADB USB device: another adb server may be holding it (look for adb.exe processes started with -L tcp:<other port>); nothing was changed"
+            : plain;
+    }
+
     private long _serverStartAt;
     private int _serverStarts;
 
@@ -1106,7 +1129,7 @@ public sealed class AdbReverse(ConfigStore cfg, ILogger<AdbReverse> log, AgentEn
         _missingApp = _missingApp.Where(devices.Contains).ToArray();
         try
         {
-            if (devices.Length == 0) { Report("no phone connected, waiting..."); return; }
+            if (devices.Length == 0) { Report(NoPhoneState()); return; }
             var refreshKeys = usb?.TakeUnknownKey() ?? false;
             foreach (var d in devices) await ProvisionPilotAsync(d, bound[d], refreshKeys, ct);
             Report($"phone connected: {Devices}");
