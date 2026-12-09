@@ -10,7 +10,7 @@ Fuente única de reglas para Claude Code (implementación) y Codex (revisión in
 
 ## Ramas
 - `main`: canal estable. Promociona desde `develop` solo con autorización explícita y una base aprobada.
-- `develop`: rama principal de desarrollo de ORVEX y base de fase 11.
+- `develop`: rama principal de desarrollo de ORVEX.
 - Ramas de trabajo: `feat/*`, `sec/*`, `fix/*` desde `develop`. Separar PR de seguridad, integración y presentación.
 - Prohibido push, merge, publicar o desplegar sin autorización explícita de Alex.
 
@@ -26,11 +26,32 @@ Fuente única de reglas para Claude Code (implementación) y Codex (revisión in
 9. Un control oculto en la UI NO es un límite de seguridad: toda restricción se aplica en `RequestGate`/`Lan`/API del agente y se prueba con pruebas negativas.
 
 ## Flujo de trabajo
-- Cambios pequeños, preservando la arquitectura upstream. Sin rediseño de UI ni widgets nuevos salvo fase aprobada.
+- Claude Code (agente principal) implementa y orquesta. Codex revisa solo bajo petición (ver Verificación).
+- Cambios pequeños, preservando la arquitectura upstream y las dependencias existentes. Sin widgets o rediseños fuera de la fase aprobada.
 - Antes de instalar dependencias globales, ejecutar scripts de instalación upstream o binarios no verificados: pedir autorización.
-- Distinguir hechos verificados de suposiciones en informes.
-- Claude Code implementa; Codex revisa el mismo SHA por separado, con fixtures redactadas.
+- Distinguir hechos verificados de suposiciones. Informes y documentación concisos, en español. No crear documentación redundante.
 - Actualizar `docs/custom/HANDOFF.md` al terminar cada fase.
+
+## Operaciones del propietario (no las ejecuta el agente)
+`git pull/fetch/push`, administración remota de GitHub, instalar APK, reemplazar el agente de Windows instalado, firewall, configuración de Windows, reinicios, router. El agente entrega los comandos PowerShell exactos. Sí están autorizados: edición local, pruebas focalizadas, compilaciones y commits locales en `develop`/ramas de trabajo. Nunca push ni merge sin autorización.
+
+## Especialistas opcionales (`.claude/agents/`)
+Máximo tres, modelo Sonnet, **nunca se invocan automáticamente**: `windows-engineer` (.NET, C#, APIs de Windows), `android-engineer` (Kotlin, ciclo de vida, WebView, recursos), `security-engineer` (autenticación, autorización, TLS, operaciones sensibles). Sin equipos ni enjambres de agentes, ni agentes para Git, documentación, planificación o pruebas.
+
+| Nivel | Alcance | Quién |
+| --- | --- | --- |
+| 0 | Comandos rutinarios y configuración | El propietario |
+| 1 | Cambios pequeños | Agente principal |
+| 2 | Funcionalidad completa | Agente principal; un especialista si se justifica |
+| 3 | Arquitectura compleja o seguridad sensible | Especialista relevante si es necesario |
+
+## Verificación por riesgo
+- Pruebas focalizadas sobre lo cambiado y las fronteras de seguridad afectadas; suite completa solo si está justificada. No repetir compilaciones sin cambios de fuente relevantes.
+- Revisión independiente de Codex solo ante un riesgo material sin resolver o a petición del propietario; no es obligatoria tras cada implementación.
+- Si cambia `RequestGate.cs`, `Lan.cs`, `Program.cs`, `ApprovalStore.cs` o `AndroidManifest.xml`: planificar antes y añadir pruebas negativas.
+
+## Uso eficiente
+Grep antes de leer ficheros grandes; leer solo la documentación necesaria; no releer ficheros sin cambios; limitar la salida de herramientas; agrupar cambios; no pedir aprobación para decisiones rutinarias; parar al cumplir los criterios de aceptación. Nunca sacrificar corrección ni seguridad por ahorrar uso.
 
 ## Comandos oficiales (no ejecutados sin aprobación)
 Ver `docs/DEVELOPMENT.md`: `dotnet test agent/PhoneBox.Agent.Tests`, `cd android && ./gradlew lintDebug assembleDebug testDebugUnitTest`, `python tools/check-release.py`, `cd tools/ui-tests && npm ci && npx playwright test`.
