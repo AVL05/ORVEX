@@ -1,0 +1,32 @@
+/* ORVEX · design tokens. Viewport de referencia: 1280 × 800 CSS px (1920 × 1200 físicos a 1,5×). */
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: block; src: url("../assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: block; src: url("../assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; font-display: block; src: url("../assets/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: block; src: url("../assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  /* superficies */
+  --bg: #09090B; --surface: #141417; --elevated: #18181B; --border: #27272A; --border-strong: #3F3F46;
+  /* texto */
+  --text: #FAFAFA; --text-2: #A1A1AA; --text-3: #8B8B95;
+  /* acento (solo foco, selección y acción principal) */
+  --accent: #3B82F6; --accent-soft: rgba(59,130,246,.14); --accent-line: rgba(59,130,246,.45);
+  /* semánticos */
+  --ok: #22C55E;        --ok-soft: rgba(34,197,94,.14);
+  --warn: #F59E0B;      --warn-soft: rgba(245,158,11,.14);     /* pendiente de aprobación */
+  --err: #EF4444;       --err-soft: rgba(239,68,68,.14);
+  --run: #A78BFA;       --run-soft: rgba(167,139,250,.14);     /* operación activa / trabajando */
+  --stop: #F97316;      --stop-soft: rgba(249,115,22,.14);     /* interrumpida */
+  --off: #52525B;       --off-soft: rgba(113,113,122,.16);     /* desconectado / inactivo */
+  /* marcas */
+  --claude: #D97757; --spotify: #1DB954; --obs: #8B8B93; --codex: #A1A1AA;
+  /* tipografía */
+  --font: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --fs-micro: 12px; --fs-sm: 13px; --fs: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 28px; --fs-2xl: 40px; --fs-display: 168px;
+  /* espacio (base 4) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --r-sm: 8px; --r: 12px; --r-lg: 16px; --r-pill: 999px;
+  --touch: 44px;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.35);
+  --ease: cubic-bezier(.2,.7,.2,1);
+}

@@ -1,0 +1,1801 @@
+{
+  "schema": 1,
+  "brand": "ORVEX",
+  "tagline": "Your desktop. Under control.",
+  "palette": {
+    "Background": "#09090B",
+    "Surface": "#141417",
+    "Elevated surface": "#18181B",
+    "Border": "#27272A",
+    "Primary text": "#FAFAFA",
+    "Secondary text": "#A1A1AA",
+    "Muted text": "#71717A",
+    "Brand accent": "#3B82F6"
+  },
+  "inventoryExcludes": [
+    "ASSET-MANIFEST.json"
+  ],
+  "files": {
+    "BRAND-GUIDELINES.md": {
+      "category": "docs",
+      "bytes": 6929,
+      "sha256": "5ab2612dea0726df8174780fe306fce45942ac179283de9bbf33748e85e396c1"
+    },
+    "LICENSES.md": {
+      "category": "docs",
+      "bytes": 1018,
+      "sha256": "8663a1e6c29aebc92ac7d6454584c2dbecdf50a4b4e7840a16a91bf6c42089d5"
+    },
+    "android/adaptive/preview-density/hdpi/ic_orvex_background.png": {
+      "category": "android",
+      "bytes": 1514,
+      "sha256": "458214af2a77242cdb06b5accc846e53567fc9fd1cd62930fb1e3b184ce74e94",
+      "size": [
+        162,
+        162
+      ],
+      "transparent": false,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/hdpi/ic_orvex_foreground.png": {
+      "category": "android",
+      "bytes": 3770,
+      "sha256": "8049cbf89f229a69ff00a1f2f6f2b61eec24e31c1a89ed9815d2d4c6194d9da0",
+      "size": [
+        162,
+        162
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/hdpi/ic_orvex_monochrome.png": {
+      "category": "android",
+      "bytes": 3304,
+      "sha256": "7e7a5434a744d78cb5e93de23cd5feb0de07ff703de2cb91de498c8117edf36e",
+      "size": [
+        162,
+        162
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/mdpi/ic_orvex_background.png": {
+      "category": "android",
+      "bytes": 927,
+      "sha256": "75e14fd0a37d5a05e07736c1fedf21106c55b15c7c943d244ec3bd8dd2016b57",
+      "size": [
+        108,
+        108
+      ],
+      "transparent": false,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/mdpi/ic_orvex_foreground.png": {
+      "category": "android",
+      "bytes": 2387,
+      "sha256": "42b4c7e253a6b52145f62e9627f4d76728e9ecca0853f07375128177ff81c567",
+      "size": [
+        108,
+        108
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/mdpi/ic_orvex_monochrome.png": {
+      "category": "android",
+      "bytes": 2097,
+      "sha256": "99cfd75f831ed44462f94c73e1c69a8ddb969444572f88ca3fba2978ae55a32c",
+      "size": [
+        108,
+        108
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/xhdpi/ic_orvex_background.png": {
+      "category": "android",
+      "bytes": 2250,
+      "sha256": "f1f1b0567c456c17eb8a2a7ac5317dab80dd88143e4ddf663edcb637eb68cb50",
+      "size": [
+        216,
+        216
+      ],
+      "transparent": false,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/xhdpi/ic_orvex_foreground.png": {
+      "category": "android",
+      "bytes": 5140,
+      "sha256": "7e8e9e9f2c070c8acf32c6a3d296957e7ec4c8e1fadda9a1191c5fe2c64047ad",
+      "size": [
+        216,
+        216
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/xhdpi/ic_orvex_monochrome.png": {
+      "category": "android",
+      "bytes": 4550,
+      "sha256": "83ac0ca08e6e4127561d36f851eec37811e376bf27404f309652a0eea067b2a5",
+      "size": [
+        216,
+        216
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/xxhdpi/ic_orvex_background.png": {
+      "category": "android",
+      "bytes": 3438,
+      "sha256": "a380bbe7fcc7e8d50917e73a2dd9b569c748c65c4040d8e909622fdc16b4eedb",
+      "size": [
+        324,
+        324
+      ],
+      "transparent": false,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/xxhdpi/ic_orvex_foreground.png": {
+      "category": "android",
+      "bytes": 8356,
+      "sha256": "f1a493f5fa0496d7e77448338db1c70f13028592c493d7f03c07a89b65cd8fce",
+      "size": [
+        324,
+        324
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/xxhdpi/ic_orvex_monochrome.png": {
+      "category": "android",
+      "bytes": 7428,
+      "sha256": "6ebcb0b85d0ac1c36bcc43be3d9ba1b613cb3fc05fce81df07df6989f0456e43",
+      "size": [
+        324,
+        324
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/xxxhdpi/ic_orvex_background.png": {
+      "category": "android",
+      "bytes": 6057,
+      "sha256": "87433df235b125e30448cf67d1feb7a90130f88875b351107127971c73711333",
+      "size": [
+        432,
+        432
+      ],
+      "transparent": false,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/xxxhdpi/ic_orvex_foreground.png": {
+      "category": "android",
+      "bytes": 12127,
+      "sha256": "ca26ecf2f97f88f7725fb7bdc5d01879a7c95fa60cc7e14ca933c871ba90f50d",
+      "size": [
+        432,
+        432
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/preview-density/xxxhdpi/ic_orvex_monochrome.png": {
+      "category": "android",
+      "bytes": 10864,
+      "sha256": "0ef6bd90a94049e76b3dc3e775536671dbef75850f7c164fb56c5425a1d52348",
+      "size": [
+        432,
+        432
+      ],
+      "transparent": true,
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/res/drawable/ic_orvex_background.xml": {
+      "category": "android",
+      "bytes": 139,
+      "sha256": "0f516f2882a2e0fa6a16290c0bdd9f5cdefb6e9de3d90cf664267aa61634bdf3"
+    },
+    "android/adaptive/res/drawable/ic_orvex_foreground.xml": {
+      "category": "android",
+      "bytes": 693,
+      "sha256": "d4c6d9ae3aea3aff690b833be141ccbd4a2624dac77e30483f1b18e8b990aa3a",
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/res/drawable/ic_orvex_monochrome.xml": {
+      "category": "android",
+      "bytes": 693,
+      "sha256": "546b5e4085c910aa2ac9417b78a21d689c590393d3c8dae44bac40cacb9e9302",
+      "canvasDp": 108,
+      "safeZoneDp": 66
+    },
+    "android/adaptive/res/mipmap-anydpi-v26/ic_orvex.xml": {
+      "category": "android",
+      "bytes": 226,
+      "sha256": "76de087bda11b3128efbd664d522445675c4e7744f2fe273ab5de466d78ac0b9"
+    },
+    "android/adaptive/res/mipmap-anydpi-v26/ic_orvex_round.xml": {
+      "category": "android",
+      "bytes": 226,
+      "sha256": "76de087bda11b3128efbd664d522445675c4e7744f2fe273ab5de466d78ac0b9"
+    },
+    "android/adaptive/res/mipmap-anydpi-v33/ic_orvex.xml": {
+      "category": "android",
+      "bytes": 293,
+      "sha256": "0dbec0191601324b74bfd7a6af2dc94d94da7e0f5eb614855cebb8ca1949409f"
+    },
+    "android/adaptive/res/mipmap-anydpi-v33/ic_orvex_round.xml": {
+      "category": "android",
+      "bytes": 293,
+      "sha256": "0dbec0191601324b74bfd7a6af2dc94d94da7e0f5eb614855cebb8ca1949409f"
+    },
+    "android/launcher/orvex-play-512.png": {
+      "category": "android",
+      "bytes": 23707,
+      "sha256": "62753a5438cac822622fe1b7fe4faf962ad757b007337b49a2f67196bb90a546",
+      "size": [
+        512,
+        512
+      ],
+      "transparent": false
+    },
+    "android/launcher/res/mipmap-hdpi/ic_orvex.png": {
+      "category": "android",
+      "bytes": 3467,
+      "sha256": "6164bcee4e076d73e488114dbd769212b5f55119d3b3c01096cd43e01c7c0105",
+      "size": [
+        72,
+        72
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/launcher/res/mipmap-hdpi/ic_orvex_round.png": {
+      "category": "android",
+      "bytes": 3749,
+      "sha256": "8e4abad0729d657280474b3e19f04bbc6bba78b305f72e88da48c12486cb405e",
+      "size": [
+        72,
+        72
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/launcher/res/mipmap-mdpi/ic_orvex.png": {
+      "category": "android",
+      "bytes": 2274,
+      "sha256": "c661bcf6f0a10ea4fafdf2f845251836df1d71a9d58a56640752f87aff5e2f0f",
+      "size": [
+        48,
+        48
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/launcher/res/mipmap-mdpi/ic_orvex_round.png": {
+      "category": "android",
+      "bytes": 2419,
+      "sha256": "ede374992faa30928f9e59f63478324ee81fd84ca75823b0d46c0e6de357ea3b",
+      "size": [
+        48,
+        48
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/launcher/res/mipmap-xhdpi/ic_orvex.png": {
+      "category": "android",
+      "bytes": 4749,
+      "sha256": "ae357ca1409ea898f6d5a1044c32927c8611c8e569794d55fafdedd66915014e",
+      "size": [
+        96,
+        96
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/launcher/res/mipmap-xhdpi/ic_orvex_round.png": {
+      "category": "android",
+      "bytes": 5124,
+      "sha256": "c99cbf3cde101d1b0738e91c8fcf52cc2fcadc4b5823fe1934d9727113fb96ac",
+      "size": [
+        96,
+        96
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/launcher/res/mipmap-xxhdpi/ic_orvex.png": {
+      "category": "android",
+      "bytes": 7377,
+      "sha256": "2bbf6d6fb4462cc57f2b571165b222017197c69b56d7c7794a2a3705c25e6a24",
+      "size": [
+        144,
+        144
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/launcher/res/mipmap-xxhdpi/ic_orvex_round.png": {
+      "category": "android",
+      "bytes": 7906,
+      "sha256": "5835ca97e57690c962147a04b8402c9944a03806229f2e3cd49486c47e08b96a",
+      "size": [
+        144,
+        144
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/launcher/res/mipmap-xxxhdpi/ic_orvex.png": {
+      "category": "android",
+      "bytes": 9806,
+      "sha256": "0c3200847a8be6e67b726fac995d7946c1802a25d0f0fc88d3200133b86b3528",
+      "size": [
+        192,
+        192
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/launcher/res/mipmap-xxxhdpi/ic_orvex_round.png": {
+      "category": "android",
+      "bytes": 10714,
+      "sha256": "e9a2e41995343464b5357dcd38bd5fe89affc77ce5d1a6dd4a526d3b6061387a",
+      "size": [
+        192,
+        192
+      ],
+      "transparent": true,
+      "canvasDp": 48
+    },
+    "android/notification/res/drawable-anydpi-v21/ic_orvex_notification.xml": {
+      "category": "android",
+      "bytes": 674,
+      "sha256": "e6edb8f17213a42276bad4183ad633b0851af4a0e3af5383ebb3d6bf330a6b58",
+      "canvasDp": 24
+    },
+    "android/notification/res/drawable-hdpi/ic_orvex_notification.png": {
+      "category": "android",
+      "bytes": 838,
+      "sha256": "52254318afaea766a500055874b94e3e91221ed7ff624cc041dbce41b5f582ea",
+      "size": [
+        36,
+        36
+      ],
+      "transparent": true,
+      "canvasDp": 24
+    },
+    "android/notification/res/drawable-mdpi/ic_orvex_notification.png": {
+      "category": "android",
+      "bytes": 579,
+      "sha256": "0bd0cb40b30bade2db21c3afedad8412caa813b3eb0da749603f2ef81788ee3e",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true,
+      "canvasDp": 24
+    },
+    "android/notification/res/drawable-xhdpi/ic_orvex_notification.png": {
+      "category": "android",
+      "bytes": 1153,
+      "sha256": "06bd7bc33652d36fb27fa62bb78c3d055828abb5082fd4f5e779f689e90830e8",
+      "size": [
+        48,
+        48
+      ],
+      "transparent": true,
+      "canvasDp": 24
+    },
+    "android/notification/res/drawable-xxhdpi/ic_orvex_notification.png": {
+      "category": "android",
+      "bytes": 1691,
+      "sha256": "78a9de8b666018703d8bef08eb9259a2cfcb28a23d9fe0954df1697152e52dec",
+      "size": [
+        72,
+        72
+      ],
+      "transparent": true,
+      "canvasDp": 24
+    },
+    "android/notification/res/drawable-xxxhdpi/ic_orvex_notification.png": {
+      "category": "android",
+      "bytes": 2269,
+      "sha256": "dbe45f4341a3f2ea04314d458aa2309992902a961c19096721f94ba8e474de62",
+      "size": [
+        96,
+        96
+      ],
+      "transparent": true,
+      "canvasDp": 24
+    },
+    "android/splash/preview-density/hdpi/ic_orvex_splash.png": {
+      "category": "android",
+      "bytes": 12666,
+      "sha256": "424856ea26fa68d509c815ad20b0c1b9dbf924b7a416eb02265d5fc2c4ea4943",
+      "size": [
+        432,
+        432
+      ],
+      "transparent": true,
+      "canvasDp": 288,
+      "safeCircleDp": 192
+    },
+    "android/splash/preview-density/mdpi/ic_orvex_splash.png": {
+      "category": "android",
+      "bytes": 7748,
+      "sha256": "9dd8b217e9abe26c7212f35b3b5707d7c740f99410f08bbb0f294f724f66d7e2",
+      "size": [
+        288,
+        288
+      ],
+      "transparent": true,
+      "canvasDp": 288,
+      "safeCircleDp": 192
+    },
+    "android/splash/preview-density/xhdpi/ic_orvex_splash.png": {
+      "category": "android",
+      "bytes": 18429,
+      "sha256": "5cb8e6d83b5300bdedb8c46f04510237c284399e1e68f9e5481a8053ba28cc48",
+      "size": [
+        576,
+        576
+      ],
+      "transparent": true,
+      "canvasDp": 288,
+      "safeCircleDp": 192
+    },
+    "android/splash/preview-density/xxhdpi/ic_orvex_splash.png": {
+      "category": "android",
+      "bytes": 32490,
+      "sha256": "de0eb9f723d6c523388925fb8eaf27372170851ee5f319bf529c2bff772bda25",
+      "size": [
+        864,
+        864
+      ],
+      "transparent": true,
+      "canvasDp": 288,
+      "safeCircleDp": 192
+    },
+    "android/splash/preview-density/xxxhdpi/ic_orvex_splash.png": {
+      "category": "android",
+      "bytes": 49577,
+      "sha256": "7fab67118ea214922dbc20974a063479a38ace1aad0a8daf0c26818655ffb0e9",
+      "size": [
+        1152,
+        1152
+      ],
+      "transparent": true,
+      "canvasDp": 288,
+      "safeCircleDp": 192
+    },
+    "android/splash/res/drawable/ic_orvex_splash.xml": {
+      "category": "android",
+      "bytes": 679,
+      "sha256": "7d4f88291c3455a74620fce359bba11dce1525d4d025cf724e68acd07bba2b0b",
+      "canvasDp": 288,
+      "safeCircleDp": 192
+    },
+    "png/logo/orvex-logo-horizontal-dark.png": {
+      "category": "png",
+      "bytes": 57437,
+      "sha256": "1eb2c22ab28df0e2c32a827c60f8813fe5cd1cc083f24bef8b7477a77882f4a1",
+      "size": [
+        1600,
+        488
+      ],
+      "transparent": true
+    },
+    "png/logo/orvex-logo-horizontal-light.png": {
+      "category": "png",
+      "bytes": 62060,
+      "sha256": "fb41d66c94e5c2cd8a74d2904efa035b5b0b05e7b718d9aed3a4da033f28c934",
+      "size": [
+        1600,
+        488
+      ],
+      "transparent": true
+    },
+    "png/logo/orvex-logo-stacked-dark.png": {
+      "category": "png",
+      "bytes": 110079,
+      "sha256": "cdd5a9d42cdab1dffc5f47979098a0391a4b0cc0e51b0a60bcfb85e01f1b77db",
+      "size": [
+        1600,
+        1332
+      ],
+      "transparent": true
+    },
+    "png/logo/orvex-logo-stacked-light.png": {
+      "category": "png",
+      "bytes": 117516,
+      "sha256": "26b2753307192070bd75162db3b4e957ccfd032864944aa1744ea4ed38ea7c2c",
+      "size": [
+        1600,
+        1332
+      ],
+      "transparent": true
+    },
+    "png/logo/orvex-logo-tagline-dark.png": {
+      "category": "png",
+      "bytes": 77778,
+      "sha256": "1bee4a2cb83bdf457b72b9159115bdf1645030fead3f763cb7b0fa635ca68bf1",
+      "size": [
+        1600,
+        451
+      ],
+      "transparent": true
+    },
+    "png/logo/orvex-logo-tagline-light.png": {
+      "category": "png",
+      "bytes": 81988,
+      "sha256": "21273a402d98788678c97dcf05ef061c0f045dcaf9ebfe0707402a35f1e3255e",
+      "size": [
+        1600,
+        451
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-1024.png": {
+      "category": "png",
+      "bytes": 52835,
+      "sha256": "c1efd7974d26da02ee1d1132e9413f615b0354099b3d7af689a4c8715fc2926a",
+      "size": [
+        1024,
+        1024
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-128.png": {
+      "category": "png",
+      "bytes": 4444,
+      "sha256": "8b5d3c1d06df1b6d53a30a3523cc023e7d1290e0649c6ed1ca79c2d75766e830",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-16.png": {
+      "category": "png",
+      "bytes": 515,
+      "sha256": "7bd80049fdb9c7c0c85537b0a497a928af0b42ab919e9e24d3359ac3c915d020",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-192.png": {
+      "category": "png",
+      "bytes": 6877,
+      "sha256": "e45b561aeb704d557e7b3bbb3785c1b9654c81e8537e4f419bcfec9e6a9ded1c",
+      "size": [
+        192,
+        192
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-24.png": {
+      "category": "png",
+      "bytes": 791,
+      "sha256": "c7d775c9122387eec3acc7ff877bd2bb3c9b08e6a0b07b9f8f30b0bb82282b25",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-256.png": {
+      "category": "png",
+      "bytes": 9583,
+      "sha256": "ca8ce97d6f9aadffcb74cd70b6f374ff879a058660253040bfaed557a015db77",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-32.png": {
+      "category": "png",
+      "bytes": 1022,
+      "sha256": "419f9ce4c5d3d10037aac3051edf30d4d0bfab989683ee1f1e80c0e0f82b4e88",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-48.png": {
+      "category": "png",
+      "bytes": 1589,
+      "sha256": "37859e7c39a35844a19d9e5d3deb12ac012da75c6d41e36e55f460ebbbcd0cfd",
+      "size": [
+        48,
+        48
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-512.png": {
+      "category": "png",
+      "bytes": 21337,
+      "sha256": "81d6fad160934f05b8976f9b9154fe13344c94200e1a2f67462c275ded45d6f6",
+      "size": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-64.png": {
+      "category": "png",
+      "bytes": 2145,
+      "sha256": "40fd12734f9875e2cfcb0d221ca1b7646abae4e946bfa545a918b1d7c746794b",
+      "size": [
+        64,
+        64
+      ],
+      "transparent": true
+    },
+    "png/symbol/orvex-symbol-96.png": {
+      "category": "png",
+      "bytes": 3306,
+      "sha256": "3518f2be42f94bf8eaa72d4b1b9dbecd6e3f84433e13cd2eace9985ba741c8cb",
+      "size": [
+        96,
+        96
+      ],
+      "transparent": true
+    },
+    "previews/index.html": {
+      "category": "previews",
+      "bytes": 793924,
+      "sha256": "9b4000c16f8c3f14d70bd5a41a7f6bdf606871516e180e9c1bbd7ea7651577ca"
+    },
+    "previews/orvex-brand-preview.png": {
+      "category": "previews",
+      "bytes": 585874,
+      "sha256": "2a8cfe7b46a21cb9a138079247ea554860e88483f12e6016e155d8a411611833",
+      "size": [
+        1920,
+        2100
+      ],
+      "transparent": false
+    },
+    "previews/orvex-brand-preview.svg": {
+      "category": "previews",
+      "bytes": 189379,
+      "sha256": "f7bb2de8be75325e9e53faa1ee610c8e36039e8501e3375ec6d91f59224a4257",
+      "viewBox": "0 0 1920 2100"
+    },
+    "social/orvex-github-social.png": {
+      "category": "social",
+      "bytes": 62626,
+      "sha256": "05c5c2c3ed8be56c0d991abb73b2843ac616ff327f3c79fbc591e7fdd67571e8",
+      "size": [
+        1280,
+        640
+      ],
+      "transparent": false
+    },
+    "social/orvex-github-social.svg": {
+      "category": "social",
+      "bytes": 9477,
+      "sha256": "6ba859e525dab4245322dcaef1f714eb9e1fe039243db9b35bfa4089ea456768",
+      "viewBox": "0 0 1280 640"
+    },
+    "social/orvex-open-graph.png": {
+      "category": "social",
+      "bytes": 58573,
+      "sha256": "5902c4439f98de4d130c061d6b8d94859dac0862a29820b9a3ba6ee44a78bb9b",
+      "size": [
+        1200,
+        630
+      ],
+      "transparent": false
+    },
+    "social/orvex-open-graph.svg": {
+      "category": "social",
+      "bytes": 9311,
+      "sha256": "a1a6ceb777b6d435992932b0dd8c1688e1c68624b32836b1265e543127d88e5d",
+      "viewBox": "0 0 1200 630"
+    },
+    "social/orvex-portfolio-thumbnail.png": {
+      "category": "social",
+      "bytes": 76305,
+      "sha256": "220ec631d10f5587399cc4c77e04bc66056938d5ff9541e055222a25c324c7f2",
+      "size": [
+        1200,
+        900
+      ],
+      "transparent": false
+    },
+    "social/orvex-portfolio-thumbnail.svg": {
+      "category": "social",
+      "bytes": 9070,
+      "sha256": "1c292b255008c53b9d8e2570681d1a65e2c59c1d8146fd4c92471c689af6dacf",
+      "viewBox": "0 0 1200 900"
+    },
+    "social/orvex-presentation-cover.png": {
+      "category": "social",
+      "bytes": 111744,
+      "sha256": "8f0d880986af0be32ae0f06f140787ca2d9b22e641dd9af82566ca3ea789dc87",
+      "size": [
+        1920,
+        1080
+      ],
+      "transparent": false
+    },
+    "social/orvex-presentation-cover.svg": {
+      "category": "social",
+      "bytes": 9485,
+      "sha256": "6494e1980ef24e7383d1e2ee45ce5053063ad38e6ee4cac921df3f720df07e5f",
+      "viewBox": "0 0 1920 1080"
+    },
+    "social/orvex-readme-header.png": {
+      "category": "social",
+      "bytes": 48242,
+      "sha256": "810102769cda67c16819bbe3d01cffa411f7961b8d5f498b037151d23bc7044b",
+      "size": [
+        1280,
+        384
+      ],
+      "transparent": false
+    },
+    "social/orvex-readme-header.svg": {
+      "category": "social",
+      "bytes": 9483,
+      "sha256": "52e4d8e960bfd634b13c6bffec3b7f04459c7a954cf21ba65a48a3af439a55f6",
+      "viewBox": "0 0 1280 384"
+    },
+    "source/fonts/JetBrainsMono-Bold.ttf": {
+      "category": "source",
+      "bytes": 274096,
+      "sha256": "d22c4f3821d725eb01210d278d95dfcfcaadc34699a06658d47c8a5cc5830ada"
+    },
+    "source/fonts/JetBrainsMono-Medium.ttf": {
+      "category": "source",
+      "bytes": 270316,
+      "sha256": "d16e6dc99672734698d629705f617c79f6eb6040f5113efe3a145204dc988109"
+    },
+    "source/fonts/JetBrainsMono-Regular.ttf": {
+      "category": "source",
+      "bytes": 270224,
+      "sha256": "e6fd0d7e91550b3ed2b735d4312474362c4716edc4fc0577a0f61ed782d5aed1"
+    },
+    "source/fonts/OFL.txt": {
+      "category": "source",
+      "bytes": 4399,
+      "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697"
+    },
+    "source/orvex-logo-horizontal.svg": {
+      "category": "source",
+      "bytes": 564,
+      "sha256": "bf24c518c3184795871a1ae15c93ce99b8a5110d35ea36b0a122a7f2d34bc378"
+    },
+    "source/orvex-logo-stacked.svg": {
+      "category": "source",
+      "bytes": 566,
+      "sha256": "8066c8d093c18edbcd43a0684e5dff3f5a2ae773877e0000425c6363c3943e41"
+    },
+    "source/orvex-logo-tagline.svg": {
+      "category": "source",
+      "bytes": 738,
+      "sha256": "207e51471239208f022b01bd1736849e355e80dce00e5d4a02178e261899251e"
+    },
+    "source/orvex-symbol-compact.svg": {
+      "category": "source",
+      "bytes": 358,
+      "sha256": "c0490ff23e46f6962899d05a01388ba94b3f13466925ab738698f34e92f75785"
+    },
+    "source/orvex-symbol.svg": {
+      "category": "source",
+      "bytes": 366,
+      "sha256": "3392b60d65f64b3acf80c306160564eb00e330b7a3f9d17db963952d5fba89ed"
+    },
+    "source/orvex-wordmark.svg": {
+      "category": "source",
+      "bytes": 218,
+      "sha256": "a4234f5de148abc96717bba4561619443b777b8a84de3d032c172acd31d519f2"
+    },
+    "svg/dark/orvex-logo-horizontal.svg": {
+      "category": "svg",
+      "bytes": 1672,
+      "sha256": "6cdf108854325ceb0ee6b7b6e52f38941e61f667cf0c3ba14041c21a4e211834",
+      "viewBox": "0 0 328 100"
+    },
+    "svg/dark/orvex-logo-stacked.svg": {
+      "category": "svg",
+      "bytes": 1677,
+      "sha256": "bbe90b4953922c7c104b59dcd63c39a0b2342724667a493d59f177af586f1823",
+      "viewBox": "0 0 250 208"
+    },
+    "svg/dark/orvex-logo-tagline.svg": {
+      "category": "svg",
+      "bytes": 8937,
+      "sha256": "1834d45dc33e164ff5a75cf120402324cd8c0b08c2fcdb478b9d5a71aa5b8a42",
+      "viewBox": "0 0 430 121"
+    },
+    "svg/dark/orvex-symbol-compact.svg": {
+      "category": "svg",
+      "bytes": 357,
+      "sha256": "38537f02c71cc7b3e6dfd1f091d872f948d4c5fdf65923f8a3b417d9b45f658d",
+      "viewBox": "0 0 120 100"
+    },
+    "svg/dark/orvex-symbol.svg": {
+      "category": "svg",
+      "bytes": 365,
+      "sha256": "1016bc8bfbc41c105246e85a6aefca51665534daa8d0a86955f7aa6e49cdbca1",
+      "viewBox": "0 0 120 100"
+    },
+    "svg/dark/orvex-wordmark.svg": {
+      "category": "svg",
+      "bytes": 1328,
+      "sha256": "cbc05b8121ffc8aed9878d59648a29a1d787197c8fea7f86253049d219e0684f",
+      "viewBox": "0 0 222 76"
+    },
+    "svg/light/orvex-logo-horizontal.svg": {
+      "category": "svg",
+      "bytes": 1672,
+      "sha256": "0889a49c4218846961a141432cc0a2d40d71889924c33c3ce1be1e266dc39806",
+      "viewBox": "0 0 328 100"
+    },
+    "svg/light/orvex-logo-stacked.svg": {
+      "category": "svg",
+      "bytes": 1677,
+      "sha256": "3d79d2841e0cb34a41099062fc93de3163a93f30cee2e1c50d197ad1957c378d",
+      "viewBox": "0 0 250 208"
+    },
+    "svg/light/orvex-logo-tagline.svg": {
+      "category": "svg",
+      "bytes": 8937,
+      "sha256": "a7b183220e50555830c6a6b07785357c0e8bb356d35ec1a2b94e1bb36a6ccd80",
+      "viewBox": "0 0 430 121"
+    },
+    "svg/light/orvex-symbol-compact.svg": {
+      "category": "svg",
+      "bytes": 357,
+      "sha256": "a599fe99635a4ad75ee083bdb8226d0829f937b2744d24eb28ffa5c592d5c865",
+      "viewBox": "0 0 120 100"
+    },
+    "svg/light/orvex-symbol.svg": {
+      "category": "svg",
+      "bytes": 365,
+      "sha256": "5dd280c9a40833d6671e9e445a7cece0493fbc8765ef317feff3331dbd779e73",
+      "viewBox": "0 0 120 100"
+    },
+    "svg/light/orvex-wordmark.svg": {
+      "category": "svg",
+      "bytes": 1328,
+      "sha256": "cb149bd6a5981713b7a982d79da897194c3952a450f53b80d3e7a5046f0336f2",
+      "viewBox": "0 0 222 76"
+    },
+    "svg/monochrome/black/orvex-logo-horizontal.svg": {
+      "category": "svg",
+      "bytes": 1672,
+      "sha256": "11ca43c8e1a44fba81e685ffc72d06bd98536a45bd997a2b17a6b259395fe46e",
+      "viewBox": "0 0 328 100"
+    },
+    "svg/monochrome/black/orvex-logo-stacked.svg": {
+      "category": "svg",
+      "bytes": 1677,
+      "sha256": "8ef0a7025078ada90358bfda5353daf61f2ee8f43671f727871f23e079b8ad93",
+      "viewBox": "0 0 250 208"
+    },
+    "svg/monochrome/black/orvex-logo-tagline.svg": {
+      "category": "svg",
+      "bytes": 8937,
+      "sha256": "8d81936f133ed7d9a02aa6c599ac6bb1a6f1dc43c20bdde13a32aa393bd03f43",
+      "viewBox": "0 0 430 121"
+    },
+    "svg/monochrome/black/orvex-symbol-compact.svg": {
+      "category": "svg",
+      "bytes": 357,
+      "sha256": "db9ae26e5d0944ca4164a77b2a3e6bc600c1f7ca95126edbdeccc94d16f50ebe",
+      "viewBox": "0 0 120 100"
+    },
+    "svg/monochrome/black/orvex-symbol.svg": {
+      "category": "svg",
+      "bytes": 365,
+      "sha256": "15411c8c9728ee251de89a4f2362462095795cfe4782be917aaeb161a5648151",
+      "viewBox": "0 0 120 100"
+    },
+    "svg/monochrome/black/orvex-wordmark.svg": {
+      "category": "svg",
+      "bytes": 1328,
+      "sha256": "cb149bd6a5981713b7a982d79da897194c3952a450f53b80d3e7a5046f0336f2",
+      "viewBox": "0 0 222 76"
+    },
+    "svg/monochrome/white/orvex-logo-horizontal.svg": {
+      "category": "svg",
+      "bytes": 1672,
+      "sha256": "dcfc0b876bf4ce11ce9e567b69ee8cb79c59ee531568921ab7e3f006b02d0ad5",
+      "viewBox": "0 0 328 100"
+    },
+    "svg/monochrome/white/orvex-logo-stacked.svg": {
+      "category": "svg",
+      "bytes": 1677,
+      "sha256": "0801552fcf99d5e938472bb4364d45a5c309898cfa0fda952dcb1f4cb6f4efaa",
+      "viewBox": "0 0 250 208"
+    },
+    "svg/monochrome/white/orvex-logo-tagline.svg": {
+      "category": "svg",
+      "bytes": 8937,
+      "sha256": "924707cea3dd275a92ef2e8390803450f2bd624b00490049ebde3033163b5225",
+      "viewBox": "0 0 430 121"
+    },
+    "svg/monochrome/white/orvex-symbol-compact.svg": {
+      "category": "svg",
+      "bytes": 357,
+      "sha256": "a3fbed3174330abe31bc7dbad76e3e43f842c008770befa4691e38ad666bffa3",
+      "viewBox": "0 0 120 100"
+    },
+    "svg/monochrome/white/orvex-symbol.svg": {
+      "category": "svg",
+      "bytes": 365,
+      "sha256": "68af9f951e4aef9270c8c11e6d137eec212e76b5668fa3db6da95bc5b0e64770",
+      "viewBox": "0 0 120 100"
+    },
+    "svg/monochrome/white/orvex-wordmark.svg": {
+      "category": "svg",
+      "bytes": 1328,
+      "sha256": "cbc05b8121ffc8aed9878d59648a29a1d787197c8fea7f86253049d219e0684f",
+      "viewBox": "0 0 222 76"
+    },
+    "tools/generate.py": {
+      "category": "tools",
+      "bytes": 28447,
+      "sha256": "041f2480b07f22e312059a83b82eb50e7304fa76b3a30e173a7edc990b94e542"
+    },
+    "tools/requirements.txt": {
+      "category": "tools",
+      "bytes": 49,
+      "sha256": "99f8d2fd645f7e546618d2ce485820ce64942df67af151a1c6ce95cfef6fc2d3"
+    },
+    "tools/verify.py": {
+      "category": "tools",
+      "bytes": 11624,
+      "sha256": "b083b399cf1c643b1bdce8f107b2b122e211787e688a409cbff5f275c1216054"
+    },
+    "web/app-icons/apple-touch-icon.png": {
+      "category": "web",
+      "bytes": 7291,
+      "sha256": "f08d2cd794fd1c65605a6756d678a1947381f19219aa50bdf65f723f3ef9c60b",
+      "size": [
+        180,
+        180
+      ],
+      "transparent": false
+    },
+    "web/app-icons/orvex-app-192.png": {
+      "category": "web",
+      "bytes": 7862,
+      "sha256": "346791f9ec878a28859d97a2e7b0bfa4f5e307fc9c424de2e2694e6c35a66c0f",
+      "size": [
+        192,
+        192
+      ],
+      "transparent": false,
+      "purpose": "any"
+    },
+    "web/app-icons/orvex-app-512.png": {
+      "category": "web",
+      "bytes": 23707,
+      "sha256": "62753a5438cac822622fe1b7fe4faf962ad757b007337b49a2f67196bb90a546",
+      "size": [
+        512,
+        512
+      ],
+      "transparent": false,
+      "purpose": "any"
+    },
+    "web/app-icons/orvex-maskable-192.png": {
+      "category": "web",
+      "bytes": 6998,
+      "sha256": "f02d106b1a3792d588d7fc5f8a811b93473f0aff174ba338d97aa10633e6200b",
+      "size": [
+        192,
+        192
+      ],
+      "transparent": false,
+      "purpose": "maskable",
+      "safeRadiusFraction": 0.4
+    },
+    "web/app-icons/orvex-maskable-512.png": {
+      "category": "web",
+      "bytes": 21658,
+      "sha256": "d241971295fb2177a3c377a0fdd870a0a62b9f0d4a0696d128fab3202f1fac11",
+      "size": [
+        512,
+        512
+      ],
+      "transparent": false,
+      "purpose": "maskable",
+      "safeRadiusFraction": 0.4
+    },
+    "web/dashboard/orvex-about-dark.svg": {
+      "category": "web",
+      "bytes": 8937,
+      "sha256": "1834d45dc33e164ff5a75cf120402324cd8c0b08c2fcdb478b9d5a71aa5b8a42",
+      "viewBox": "0 0 430 121"
+    },
+    "web/dashboard/orvex-about-light.svg": {
+      "category": "web",
+      "bytes": 8937,
+      "sha256": "a7b183220e50555830c6a6b07785357c0e8bb356d35ec1a2b94e1bb36a6ccd80",
+      "viewBox": "0 0 430 121"
+    },
+    "web/dashboard/orvex-disconnected-dark.svg": {
+      "category": "web",
+      "bytes": 1677,
+      "sha256": "9ff0af848b669da781be1a2de06889bcb266063c83bcf2f7ac386fdeb2d0d5ad",
+      "viewBox": "0 0 250 208"
+    },
+    "web/dashboard/orvex-disconnected-light.svg": {
+      "category": "web",
+      "bytes": 1677,
+      "sha256": "e9f64361699df7803b1d8ffa291a9877a33d8e2420245f54c4d13a7b262b49ad",
+      "viewBox": "0 0 250 208"
+    },
+    "web/dashboard/orvex-header-dark.svg": {
+      "category": "web",
+      "bytes": 1670,
+      "sha256": "bad859503b6aba95fc32df7d6d2c0e0f1cb2e6b340b6b3efc70afbcdd816095b",
+      "viewBox": "0 0 92 24"
+    },
+    "web/dashboard/orvex-header-light.svg": {
+      "category": "web",
+      "bytes": 1670,
+      "sha256": "d07e06c56928527ceb53126fd7e4c0ea6d1f18aebb3f73b4b2afc25bbf18d4b8",
+      "viewBox": "0 0 92 24"
+    },
+    "web/dashboard/orvex-nav-dark.svg": {
+      "category": "web",
+      "bytes": 357,
+      "sha256": "38537f02c71cc7b3e6dfd1f091d872f948d4c5fdf65923f8a3b417d9b45f658d",
+      "viewBox": "0 0 120 100"
+    },
+    "web/dashboard/orvex-nav-light.svg": {
+      "category": "web",
+      "bytes": 357,
+      "sha256": "a599fe99635a4ad75ee083bdb8226d0829f937b2744d24eb28ffa5c592d5c865",
+      "viewBox": "0 0 120 100"
+    },
+    "web/favicon/favicon.ico": {
+      "category": "web",
+      "bytes": 15086,
+      "sha256": "3a4790b64496de094eba3842c0ce0246218f23d058742ab7ab1e6a3e33aebe17",
+      "frames": [
+        16,
+        32,
+        48
+      ]
+    },
+    "web/favicon/orvex-favicon-16.png": {
+      "category": "web",
+      "bytes": 650,
+      "sha256": "3997393ff9d6de5840f74b7f73834fa4aebbf69ee09fbaa1c58ab92e36368662",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "web/favicon/orvex-favicon-32.png": {
+      "category": "web",
+      "bytes": 1396,
+      "sha256": "6187a6dfd7738902f409691add506a08ca6ee3d0d6165431b5267af119330a5d",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "web/favicon/orvex-favicon-48.png": {
+      "category": "web",
+      "bytes": 2274,
+      "sha256": "c661bcf6f0a10ea4fafdf2f845251836df1d71a9d58a56640752f87aff5e2f0f",
+      "size": [
+        48,
+        48
+      ],
+      "transparent": true
+    },
+    "web/favicon/orvex-favicon.svg": {
+      "category": "web",
+      "bytes": 479,
+      "sha256": "21bb151ab4601c92a7f39706f266c87f51192362d484a0a359554473e1373625",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/installer/orvex-installer.ico": {
+      "category": "windows",
+      "bytes": 124155,
+      "sha256": "aa4f81947ff1fc30dcb1241e203e2b2ed77289bdb32f0208fa3e080ed3f435b9",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64,
+        128,
+        256
+      ]
+    },
+    "windows/orvex-app-16.png": {
+      "category": "windows",
+      "bytes": 650,
+      "sha256": "3997393ff9d6de5840f74b7f73834fa4aebbf69ee09fbaa1c58ab92e36368662",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/orvex-app-256.png": {
+      "category": "windows",
+      "bytes": 13493,
+      "sha256": "24bc4d1c0ba58ee843a9b04037195d8f22933a809d5d9a79edfc72484524822f",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    "windows/orvex-executable.ico": {
+      "category": "windows",
+      "bytes": 124155,
+      "sha256": "aa4f81947ff1fc30dcb1241e203e2b2ed77289bdb32f0208fa3e080ed3f435b9",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64,
+        128,
+        256
+      ]
+    },
+    "windows/orvex-shortcut.ico": {
+      "category": "windows",
+      "bytes": 124155,
+      "sha256": "aa4f81947ff1fc30dcb1241e203e2b2ed77289bdb32f0208fa3e080ed3f435b9",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64,
+        128,
+        256
+      ]
+    },
+    "windows/orvex.ico": {
+      "category": "windows",
+      "bytes": 124155,
+      "sha256": "aa4f81947ff1fc30dcb1241e203e2b2ed77289bdb32f0208fa3e080ed3f435b9",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64,
+        128,
+        256
+      ]
+    },
+    "windows/tray/orvex-tray-color-16.png": {
+      "category": "windows",
+      "bytes": 515,
+      "sha256": "7bd80049fdb9c7c0c85537b0a497a928af0b42ab919e9e24d3359ac3c915d020",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-color-20.png": {
+      "category": "windows",
+      "bytes": 646,
+      "sha256": "d9d52f0b63e3dcdcf8d2627c23238e6e9da96853608488e3582af44f5c14e782",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-color-24.png": {
+      "category": "windows",
+      "bytes": 791,
+      "sha256": "c7d775c9122387eec3acc7ff877bd2bb3c9b08e6a0b07b9f8f30b0bb82282b25",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-color-32.png": {
+      "category": "windows",
+      "bytes": 972,
+      "sha256": "914014ad1e9745f9c300ac69129c46509c5d5e55f25aa3a215f6237db0cb72b2",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-color.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "fc2a2cc745cd7aea9ce25f7c97a35d6da492404bbed2ab6e424e741253464429",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-color.svg": {
+      "category": "windows",
+      "bytes": 411,
+      "sha256": "81f2aa823e8383ec237b3a5af732e6df1c453e008c796e3a2b35031913f762d8",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/tray/orvex-tray-dark-16.png": {
+      "category": "windows",
+      "bytes": 454,
+      "sha256": "7d9c3c2e7dbc2bf6bc166bcabc472205f875ba50f971fbf5f33f12625c583c67",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-20.png": {
+      "category": "windows",
+      "bytes": 565,
+      "sha256": "daed568b53495497c85700e72bdf5440141569696f9b00bd0b298d4aa53eb05c",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-24.png": {
+      "category": "windows",
+      "bytes": 700,
+      "sha256": "a6d9ae59503655ce8ae9ea0bedeed2513963d1ad31a1b5cd7561c3d4ca155f95",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-32.png": {
+      "category": "windows",
+      "bytes": 863,
+      "sha256": "15afb6aa069c4ed04b34888e08c63a4e56a95ed0f5f7e5121b22a125d04239a2",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-attention-16.png": {
+      "category": "windows",
+      "bytes": 550,
+      "sha256": "44b9b90f36c96f8a3ddc70cc8f96f3a30e443e085b79fe6c2c4cd9af1f5c8098",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-attention-20.png": {
+      "category": "windows",
+      "bytes": 704,
+      "sha256": "3826b7918c130fda4b21096c23e974543221ca4b129be837d46829247eea8f3a",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-attention-24.png": {
+      "category": "windows",
+      "bytes": 845,
+      "sha256": "5126f996566b84bd9cbee8acd7dd978c2e5a8b9162b5f68befacd312882ea804",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-attention-32.png": {
+      "category": "windows",
+      "bytes": 1069,
+      "sha256": "57707f09a90db02de1d2fb0b8cf0394b07b2adde45e50996a619dfc2b4478f8e",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-attention.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "42d288f496e5aaabbef5f359c785d08762aaff40235cb3cde69f1c8a8b462233",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-dark-attention.svg": {
+      "category": "windows",
+      "bytes": 535,
+      "sha256": "c6f153c0c2cc1ab722395b092eb714d45ea4f43e5c4d575f3761ed94ed88e7ee",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/tray/orvex-tray-dark-connected-16.png": {
+      "category": "windows",
+      "bytes": 568,
+      "sha256": "568159b12b7cb286b0d04ce8598c217853da296851a649b05bb93bd933590278",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-connected-20.png": {
+      "category": "windows",
+      "bytes": 706,
+      "sha256": "5f13fea2c4e49385d995cf69373953ab7c1e0970de3970feb9f00b8f848e2abb",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-connected-24.png": {
+      "category": "windows",
+      "bytes": 855,
+      "sha256": "d637aa2f5e68b5e5298f47fd2ac2a0bba5eed799bfeaa56cb2ab7c20e2cb07b0",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-connected-32.png": {
+      "category": "windows",
+      "bytes": 1083,
+      "sha256": "4169e688b51bb9294ffcb0921b9a6626858849d06d88548c58221c2c95316c9a",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-connected.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "93862e0c3b0d09cba672d87fedc7bdd4ce4ade17749a305229bcddfc99fe4e9c",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-dark-connected.svg": {
+      "category": "windows",
+      "bytes": 499,
+      "sha256": "130fe3f742f3d0847c75fab972ebf7ad36b3c86202bf96a2940fc968599939d4",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/tray/orvex-tray-dark-disconnected-16.png": {
+      "category": "windows",
+      "bytes": 574,
+      "sha256": "f5e3aaae6387dfc50f6f90d6ddaeb0cef57627cb5b16a5d6353519b29e1a9e9b",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-disconnected-20.png": {
+      "category": "windows",
+      "bytes": 718,
+      "sha256": "2eb2667987db589941b0c85e006204e2bd471064ce49e33149f8f3c36c0fc2ae",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-disconnected-24.png": {
+      "category": "windows",
+      "bytes": 864,
+      "sha256": "e9ad057c8959501b4837f73636a0754572f30644e9e8ff8256483a6ed8cea536",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-disconnected-32.png": {
+      "category": "windows",
+      "bytes": 1124,
+      "sha256": "d0a51c185717367df042f3637b688e41c71dfde80df194e72b7bb9e06fef9e47",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-dark-disconnected.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "30245d8d4fbc98373bf9bc28411ab4604b7780577e2d8222d76d8105665c01a0",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-dark-disconnected.svg": {
+      "category": "windows",
+      "bytes": 500,
+      "sha256": "e58b4b1b523066456ab4bde0a9aa96a551b516362db8ee977a03b374c4a8ea56",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/tray/orvex-tray-dark.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "313a68829169f8f043e80080cd8bf32c9d3c1fadb8dcd2fd365d3e0aa2ba29b5",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-dark.svg": {
+      "category": "windows",
+      "bytes": 411,
+      "sha256": "3b547a947fd090fc96fe25ba3d9d3ba1858c4e63ecb165044644cae4826716bc",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/tray/orvex-tray-light-16.png": {
+      "category": "windows",
+      "bytes": 521,
+      "sha256": "149695f33aeb8a9ceea724a79942f0bdcd3875c8fcedac6070ac0b5aa860c216",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-20.png": {
+      "category": "windows",
+      "bytes": 643,
+      "sha256": "512ce2a8ac58175b9ef54267a13ac81565929a1b5650bee55884dba52fc599fe",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-24.png": {
+      "category": "windows",
+      "bytes": 786,
+      "sha256": "64bd06c457bf2f417e70b4cd78b51bed543828057c3a9d181f9b72f5e8516977",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-32.png": {
+      "category": "windows",
+      "bytes": 964,
+      "sha256": "f6eda429d3d0b279e3b6364acc3e4a78cca13383a1b7c5aff366d374ac49b132",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-attention-16.png": {
+      "category": "windows",
+      "bytes": 623,
+      "sha256": "2fc8e4328cf233d384d91d0c5cc84363f7d214ff1a0de4a7788663776c5653de",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-attention-20.png": {
+      "category": "windows",
+      "bytes": 779,
+      "sha256": "6998dff6b14284ab382514dbe32a6f161fbb617bc4f7eae670d79b0c20cc664d",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-attention-24.png": {
+      "category": "windows",
+      "bytes": 940,
+      "sha256": "aa4adc9caa526b7e9a842a52f0b46c7caa5d49f881b69d15d88822b7a9fc4d7f",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-attention-32.png": {
+      "category": "windows",
+      "bytes": 1169,
+      "sha256": "7909d786e3ca7d7c93414ae0adbbfae31e49d64ca601a0638d7a1d5ac380d644",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-attention.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "75f079228a11657cd5eb89539614622fa93bd97c85501f84d396c93f12b317dd",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-light-attention.svg": {
+      "category": "windows",
+      "bytes": 535,
+      "sha256": "4fd97bda0e8aabf7f127f65763f1edf83cd9264f755b0dfe7941ba82df0527ab",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/tray/orvex-tray-light-connected-16.png": {
+      "category": "windows",
+      "bytes": 628,
+      "sha256": "19846e75744cc519c8aed944fe4ad081732f548ca6709422384384760278bd64",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-connected-20.png": {
+      "category": "windows",
+      "bytes": 786,
+      "sha256": "434f9679a0ba7ff338336026f03804ed28c13d885dc52fd0825efce58dafabce",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-connected-24.png": {
+      "category": "windows",
+      "bytes": 943,
+      "sha256": "ee8f490d34cf2e2c1415ae1ccb0cd481f834bd176165a1b4ad90fe3e67044d6d",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-connected-32.png": {
+      "category": "windows",
+      "bytes": 1166,
+      "sha256": "9f12b05187b45bb1937e44f26cd51ec1fd190715fe20cf8d2271d34e0d08018d",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-connected.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "cdcaaedf867d5a8dfc87d92ffa1ce93c38ddf9ef16c87008d1387cba4bd110a6",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-light-connected.svg": {
+      "category": "windows",
+      "bytes": 499,
+      "sha256": "ce2aaeee015e48e1b96fd1cfe7f3d2b804442fb25f80fd50ed89158387acd47d",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/tray/orvex-tray-light-disconnected-16.png": {
+      "category": "windows",
+      "bytes": 640,
+      "sha256": "69505109e4c16df2c9862f3db8bd6f6c4236b863d48bf52dc476d7727d833aa8",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-disconnected-20.png": {
+      "category": "windows",
+      "bytes": 792,
+      "sha256": "f9e558bdc5be820820d71bce0921207d3074aa7ce92b8a73ba3c1896d612c0a4",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-disconnected-24.png": {
+      "category": "windows",
+      "bytes": 962,
+      "sha256": "0190374664a382a6bef9ad8f2e9af16e7b024f0b311b83253d3621356fd9b0c7",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-disconnected-32.png": {
+      "category": "windows",
+      "bytes": 1224,
+      "sha256": "ec7d0018d401e4f33580583085e19a7e94f1a373af0658444c0b7450be72a892",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-light-disconnected.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "7305d4b7340a1c672a70bdf26167268e76f6fe07fe12958255069919011dd707",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-light-disconnected.svg": {
+      "category": "windows",
+      "bytes": 500,
+      "sha256": "88be9513bae721210d38308291b32cb584a6fb5c622104a614ef522da612e7e0",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/tray/orvex-tray-light.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "b62713169d74b0cc7ecf6d431a95258b484bce36362a1bda61c24196d5b049e0",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-light.svg": {
+      "category": "windows",
+      "bytes": 411,
+      "sha256": "4a17a5c5907119ff54dcab61b127bd786128111c9e3614ce60fbaaa05595a742",
+      "viewBox": "0 0 32 32"
+    },
+    "windows/tray/orvex-tray-monochrome-16.png": {
+      "category": "windows",
+      "bytes": 454,
+      "sha256": "7d9c3c2e7dbc2bf6bc166bcabc472205f875ba50f971fbf5f33f12625c583c67",
+      "size": [
+        16,
+        16
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-monochrome-20.png": {
+      "category": "windows",
+      "bytes": 565,
+      "sha256": "daed568b53495497c85700e72bdf5440141569696f9b00bd0b298d4aa53eb05c",
+      "size": [
+        20,
+        20
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-monochrome-24.png": {
+      "category": "windows",
+      "bytes": 700,
+      "sha256": "a6d9ae59503655ce8ae9ea0bedeed2513963d1ad31a1b5cd7561c3d4ca155f95",
+      "size": [
+        24,
+        24
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-monochrome-32.png": {
+      "category": "windows",
+      "bytes": 863,
+      "sha256": "15afb6aa069c4ed04b34888e08c63a4e56a95ed0f5f7e5121b22a125d04239a2",
+      "size": [
+        32,
+        32
+      ],
+      "transparent": true
+    },
+    "windows/tray/orvex-tray-monochrome.ico": {
+      "category": "windows",
+      "bytes": 26054,
+      "sha256": "313a68829169f8f043e80080cd8bf32c9d3c1fadb8dcd2fd365d3e0aa2ba29b5",
+      "frames": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "windows/tray/orvex-tray-monochrome.svg": {
+      "category": "windows",
+      "bytes": 411,
+      "sha256": "3b547a947fd090fc96fe25ba3d9d3ba1858c4e63ecb165044644cae4826716bc",
+      "viewBox": "0 0 32 32"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 208">
+<g transform="translate(47 7) scale(1.3)">
+<path fill="#FAFAFA" d="M69.355 23.7441 A36.5 36.5 0 1 0 69.355 76.2559 L63.1031 69.7818 A27.5 27.5 0 1 1 63.1031 30.2182 Z"/>
+<path fill="#3B82F6" d="M62.0601 29.2109 L110.7766 76.2559 L117.0285 69.7818 L68.312 22.7368 Z M68.312 77.2632 L117.0285 30.2182 L110.7766 23.7441 L62.0601 70.7891 Z"/>
+</g>
+<text x="125" y="181" fill="#FAFAFA" font-family="JetBrains Mono" font-size="62" font-weight="700" letter-spacing="3" text-anchor="middle">ORVEX</text>
+</svg>

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.ico binary
+*.jar binary
+# Preserve the generated package's exact bytes and its manifest hashes.
+assets/brand/** -text -whitespace
