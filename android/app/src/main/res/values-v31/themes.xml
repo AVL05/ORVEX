@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ORVEX splash (Android 12+): the approved icon-without-background drawable on the dark ORVEX background. Pending owner visual confirmation. -->
+<resources>
+    <style name="Theme.DeskPanel" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowSplashScreenBackground">#09090B</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_orvex_splash</item>
+    </style>
+</resources>

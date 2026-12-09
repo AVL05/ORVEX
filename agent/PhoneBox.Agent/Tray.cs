@@ -178,6 +178,23 @@ public sealed class Tray : IHostedService
         try { return (Icon)Icon.FromHandle(handle).Clone(); } finally { DestroyIcon(handle); }
     }
 
+    /// <summary>The approved ORVEX tray icon for the connection state (dark-taskbar set); the drawn fallback if the resource is missing.</summary>
+    private static Icon? _onIcon, _offIcon;
+    private static Icon StateIcon(bool connected)
+    {
+        if ((connected ? _onIcon : _offIcon) is { } cached) return cached;
+        Icon? icon = null;
+        try
+        {
+            using var s = AppPaths.Resource(connected ? "orvex-tray-connected.ico" : "orvex-tray-disconnected.ico");
+            if (s is not null) icon = new Icon(s, 16, 16);
+        }
+        catch { }
+        icon ??= JarvisIcon();
+        if (connected) _onIcon = icon; else _offIcon = icon;
+        return icon;
+    }
+
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool DestroyIcon(IntPtr handle);
 
     private void RunJarvis(Control host)
@@ -214,10 +231,11 @@ public sealed class Tray : IHostedService
             autostart.Text = es ? "Iniciar con Windows" : "Start with Windows";
             quit.Text = es ? "Salir de ORVEX" : "Quit ORVEX";
             autostart.Checked = Autostart.IsEnabled;
+            if (_icon is not null) _icon.Icon = StateIcon(Via() is not null);
             if (_icon is not null) _icon.Text = (es ? "ORVEX · " : "ORVEX · ") + (Via() is null ? (es ? "esperando la tablet" : "waiting for the tablet") : (es ? "tablet conectada" : "tablet connected"));
         }
         menu.Opening += (_, _) => Texts();
-        _icon = new NotifyIcon { Icon = JarvisIcon(), ContextMenuStrip = menu, Visible = true };
+        _icon = new NotifyIcon { Icon = StateIcon(false), ContextMenuStrip = menu, Visible = true };
         Texts();
         _icon.DoubleClick += (_, _) => OpenUrl(jarvisUrl);
         _adb.StateChanged += () => { try { host.BeginInvoke(Texts); } catch { } };
