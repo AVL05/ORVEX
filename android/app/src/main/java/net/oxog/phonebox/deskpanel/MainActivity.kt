@@ -604,6 +604,10 @@ class MainActivity : Activity(), SensorEventListener {
     private fun handlePairingLink(intent: Intent?) {
         val pairing = AgentLink.PairLink.parse(intent?.data) ?: return
         intent?.data = null // not again after a configuration change
+        askToPair(pairing)
+    }
+
+    private fun askToPair(pairing: AgentLink.PairLink) {
         val context = pairingContext()
         AlertDialog.Builder(this)
             .setTitle(context.getString(R.string.pair_title))
@@ -627,71 +631,7 @@ class MainActivity : Activity(), SensorEventListener {
      */
     private fun showConnectionSettings() {
         if (isFinishing || isDestroyed) return
-        val context = pairingContext()
-        val info = link.connectionInfo()
-        if (info == null) {
-            AlertDialog.Builder(this).setTitle(context.getString(R.string.conn_title)).setMessage(context.getString(R.string.conn_not_paired))
-                .setPositiveButton(context.getString(R.string.ok), null).setOnDismissListener { hideSystemUi() }.show().pairingButtons(context)
-            return
-        }
-        val none = context.getString(R.string.conn_none)
-        val via = when (link.route) {
-            AgentLink.Route.USB -> "USB"
-            AgentLink.Route.WIFI -> "Wi-Fi"
-            AgentLink.Route.NONE -> context.getString(R.string.conn_route_none)
-        }
-        val pad = (20 * resources.displayMetrics.density).toInt()
-        val input = android.widget.EditText(this).apply {
-            setText(info.manual.joinToString(", "))
-            hint = context.getString(R.string.conn_hint)
-            isSingleLine = true
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
-        }
-        val body = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(pad, pad / 2, pad, 0)
-            addView(TextView(context).apply {
-                text = context.getString(R.string.conn_message, info.name.ifBlank { "PC" }, info.paired.joinToString().ifBlank { none },
-                    info.found ?: none, via)
-            })
-            addView(input)
-            // off by default: searching every address of a network can trip alarms on office and school networks
-            addView(android.widget.CheckBox(this@MainActivity).apply {
-                text = context.getString(R.string.conn_auto)
-                isChecked = link.autoSearch
-                setOnCheckedChangeListener { _, on -> link.autoSearch = on }
-            })
-            addView(TextView(context).apply {
-                text = context.getString(R.string.conn_auto_hint)
-                alpha = 0.7f
-            })
-        }
-        val reconnect = { stream.stop(); if (resumed) stream.start() }
-        AlertDialog.Builder(this)
-            .setTitle(context.getString(R.string.conn_title))
-            .setView(android.widget.ScrollView(this).apply { addView(body) })
-            .setPositiveButton(context.getString(R.string.conn_save)) { _, _ ->
-                val saved = link.setManualHosts(info.id, input.text.toString())
-                Toast.makeText(context, context.getString(if (saved == null) R.string.conn_invalid else R.string.conn_saved), Toast.LENGTH_LONG).show()
-                if (saved != null) reconnect()
-            }
-            .setNeutralButton(context.getString(R.string.conn_search)) { _, _ ->
-                Toast.makeText(context, context.getString(R.string.conn_searching), Toast.LENGTH_LONG).show()
-                Thread {
-                    val found = link.discover(info.id)
-                    runOnUiThread {
-                        if (isFinishing || isDestroyed) return@runOnUiThread
-                        Toast.makeText(context, if (found != null) context.getString(R.string.conn_found, found)
-                            else context.getString(R.string.conn_not_found), Toast.LENGTH_LONG).show()
-                        if (found != null) reconnect()
-                    }
-                }.start()
-            }
-            .setNegativeButton(context.getString(R.string.pair_negative), null)
-            .setOnDismissListener { hideSystemUi() }
-            .show()
-            .pairingButtons(context)
-            .also { it.getButton(AlertDialog.BUTTON_NEUTRAL)?.isAllCaps = false }
+        ConnectionDialog(this, link, { stream.stop(); if (resumed) stream.start() }, { askToPair(it) }).show()
     }
 
     private fun pair(pairing: AgentLink.PairLink, context: Context) {

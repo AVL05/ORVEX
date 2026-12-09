@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wl_title">Conexión de ORVEX</string>
+    <string name="wl_status">Estado: %1$s</string>
+    <string name="wl_status_wifi">conectado por Wi-Fi</string>
+    <string name="wl_status_usb">conectado por USB</string>
+    <string name="wl_status_connecting">conectando…</string>
+    <string name="wl_status_reconnecting">reconectando…</string>
+    <string name="wl_status_disconnected">desconectado</string>
+    <string name="wl_status_auth">autenticación necesaria: esta tablet fue revocada o perdió su credencial. Vuelve a emparejarla en el PC.</string>
+    <string name="wl_status_pairing">emparejamiento necesario: empareja esta tablet con un equipo más abajo o conecta el cable USB.</string>
+    <string name="wl_pref_title">Transporte</string>
+    <string name="wl_pref_auto">Automático (Wi-Fi si va bien, USB como respaldo)</string>
+    <string name="wl_pref_wifi">Wi-Fi preferido</string>
+    <string name="wl_pref_usb">USB preferido</string>
+    <string name="wl_computers_title">Equipos de confianza</string>
+    <string name="wl_none_paired">Todavía no hay ningún equipo emparejado por Wi-Fi.</string>
+    <string name="wl_use">Usar</string>
+    <string name="wl_forget">Olvidar</string>
+    <string name="wl_active">%1$s (en uso)</string>
+    <string name="wl_forget_confirm">¿Olvidar %1$s? Esta tablet dejará de conectarse a él por Wi-Fi hasta que se vuelva a emparejar.</string>
+    <string name="wl_pair_title">Emparejar un equipo nuevo</string>
+    <string name="wl_pair_hint">En el PC: ajustes de ORVEX › Conexión inalámbrica › Iniciar emparejamiento. Escanea su código QR con la app de cámara o pega aquí el enlace. Comprueba que el código que aparece aquí coincide con el del PC.</string>
+    <string name="wl_pair_paste_hint">orvex://pair?…</string>
+    <string name="wl_pair_button">Emparejar</string>
+    <string name="wl_pair_invalid">Ese no es un enlace de emparejamiento de ORVEX.</string>
+    <string name="wl_discover_button">Buscar equipos ORVEX</string>
+    <string name="wl_discovering">Buscando equipos ORVEX en este Wi-Fi…</string>
+    <string name="wl_discover_none">Ningún equipo ORVEX respondió. ¿Está activada la conexión inalámbrica en ORVEX y la regla del firewall?</string>
+    <string name="wl_discover_item">%1$s en %2$s — %3$s</string>
+    <string name="wl_discover_paired">emparejado (%1$s)</string>
+    <string name="wl_discover_new">sin emparejar: usa su enlace de emparejamiento</string>
+    <string name="wl_reconnect">Reconectar</string>
+    <string name="wl_close">Cerrar</string>
+    <string name="wl_manual_title">Direcciones escritas para el equipo en uso</string>
+    <string name="pair_failed_unconfirmed">%1$s no recibió tu confirmación a tiempo. Inicia de nuevo el emparejamiento en el PC y aprueba la tablet allí.</string>
+</resources>

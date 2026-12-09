@@ -54,11 +54,11 @@ class AgentLink(private val context: Context) {
      * stored by an older version has none.
      */
     internal class Pc(val id: String, val name: String, val hosts: List<String>, val port: Int, val token: String, val macs: List<String> = emptyList()) {
-        fun json(): JSONObject = JSONObject().put("id", id).put("name", name).put("hosts", JSONArray(hosts)).put("port", port).put("token", token)
+        fun json(): JSONObject = JSONObject().put("id", id).put("name", name).put("hosts", JSONArray(hosts)).put("port", port).put("token", SecretBox.seal(token))
             .put("macs", JSONArray(macs))
         companion object {
             fun from(j: JSONObject) = Pc(j.getString("id"), j.optString("name"),
-                j.getJSONArray("hosts").let { a -> (0 until a.length()).map { a.getString(it) } }, j.getInt("port"), j.getString("token"),
+                j.getJSONArray("hosts").let { a -> (0 until a.length()).map { a.getString(it) } }, j.getInt("port"), SecretBox.open(j.getString("token")),
                 j.optJSONArray("macs")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList())
         }
     }
@@ -157,7 +157,7 @@ class AgentLink(private val context: Context) {
      * One switch for the app, read on every use so every AgentLink instance sees a change.
      */
     var autoSearch: Boolean
-        get() = prefs.getBoolean(AUTO_SEARCH, false)
+        get() = prefs.getBoolean(AUTO_SEARCH, true)
         set(on) { prefs.edit().putBoolean(AUTO_SEARCH, on).apply() }
 
     /**
@@ -174,6 +174,34 @@ class AgentLink(private val context: Context) {
 
     fun connectionInfo(): ConnectionInfo? =
         activePc()?.let { ConnectionInfo(it.id, it.name, it.hosts, manualHosts(it.id), prefs.getString(foundKey(it.id), null)) }
+
+    // ---------------------------------------------------------------- transport choice and state (Phase 11)
+
+    /** Automatic, Wi-Fi first or USB first (Connection settings). One value for the app, read on every use. */
+    var preference: TransportPref
+        get() = runCatching { TransportPref.valueOf(prefs.getString(TRANSPORT_PREF, "AUTO") ?: "AUTO") }.getOrDefault(TransportPref.AUTO)
+        set(value) { prefs.edit().putString(TRANSPORT_PREF, value.name).apply(); policy.reset() }
+
+    internal fun pcsSnapshot(): List<Pc> = pcs
+    internal fun activePcId(): String? = activePc()?.id
+
+    private fun authFailed(): Boolean = authFailedId != null && authFailedId == activePc()?.id
+    private fun markAuthFailed(id: String?) { authFailedId = id }
+    private fun noteConnected(r: Route) { route = r; everConnected = true; if (r == Route.WIFI) authFailedId = null }
+
+    /** What the connection dialog says: Wi-Fi, USB, connecting, reconnecting, disconnected, authentication or pairing required. */
+    fun connectionState(): ConnectionState =
+        TransportPolicy.state(activePc() != null, UsbKey.pin(context) != null, route, authFailed(), everConnected, attempts)
+
+    /** "Reconnect now": forget the Wi-Fi back-off and the authentication flag, and let the stream start over. */
+    fun reconnectNow() { policy.reset(); authFailedId = null; preferredHost = 0; factory = null; trackpadSocket.close() }
+
+    /** Discovered agents for the dialog: name, address, and whether the advertisement matches a paired computer. Blocks up to ~4 s. */
+    class DiscoveredAgent(val name: String, val host: String, val port: Int, val pairedAs: String?)
+
+    fun discoverAgents(): List<DiscoveredAgent> = NsdFinder(context).find(NSD_WINDOW_MS).map { a ->
+        DiscoveredAgent(a.name, a.host, a.port, pcs.firstOrNull { a.fp16 != null && it.id.startsWith(a.fp16) }?.name?.ifBlank { "PC" })
+    }
 
     /**
      * Whether computer [id] is still paired. Read from the stored list, not this instance's copy: each AgentLink (panel,
@@ -273,27 +301,20 @@ class AgentLink(private val context: Context) {
         return host
     }
 
+    /**
+     * One bounded DNS-SD lookup ([NsdFinder]) instead of probing every address of the subnet. An advertisement is only a hint
+     * about where the computer may be: an address counts only when it completes a TLS handshake with the pinned certificate
+     * (and still no token is sent). A different port or a different advertised fingerprint is ignored.
+     */
     private fun probe(pc: Pc, links: List<LanLink>): String? {
-        val own = links.mapNotNull { it.address.hostAddress }.toSet()
-        val candidates = links.flatMap { link ->
-            val network = networkOwning(link)
-            searchCandidates(link.address.hostAddress ?: "", link.prefixLength, pc.hosts).filter { it !in own }.map { it to network }
-        }.distinct() // a host and its network together: two links may use the same subnet numbers
-        if (candidates.isEmpty()) return null
+        val fp16 = pc.id.take(16)
         val f = pinnedFactory(pc.id)
-        val pool = Executors.newFixedThreadPool(SEARCH_PROBES)
-        try {
-            val done = java.util.concurrent.ExecutorCompletionService<String?>(pool)
-            candidates.forEach { (host, network) ->
-                done.submit(java.util.concurrent.Callable { if (answersAs(host, pc.port, f, network)) host else null })
-            }
-            repeat(candidates.size) {
-                done.poll(15, java.util.concurrent.TimeUnit.SECONDS)?.get()?.let { return it }
-            }
-            return null
-        } finally {
-            pool.shutdownNow()
+        val network = links.firstOrNull()?.let { networkOwning(it) }
+        for (a in NsdFinder(context).find(NSD_WINDOW_MS)) {
+            if (a.port != pc.port || (a.fp16 != null && a.fp16 != fp16)) continue
+            if (answersAs(a.host, a.port, f, network)) return a.host
         }
+        return null
     }
 
     /**
@@ -349,26 +370,31 @@ class AgentLink(private val context: Context) {
     fun stream(path: String, readTimeoutMs: Int = STREAM_READ_TIMEOUT, resumeFor: (String) -> String? = { null }): Stream? {
         fun resume(computer: String) = resumeFor(computer)?.let { mapOf("Last-Event-ID" to it) } ?: emptyMap()
         val wifiPc = activePc()
+        val pin = UsbKey.pin(context)
         var usbRefusal: Stream? = null
-        UsbKey.pin(context)?.let { pin ->
-            usb("GET", path, readTimeoutMs, null, null, resume(pin), pin)?.let { reply ->
+        attempts++
+        for (r in policy.order(preference, wifiPc != null && !authFailed(), pin != null, System.currentTimeMillis())) {
+            if (r == Route.USB && pin != null) {
+                val reply = usb("GET", path, readTimeoutMs, null, null, resume(pin), pin) ?: continue
                 val attempt = Stream(Route.USB, reply, pin)
                 if (reply.code == 200 || path != "/api/bridge/stream" || wifiPc == null || wifiPc.id == pin) {
-                    route = Route.USB
+                    usbRefusal?.reply?.body?.close()
+                    policy.onResult(Route.USB, true, System.currentTimeMillis())
+                    noteConnected(Route.USB)
                     return attempt
                 }
                 usbRefusal = attempt
-            }
-        }
-        if (wifiPc != null) {
-            val reply = wifi("GET", path, readTimeoutMs, null, null, target = wifiPc, headers = resume(wifiPc.id))
-            if (reply != null) {
+            } else if (r == Route.WIFI && wifiPc != null) {
+                val reply = wifi("GET", path, readTimeoutMs, null, null, target = wifiPc, headers = resume(wifiPc.id))
+                if (reply == null) { policy.onResult(Route.WIFI, false, System.currentTimeMillis(), pin != null); continue }
+                if (reply.code == 401) { markAuthFailed(wifiPc.id); policy.onResult(Route.WIFI, false, System.currentTimeMillis(), pin != null) }
+                else policy.onResult(Route.WIFI, true, System.currentTimeMillis())
                 usbRefusal?.reply?.body?.close()
-                route = Route.WIFI
+                if (reply.code != 401) noteConnected(Route.WIFI)
                 return Stream(Route.WIFI, reply, wifiPc.id)
             }
         }
-        if (usbRefusal != null) route = Route.USB
+        if (usbRefusal != null) route = Route.USB else route = Route.NONE
         return usbRefusal
     }
 
@@ -403,17 +429,31 @@ class AgentLink(private val context: Context) {
                 readTimeoutMs: Int = REQUEST_READ_TIMEOUT): Reply {
         if (method == "POST" && pathAndQuery == "/api/bridge/clipboard")
             return sendBridgeClipboard(pathAndQuery, body, contentType)
-        // USB is tried first; a tunnel that accepts and then stalls must leave the Wi-Fi attempt time to answer inside
-        // the panel's deadline, so USB gets that deadline minus the usual 4 s (never less than 4 s itself)
-        usb(method, pathAndQuery, usbReadTimeout(readTimeoutMs), body, contentType)?.let {
-            route = Route.USB
-            maybePair()
-            return it
-        }
-        wifi(method, pathAndQuery, readTimeoutMs, body, contentType)?.let {
-            route = Route.WIFI
-            maybeRefreshMacs()
-            return it
+        // the policy decides the order (a healthy Wi-Fi first in Automatic, with USB as the fallback). A tunnel that accepts and
+        // then stalls must leave the next attempt time to answer inside the panel's deadline, so USB gets that deadline minus the
+        // usual 4 s only while it is tried first with a second route behind it
+        val wifiPc = activePc()
+        val pin = UsbKey.pin(context)
+        val order = policy.order(preference, wifiPc != null && !authFailed(), pin != null, System.currentTimeMillis())
+        attempts++
+        for ((index, r) in order.withIndex()) {
+            if (r == Route.USB) {
+                val timeout = if (index == 0 && order.size > 1) usbReadTimeout(readTimeoutMs) else readTimeoutMs
+                usb(method, pathAndQuery, timeout, body, contentType)?.let {
+                    route = Route.USB
+                    policy.onResult(Route.USB, true, System.currentTimeMillis())
+                    noteConnected(Route.USB)
+                    maybePair()
+                    return it
+                }
+            } else if (r == Route.WIFI) {
+                val reply = wifi(method, pathAndQuery, readTimeoutMs, body, contentType)
+                if (reply == null) { policy.onResult(Route.WIFI, false, System.currentTimeMillis(), pin != null); continue }
+                if (reply.code == 401) { markAuthFailed(wifiPc?.id); policy.onResult(Route.WIFI, false, System.currentTimeMillis(), pin != null) }
+                else { policy.onResult(Route.WIFI, true, System.currentTimeMillis()); noteConnected(Route.WIFI) }
+                if (reply.code != 401) { route = Route.WIFI; maybeRefreshMacs() }
+                return reply
+            }
         }
         route = Route.NONE
         return Reply(503, "application/json", ByteArrayInputStream("""{"error":"offline"}""".toByteArray()))
@@ -616,6 +656,8 @@ class AgentLink(private val context: Context) {
         c.instanceFollowRedirects = false
         c.requestMethod = method
         c.setRequestProperty("X-PhoneBox-App", appVersion) // lets the agent offer updates
+        // a fresh id on every write: the agent refuses a repeated one, so a retry or a transport switch never runs a control twice
+        if (controlPost) c.setRequestProperty("X-Orvex-Req", java.util.UUID.randomUUID().toString().replace("-", ""))
         c.setRequestProperty("X-PhoneBox-Device", deviceId)
         c.setRequestProperty("X-PhoneBox-Model", deviceModel)
         if (webViewInfo.isNotEmpty()) c.setRequestProperty("X-PhoneBox-WebView", webViewInfo)
@@ -853,11 +895,15 @@ class AgentLink(private val context: Context) {
         /** The certificate is not the one in the QR code, so this is not the computer the user confirmed. */
         data class WrongCertificate(val pc: String) : PairFailure()
 
+        /** The code was right, but nobody confirmed the new device on the computer in time. */
+        data class NotConfirmed(val pc: String) : PairFailure()
+
         fun message(context: Context): String = when (this) {
             is Unreachable -> context.getString(R.string.pair_failed_unreachable, pc, hosts.joinToString())
             is CodeRejected -> context.getString(R.string.pair_failed_code, pc)
             is BadAnswer -> context.getString(R.string.pair_failed_answer, pc, code)
             is WrongCertificate -> context.getString(R.string.pair_failed_certificate)
+            is NotConfirmed -> context.getString(R.string.pair_failed_unconfirmed, pc)
         }
     }
 
@@ -897,11 +943,14 @@ class AgentLink(private val context: Context) {
              * never reaches a web server) or phonebox://pair?v=1&... (the "Open in PhoneBox" button on that page).
              * Anything malformed returns null.
              */
+            /** A link pasted as text (the camera-less way to pair): the same parser, `orvex://pair?...` or the https form. */
+            fun parseText(text: String?): PairLink? = text?.trim()?.takeIf { it.length in 20..1024 && !it.contains(' ') && !it.contains('\n') }?.let { parse(Uri.parse(it)) }
+
             fun parse(uri: Uri?): PairLink? {
                 if (uri == null) return null
                 val raw = when {
                     uri.scheme == "https" && uri.host == "ersinkoc.github.io" && uri.path?.startsWith("/phonebox/pair") == true -> uri.encodedFragment
-                    uri.scheme == "phonebox" && uri.host == "pair" -> uri.encodedQuery
+                    (uri.scheme == "phonebox" || uri.scheme == "orvex") && uri.host == "pair" -> uri.encodedQuery
                     else -> null
                 } ?: return null
                 val q = raw.split('&').mapNotNull { part ->
@@ -937,7 +986,7 @@ class AgentLink(private val context: Context) {
                 c.sslSocketFactory = pinned
                 c.hostnameVerifier = PINNED_HOSTNAME_VERIFIER // identity is the pinned certificate
                 c.connectTimeout = 3000
-                c.readTimeout = 8000
+                c.readTimeout = CLAIM_CONFIRM_TIMEOUT_MS // the owner confirms the tablet on the computer before the agent answers
                 c.requestMethod = "POST"
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")
@@ -946,6 +995,7 @@ class AgentLink(private val context: Context) {
                 when (c.responseCode) {
                     200 -> {}
                     403 -> return PairFailure.CodeRejected(link.pc)
+                    408 -> return PairFailure.NotConfirmed(link.pc)
                     else -> { problem = PairFailure.BadAnswer(link.pc, c.responseCode); continue }
                 }
                 val j = JSONObject(c.inputStream.bufferedReader().readText())
@@ -961,10 +1011,14 @@ class AgentLink(private val context: Context) {
                     val pc = Pc(id, link.pc, hosts, j.optInt("port", link.port), j.getString("token"),
                         reportedMacs ?: pcs.firstOrNull { it.id == id }?.macs ?: emptyList())
                     savePcs(pcs.filter { it.id != pc.id } + pc, pc.id)
+                    authFailedId = null
+                    policy.reset()
                     factory = null
                     preferredHost = 0
                 }
                 return null
+            } catch (e: java.net.SocketTimeoutException) {
+                problem = PairFailure.NotConfirmed(link.pc)
             } catch (e: javax.net.ssl.SSLException) {
                 problem = PairFailure.WrongCertificate(link.pc)
             } catch (e: Exception) {
@@ -1004,6 +1058,18 @@ class AgentLink(private val context: Context) {
         private val PAIRING_LOCK = Any()
         private var search: Pair<String, java.util.concurrent.FutureTask<String?>>? = null
         private val backOff = SearchBackOff()
+
+        /** Shared by every AgentLink of the app: one view of the network, one back-off, one answer to "is the token still good". */
+        internal val policy = TransportPolicy()
+        @Volatile private var authFailedId: String? = null
+        @Volatile private var everConnected = false
+        @Volatile private var attempts = 0
+        /** The agent has to wait for the owner's confirmation on the computer, up to a minute. */
+        const val CLAIM_CONFIRM_TIMEOUT_MS = 75_000
+
+        private const val TRANSPORT_PREF = "transport_pref"
+        /** How long one DNS-SD lookup listens. */
+        const val NSD_WINDOW_MS = 4_000L
 
         /** The preference behind [autoSearch]. */
         private const val AUTO_SEARCH = "auto_search"

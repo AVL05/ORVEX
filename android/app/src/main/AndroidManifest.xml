@@ -81,6 +81,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="phonebox" android:host="pair" />
             </intent-filter>
+            <!-- ORVEX pairing link (Phase 11): orvex://pair?... from the QR code on the computer, opened with the stock camera app -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="orvex" android:host="pair" />
+            </intent-filter>
         </activity>
 
         <!-- Settings › Display › "Use as the phone's home screen": enabled by the app itself (off by default). As the home

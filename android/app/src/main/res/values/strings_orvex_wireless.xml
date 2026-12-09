@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ORVEX wireless connection (Phase 11): Connection settings dialog. -->
+<resources>
+    <string name="wl_title">ORVEX connection</string>
+    <string name="wl_status">Status: %1$s</string>
+    <string name="wl_status_wifi">connected over Wi-Fi</string>
+    <string name="wl_status_usb">connected over USB</string>
+    <string name="wl_status_connecting">connecting…</string>
+    <string name="wl_status_reconnecting">reconnecting…</string>
+    <string name="wl_status_disconnected">disconnected</string>
+    <string name="wl_status_auth">authentication required: this tablet was revoked or its credential is lost. Pair it again on the computer.</string>
+    <string name="wl_status_pairing">pairing required: pair this tablet with a computer below, or plug in the USB cable.</string>
+    <string name="wl_pref_title">Transport</string>
+    <string name="wl_pref_auto">Automatic (Wi-Fi when healthy, USB as the fallback)</string>
+    <string name="wl_pref_wifi">Wi-Fi preferred</string>
+    <string name="wl_pref_usb">USB preferred</string>
+    <string name="wl_computers_title">Trusted computers</string>
+    <string name="wl_none_paired">No computer is paired over Wi-Fi yet.</string>
+    <string name="wl_use">Use</string>
+    <string name="wl_forget">Forget</string>
+    <string name="wl_active">%1$s (in use)</string>
+    <string name="wl_forget_confirm">Forget %1$s? This tablet will stop connecting to it over Wi-Fi until it is paired again.</string>
+    <string name="wl_pair_title">Pair a new computer</string>
+    <string name="wl_pair_hint">On the computer: ORVEX settings › Wireless connection › Start pairing. Scan its QR code with the camera app, or paste the link here. Check that the code shown here matches the one on the computer.</string>
+    <string name="wl_pair_paste_hint">orvex://pair?…</string>
+    <string name="wl_pair_button">Pair</string>
+    <string name="wl_pair_invalid">That is not an ORVEX pairing link.</string>
+    <string name="wl_discover_button">Find ORVEX computers</string>
+    <string name="wl_discovering">Looking for ORVEX computers on this Wi-Fi…</string>
+    <string name="wl_discover_none">No ORVEX computer answered. Is wireless turned on in ORVEX on the computer, and is the firewall rule in place?</string>
+    <string name="wl_discover_item">%1$s at %2$s — %3$s</string>
+    <string name="wl_discover_paired">paired (%1$s)</string>
+    <string name="wl_discover_new">not paired: use its pairing link</string>
+    <string name="wl_reconnect">Reconnect</string>
+    <string name="wl_close">Close</string>
+    <string name="wl_manual_title">Typed addresses for the computer in use</string>
+    <string name="pair_failed_unconfirmed">%1$s did not receive your confirmation in time. Start pairing again on the computer and approve the tablet there.</string>
+</resources>

@@ -146,7 +146,7 @@ class AgentStream(
                                 event = "message"
                                 data.setLength(0)
                                 id = null
-                                if (rotateOnWifi && route == AgentLink.Route.WIFI && System.currentTimeMillis() - since > wifiRotateMs) break
+                                if (rotateOnWifi && link.preference == TransportPref.USB && route == AgentLink.Route.WIFI && System.currentTimeMillis() - since > wifiRotateMs) break
                             }
                             line.startsWith("event:") -> event = line.substring(6).trim()
                             line.startsWith("data:") -> data.append(line.substring(5).trimStart())
