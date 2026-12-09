@@ -9,17 +9,24 @@ ORVEX es un panel personal para monitorizar y controlar funciones acotadas de Wi
 - **08**. Operación diaria con bandeja, gestión local, inicio con Windows y reconexión USB.
 - **09**. Controles rápidos de Inicio, OBS y accesos a aplicaciones, autorizados desde el PC. Última referencia funcional del piloto. Ver [Controles rápidos](QUICK-CONTROLS.md).
 - **10B**. Prototipo ORVEX con editor de widgets, refinamiento visual, navegación y estados simulados. Ver [Sistema de diseño](DESIGN-SYSTEM-ORVEX.md).
-- **11**. Conexión inalámbrica segura y opcional (código y pruebas; ver HANDOFF para el estado de la validación física).
 - **Migración**. Base local independiente, historial filtrado, identidad gráfica preparada y automatizaciones heredadas archivadas. Ver [Migración e integración](MIGRATION-ORVEX.md).
 
-## Fase 11 · Conexión inalámbrica segura
+## Orden de desarrollo
 
-Listener inalámbrico dedicado y opcional (TLS fijado por huella, emparejamiento con aprobación en el PC, credenciales y permisos por dispositivo, mDNS, selección de transporte con USB de respaldo y firewall acotado). El USB se conserva. Ver [WIRELESS.md](WIRELESS.md). La validación física completa depende de la autorización del firewall (ver HANDOFF).
+| Fase | Contenido | Estado |
+| --- | --- | --- |
+| 11 | Integración de la interfaz ORVEX en producción y flujo de agentes eficiente | Hecha (pendiente de instalación y validación física por el propietario) |
+| 12 | Conectividad inalámbrica segura y reconexión | Código y pruebas hechos antes (listener TLS, emparejamiento, permisos por dispositivo, selección de transporte); pendiente validación física y reglas de firewall. Ver [WIRELESS.md](WIRELESS.md) |
+| 13 | Integración avanzada de agentes, aprobaciones y entrada de texto controlada | Pendiente. Las aprobaciones remotas siguen **desactivadas** hasta esta fase |
+| 14 | Audio avanzado, macros declarativas, alertas y OBS | Pendiente (selector de dispositivos, micrófono, seek, vista previa de OBS) |
+| 15 | Integración Git y herramientas de desarrollo | Pendiente |
+| 16 | Instalación final y optimización en el PC de juegos | Pendiente |
+| 17 | ORVEX 1.0.0 | Pendiente |
 
-## Fase 12 · Instalación final
+## Fase 11 · Interfaz ORVEX en producción
 
-Instalar en el PC definitivo con usuario estándar. Verificar inicio con Windows, USB, Wi-Fi, telemetría, OBS, configuración y recuperación. Planificar la migración reversible de los identificadores internos y del canal de distribución por separado.
+La interfaz aprobada del prototipo 10B es el panel por defecto: dock inferior, cabecera con la marca, Inicio personalizable (rejilla 12 × 6, persistente en la tablet), Sistema, Agentes, Gaming y Multimedia con datos reales, notificaciones compactas con No molestar y reloj mínimo sin conexión. Conserva USB, autenticación y los límites de permisos. Lo que el prototipo simulaba y no tiene implementación autorizada (aprobaciones, micrófono, seek, cambio de dispositivo de audio, vista previa de OBS, ajustes de pantalla de la tablet) queda fuera. Ver [HANDOFF.md](HANDOFF.md).
 
-## Fase 13 · Migración visual y personalización del panel
+## Fases 12 a 17
 
-Definir qué tarjetas aparecen, su orden, densidad y ajustes visuales del panel real. Usar 10B como referencia visual y mantener el alcance del piloto. El editor de rejilla y los controles simulados son material de diseño, con su adopción pendiente de una decisión de fase. La activación de los recursos de marca requiere revisión visual.
+Ver la tabla anterior. Cada una requiere su propia autorización; no se adelantan. La migración reversible de identificadores internos (paquete Android, ejecutable, directorios) y del canal de distribución se planifica en la fase 16.

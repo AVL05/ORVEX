@@ -63,8 +63,8 @@
     <EmbeddedResource Include="config.default.linux.json" LogicalName="config.default.linux.json" />
     <EmbeddedResource Include="config.default.macos.json" LogicalName="config.default.macos.json" />
     <EmbeddedResource Include="phonebox.ico" LogicalName="phonebox.ico" />
-    <EmbeddedResource Include="Brandorvex-tray-connected.ico" LogicalName="orvex-tray-connected.ico" />
-    <EmbeddedResource Include="Brandorvex-tray-disconnected.ico" LogicalName="orvex-tray-disconnected.ico" />
+    <EmbeddedResource Include="Brand/orvex-tray-connected.ico" LogicalName="orvex-tray-connected.ico" />
+    <EmbeddedResource Include="Brand/orvex-tray-disconnected.ico" LogicalName="orvex-tray-disconnected.ico" />
     <EmbeddedResource Include="Unix/notifier.swift" LogicalName="notifier.swift" />
     <EmbeddedResource Include="settings.html" LogicalName="settings.html" />
     <EmbeddedResource Include="widgets.json" LogicalName="widgets.json" />
