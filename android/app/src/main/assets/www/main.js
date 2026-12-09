@@ -27,6 +27,8 @@ import './widgets/prayer-times.js';
 import './widgets/slack.js';
 import './widgets/klipper.js';
 import './widgets/jarvis.js';
+import './widgets/jarvis-home.js';
+import { startJarvisShell } from './jarvis-shell.js';
 import './widgets/github-stars.js';
 import './widgets/bambu.js';
 import './widgets/octoprint.js';
@@ -432,6 +434,7 @@ const ICONS = {
   'alarm-clock': 'M4 13a8 8 0 1 0 16 0a8 8 0 1 0 -16 0|M12 9v4l2 2|M5 3 2 6|m22 6-3-3|M6.38 18.7 4 21|M17.64 18.67 20 21',
   'app-window': 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z|M10 4v4|M2 8h20|M6 4v4',
   'arrow-left-right': 'M8 3 4 7l4 4|M4 7h16|m16 21 4-4-4-4|M20 17H4',
+  'arrow-down': 'M12 5v14|m19 12-7 7-7-7',
   'arrow-up': 'm5 12 7-7 7 7|M12 19V5',
   'asterisk': 'M12 6v12|M17.196 9 6.804 15|m6.804 9 10.392 6',
   'battery': 'M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z|M22 11L22 13',
@@ -551,6 +554,13 @@ const ICONS = {
   'puzzle': 'M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z',
   'shuffle': 'm18 14 4 4-4 4|m18 2 4 4-4 4|M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22|M2 6h1.972a4 4 0 0 1 3.6 2.2|M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45',
   'sliders-vertical': 'M4 21L4 14|M4 10L4 3|M12 21L12 12|M12 8L12 3|M20 21L20 16|M20 12L20 3|M2 14L6 14|M10 8L14 8|M18 16L22 16',
+  'pencil': 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z|m15 5 4 4',
+  'save': 'M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z|M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7|M7 3v4a1 1 0 0 0 1 1h7',
+  'grip-vertical': 'M9 5h.01|M9 12h.01|M9 19h.01|M15 5h.01|M15 12h.01|M15 19h.01',
+  'cpu': 'M12 20v2|M12 2v2|M17 20v2|M17 2v2|M2 12h2|M2 17h2|M2 7h2|M20 12h2|M20 17h2|M20 7h2|M7 20v2|M7 2v2|M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z|M9 9h6v6H9z',
+  'activity': 'M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2',
+  'maximize-2': 'M15 3h6v6|m21 3-7 7|m3 21 7-7|M9 21H3v-6',
+  'gauge': 'm12 14 4-4|M3.34 19a10 10 0 1 1 17.32 0',
   'trash-2': 'M3 6h18|M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2|M10 11L10 17|M14 11L14 17',
   'umbrella': 'M22 12a10.06 10.06 1 0 0-20 0Z|M12 12v8a2 2 0 0 0 4 0|M12 2v1',
   'volume-1': 'M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z|M16 9a5 5 0 0 1 0 6',
@@ -2748,12 +2758,7 @@ export function buildDots() {
   });
   dots.style.setProperty('--n', pages.length);
   dots.replaceChildren(...pages.map(dot), pageAllBtn, pagePauseBtn);
-  if (jarvisActive()) {
-    // the name above the sections and the connection below them (the dot follows body.offline, set in setOnline)
-    const es = /^es/i.test(LOCALE);
-    dots.prepend(h('div', 'jv-brand', h('b', null, jarvisName(cfg.display))));
-    dots.append(h('div', 'jv-conn', h('i'), h('span', 'jv-on', es ? 'En línea' : 'Online'), h('span', 'jv-off', es ? 'Sin PC' : 'No PC')));
-  }
+  if (jarvisActive()) startJarvisShell(); // header, notifications and the disconnected clock (the dock is this bar, docked at the bottom)
   dots.hidden = false;
   syncPagePauseUi();
   fitPageBar();
@@ -3250,7 +3255,7 @@ export const pageBarMode = () => (jarvisActive() ? 'bar' : ['auto', 'bar', 'hidd
 /** The edge the dots and the Allow / Deny buttons are stacked on: left, right, or '' (bottom or top). */
 const controlsSide = () => (['left', 'right'].includes(cfg.display?.controlsSide) ? cfg.display.controlsSide : '');
 /** Left or right when chosen; otherwise the bar goes where the controls are, so it stays within reach. */
-const pageBarSide = () => (jarvisActive() ? 'left' : ['left', 'right'].includes(cfg.display?.pageBarSide) ? cfg.display.pageBarSide : controlsSide() || 'bottom');
+const pageBarSide = () => (jarvisActive() ? 'bottom' : ['left', 'right'].includes(cfg.display?.pageBarSide) ? cfg.display.pageBarSide : controlsSide() || 'bottom');
 let pageBarKey = '', pageBarTimer = 0, pageBarOpen = false;
 /** In "auto" mode, opens the bar and closes it again 5 s after the last touch on it. */
 function showPageBar() {

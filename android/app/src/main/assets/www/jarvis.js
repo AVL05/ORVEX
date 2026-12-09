@@ -21,7 +21,7 @@ export const jarvisName = (display) => {
 
 const TXT = {
   en: { home: 'Home', system: 'System', ai: 'Agents', gaming: 'Gaming', media: 'Multimedia' },
-  es: { home: 'Inicio', system: 'Sistema', ai: 'Agentes', gaming: 'Juegos', media: 'Multimedia' },
+  es: { home: 'Inicio', system: 'Sistema', ai: 'Agentes', gaming: 'Gaming', media: 'Multimedia' },
 };
 const wid = (id, type, x, y, w, h, options = {}) => ({ id, type, x, y, w, h, options });
 const stat = (id, metric, x, y, w, h) => wid(id, 'stat', x, y, w, h, { metric });

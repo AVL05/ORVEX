@@ -1,0 +1,83 @@
+// ORVEX shell around the dashboard: header (wordmark, section, connection, notifications) and the minimal clock shown while the PC is
+// unreachable. Notifications are the real session events this panel already observes (sessionLog: Claude Code / Codex), kept on this
+// device only. No Android notification access is used and nothing from other apps is shown.
+import { h, icon, sessionLog, store, setText, LOCALE } from './main.js';
+
+const KEY = 'orvex.notify.v1';
+const TXT = {
+  en: { hist: 'Notifications', clear: 'Clear', dnd: 'Do not disturb', none: 'No notifications', dismiss: 'Dismiss', close: 'Close', off: 'Offline', retry: 'No connection to the PC. Retrying…',
+    ev: { waiting: 'needs you on the PC', completed: 'completed a turn', aborted: 'was interrupted' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notifications', online: 'Online', noPc: 'No PC' },
+  es: { hist: 'Notificaciones', clear: 'Limpiar', dnd: 'No molestar', none: 'Sin notificaciones', dismiss: 'Descartar', close: 'Cerrar', off: 'Sin conexión', retry: 'Sin conexión con el PC. Reintentando…',
+    ev: { waiting: 'te necesita en el PC', completed: 'completó un turno', aborted: 'fue interrumpida' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notificaciones', online: 'En línea', noPc: 'Sin PC' },
+};
+let started = false;
+
+export function startJarvisShell() {
+  if (started) return; started = true;
+  let es = /^es/i.test(LOCALE), T = es ? TXT.es : TXT.en;
+  const st = store.get(KEY, null) || {};
+  const state = { dnd: !!st.dnd, items: Array.isArray(st.items) ? st.items.slice(-50) : [] };
+  const save = () => store.set(KEY, { dnd: state.dnd, items: state.items.slice(-50) });
+  let open = false, seen = sessionLog.length;
+
+  const logo = h('img', 'jv-logo'); logo.src = 'brand/orvex-header-dark.svg'; logo.alt = 'ORVEX'; logo.width = 92; logo.height = 24;
+  const crumb = h('span', 'jv-crumb');
+  const dnd = h('button', 'jv-dnd', icon('bell-off'), h('span', null, T.dnd)); dnd.type = 'button'; dnd.hidden = !state.dnd;
+  const bell = h('button', 'jv-ib', icon('bell')); bell.type = 'button'; bell.setAttribute('aria-label', T.bell);
+  const badge = h('span', 'jv-badge'); badge.hidden = true; bell.append(badge);
+  const top = h('header', null, logo, crumb, h('span', 'jv-sp'), dnd, h('span', 'jv-conn', h('i'), h('span', 'jv-on', T.online), h('span', 'jv-off', T.noPc)), bell);
+  top.id = 'jv-top';
+  const toasts = h('div'); toasts.id = 'jv-toasts'; toasts.setAttribute('aria-live', 'polite');
+  const drawer = h('aside'); drawer.id = 'jv-drawer'; drawer.hidden = true; drawer.setAttribute('aria-label', T.hist);
+  const clk = h('div', 'jv-clockmode'); clk.id = 'jv-clockmode'; clk.hidden = true; clk.setAttribute('aria-live', 'polite');
+  const cImg = h('img'); cImg.src = 'brand/orvex-disconnected-dark.svg'; cImg.alt = 'ORVEX'; const cT = h('b'), cM = h('span');
+  clk.append(cImg, cT, cM);
+  document.body.append(top, toasts, drawer, clk);
+
+  const nm = (e) => e.name || (e.tool === 'codex' ? T.codex : T.claude);
+  const paintBadge = () => { const n = state.items.filter((i) => !i.read).length; badge.hidden = !n; setText(badge, String(n)); };
+  const paintDrawer = () => {
+    drawer.hidden = !open; bell.classList.toggle('on', open); if (!open) return;
+    const sw = h('button', 'jv-switch' + (state.dnd ? ' on' : ''), h('span', null, T.dnd), h('i')); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(state.dnd));
+    sw.onclick = () => { state.dnd = !state.dnd; if (state.dnd) toasts.replaceChildren(); dnd.hidden = !state.dnd; save(); paintDrawer(); };
+    const x = h('button', 'jv-ib', icon('x')); x.type = 'button'; x.setAttribute('aria-label', T.close); x.onclick = () => { open = false; paintDrawer(); };
+    const clr = h('button', 'hm-tb ghost', h('span', null, T.clear)); clr.type = 'button'; clr.onclick = () => { state.items = []; save(); paintBadge(); paintDrawer(); };
+    const rows = state.items.length ? state.items.slice().reverse().map((i) => {
+      const d = h('button', 'jv-ib', icon('x')); d.type = 'button'; d.setAttribute('aria-label', T.dismiss);
+      d.onclick = () => { state.items = state.items.filter((o) => o.id !== i.id); save(); paintBadge(); paintDrawer(); };
+      return h('div', 'jv-ni', h('div', null, h('b', 'nw', i.name), h('small', null, T.ev[i.kind] + ' · ' + new Date(i.at).toLocaleTimeString(es ? 'es' : 'en', { hour: '2-digit', minute: '2-digit' }))), d);
+    }) : [h('div', 'hm-none', T.none)];
+    drawer.replaceChildren(h('div', 'jv-dh', h('b', null, T.hist), clr, x), h('div', 'jv-dl', ...rows), h('div', 'jv-dd', sw));
+    state.items.forEach((i) => { i.read = true; }); save(); paintBadge();
+  };
+  bell.onclick = () => { open = !open; paintDrawer(); };
+  dnd.onclick = () => { state.dnd = false; dnd.hidden = true; save(); if (open) paintDrawer(); };
+
+  const toast = (i) => {
+    const x = h('button', 'jv-ib', icon('x')); x.type = 'button'; x.setAttribute('aria-label', T.dismiss);
+    const el = h('div', 'jv-toast' + (i.kind === 'waiting' ? ' warn' : ''), h('div', null, h('b', null, i.tool === 'codex' ? T.codex : T.claude), h('span', null, i.name + ' ' + T.ev[i.kind])), x);
+    el.setAttribute('role', 'status'); x.onclick = () => el.remove(); toasts.append(el); while (toasts.children.length > 3) toasts.firstChild.remove();
+    setTimeout(() => el.remove(), 5200);
+  };
+
+  let lastCrumb = '', offSince = 0;
+  setInterval(() => {
+    if (/^es/i.test(LOCALE) !== es) { // the language arrives with the configuration, after the shell starts
+      es = !es; T = es ? TXT.es : TXT.en; setText(dnd.lastChild, T.dnd); setText(top.querySelector('.jv-on'), T.online); setText(top.querySelector('.jv-off'), T.noPc); bell.setAttribute('aria-label', T.bell); drawer.setAttribute('aria-label', T.hist); if (open) paintDrawer();
+    }
+    // new real session events since the last look
+    if (sessionLog.length < seen) seen = 0;
+    for (const e of sessionLog.slice(seen)) {
+      if (!T.ev[e.kind]) continue;
+      const i = { id: e.at + e.kind + e.id, at: e.at, tool: e.tool, kind: e.kind, name: nm(e), read: open };
+      state.items.push(i); if (!state.dnd) toast(i);
+    }
+    if (sessionLog.length !== seen) { seen = sessionLog.length; state.items = state.items.slice(-50); save(); paintBadge(); if (open) paintDrawer(); }
+    const c = document.querySelector('#dots .dot.on .dot-nm')?.textContent || ''; if (c !== lastCrumb) { lastCrumb = c; setText(crumb, c); }
+    // minimal clock while the PC is unreachable (after a short grace period, so a blip does not flash it)
+    const off = document.body.classList.contains('offline');
+    if (off) { if (!offSince) offSince = Date.now(); } else offSince = 0;
+    const show = off && Date.now() - offSince > 8000; clk.hidden = !show;
+    if (show) { const n = new Date(); setText(cT, n.toLocaleTimeString(es ? 'es' : 'en', { hour: '2-digit', minute: '2-digit' })); setText(cM, T.retry); }
+  }, 1000);
+}

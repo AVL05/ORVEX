@@ -4,14 +4,15 @@ const { test, expect } = require('@playwright/test');
 // (made-up data) with ?dashboard=jarvis, at the tablet's CSS size (1280 x 800).
 test.use({ viewport: { width: 1280, height: 800 } });
 
-async function open(page, { lang = 'en', name } = {}) {
+async function open(page, { lang = 'en', name, layout } = {}) {
   await page.goto('/panel/?dashboard=jarvis');
-  await page.evaluate(([l, n]) => {
+  await page.evaluate(([l, n, lay]) => {
     localStorage.clear();
+    if (lay) localStorage.setItem('orvex.home.v1', JSON.stringify(lay));
     localStorage.setItem('pb-dashboard', 'jarvis');
     if (n) localStorage.setItem('pb-product-name', n);
     localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display: { language: l } }));
-  }, [lang, name]);
+  }, [lang, name, layout]);
   await page.reload();
   await expect(page.locator('#dots .dot')).toHaveCount(5);
 }
@@ -20,16 +21,15 @@ const section = async (page, i) => { if (i) await page.locator('#dots .dot').nth
 test('the rail names the five sections and opens each one', async ({ page }) => {
   await open(page);
   await expect(page.locator('#dots .dot-nm')).toHaveText(['Home', 'System', 'Agents', 'Gaming', 'Multimedia']);
-  await expect(page.locator('.jv-brand')).toHaveText('ORVEX');
+  await expect(page.locator('#jv-top .jv-logo')).toHaveAttribute('alt', 'ORVEX');
   const ids = [];
   for (let i = 0; i < 5; i++) { await section(page, i); ids.push(await page.evaluate(() => document.querySelectorAll('.page')[[...document.querySelectorAll('#dots .dot')].findIndex((d) => d.classList.contains('on'))].dataset.id)); }
   expect(ids).toEqual(['jv-home', 'jv-system', 'jv-ai', 'jv-gaming', 'jv-media']);
 });
 
-test('the rail speaks Spanish and the name is configurable', async ({ page }) => {
-  await open(page, { lang: 'es', name: 'Friday' });
-  await expect(page.locator('#dots .dot-nm')).toHaveText(['Inicio', 'Sistema', 'Agentes', 'Juegos', 'Multimedia']);
-  await expect(page.locator('.jv-brand')).toHaveText('Friday');
+test('the dock speaks Spanish', async ({ page }) => {
+  await open(page, { lang: 'es' });
+  await expect(page.locator('#dots .dot-nm')).toHaveText(['Inicio', 'Sistema', 'Agentes', 'Gaming', 'Multimedia']);
 });
 
 test('touch targets are finger-sized and nothing overflows the screen, in every section', async ({ page }) => {
@@ -51,15 +51,17 @@ test('touch targets are finger-sized and nothing overflows the screen, in every 
   }
 });
 
-test('Home shows the system, the agents and the player without leaving the page', async ({ page }) => {
+test('Home: the approved default arrangement shows real data and no fake telemetry', async ({ page }) => {
   await open(page);
   await section(page, 0);
   const home = page.locator('.jv-home');
-  await expect(home.locator('.hm-tile')).toHaveCount(4);
-  await expect(home.locator('.hm-tile small')).toHaveText(['CPU', 'GPU', 'RAM', 'VRAM']);
-  await expect(home.locator('.hm-agent')).toHaveCount(2);
-  await expect(home.locator('.hm-agents .hm-ct b')).toHaveText('Agents');
-  await expect(home.locator('.hm-conn')).toHaveText('Online · USB');
+  await expect(home.locator('.hm-w')).toHaveCount(6);
+  expect(await home.locator('.hm-w').evaluateAll((l) => l.map((e) => e.dataset.type))).toEqual(['clock', 'conn', 'net', 'agents', 'media', 'hardware']);
+  await expect(home.locator('.hm-connw b')).toHaveText('Online · USB');
+  await expect(home.locator('.hm-hw')).toHaveCount(4);
+  await expect(home.locator('.hm-hwl')).toHaveText(['CPU', 'GPU', 'RAM', 'VRAM']);
+  await expect(home.locator('.hm-agw .hm-wh b')).toHaveText('Agents');
+  await expect(home.locator('.hm-mediaw .hm-none')).toBeVisible(); // nothing playing: an empty state, never invented music
 });
 
 // AI Command Center: the frames are injected through the panel's own applyWork, with the pilot DTO shape.
@@ -253,7 +255,8 @@ test('Multimedia shows the player, the output, the mixer and OBS from the pilot 
 const OBS_ON = { ...OBS, controlsEnabled: true, studioMode: true, scenes: ['Game', 'Chat', 'BRB'], mics: [{ name: 'Mic/Aux', muted: false }, { name: 'Headset', muted: true }] };
 const QUICK = { enabled: true, home: { scenes: true, mics: true, masterMute: true },
   items: [{ id: 'q0123456789a', name: 'Visual Studio Code', available: true, hasIcon: false, home: true }, { id: 'q0123456789b', name: 'Steam', available: false, hasIcon: false, home: true }, { id: 'q0123456789c', name: 'Hidden', available: true, hasIcon: false, home: false }] };
-const homePage = async (page, v) => { await page.addInitScript((x) => { window.__pilotMedia = x; window.__pilotWrites = []; }, v); await open(page); await section(page, 0); return page.locator('.jv-home'); };
+const FULL = [{ id: 'q', type: 'quick', x: 0, y: 0, w: 6, h: 3 }, { id: 'm', type: 'media', x: 6, y: 0, w: 6, h: 3 }, { id: 'v', type: 'volume', x: 0, y: 3, w: 4, h: 1 }, { id: 'o', type: 'obs', x: 4, y: 3, w: 4, h: 2 }];
+const homePage = async (page, v) => { await page.addInitScript((x) => { window.__pilotMedia = x; window.__pilotWrites = []; }, v); await open(page, { layout: FULL }); await section(page, 0); return page.locator('.jv-home'); };
 
 test('OBS: scenes and approved microphones are buttons that send explicit, minimal requests', async ({ page }) => {
   const box = await mmPage(page, { media: MEDIA, audio: AUDIO, obs: OBS_ON });
@@ -291,9 +294,9 @@ test('Home: with launching and OBS controls off there are no quick-action button
   const home = await homePage(page, { media: MEDIA, audio: { ...AUDIO, controlsEnabled: false }, obs: { ...OBS_ON, controlsEnabled: false }, quick: { enabled: false, items: [], home: { scenes: true, mics: true, masterMute: true } } });
   await expect(home.locator('.hm-title')).toHaveText('Blue in Green');
   await expect(home.locator('.hm-app, .hm-chip')).toHaveCount(0);
-  await expect(home.locator('.hm-quick .hm-none')).toContainText('ORVEX settings');
+  await expect(home.locator('.hm-quickw .hm-none')).toContainText('No quick actions are enabled');
   await mmSet(page, { media: { status: 404 }, audio: { status: 404 }, obs: { state: 'disabled' }, quick: { status: 404 } }); // an older agent
-  await expect(home.locator('.hm-empty')).toBeVisible();
+  await expect(home.locator('.hm-mediaw .hm-none')).toBeVisible();
   await expect(home.locator('.hm-app, .hm-chip')).toHaveCount(0);
 });
 
@@ -358,7 +361,7 @@ test('without the flag the web demo keeps the designed pages', async ({ page }) 
   await page.goto('/panel/');
   await page.evaluate(() => localStorage.removeItem('pb-dashboard'));
   await page.reload();
-  await expect(page.locator('.jv-brand')).toHaveCount(0);
+  await expect(page.locator('#jv-top')).toHaveCount(0);
   expect(await page.evaluate(() => document.body.classList.contains('jarvis'))).toBe(false);
 });
 
@@ -373,4 +376,112 @@ test('the built-in layout only asks for what the pilot serves', async ({ page })
   // the pilot's widget schemas (PilotWidgetOptions.cs); jv-media, jv-ai and jv-game are drawn by the panel itself and requests nothing
   const allowed = new Set(['clock', 'analog', 'stat', 'gauge', 'chart', 'meters', 'gpu', 'topprocs', 'processes', 'sessions', 'label', 'jv-home', 'jv-media', 'jv-ai', 'jv-game']);
   expect([...types].filter((t) => !allowed.has(t))).toEqual([]);
+});
+
+// ---- Home customization: edit mode, persistence, validity ----
+const HOMEKEY = 'orvex.home.v1';
+const ids = (page) => page.evaluate(() => window.__orvexHome.layout().map((i) => i.type));
+const noOverlap = (page) => page.evaluate(() => { const l = window.__orvexHome.layout(); return l.every((a, i) => l.every((b, j) => i === j || a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h) && a.x >= 0 && a.y >= 0 && a.x + a.w <= 12 && a.y + a.h <= 6); });
+
+test('Home edit: add and remove widgets, cancel discards, save persists across a reload', async ({ page }) => {
+  await open(page); await section(page, 0);
+  const home = page.locator('.jv-home');
+  await home.locator('.hm-tb', { hasText: 'Edit Home' }).click();
+  await home.locator('.hm-w[data-type="conn"] .hm-rm').click();
+  expect(await ids(page)).not.toContain('conn');
+  await home.locator('.hm-tb', { hasText: 'Cancel' }).click();
+  expect(await ids(page)).toContain('conn');                                   // cancel restores
+  expect(await page.evaluate((k) => localStorage.getItem(k), HOMEKEY)).toBeNull();
+  await home.locator('.hm-tb', { hasText: 'Edit Home' }).click();
+  await home.locator('.hm-w[data-type="conn"] .hm-rm').click();
+  await home.locator('.hm-tb', { hasText: 'Add widget' }).click();
+  await home.locator('.hm-cat-i', { hasText: 'Battery' }).click().catch(() => {});
+  await home.locator('.hm-cat-i', { hasText: 'Tablet battery' }).click();
+  expect(await noOverlap(page)).toBe(true);
+  await home.locator('.hm-tb', { hasText: 'Save' }).click();
+  await page.reload(); await section(page, 0);
+  const t = await ids(page);
+  expect(t).toContain('battery'); expect(t).not.toContain('conn'); expect(await noOverlap(page)).toBe(true);
+  // restore the default, save, and the saved layout is the approved arrangement again
+  await page.locator('.jv-home .hm-tb', { hasText: 'Edit Home' }).click();
+  await page.locator('.jv-home .hm-tb', { hasText: 'Restore default' }).click();
+  await page.locator('.jv-home .hm-tb', { hasText: 'Save' }).click();
+  expect(await ids(page)).toEqual(['clock', 'conn', 'net', 'agents', 'media', 'hardware']);
+});
+
+test('Home edit: dragging onto another widget is refused and resizing respects the limits', async ({ page }) => {
+  await open(page); await section(page, 0);
+  const home = page.locator('.jv-home');
+  await home.locator('.hm-tb', { hasText: 'Edit Home' }).click();
+  const clock = home.locator('.hm-w[data-type="clock"]'), net = home.locator('.hm-w[data-type="net"]');
+  const a = await clock.boundingBox(), b = await net.boundingBox();
+  const before = await page.evaluate(() => JSON.stringify(window.__orvexHome.layout()));
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await page.mouse.up();
+  expect(await page.evaluate(() => JSON.stringify(window.__orvexHome.layout()))).toBe(before); // overlap: nothing moved
+  expect(await noOverlap(page)).toBe(true);
+  const rz = await home.locator('.hm-w[data-type="clock"] .hm-rz').boundingBox();
+  await page.mouse.move(rz.x + 20, rz.y + 20); await page.mouse.down(); await page.mouse.move(rz.x + 900, rz.y + 20, { steps: 6 }); await page.mouse.up();
+  const c = await page.evaluate(() => window.__orvexHome.layout().find((i) => i.type === 'clock'));
+  expect(c.w).toBeLessThanOrEqual(6); expect(await noOverlap(page)).toBe(true);
+});
+
+test('Home: a damaged saved layout is repaired, never trusted', async ({ page }) => {
+  const bad = [{ id: 'a', type: 'clock', x: 0, y: 0, w: 3, h: 2 }, { id: 'a', type: 'clock', x: 1, y: 1, w: 3, h: 2 }, { id: 'z', type: 'nonsense', x: 0, y: 0, w: 1, h: 1 },
+    { id: 'c', type: 'agents', x: 99, y: -4, w: 40, h: 40 }, { id: 'd', type: 'cpu', x: 'x', y: null, w: 1, h: 1 }];
+  await open(page, { layout: bad }); await section(page, 0);
+  expect(await noOverlap(page)).toBe(true);
+  const t = await ids(page);
+  expect(t).not.toContain('nonsense'); expect(t.filter((x) => x === 'clock').length).toBe(2);
+  await open(page, { layout: 'not-an-array' }); await section(page, 0);
+  expect(await ids(page)).toEqual(['clock', 'conn', 'net', 'agents', 'media', 'hardware']);
+});
+
+test('Home: unsupported widgets are not in the catalog and the battery shows only real data', async ({ page }) => {
+  await open(page); await section(page, 0);
+  const home = page.locator('.jv-home');
+  await home.locator('.hm-tb', { hasText: 'Edit Home' }).click(); await home.locator('.hm-tb', { hasText: 'Add widget' }).click();
+  const names = await home.locator('.hm-cat-i span').allTextContents();
+  expect(names).toEqual(expect.arrayContaining(['Clock and date', 'Connection', 'Network', 'Hardware', 'Agents', 'Media', 'System volume', 'Quick actions', 'OBS status', 'Tablet battery', 'Gaming summary']));
+  expect(names.join('|')).not.toMatch(/approv|aprob|mic|prompt|chat/i);
+});
+
+test('Notifications: real session events, compact toast, history, dismissal and Do not disturb', async ({ page }) => {
+  await open(page);
+  await quiet(page);
+  const fire = (kind, name) => page.evaluate(async ([k, n]) => { const m = await import('/panel/main.js'); m.sessionLog.push({ at: Date.now(), kind: k, id: 'x' + Math.random(), tool: 'claude', name: n }); }, [kind, name]);
+  await fire('waiting', 'docs-site');
+  await expect(page.locator('#jv-toasts .jv-toast')).toHaveCount(1, { timeout: 4000 });
+  await expect(page.locator('#jv-top .jv-badge')).toHaveText('1');
+  await page.locator('#jv-top .jv-ib').click();
+  await expect(page.locator('#jv-drawer .jv-ni')).toHaveCount(1);
+  await expect(page.locator('#jv-top .jv-badge')).toBeHidden();
+  await page.locator('#jv-drawer .jv-switch').click();                          // Do not disturb: events are kept, no toast
+  await expect(page.locator('#jv-top .jv-dnd')).toBeVisible();
+  await page.evaluate(() => document.querySelectorAll('#jv-toasts .jv-toast').forEach((e) => e.remove()));
+  await fire('completed', 'api-gateway');
+  await expect(page.locator('#jv-drawer .jv-ni')).toHaveCount(2, { timeout: 4000 });
+  await expect(page.locator('#jv-toasts .jv-toast')).toHaveCount(0);
+  await page.locator('#jv-drawer .jv-ni .jv-ib').first().click();
+  await expect(page.locator('#jv-drawer .jv-ni')).toHaveCount(1);
+  await fire('idle', 'noise');                                                  // idle/started are not notifications
+  await page.waitForTimeout(1300);
+  await expect(page.locator('#jv-drawer .jv-ni')).toHaveCount(1);
+});
+
+test('the minimal clock appears only after the PC has been unreachable for a while and goes away on reconnection', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#jv-clockmode')).toBeHidden();
+  await page.evaluate(async () => { window.onAppPause(true); (await import('/panel/main.js')).setOnline(false); }); // the demo would reconnect by itself
+  await page.waitForTimeout(2000); await expect(page.locator('#jv-clockmode')).toBeHidden();   // a short blip does not flash it
+  await expect(page.locator('#jv-clockmode')).toBeVisible({ timeout: 10000 });
+  await page.evaluate(async () => { (await import('/panel/main.js')).setOnline(true); });
+  await expect(page.locator('#jv-clockmode')).toBeHidden({ timeout: 3000 });
+});
+
+test('the bundled brand and font are local and nothing is fetched from the Internet', async ({ page }) => {
+  const external = [];
+  page.on('request', (r) => { const u = new URL(r.url()); if (!['127.0.0.1', 'localhost'].includes(u.hostname) && u.protocol.startsWith('http')) external.push(r.url()); });
+  await open(page); await section(page, 0); await section(page, 4);
+  expect(external).toEqual([]);
+  expect(await page.evaluate(() => document.fonts.check('13px "ORVEX Mono"'))).toBe(true);
 });
