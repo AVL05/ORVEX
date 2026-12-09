@@ -1538,6 +1538,10 @@ export const prevStatus = new Map();
 // What the panel itself saw change in the sessions list since it connected (memory only, newest last). JARVIS' AI page
 // draws it as a timeline: only observed transitions, never a guess about what happened while the panel was away.
 export const sessionLog = [];
+// Phase 13A: s.project is the real folder name and s.title the real chat title only when the owner turned them on at the PC;
+// otherwise they are the generic alias ("Project 1") and null. Sessions of one project are told apart by s.slot.
+export const sessName = (s) => (s.project || '') + (s.siblings > 1 && !s.title && s.slot ? ' #' + s.slot : '');
+export const sessLabel = (s) => sessName(s) + (s.title ? ' — ' + s.title : '');
 const prevOutcome = new Map();
 function logSessionEvents(sessions) {
   const now = new Set();
@@ -1550,14 +1554,14 @@ function logSessionEvents(sessions) {
       else if ((s.outcome === 'completed' || s.outcome === 'aborted') && prevOutcome.get(s.id) !== s.outcome) kind = s.outcome;
       else if (before !== s.status) kind = s.status;
     }
-    if (kind) { sessionLog.push({ at: Date.now(), id: s.id, tool: s.tool, name: s.name, kind }); }
+    if (kind) { sessionLog.push({ at: Date.now(), id: s.id, tool: s.tool, name: sessLabel(s), kind }); }
     prevOutcome.set(s.id, s.outcome || null);
   }
   if (workLoaded) for (const [id] of prevStatus) if (!now.has(id)) {
     const was = prevName.get(id);
     sessionLog.push({ at: Date.now(), id, tool: was?.tool || '', name: was?.name || '', kind: 'ended' });
   }
-  for (const s of sessions) prevName.set(s.id, { tool: s.tool, name: s.name });
+  for (const s of sessions) prevName.set(s.id, { tool: s.tool, name: sessLabel(s) });
   for (const id of [...prevStatus.keys()]) if (!now.has(id)) { prevStatus.delete(id); prevOutcome.delete(id); prevName.delete(id); }
   if (sessionLog.length > 80) sessionLog.splice(0, sessionLog.length - 80);
 }

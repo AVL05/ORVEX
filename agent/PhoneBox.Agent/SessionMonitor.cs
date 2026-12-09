@@ -18,7 +18,7 @@ public sealed record AgentSession(string Id, string Tool, string Name, string Pr
     long? OutputTokens = null, long? CachedInputTokens = null, long? ReasoningTokens = null,
     long? LastInputTokens = null, long? ContextWindow = null, long? TurnStartedAt = null,
     string? Outcome = null, string? LastTool = null, string? Title = null,
-    long? Heartbeat = null, bool? Recent = null);
+    long? Heartbeat = null, bool? Recent = null, string? Cwd = null);
 
 /// <summary>
 /// Watches running AI coding sessions (local and read-only):
@@ -71,8 +71,14 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
         return (Shown(p.Sessions), p.ExtraDirs.GetValueOrDefault(sessionId));
     }
 
+    /// <summary>The sessions as the pilot tablet's projection may use them: the working directory and Codex titles are kept
+    /// (the projection decides, per the owner's switches, what leaves the PC); every other consumer gets <see cref="Snapshot"/>.</summary>
+    internal IReadOnlyList<AgentSession> PilotSnapshot() => _pub.Sessions;
+
     private IReadOnlyList<AgentSession> Shown(IReadOnlyList<AgentSession> all)
     {
+        // the working directory (an absolute path) leaves this class only through PilotSnapshot, which shortens it
+        if (all.Any(s => s.Cwd is not null)) all = all.Select(s => s.Cwd is null ? s : s with { Cwd = null }).ToList();
         if (all.Any(s => s.Tool == "workbuddy") && config?.Get().WorkBuddy.Sessions != true)
             all = all.Where(s => s.Tool != "workbuddy").ToList();
         if (!all.Any(s => s.Title is not null)) return all;
@@ -82,10 +88,11 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
         var pi = config?.Get().Pi.ShareSessionTitles ?? false;
         var gentleShell = config?.Get().GentleShell.ShareSessionTitles ?? false;
         var vibe = config?.Get().Vibe.ShareSessionTitles ?? false;
-        if (claude && opencode && antigravity && pi && gentleShell && vibe) return all;
+        if (claude && opencode && antigravity && pi && gentleShell && vibe && !all.Any(s => s.Tool == "codex")) return all;
         return all.Select(s => s.Tool switch
         {
             "claude" when !claude => s with { Title = null },
+            "codex" => s with { Title = null }, // Codex titles are only for the pilot projection (PilotSnapshot)
             "opencode" when !opencode => s with { Title = null, Name = OpenCodeSessions.ShortId(s.Id["opencode:".Length..]) },
             "antigravity" when !antigravity => s with { Title = null },
             "pi" when !pi => s with { Title = null },
@@ -96,6 +103,7 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
     }
 
     private bool ShareTitles => config?.Get().Claude.ShareSessionTitles ?? false;
+    private bool PilotTitles => config?.Get().PilotControls.ShowSessionTitles ?? false;
 
     /// <summary>For tests: what the monitor has read, without running its loop.</summary>
     internal IReadOnlyList<AgentSession> Sessions { set => _pub = _pub with { Sessions = value }; }
@@ -105,10 +113,10 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
         while (!ct.IsCancellationRequested)
         {
             var list = new List<AgentSession>();
-            try { list.AddRange(ReadClaude(titles: ShareTitles)); } catch (Exception ex) { log.LogDebug("claude sessions: {Msg}", ex.Message); }
+            try { list.AddRange(ReadClaude(titles: ShareTitles || PilotTitles)); } catch (Exception ex) { log.LogDebug("claude sessions: {Msg}", ex.Message); }
             var (extraRows, extraDirs) = ReadExtraClaude(config?.Get().Claude.ExtraCredentialDirs ?? [], taken: list.Select(s => s.Id).ToList());
             list.AddRange(extraRows);
-            try { list.AddRange(ReadCodex()); } catch (Exception ex) { log.LogDebug("codex sessions: {Msg}", ex.Message); }
+            try { list.AddRange(ReadCodex(titles: PilotTitles)); } catch (Exception ex) { log.LogDebug("codex sessions: {Msg}", ex.Message); }
             try { list.AddRange(ReadGrok()); } catch (Exception ex) { log.LogDebug("grok sessions: {Msg}", ex.Message); }
             if (config?.Get().WorkBuddy.Sessions == true)
             {
@@ -705,7 +713,8 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
                     Since: Long(r, "statusUpdatedAt") ?? Long(r, "updatedAt") ?? 0,
                     StartedAt: Long(r, "startedAt") ?? 0,
                     Pid: linuxAlive is null ? pid : null,
-                    Title: titles ? ClaudeTitle(claudeDir, r, cwd, name, project) : null);
+                    Title: titles ? ClaudeTitle(claudeDir, r, cwd, name, project) : null,
+                    Cwd: cwd.Length > 0 ? cwd : null);
             }
             catch { /* file was being written: retry on the next pass */ }
             if (s is not null) yield return s;
@@ -772,7 +781,7 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
 
     /// <summary>A title as the phone gets it, whichever file it came from: trimmed and no longer than <see cref="MaxTitleChars"/>.</summary>
     internal static string? CleanTitle(string? title) =>
-        string.IsNullOrWhiteSpace(title) ? null : title.Trim() is { Length: > MaxTitleChars } t ? t[..MaxTitleChars] : title.Trim();
+        string.IsNullOrWhiteSpace(title) ? null : new string(title.Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim() is { Length: > MaxTitleChars } t ? t[..MaxTitleChars] : new string(title.Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
 
     /// <summary>
     /// The chat's title: what the user named it, else the title Claude Code wrote (a derived name in the status file is
@@ -785,7 +794,7 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
         return title is null || title == project ? null : title;
     }
 
-    internal IEnumerable<AgentSession> ReadCodex(string? sessionsRoot = null)
+    internal IEnumerable<AgentSession> ReadCodex(string? sessionsRoot = null, bool titles = false)
     {
         var root = sessionsRoot ?? Path.Combine(Home, ".codex", "sessions");
         if (!Directory.Exists(root)) yield break;
@@ -835,11 +844,54 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
                     LastInputTokens: details.LastInputTokens, ContextWindow: details.ContextWindow,
                     TurnStartedAt: details.TurnStartedAt, Outcome: details.Lifecycle switch
                     { "task_complete" => "completed", "turn_aborted" => "aborted", _ => null },
-                    LastTool: details.LastTool);
+                    LastTool: details.LastTool,
+                    Title: titles ? CodexTitle(Path.Combine(Path.GetDirectoryName(root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)) ?? root, "session_index.jsonl"), f.Name, project) : null,
+                    Cwd: cwd.Length > 0 ? cwd : null);
             }
             catch { }
             if (s is not null) yield return s;
         }
+    }
+
+    private (string Path, long Length, DateTime Written, Dictionary<string, string> Titles)? _codexIndex;
+
+    /// <summary>
+    /// The title of a Codex thread from Codex's own thread index (<c>session_index.jsonl</c>: id, thread_name, updated_at; the
+    /// last entry of an id wins), keyed by the thread id that ends the rollout's file name. Only those fields are read: no
+    /// rollout content. Null when the thread has no name yet (or only the folder name).
+    /// </summary>
+    internal string? CodexTitle(string indexPath, string rolloutName, string project)
+    {
+        try
+        {
+            var info = new FileInfo(indexPath);
+            if (!info.Exists) return null;
+            if (_codexIndex is not { } c || c.Path != indexPath || c.Length != info.Length || c.Written != info.LastWriteTimeUtc)
+            {
+                var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                using var fs = new FileStream(indexPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                const int tail = 1024 * 1024; // the index is a few KB; a runaway one is read from its end
+                if (fs.Length > tail) fs.Seek(-tail, SeekOrigin.End);
+                using var rd = new StreamReader(fs, Encoding.UTF8);
+                string? line; var first = fs.Length > tail;
+                while ((line = rd.ReadLine()) is not null)
+                {
+                    if (first) { first = false; continue; } // cut off by the seek
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(line);
+                        if (Str(doc.RootElement, "id") is { Length: > 0 } id && CleanTitle(Str(doc.RootElement, "thread_name")) is { } name) map[id] = name;
+                    }
+                    catch (JsonException) { /* a line still being written */ }
+                }
+                _codexIndex = c = (indexPath, info.Length, info.LastWriteTimeUtc, map);
+            }
+            var stem = rolloutName.EndsWith(".jsonl", StringComparison.OrdinalIgnoreCase) ? rolloutName[..^6] : rolloutName;
+            if (stem.Length < 36) return null;
+            var title = _codexIndex!.Value.Titles.GetValueOrDefault(stem[^36..]);
+            return title is null || title == project ? null : title;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
     // the first record carries the base instructions and tool definitions, so it can be far longer than one read

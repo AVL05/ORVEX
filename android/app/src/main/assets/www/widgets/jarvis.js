@@ -1,4 +1,4 @@
-import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, pilotPost } from '../main.js';
+import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, pilotPost, sessName, sessLabel } from '../main.js';
 import { W } from '../registry.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -9,7 +9,7 @@ const AI = {
   en: { title: 'Agents', claude: 'Claude Code', codex: 'Codex', working: 'Working', waiting: 'Needs you', idle: 'Idle', completed: 'Completed', aborted: 'Interrupted',
     active: (n) => `${n} active`, w: (n) => `${n} working`, q: (n) => `${n} waiting`, none: 'No sessions',
     empty: (n) => `No ${n} sessions. Open one on the PC and it will appear here.`, noData: 'Waiting for data from the PC…',
-    pick: 'Select a session', started: 'Started', last: 'Last change', turn: 'Current turn', length: 'Open for', state: 'State',
+    pick: 'Select a session', chat: 'Chat', noTitle: 'No title yet', dir: 'Folder', started: 'Started', last: 'Last change', turn: 'Current turn', length: 'Open for', state: 'State',
     attention: (n) => `${n} needs your attention on the PC`, local: 'Approvals and rejections are only made on the PC.',
     timeline: 'Recent activity', tlEmpty: 'No changes seen since this tablet connected.', tlNote: 'Only changes seen while connected.',
     ev: { started: 'appeared', busy: 'started working', waiting: 'needs you', idle: 'went idle', completed: 'completed a turn', aborted: 'was interrupted', ended: 'ended' },
@@ -17,7 +17,7 @@ const AI = {
   es: { title: 'Agentes', claude: 'Claude Code', codex: 'Codex', working: 'Trabajando', waiting: 'Te necesita', idle: 'Inactiva', completed: 'Completada', aborted: 'Interrumpida',
     active: (n) => `${n} ${n === 1 ? 'activa' : 'activas'}`, w: (n) => `${n} trabajando`, q: (n) => `${n} en espera`, none: 'Sin sesiones',
     empty: (n) => `Sin sesiones de ${n}. Abre una en el PC y aparecerá aquí.`, noData: 'Esperando datos del PC…',
-    pick: 'Selecciona una sesión', started: 'Inicio', last: 'Último cambio', turn: 'Turno actual', length: 'Abierta desde hace', state: 'Estado',
+    pick: 'Selecciona una sesión', chat: 'Conversación', noTitle: 'Sin título todavía', dir: 'Carpeta', started: 'Inicio', last: 'Último cambio', turn: 'Turno actual', length: 'Abierta desde hace', state: 'Estado',
     attention: (n) => `${n} necesita tu atención en el PC`, local: 'Las aprobaciones y rechazos se hacen solo en el PC.',
     timeline: 'Actividad reciente', tlEmpty: 'Sin cambios desde que se conectó la tablet.', tlNote: 'Solo cambios vistos mientras estaba conectada.',
     ev: { started: 'apareció', busy: 'empezó a trabajar', waiting: 'te necesita', idle: 'pasó a inactiva', completed: 'completó un turno', aborted: 'fue interrumpida', ended: 'terminó' },
@@ -60,7 +60,7 @@ W['jv-ai'] = {
         if (nq) counters.append(h('em', 'waiting', T.q(nq)));
         const rows = mine.length ? mine.map((s) => {
           const k = stateOf(s);
-          const r = h('button', 'ai-row ' + k + (s.id === selected ? ' sel' : ''), h('span', 'ai-dot'), h('span', 'ai-name', s.project), h('span', 'ai-st', stateText(k)), h('span', 'ai-t'));
+          const r = h('button', 'ai-row ' + k + (s.id === selected ? ' sel' : ''), h('span', 'ai-dot'), h('span', 'ai-name', sessName(s), s.title ? h('i', 'ai-ttl', s.title) : null), h('span', 'ai-st', stateText(k)), h('span', 'ai-t'));
           r.dataset.id = s.id;
           r.addEventListener('click', () => { selected = s.id; sig = ''; paint(true); });
           return r;
@@ -75,6 +75,9 @@ W['jv-ai'] = {
       const rows = [[T.state, stateText(k)], [T.started, s.startedAt ? new Date(s.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'],
         [T.length, s.startedAt ? dur(now - s.startedAt) : '—'], [T.last, s.since ? (now - s.since < 60_000 ? T.now : T.ago + ' ' + dur(now - s.since)) : '—']];
       if (s.status === 'busy' && s.turnStartedAt) rows.splice(1, 0, [T.turn, dur(now - s.turnStartedAt)]);
+      // real title only when titles are on; "no title yet" is told apart from "titles hidden"
+      if (D.work?.identity?.titles) rows.unshift([T.chat, s.title || T.noTitle]);
+      if (s.dir) rows.push([T.dir, s.dir]);
       return rows;
     };
 
@@ -85,7 +88,7 @@ W['jv-ai'] = {
       detail.className = 'ai-detail ' + k;
       const grid = h('div', 'ai-grid');
       for (const [a, b] of detailRows(s)) grid.append(h('span', null, a), h('b', null, b));
-      detail.replaceChildren(h('div', 'ai-dh', h('span', 'ai-glyph', s.tool === 'claude' ? '✳' : '◎'), h('div', null, h('b', null, s.project), h('small', null, s.tool === 'claude' ? T.claude : T.codex)), h('em', 'ai-badge ' + k, stateText(k))),
+      detail.replaceChildren(h('div', 'ai-dh', h('span', 'ai-glyph', s.tool === 'claude' ? '✳' : '◎'), h('div', null, h('b', null, sessName(s)), h('small', null, s.tool === 'claude' ? T.claude : T.codex)), h('em', 'ai-badge ' + k, stateText(k))),
         grid, h('div', 'ai-note', k === 'waiting' ? T.local : T.limit));
     };
 
@@ -102,11 +105,11 @@ W['jv-ai'] = {
     const paint = (force) => {
       const list = sessions();
       if (!list.some((s) => s.id === selected)) selected = (list.slice().sort((a, b) => rank(a) - rank(b) || b.since - a.since)[0] || {}).id || null;
-      const next = list.map((s) => s.id + s.status + (s.outcome || '') + s.project).join('|') + selected + (D.work ? 1 : 0);
+      const next = list.map((s) => s.id + s.status + (s.outcome || '') + sessLabel(s) + (s.dir || '')).join('|') + selected + (D.work ? 1 : 0);
       if (force || next !== sig) { sig = next; buildMaster(list); }
       const waiting = list.filter((s) => s.status === 'waiting');
       attn.hidden = !waiting.length;
-      if (waiting.length) { const t0 = T.attention(waiting.map((s) => s.project).join(', ')); if (attn.dataset.k !== t0) { attn.dataset.k = t0; attn.replaceChildren(h('b', null, '!'), h('span', null, t0), h('small', null, T.local)); } }
+      if (waiting.length) { const t0 = T.attention(waiting.map(sessName).join(', ')); if (attn.dataset.k !== t0) { attn.dataset.k = t0; attn.replaceChildren(h('b', null, '!'), h('span', null, t0), h('small', null, T.local)); } }
       for (const r of master.querySelectorAll('.ai-row')) {
         const s = list.find((x) => x.id === r.dataset.id); if (!s) continue;
         const el = r.querySelector('.ai-t'); const v = s.since ? dur(agentClock() - (s.status === 'busy' && s.turnStartedAt ? s.turnStartedAt : s.since)) : '';

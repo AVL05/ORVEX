@@ -934,6 +934,13 @@ public sealed class PhoneMicConfig
 public sealed class PilotControlsConfig
 {
     public bool MediaControls { get; set; }
+    // ---- Phase 13A: what the tablet may learn about each Claude Code / Codex session. All off: generic aliases ("Project 1") until turned on here ----
+    /// <summary>The tablet sees each session's real project folder name (the last folder of its working directory, never a path).</summary>
+    public bool ShowProjectNames { get; set; }
+    /// <summary>The tablet sees each chat's real title (a name the user gave it, or the one the product wrote), never its content.</summary>
+    public bool ShowSessionTitles { get; set; }
+    /// <summary>The tablet also sees a shortened working directory (its last two folders). Never an absolute path.</summary>
+    public bool ShowWorkingDirectory { get; set; }
     /// <summary>Start an adb server (only <c>adb start-server</c>, only when none is running) so the tablet reconnects after a login.</summary>
     public bool StartAdbServer { get; set; } = true;
     /// <summary>A full path to adb.exe to use for that; empty: the Android SDK's platform-tools of this user.</summary>

@@ -1,7 +1,7 @@
 // ORVEX Home: a customizable grid of widgets that read the same real, read-only frames as the other sections (state, work) and
 // poll the media / audio / OBS / quick / gaming routes only while a widget that needs them is on screen. Nothing here is simulated:
 // a widget whose data does not exist shows an empty state. Layout is saved on this device only (localStorage), never synchronized.
-import { h, icon, D, agentClock, sessionLog, api, setText, pilotPost, bridge, store, transport } from '../main.js';
+import { h, icon, D, agentClock, sessionLog, api, setText, pilotPost, bridge, store, transport, sessName } from '../main.js';
 import { W } from '../registry.js';
 
 export const HOME_KEY = 'orvex.home.v1';
@@ -178,10 +178,10 @@ W['jv-home'] = {
         return () => {
           const ss = (D.work?.sessions || []).filter((s) => s.tool === 'claude' || s.tool === 'codex').sort((a, b) => (b.status === 'waiting') - (a.status === 'waiting') || (b.status === 'busy') - (a.status === 'busy'));
           const nq = ss.filter((s) => s.status === 'waiting').length; attn.hidden = !nq; if (nq) setText(attn, '! ' + nq + ' ' + T.waiting + ' · ' + T.local);
-          const sg = ss.map((s) => s.id + s.status + s.project).join('|') + (D.work ? 1 : 0);
+          const sg = ss.map((s) => s.id + s.status + s.project + s.slot + (s.title || '')).join('|') + (D.work ? 1 : 0);
           if (sg !== sig) {
             sig = sg;
-            list.replaceChildren(...(ss.length ? ss.slice(0, rows).map((s) => h('div', 'hm-sess ' + (s.status === 'waiting' ? 'waiting' : s.status === 'busy' ? 'busy' : 'idle'), h('span', 'hm-tool ' + s.tool, s.tool === 'claude' ? 'CC' : 'CX'), h('b', 'nw', s.project || (s.tool === 'codex' ? T.codex : T.claude)),
+            list.replaceChildren(...(ss.length ? ss.slice(0, rows).map((s) => h('div', 'hm-sess ' + (s.status === 'waiting' ? 'waiting' : s.status === 'busy' ? 'busy' : 'idle'), h('span', 'hm-tool ' + s.tool, s.tool === 'claude' ? 'CC' : 'CX'), h('b', 'nw', sessName(s) || (s.tool === 'codex' ? T.codex : T.claude), s.title ? h('i', 'hm-ttl', s.title) : null),
               h('span', 'hm-st', s.status === 'waiting' ? T.waiting : s.status === 'busy' ? T.working : T.idle))) : [h('div', 'hm-none', D.work ? T.none : (es ? 'Esperando datos del PC…' : 'Waiting for data from the PC…'))]));
             setText(more, ss.length > rows ? T.more(ss.length - rows) : '');
           }

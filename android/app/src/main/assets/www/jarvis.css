@@ -271,3 +271,8 @@ body.jarvis .hm-date { display: block; } body.jarvis .hm-date::first-letter { te
 body.jarvis { --cpu: #3b82f6; --gpu: #a1a1aa; --ram: #71717a; --vram: #d4d4d8; --swap: #52525b; --net: #3b82f6; --up: #a1a1aa; --gputemp: #a1a1aa; --gpupower: #d4d4d8; --gpuclock: #71717a; --cputemp: #3b82f6; --cpupower: #d4d4d8; }
 /* ---- Multimedia: three columns (player | audio | OBS) */
 body.jarvis .jv-media { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "np mv ob" "np mx ob" "off off off"; gap: 12px; padding: 4px 16px 4px; }
+
+/* Phase 13A: real chat title next to the project name (only when the owner enabled it on the PC) */
+body.jarvis .ai-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.jarvis .ai-ttl, body.jarvis .hm-ttl { font-style: normal; font-weight: 400; color: var(--text-2); margin-left: 8px; }
+body.jarvis .hm-sess .nw { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

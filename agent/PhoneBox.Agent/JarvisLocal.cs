@@ -15,6 +15,7 @@ internal static class JarvisLocal
     private static readonly JsonSerializerOptions Strict = new(JsonSerializerDefaults.Web) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
 
     internal sealed record BoolRequest(bool? Enabled);
+    internal sealed record IdentityRequest(string? Field, bool? Enabled);
     internal sealed record MicsRequest(List<string>? Mics);
     internal sealed record HomeQuickRequest(bool? Scenes, bool? Mics, bool? MasterMute);
     internal sealed record ShortcutRequest(string? Id, string? Name, string? Path, string? Arguments, bool? Enabled, int? Order, bool? Home);
@@ -54,6 +55,7 @@ internal static class JarvisLocal
             usb = new { connected = adb.Connected, devices = adb.Connected ? adb.Devices.Split(", ").Length : 0, tunnelPort = usb.Port, stablePort = usb.StablePort, detail = adb.LastState },
             adb = new { startServer = c.PilotControls.StartAdbServer, trustedAdbFound = AdbServerStarter.TrustedAdb(c.PilotControls.AdbPath, androidHome: Environment.GetEnvironmentVariable("ANDROID_HOME")) is not null },
             media = new { controls = c.PilotControls.MediaControls },
+            identity = new { projects = c.PilotControls.ShowProjectNames, titles = c.PilotControls.ShowSessionTitles, dirs = c.PilotControls.ShowWorkingDirectory },
             presentMon = new { installed = File.Exists(GamingMonitor.PresentMonPath) },
             obs = new { enabled = c.Obs.Enabled, url = c.Obs.Url, passwordSet = !string.IsNullOrEmpty(c.Obs.Password), state = obsState, readOnly = true },
             quick = new
@@ -121,6 +123,18 @@ internal static class JarvisLocal
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<BoolRequest>(ctx.Request) is not { Enabled: { } on }) return Results.BadRequest(new { error = "invalid" });
             return Autostart.Set(on) is { } error ? Results.Json(new { error }, Out, statusCode: 500) : Results.Json(new { ok = true, enabled = Autostart.IsEnabled }, Out);
+        });
+        app.MapPost("/api/jarvis/identity", async (HttpContext ctx, ConfigStore cfg) =>
+        {
+            if (!Local(ctx, endpoint)) return Results.NotFound();
+            if (await Body<IdentityRequest>(ctx.Request) is not { Field: { } field, Enabled: { } on } || field is not ("projects" or "titles" or "dirs"))
+                return Results.BadRequest(new { error = "invalid" });
+            return Mutate(cfg, c =>
+            {
+                if (field == "projects") c.PilotControls.ShowProjectNames = on;
+                else if (field == "titles") c.PilotControls.ShowSessionTitles = on;
+                else c.PilotControls.ShowWorkingDirectory = on;
+            }) is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true, field, enabled = on }, Out);
         });
         app.MapPost("/api/jarvis/media-controls", async (HttpContext ctx, ConfigStore cfg) =>
         {
@@ -244,6 +258,7 @@ pre{margin:0;white-space:pre-wrap;font:13px/1.5 Consolas,monospace;color:#c8d2dc
 <section><h2>Producto</h2><div class="row"><span>Nombre</span><b>ORVEX</b></div><div class="row"><span>Versión</span><span id="v2"></span></div><div class="row"><span>Perfil piloto</span><span class="pill ok">solo lectura por USB</span></div></section>
 <section><h2>Inicio con Windows</h2><div class="row"><span>Al iniciar sesión (usuario estándar)</span><button id="startup"></button></div><small class="hint">Atajo en tu carpeta Inicio con la misma configuración. Sin servicio ni administrador.</small></section>
 <section><h2>Conexión USB</h2><div class="row"><span>Tablet</span><span id="usb" class="pill"></span></div><div class="row"><span>Puerto del túnel</span><span id="port"></span></div><div class="row"><span></span><button id="reconnect">Reconectar</button></div><small class="hint" id="usbd"></small></section>
+<section><h2>Identificación de agentes</h2><div class="row"><span>Nombre real del proyecto</span><button id="idP"></button></div><div class="row"><span>Título real de la conversación</span><button id="idT"></button></div><div class="row"><span>Directorio de trabajo abreviado</span><button id="idD"></button></div><small class="hint">Claude Code y Codex. Desactivado: alias genéricos («Project 1»). Nunca se envían conversaciones, comandos ni rutas absolutas; el directorio son solo las dos últimas carpetas. Las notificaciones usan los mismos datos.</small></section>
 <section><h2>Controles multimedia</h2><div class="row"><span>Reproducción y volumen desde la tablet</span><button id="media"></button></div><small class="hint">Solo play/pausa, anterior/siguiente, volumen y silencio. Desactivados por defecto.</small></section>
 <section><h2>PresentMon</h2><div class="row"><span>Telemetría de FPS</span><span id="pm" class="pill"></span></div><small class="hint">Solo se ejecuta mientras la página Juegos está abierta y hay un juego a pantalla completa.</small></section>
 <section><h2>OBS · conexión</h2><div class="row"><span>Estado</span><span id="obs" class="pill"></span></div>
@@ -284,7 +299,7 @@ async function j(path,body){const r=await fetch(path,body?{method:'POST',headers
 function tog(b,on){b.textContent=on?'Activado':'Desactivado';b.classList.toggle('on',on)}
 let S;
 load=async function(){S=await j('/api/jarvis/status');
- $('ver').textContent='v'+S.version;$('v2').textContent=S.version;tog($('startup'),S.startup.enabled);tog($('media'),S.media.controls);tog($('obsOn'),S.obs.enabled);
+ $('ver').textContent='v'+S.version;$('v2').textContent=S.version;tog($('startup'),S.startup.enabled);tog($('media'),S.media.controls);tog($('idP'),S.identity.projects);tog($('idT'),S.identity.titles);tog($('idD'),S.identity.dirs);tog($('obsOn'),S.obs.enabled);
  const u=$('usb');u.textContent=S.usb.connected?'Conectada':'Sin conexión';u.className='pill '+(S.usb.connected?'ok':'warn');
  $('port').textContent=S.usb.tunnelPort+(S.usb.stablePort?' (estable)':'');$('usbd').textContent=S.usb.detail||'';
  const p=$('pm');p.textContent=S.presentMon.installed?'Instalado':'No instalado';p.className='pill '+(S.presentMon.installed?'ok':'warn');
@@ -293,6 +308,7 @@ load=async function(){S=await j('/api/jarvis/status');
  $('obsPw').placeholder=S.obs.passwordSet?'Contraseña guardada (escribe otra para cambiarla)':'Contraseña (solo se guarda, nunca se muestra)';
  $('diag').textContent=await (await fetch('/api/jarvis/diagnostics')).text();}
 $('startup').onclick=async()=>{try{await j('/api/jarvis/startup',{enabled:!S.startup.enabled})}catch(e){alert(e)}load()};
+$('idP').onclick=async()=>{await j('/api/jarvis/identity',{field:'projects',enabled:!S.identity.projects});load()};$('idT').onclick=async()=>{await j('/api/jarvis/identity',{field:'titles',enabled:!S.identity.titles});load()};$('idD').onclick=async()=>{await j('/api/jarvis/identity',{field:'dirs',enabled:!S.identity.dirs});load()};
 $('media').onclick=async()=>{await j('/api/jarvis/media-controls',{enabled:!S.media.controls});load()};
 $('obsOn').onclick=async()=>{await j('/api/jarvis/obs',{enabled:!S.obs.enabled});load()};
 $('reconnect').onclick=async()=>{await j('/api/jarvis/reconnect',{});setTimeout(load,1500)};

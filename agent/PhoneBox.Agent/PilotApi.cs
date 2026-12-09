@@ -10,7 +10,8 @@ namespace PhoneBox.Agent;
 
 /// <summary>A session row the tablet may see: Claude Code and Codex only, opaque id, generic alias and status, safe timing.</summary>
 internal sealed record PilotSessionDto(string Id, string Tool, string Name, string Project, string Status, long Since, long StartedAt,
-    long? TurnStartedAt = null, long? Heartbeat = null, bool? Recent = null, string? Outcome = null, string? WaitingFor = null, string? Title = null);
+    long? TurnStartedAt = null, long? Heartbeat = null, bool? Recent = null, string? Outcome = null, string? WaitingFor = null, string? Title = null,
+    int? Slot = null, int? Siblings = null, string? Dir = null);
 
 /// <summary>One second of frame history (presented frames): count, mean and worst frame time in ms.</summary>
 internal sealed record PilotGamingPointDto(double? Fps, double? AvgMs, double? MaxMs);
@@ -19,8 +20,11 @@ internal sealed record PilotGamingPointDto(double? Fps, double? AvgMs, double? M
 internal sealed record PilotGamingDto(string State, string? Game, long? SessionStartedAt, double? Fps, double? FpsAvg, double? Fps1Low,
     double? FrameMs, double? FrameP99Ms, string Metric, int WindowSec, IReadOnlyList<PilotGamingPointDto> History);
 
+/// <summary>Which identifying details the owner let the tablet see (so it can tell "no title yet" from "titles are hidden").</summary>
+internal sealed record PilotIdentityDto(bool Projects, bool Titles, bool Dirs);
+
 /// <summary>The "work" frame: AI sessions only. The other keys exist (empty) so the panel's reader finds what it expects.</summary>
-internal sealed record PilotWorkDto(IReadOnlyList<PilotSessionDto> Sessions)
+internal sealed record PilotWorkDto(IReadOnlyList<PilotSessionDto> Sessions, PilotIdentityDto? Identity = null)
 {
     public object? Github => null;
     public object? Workbuddy => null;
@@ -142,7 +146,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
 
     public static PilotApi FromServices(IServiceProvider sp, RequestGate gate, int usbPort, WirelessLink? wireless = null) => new(new PilotSources(
         () => sp.GetRequiredService<SystemMonitor>().Snapshot(),
-        () => sp.GetRequiredService<SessionMonitor>().Snapshot(),
+        () => sp.GetRequiredService<SessionMonitor>().PilotSnapshot(),
         () => sp.GetRequiredService<ProcessMonitor>().Snapshot(),
         () => sp.GetRequiredService<ConfigStore>().Get(),
         () => sp.GetRequiredService<ConfigStore>().Version.ToString(),
@@ -162,7 +166,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
 
     // ---- projections ----
 
-    internal PilotSessionDto? Session(AgentSession s)
+    internal PilotSessionDto? Session(AgentSession s, PilotControlsConfig? identity = null, int slot = 1, int siblings = 1)
     {
         if (!Tools.Contains(s.Tool)) return null; // Claude Code and Codex only
         int n;
@@ -176,8 +180,13 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
               || s.Status.Contains("run", StringComparison.OrdinalIgnoreCase) ? "busy" : "idle";
         var outcome = s.Outcome is "completed" or "aborted" ? s.Outcome : null;
         var id = "s" + Convert.ToHexString(SHA256.HashData([.. _salt, .. Encoding.UTF8.GetBytes(s.Id)]))[..12].ToLowerInvariant();
-        return new PilotSessionDto(id, s.Tool, (s.Tool == "claude" ? "Claude Code " : "Codex ") + n, "Project " + n, status, s.Since, s.StartedAt,
-            s.TurnStartedAt, s.Heartbeat, s.Recent, outcome);
+        // real identifying details only on the owner's explicit switches; otherwise the generic alias, as before
+        var project = identity?.ShowProjectNames == true ? SessionMonitor.CleanTitle(s.Project) : null;
+        if (project is { Length: > 60 }) project = project[..60];
+        var title = identity?.ShowSessionTitles == true ? SessionMonitor.CleanTitle(s.Title) : null;
+        var dir = identity?.ShowWorkingDirectory == true ? ShortDir(s.Cwd) : null;
+        return new PilotSessionDto(id, s.Tool, (s.Tool == "claude" ? "Claude Code " : "Codex ") + n, project ?? "Project " + n, status, s.Since, s.StartedAt,
+            s.TurnStartedAt, s.Heartbeat, s.Recent, outcome, Title: title, Slot: slot, Siblings: siblings, Dir: dir);
     }
 
     internal PilotGamingDto Gaming()
@@ -187,7 +196,27 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
             g.FrameMs, g.FrameP99Ms, "presented", FrameStats.WindowMs / 1000, g.History.Select(h => new PilotGamingPointDto(h.Fps, h.AvgMs, h.MaxMs)).ToList());
     }
 
-    internal PilotWorkDto Work() => new(sources.Sessions().Select(Session).OfType<PilotSessionDto>().ToList());
+    /// <summary>The last two folders of a working directory ("GithubORVEX"): enough to tell two projects apart, never an absolute path.</summary>
+    internal static string? ShortDir(string? cwd)
+    {
+        if (string.IsNullOrWhiteSpace(cwd)) return null;
+        var parts = cwd.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries).Where(p => !p.EndsWith(':')).ToArray();
+        if (parts.Length == 0) return null;
+        var tail = new string(string.Join('\\', parts.TakeLast(2)).Select(c => char.IsControl(c) ? ' ' : c).ToArray());
+        return tail.Length > 80 ? tail[^80..] : tail;
+    }
+
+    internal PilotWorkDto Work()
+    {
+        var identity = sources.Settings().PilotControls;
+        var rows = sources.Sessions().Where(s => Tools.Contains(s.Tool)).ToList();
+        // sessions of one project told apart by when they started (then by id), so "ORVEX #2" stays the same session while it runs
+        var groups = rows.GroupBy(s => s.Tool + "|" + s.Project).ToDictionary(g => g.Key,
+            g => g.OrderBy(s => s.StartedAt).ThenBy(s => s.Id, StringComparer.Ordinal).Select(s => s.Id).ToList());
+        var list = rows.Select(s => { var g = groups[s.Tool + "|" + s.Project]; return Session(s, identity, g.IndexOf(s.Id) + 1, g.Count); })
+            .OfType<PilotSessionDto>().ToList();
+        return new(list, new PilotIdentityDto(identity.ShowProjectNames, identity.ShowSessionTitles, identity.ShowWorkingDirectory));
+    }
 
     internal PilotStateDto State()
     {

@@ -493,3 +493,13 @@ test('the bundled brand and font are local and nothing is fetched from the Inter
   expect(external).toEqual([]);
   expect(await page.evaluate(() => document.fonts.check('13px "ORVEX Mono"'))).toBe(true);
 });
+
+test('13A: session labels show the real project and chat title and tell sessions of one project apart', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(async () => {
+    const m = await import('/panel/main.js');
+    return [m.sessName({ project: 'ORVEX', slot: 2, siblings: 2 }), m.sessName({ project: 'ORVEX', slot: 1, siblings: 1 }),
+      m.sessLabel({ project: 'ORVEX', title: 'Wire up the tablet', slot: 1, siblings: 2 }), m.sessLabel({ project: 'Project 1', slot: 1, siblings: 1 })];
+  });
+  expect(r).toEqual(['ORVEX #2', 'ORVEX', 'ORVEX — Wire up the tablet', 'Project 1']);
+});
