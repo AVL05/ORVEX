@@ -19,15 +19,15 @@ internal static class WirelessApi
     internal sealed record EnableRequest(bool? Enabled);
     internal sealed record InterfacesRequest(List<string>? Ids);
     internal sealed record PreferredRequest(string? Value);
-    internal sealed record DecisionRequest(bool? Approve, bool? Media, bool? Obs, bool? Quick);
-    internal sealed record PermsRequest(string? Id, bool? Media, bool? Obs, bool? Quick);
+    internal sealed record DecisionRequest(bool? Approve, bool? Media, bool? Obs, bool? Quick, bool? Approvals = null);
+    internal sealed record PermsRequest(string? Id, bool? Media, bool? Obs, bool? Quick, bool? Approvals = null);
     internal sealed record RevokeRequest(string? Id);
 
     private static string[] Perms(WirelessPerm p) =>
-        new[] { (WirelessPerm.Media, "media"), (WirelessPerm.Obs, "obs"), (WirelessPerm.Quick, "quick") }.Where(x => p.HasFlag(x.Item1)).Select(x => x.Item2).ToArray();
+        new[] { (WirelessPerm.Media, "media"), (WirelessPerm.Obs, "obs"), (WirelessPerm.Quick, "quick"), (WirelessPerm.Approvals, "approvals") }.Where(x => p.HasFlag(x.Item1)).Select(x => x.Item2).ToArray();
 
-    internal static WirelessPerm ToPerm(bool? media, bool? obs, bool? quick) =>
-        (media == true ? WirelessPerm.Media : 0) | (obs == true ? WirelessPerm.Obs : 0) | (quick == true ? WirelessPerm.Quick : 0);
+    internal static WirelessPerm ToPerm(bool? media, bool? obs, bool? quick, bool? approvals = null) =>
+        (media == true ? WirelessPerm.Media : 0) | (obs == true ? WirelessPerm.Obs : 0) | (quick == true ? WirelessPerm.Quick : 0) | (approvals == true ? WirelessPerm.Approvals : 0);
 
     private static readonly Lock FirewallGate = new();
     private static (long At, bool? Found) _firewall;
@@ -167,7 +167,7 @@ internal static class WirelessApi
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<DecisionRequest>(ctx.Request) is not { Approve: { } approve } r) return Results.BadRequest(new { error = "invalid" });
-            if (!link.Pairing.Decide(approve, ToPerm(r.Media, r.Obs, r.Quick))) return Results.Json(new { error = "nothing is waiting" }, Out, statusCode: 409);
+            if (!link.Pairing.Decide(approve, ToPerm(r.Media, r.Obs, r.Quick, r.Approvals))) return Results.Json(new { error = "nothing is waiting" }, Out, statusCode: 409);
             if (approve) _lastLink = null;
             return Results.Json(new { ok = true }, Out);
         });
@@ -175,7 +175,7 @@ internal static class WirelessApi
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<PermsRequest>(ctx.Request) is not { Id: { Length: > 0 and <= 24 } id } r) return Results.BadRequest(new { error = "invalid" });
-            return link.Devices.SetPerms(id, ToPerm(r.Media, r.Obs, r.Quick)) ? Results.Json(new { ok = true }, Out) : Results.NotFound();
+            return link.Devices.SetPerms(id, ToPerm(r.Media, r.Obs, r.Quick, r.Approvals)) ? Results.Json(new { ok = true }, Out) : Results.NotFound();
         });
         app.MapPost("/api/jarvis/wireless/devices/revoke", async (HttpContext ctx) =>
         {

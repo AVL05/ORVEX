@@ -1,4 +1,4 @@
-import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, pilotPost, sessName, sessLabel } from '../main.js';
+import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, pilotPost, sessName, sessLabel, haptic } from '../main.js';
 import { W } from '../registry.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -9,7 +9,9 @@ const AI = {
   en: { title: 'Agents', claude: 'Claude Code', codex: 'Codex', working: 'Working', waiting: 'Needs you', idle: 'Idle', completed: 'Completed', aborted: 'Interrupted',
     active: (n) => `${n} active`, w: (n) => `${n} working`, q: (n) => `${n} waiting`, none: 'No sessions',
     empty: (n) => `No ${n} sessions. Open one on the PC and it will appear here.`, noData: 'Waiting for data from the PC…',
-    pick: 'Select a session', chat: 'Chat', noTitle: 'No title yet', dir: 'Folder', started: 'Started', last: 'Last change', turn: 'Current turn', length: 'Open for', state: 'State',
+    pick: 'Select a session', chat: 'Chat', noTitle: 'No title yet',
+    localSome: 'What cannot be shown in full is approved only on the PC.', appr: 'Approvals', approve: 'Approve once', confirm: 'Tap again to approve', reject: 'Reject', risky: 'Can change this PC: confirm to approve', sending: 'Sending…', gone: 'No longer valid', left: (s) => s + ' s left', apNone: 'No requests waiting',
+    out: { approved: 'Approved', denied: 'Rejected', expired: 'Expired', local: 'Resolved on the PC' }, dir: 'Folder', started: 'Started', last: 'Last change', turn: 'Current turn', length: 'Open for', state: 'State',
     attention: (n) => `${n} needs your attention on the PC`, local: 'Approvals and rejections are only made on the PC.',
     timeline: 'Recent activity', tlEmpty: 'No changes seen since this tablet connected.', tlNote: 'Only changes seen while connected.',
     ev: { started: 'appeared', busy: 'started working', waiting: 'needs you', idle: 'went idle', completed: 'completed a turn', aborted: 'was interrupted', ended: 'ended' },
@@ -17,7 +19,9 @@ const AI = {
   es: { title: 'Agentes', claude: 'Claude Code', codex: 'Codex', working: 'Trabajando', waiting: 'Te necesita', idle: 'Inactiva', completed: 'Completada', aborted: 'Interrumpida',
     active: (n) => `${n} ${n === 1 ? 'activa' : 'activas'}`, w: (n) => `${n} trabajando`, q: (n) => `${n} en espera`, none: 'Sin sesiones',
     empty: (n) => `Sin sesiones de ${n}. Abre una en el PC y aparecerá aquí.`, noData: 'Esperando datos del PC…',
-    pick: 'Selecciona una sesión', chat: 'Conversación', noTitle: 'Sin título todavía', dir: 'Carpeta', started: 'Inicio', last: 'Último cambio', turn: 'Turno actual', length: 'Abierta desde hace', state: 'Estado',
+    pick: 'Selecciona una sesión', chat: 'Conversación', noTitle: 'Sin título todavía',
+    localSome: 'Lo que no se puede mostrar entero se aprueba solo en el PC.', appr: 'Aprobaciones', approve: 'Aprobar una vez', confirm: 'Toca otra vez para aprobar', reject: 'Rechazar', risky: 'Puede cambiar este PC: confirma para aprobar', sending: 'Enviando…', gone: 'Ya no está vigente', left: (s) => 'quedan ' + s + ' s', apNone: 'Sin solicitudes pendientes',
+    out: { approved: 'Aprobada', denied: 'Rechazada', expired: 'Caducada', local: 'Resuelta en el PC' }, dir: 'Carpeta', started: 'Inicio', last: 'Último cambio', turn: 'Turno actual', length: 'Abierta desde hace', state: 'Estado',
     attention: (n) => `${n} necesita tu atención en el PC`, local: 'Las aprobaciones y rechazos se hacen solo en el PC.',
     timeline: 'Actividad reciente', tlEmpty: 'Sin cambios desde que se conectó la tablet.', tlNote: 'Solo cambios vistos mientras estaba conectada.',
     ev: { started: 'apareció', busy: 'empezó a trabajar', waiting: 'te necesita', idle: 'pasó a inactiva', completed: 'completó un turno', aborted: 'fue interrumpida', ended: 'terminó' },
@@ -37,7 +41,8 @@ W['jv-ai'] = {
     const master = h('div', 'ai-master');
     const detail = h('div', 'ai-detail');
     const tl = h('div', 'ai-tl');
-    box.append(head, attn, h('div', 'ai-body', master, h('div', 'ai-side', detail, tl)));
+    const appr = h('div', 'ai-appr'); appr.hidden = true;
+    box.append(head, attn, appr, h('div', 'ai-body', master, h('div', 'ai-side', detail, tl)));
     let selected = null, sig = '', tlSig = null, lastDetail = null;
 
     const dur = (ms) => ms < 60_000 ? T.now : shortDur(ms);
@@ -89,7 +94,7 @@ W['jv-ai'] = {
       const grid = h('div', 'ai-grid');
       for (const [a, b] of detailRows(s)) grid.append(h('span', null, a), h('b', null, b));
       detail.replaceChildren(h('div', 'ai-dh', h('span', 'ai-glyph', s.tool === 'claude' ? '✳' : '◎'), h('div', null, h('b', null, sessName(s)), h('small', null, s.tool === 'claude' ? T.claude : T.codex)), h('em', 'ai-badge ' + k, stateText(k))),
-        grid, h('div', 'ai-note', k === 'waiting' ? T.local : T.limit));
+        grid, h('div', 'ai-note', k === 'waiting' ? (D.work?.approvals ? T.localSome : T.local) : T.limit));
     };
 
     const paintTl = () => {
@@ -109,7 +114,7 @@ W['jv-ai'] = {
       if (force || next !== sig) { sig = next; buildMaster(list); }
       const waiting = list.filter((s) => s.status === 'waiting');
       attn.hidden = !waiting.length;
-      if (waiting.length) { const t0 = T.attention(waiting.map(sessName).join(', ')); if (attn.dataset.k !== t0) { attn.dataset.k = t0; attn.replaceChildren(h('b', null, '!'), h('span', null, t0), h('small', null, T.local)); } }
+      if (waiting.length) { const t0 = T.attention(waiting.map(sessName).join(', ')); const lt = D.work?.approvals ? T.localSome : T.local; if (attn.dataset.k !== t0 + lt) { attn.dataset.k = t0 + lt; attn.replaceChildren(h('b', null, '!'), h('span', null, t0), h('small', null, lt)); } }
       for (const r of master.querySelectorAll('.ai-row')) {
         const s = list.find((x) => x.id === r.dataset.id); if (!s) continue;
         const el = r.querySelector('.ai-t'); const v = s.since ? dur(agentClock() - (s.status === 'busy' && s.turnStartedAt ? s.turnStartedAt : s.since)) : '';
@@ -117,13 +122,49 @@ W['jv-ai'] = {
       }
       paintDetail(list); paintTl();
     };
+    // Phase 13B: the tablet only ever offers "approve once" or "reject" for a real, current request; the agent checks everything again.
+    let apSig = '';
+    const busy = new Map(); // id -> 'sending' | 'gone' while an answer is on its way
+    const armed = new Set(); // risky requests whose first tap has been made
+    const labelOf = (x) => { const s = (D.work?.sessions || []).find((q) => q.id === x.session); return s ? sessLabel(s) : x.project; };
+    const decide = async (a, decision, card) => {
+      if (busy.has(a.id)) return;
+      busy.set(a.id, 'sending'); card.classList.add('sending'); haptic();
+      const code = await pilotPost('/approvals/decide', { id: a.id, digest: a.digest, decision });
+      if (code === 200) return; // the agent's next frame removes the card and adds its outcome
+      busy.set(a.id, 'gone'); card.classList.add('gone'); card.classList.remove('sending'); card.querySelector('.ai-apn').textContent = T.gone;
+    };
+    const apCard = (a) => {
+      const risky = a.highRisk;
+      const rej = h('button', 'ai-ap-rej', T.reject), ok = h('button', 'ai-ap-ok', T.approve); rej.type = ok.type = 'button';
+      const card = h('div', 'ai-ap' + (risky ? ' risky' : ''), h('div', 'ai-aph', h('span', 'ai-glyph', a.tool === 'claude' ? '✳' : '◎'), h('b', null, labelOf(a)), h('small', null, a.tool === 'claude' ? T.claude : T.codex), h('em', 'ai-apt')),
+        h('div', 'ai-apa', a.action), h('pre', 'ai-apd', a.detail), risky ? h('div', 'ai-apr', T.risky) : null, h('div', 'ai-apn'), h('div', 'ai-apb', rej, ok));
+      card.dataset.id = a.id;
+      rej.onclick = () => decide(a, 'deny', card);
+      ok.onclick = () => { if (risky && !armed.has(a.id)) { armed.add(a.id); ok.textContent = T.confirm; ok.classList.add('armed'); setTimeout(() => { armed.delete(a.id); ok.textContent = T.approve; ok.classList.remove('armed'); }, 4000); return; } decide(a, 'allow', card); };
+      return card;
+    };
+    const paintAppr = () => {
+      const ap = D.work?.approvals;
+      appr.hidden = !ap || (!ap.pending.length && !ap.recent.length);
+      if (!ap) { apSig = ''; return; }
+      const sg = ap.pending.map((a) => a.id + a.digest + labelOf(a)).join('|') + '#' + ap.recent.map((o) => o.id + o.outcome).join('|');
+      if (sg !== apSig) {
+        apSig = sg;
+        const done = ap.recent.slice(-4).reverse().map((o) => h('div', 'ai-apo ' + o.outcome, h('span', null, labelOf(o) + ' · ' + o.action), h('b', null, T.out[o.outcome] || o.outcome)));
+        appr.replaceChildren(h('div', 'ai-aps', h('b', null, T.appr), h('small', null, ap.pending.length ? '' : T.apNone)), ...ap.pending.map(apCard), ...(done.length ? [h('div', 'ai-apol', ...done)] : []));
+      }
+      // the countdown follows the agent's clock; an expired request leaves with the next frame
+      const left = (a) => Math.max(0, Math.ceil((a.expiresAt - agentClock()) / 1000));
+      for (const card of appr.querySelectorAll('.ai-ap')) { const a = ap.pending.find((x) => x.id === card.dataset.id); if (a) card.querySelector('.ai-apt').textContent = T.left(left(a)); }
+    };
     const pc = () => {
       const p = D.state?.pc; if (!p) return;
       setChip(cpuC, p.cpu, p.cpu == null ? '—' : Math.round(p.cpu) + '%');
       setChip(gpuC, p.gpu?.util, p.gpu?.util == null ? '—' : Math.round(p.gpu.util) + '%');
       setChip(ramC, p.ramTotalGb ? (p.ramUsedGb / p.ramTotalGb) * 100 : 0, p.ramTotalGb ? p.ramUsedGb.toFixed(1) + '/' + Math.round(p.ramTotalGb) + ' GB' : '—');
     };
-    return { update(kind) { if (kind === 'state') pc(); else paint(false); if (kind === 'work') pc(); } };
+    return { update(kind) { if (kind === 'state') pc(); else paint(false); if (kind === 'work') pc(); paintAppr(); } };
   },
 };
 

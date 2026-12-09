@@ -32,10 +32,11 @@ internal static class PilotProfile
         // the six multimedia writes (each still needs PilotControls.MediaControls on the PC, checked where it runs)
         // plus Phase 09's three: the OBS scene, an approved OBS microphone's mute, one approved shortcut (each needs its own switch on the PC)
         if (HttpMethods.IsPost(method)) return path == "/api/media/control" || path == "/api/audio/master" || path == "/api/audio/session"
-            || path == "/api/obs/scene" || path == "/api/obs/mic" || path == "/api/quick/launch";
+            || path == "/api/obs/scene" || path == "/api/obs/mic" || path == "/api/quick/launch"
+            || path == "/api/approvals/decide"; // Phase 13B: allow once / deny one real request (the agent checks the switches, the device permission and the request itself)
         if (!HttpMethods.IsGet(method)) return false;
         return path == "/api/media" || path == "/api/media/art" || path == "/api/audio" || path == "/api/obs" || path == "/api/state" || path == "/api/stream" || path == "/api/config" || path == "/api/work" || path == "/api/procs" || path == "/api/gaming"
-            || path == "/api/quick" || path == "/api/quick/icon";
+            || path == "/api/quick" || path == "/api/quick/icon" || path == "/api/approvals";
     }
 
     /// <summary>

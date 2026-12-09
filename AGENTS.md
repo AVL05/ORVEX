@@ -18,7 +18,7 @@ Fuente única de reglas para Claude Code (implementación) y Codex (revisión in
 1. Administración solo local (loopback). Nada expuesto a Internet; no publicar el puerto 8765 ni usar proxies inversos.
 2. Mínimo privilegio. Agente como usuario estándar. Sin permisos Android opcionales (depuración inalámbrica, instalación de APK, contactos, micrófono, escucha de notificaciones, portapapeles, arranque).
 3. Monitorización de sesiones de IA en solo lectura.
-4. Sin aprobación ni rechazo remoto de permisos. Las decisiones de Claude Code/Codex se toman en el PC.
+4. Aprobación remota solo mediante el mecanismo específico de la fase 13B (D-13B): desactivada por defecto, interruptor local, permiso por dispositivo, «aprobar una vez»/«rechazar» de una solicitud real y vigente, nunca «siempre»; lo que no se pueda mostrar entero y con seguridad se decide en el PC.
 5. Sin ejecución arbitraria de comandos desde la tablet (widgets de comando, macros, shortcuts con shell deshabilitados en el perfil piloto).
 6. Sin acceso innecesario a credenciales (cuotas OAuth desactivadas salvo decisión registrada en `DECISIONS.md`).
 7. Ningún secreto en Git (tokens, claves LAN/USB, keystores, perfiles exportados con credenciales).

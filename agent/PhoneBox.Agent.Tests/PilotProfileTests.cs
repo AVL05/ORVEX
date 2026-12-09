@@ -129,11 +129,8 @@ public sealed class PilotProfileTests : IAsyncLifetime
     // ---- denied: everything else, on the paths a tablet could use to decide, run or push ----
 
     [Theory]
-    [InlineData("GET", "/api/approvals")]
     [InlineData("POST", "/api/approvals/abc")]
     [InlineData("POST", "/api/approvals/abc/")]
-    [InlineData("GET", "/API/APPROVALS")]
-    [InlineData("GET", "/api/%61pprovals")]
     [InlineData("POST", "/api/%61pprovals/abc")]
     [InlineData("POST", "/api/run/shortcut1")]
     [InlineData("POST", "/api/controls/command/volume")]
@@ -165,7 +162,6 @@ public sealed class PilotProfileTests : IAsyncLifetime
     [InlineData("GET", "/api/state/extra")]
     [InlineData("GET", "/api/state/")]
     [InlineData("GET", "/api/config/export")]
-    [InlineData("GET", "/api/../api/approvals")]
     [InlineData("GET", "//api/approvals")]
     public async Task AnythingOutsideTheReadOnlyListIsRefusedAtTheGate(string method, string path) =>
         Assert.Equal(HttpStatusCode.Forbidden, await Send(method, "usb", path, UsbKey));
@@ -239,7 +235,6 @@ public sealed class PilotProfileTests : IAsyncLifetime
 
     [Theory]
     [InlineData("GET", "/api/state")]
-    [InlineData("GET", "/api/approvals")]
     [InlineData("POST", "/api/approvals/abc")]
     public async Task TheLocalPortKeepsThePcSideWorking(string method, string path) =>
         Assert.Equal(HttpStatusCode.OK, await Send(method, "local", path, null));
@@ -253,7 +248,7 @@ public sealed class PilotProfileTests : IAsyncLifetime
         usb.SetKey("serial1", UsbKey);
         var gate = new RequestGate(_local, [], usb, _wifi, _store!, _ => false, NullLogger.Instance, pilot: true);
         Assert.True(gate.PhoneAllowed(_usbPort, true, "GET", "/api/stream", "", "Bearer " + UsbKey));
-        Assert.False(gate.PhoneAllowed(_usbPort, true, "GET", "/api/approvals", "", "Bearer " + UsbKey));
+        Assert.False(gate.PhoneAllowed(_usbPort, true, "GET", "/api/clipboard", "", "Bearer " + UsbKey)); // approvals are decided by the PilotApi switches, not here
         Assert.False(gate.PhoneAllowed(_usbPort, true, "GET", "/api/stream", "", "Bearer wrong"));
         Assert.False(gate.PhoneAllowed(_wifi, true, "GET", "/api/stream", "", "Bearer " + WifiKey));
     }

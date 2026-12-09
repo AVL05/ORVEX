@@ -16,6 +16,7 @@ internal static class JarvisLocal
 
     internal sealed record BoolRequest(bool? Enabled);
     internal sealed record IdentityRequest(string? Field, bool? Enabled);
+    internal sealed record ApprovalsRequest(string? Field, bool? Enabled);
     internal sealed record MicsRequest(List<string>? Mics);
     internal sealed record HomeQuickRequest(bool? Scenes, bool? Mics, bool? MasterMute);
     internal sealed record ShortcutRequest(string? Id, string? Name, string? Path, string? Arguments, bool? Enabled, int? Order, bool? Home);
@@ -55,6 +56,7 @@ internal static class JarvisLocal
             usb = new { connected = adb.Connected, devices = adb.Connected ? adb.Devices.Split(", ").Length : 0, tunnelPort = usb.Port, stablePort = usb.StablePort, detail = adb.LastState },
             adb = new { startServer = c.PilotControls.StartAdbServer, trustedAdbFound = AdbServerStarter.TrustedAdb(c.PilotControls.AdbPath, androidHome: Environment.GetEnvironmentVariable("ANDROID_HOME")) is not null },
             media = new { controls = c.PilotControls.MediaControls },
+            approvals = new { remote = c.PilotControls.RemoteApprovals, usb = c.PilotControls.RemoteApprovalsUsb, claudeHook = ClaudeHook.AllTargets(c.Claude).Any(t => t.Installed), codexHook = CodexHook.Installed() },
             identity = new { projects = c.PilotControls.ShowProjectNames, titles = c.PilotControls.ShowSessionTitles, dirs = c.PilotControls.ShowWorkingDirectory },
             presentMon = new { installed = File.Exists(GamingMonitor.PresentMonPath) },
             obs = new { enabled = c.Obs.Enabled, url = c.Obs.Url, passwordSet = !string.IsNullOrEmpty(c.Obs.Password), state = obsState, readOnly = true },
@@ -123,6 +125,14 @@ internal static class JarvisLocal
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<BoolRequest>(ctx.Request) is not { Enabled: { } on }) return Results.BadRequest(new { error = "invalid" });
             return Autostart.Set(on) is { } error ? Results.Json(new { error }, Out, statusCode: 500) : Results.Json(new { ok = true, enabled = Autostart.IsEnabled }, Out);
+        });
+        app.MapPost("/api/jarvis/approvals", async (HttpContext ctx, ConfigStore cfg) =>
+        {
+            if (!Local(ctx, endpoint)) return Results.NotFound();
+            if (await Body<ApprovalsRequest>(ctx.Request) is not { Field: { } field, Enabled: { } on } || field is not ("remote" or "usb"))
+                return Results.BadRequest(new { error = "invalid" });
+            return Mutate(cfg, c => { if (field == "remote") { c.PilotControls.RemoteApprovals = on; if (!on) c.PilotControls.RemoteApprovalsUsb = false; } else c.PilotControls.RemoteApprovalsUsb = on && c.PilotControls.RemoteApprovals; })
+                is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true, field, enabled = on }, Out);
         });
         app.MapPost("/api/jarvis/identity", async (HttpContext ctx, ConfigStore cfg) =>
         {
@@ -258,6 +268,7 @@ pre{margin:0;white-space:pre-wrap;font:13px/1.5 Consolas,monospace;color:#c8d2dc
 <section><h2>Producto</h2><div class="row"><span>Nombre</span><b>ORVEX</b></div><div class="row"><span>Versión</span><span id="v2"></span></div><div class="row"><span>Perfil piloto</span><span class="pill ok">solo lectura por USB</span></div></section>
 <section><h2>Inicio con Windows</h2><div class="row"><span>Al iniciar sesión (usuario estándar)</span><button id="startup"></button></div><small class="hint">Atajo en tu carpeta Inicio con la misma configuración. Sin servicio ni administrador.</small></section>
 <section><h2>Conexión USB</h2><div class="row"><span>Tablet</span><span id="usb" class="pill"></span></div><div class="row"><span>Puerto del túnel</span><span id="port"></span></div><div class="row"><span></span><button id="reconnect">Reconectar</button></div><small class="hint" id="usbd"></small></section>
+<section><h2>Aprobaciones remotas (Claude Code y Codex)</h2><div class="row"><span><b>Permitir aprobar desde la tablet</b><small class="hint">Desactivado por defecto. La tablet solo puede «Aprobar una vez» o «Rechazar» una solicitud real y vigente, nunca «siempre». Si algo no se puede mostrar entero y con seguridad (cambios de archivos, órdenes largas o con credenciales), se aprueba en el PC. Si la tablet se desconecta, sigue el aviso original del agente.</small></span><button id="apR"></button></div><div class="row"><span>También por USB<small class="hint">Cada tablet Wi-Fi necesita además su permiso «Aprobaciones» (Dispositivos de confianza).</small></span><button id="apU"></button></div><div class="row"><span>Gancho de Claude Code <small class="hint" id="apCh"></small></span><button id="apC"></button></div><div class="row"><span>Gancho de Codex <small class="hint" id="apXh"></small></span><button id="apX"></button></div><small class="hint">Los ganchos son el mecanismo oficial de cada producto; instalarlos modifica su configuración (~/.claude/settings.json, ~/.codex/hooks.json) y solo lo haces tú aquí. Codex pide revisar y confiar el gancho la primera vez.</small></section>
 <section><h2>Identificación de agentes</h2><div class="row"><span>Nombre real del proyecto</span><button id="idP"></button></div><div class="row"><span>Título real de la conversación</span><button id="idT"></button></div><div class="row"><span>Directorio de trabajo abreviado</span><button id="idD"></button></div><small class="hint">Claude Code y Codex. Desactivado: alias genéricos («Project 1»). Nunca se envían conversaciones, comandos ni rutas absolutas; el directorio son solo las dos últimas carpetas. Las notificaciones usan los mismos datos.</small></section>
 <section><h2>Controles multimedia</h2><div class="row"><span>Reproducción y volumen desde la tablet</span><button id="media"></button></div><small class="hint">Solo play/pausa, anterior/siguiente, volumen y silencio. Desactivados por defecto.</small></section>
 <section><h2>PresentMon</h2><div class="row"><span>Telemetría de FPS</span><span id="pm" class="pill"></span></div><small class="hint">Solo se ejecuta mientras la página Juegos está abierta y hay un juego a pantalla completa.</small></section>
@@ -288,7 +299,7 @@ pre{margin:0;white-space:pre-wrap;font:13px/1.5 Consolas,monospace;color:#c8d2dc
 <hr><div class="row"><span><b>Emparejar una tablet</b><small class="hint">El enlace incluye la huella del certificado de este PC: verifica que el código de comprobación coincide en la tablet. Caduca a los 3 minutos y sirve una sola vez.</small></span><button id="wPair">Iniciar emparejamiento</button></div>
 <div id="wPairBox" hidden><div class="row"><img id="wQr" alt="QR de emparejamiento" width="180" height="180" style="background:#fff;border-radius:8px"><span style="flex:1"><small class="hint">Código de comprobación: <b id="wCheck"></b> · caduca en <b id="wLeft"></b></small><input id="wLink" readonly></span></div></div>
 <div id="wPending" hidden class="row"><span><b id="wPendText"></b><small class="hint">Permisos de escritura para este dispositivo (la lectura de telemetría siempre está permitida):</small>
-<label><input type="checkbox" id="pMedia"> Multimedia</label> <label><input type="checkbox" id="pObs"> OBS</label> <label><input type="checkbox" id="pQuick"> Accesos rápidos</label></span><span><button id="wApprove" class="on">Aprobar</button> <button id="wReject">Rechazar</button></span></div>
+<label><input type="checkbox" id="pMedia"> Multimedia</label> <label><input type="checkbox" id="pObs"> OBS</label> <label><input type="checkbox" id="pQuick"> Accesos rápidos</label> <label><input type="checkbox" id="pAppr"> Aprobaciones</label></span><span><button id="wApprove" class="on">Aprobar</button> <button id="wReject">Rechazar</button></span></div>
 <hr><div class="row"><span><b>Dispositivos de confianza</b></span></div><div id="wDevices"></div>
 <pre id="wDiag"></pre></section>
 <section class="wide" id="diagnostics"><h2>Diagnóstico</h2><pre id="diag">…</pre><div class="row"><span></span><button id="refresh">Actualizar</button></div></section>
@@ -299,7 +310,7 @@ async function j(path,body){const r=await fetch(path,body?{method:'POST',headers
 function tog(b,on){b.textContent=on?'Activado':'Desactivado';b.classList.toggle('on',on)}
 let S;
 load=async function(){S=await j('/api/jarvis/status');
- $('ver').textContent='v'+S.version;$('v2').textContent=S.version;tog($('startup'),S.startup.enabled);tog($('media'),S.media.controls);tog($('idP'),S.identity.projects);tog($('idT'),S.identity.titles);tog($('idD'),S.identity.dirs);tog($('obsOn'),S.obs.enabled);
+ $('ver').textContent='v'+S.version;$('v2').textContent=S.version;tog($('startup'),S.startup.enabled);tog($('media'),S.media.controls);tog($('apR'),S.approvals.remote);tog($('apU'),S.approvals.usb);$('apC').textContent=S.approvals.claudeHook?'Quitar':'Instalar';$('apX').textContent=S.approvals.codexHook?'Quitar':'Instalar';$('apCh').textContent=S.approvals.claudeHook?'instalado':'no instalado';$('apXh').textContent=S.approvals.codexHook?'instalado':'no instalado';tog($('idP'),S.identity.projects);tog($('idT'),S.identity.titles);tog($('idD'),S.identity.dirs);tog($('obsOn'),S.obs.enabled);
  const u=$('usb');u.textContent=S.usb.connected?'Conectada':'Sin conexión';u.className='pill '+(S.usb.connected?'ok':'warn');
  $('port').textContent=S.usb.tunnelPort+(S.usb.stablePort?' (estable)':'');$('usbd').textContent=S.usb.detail||'';
  const p=$('pm');p.textContent=S.presentMon.installed?'Instalado':'No instalado';p.className='pill '+(S.presentMon.installed?'ok':'warn');
@@ -308,6 +319,9 @@ load=async function(){S=await j('/api/jarvis/status');
  $('obsPw').placeholder=S.obs.passwordSet?'Contraseña guardada (escribe otra para cambiarla)':'Contraseña (solo se guarda, nunca se muestra)';
  $('diag').textContent=await (await fetch('/api/jarvis/diagnostics')).text();}
 $('startup').onclick=async()=>{try{await j('/api/jarvis/startup',{enabled:!S.startup.enabled})}catch(e){alert(e)}load()};
+$('apR').onclick=async()=>{await j('/api/jarvis/approvals',{field:'remote',enabled:!S.approvals.remote});load()};$('apU').onclick=async()=>{await j('/api/jarvis/approvals',{field:'usb',enabled:!S.approvals.usb});load()};
+$('apC').onclick=async()=>{if(confirm(S.approvals.claudeHook?'Se quitará el gancho de Claude Code de su configuración.':'Se añadirá el gancho de aprobaciones a ~/.claude/settings.json. ¿Continuar?')){await fetch('/api/claude/hook',{method:S.approvals.claudeHook?'DELETE':'POST'});load()}};
+$('apX').onclick=async()=>{if(confirm(S.approvals.codexHook?'Se quitará el gancho de Codex.':'Se creará/actualizará ~/.codex/hooks.json. ¿Continuar?')){await fetch('/api/codex/hook',{method:S.approvals.codexHook?'DELETE':'POST'});load()}};
 $('idP').onclick=async()=>{await j('/api/jarvis/identity',{field:'projects',enabled:!S.identity.projects});load()};$('idT').onclick=async()=>{await j('/api/jarvis/identity',{field:'titles',enabled:!S.identity.titles});load()};$('idD').onclick=async()=>{await j('/api/jarvis/identity',{field:'dirs',enabled:!S.identity.dirs});load()};
 $('media').onclick=async()=>{await j('/api/jarvis/media-controls',{enabled:!S.media.controls});load()};
 $('obsOn').onclick=async()=>{await j('/api/jarvis/obs',{enabled:!S.obs.enabled});load()};
@@ -374,9 +388,9 @@ async function wload(){try{W=await j('/api/jarvis/wireless')}catch(e){return}
  if(!W.devices.length)d.textContent='Ninguna tablet emparejada.';
  for(const x of W.devices){const r=document.createElement('div');r.className='row';const n=document.createElement('span');n.textContent=x.name+' · última conexión '+ago(x.lastSeen);
   const cb=document.createElement('span');
-  const ch={};for(const k of ['media','obs','quick']){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=x.perms.includes(k);ch[k]=c;
-   c.onchange=async()=>{await j('/api/jarvis/wireless/devices/perms',{id:x.id,media:ch.media.checked,obs:ch.obs.checked,quick:ch.quick.checked});wload()};
-   l.append(c,document.createTextNode({media:' Multimedia',obs:' OBS',quick:' Accesos'}[k]+' '));cb.append(l)}
+  const ch={};for(const k of ['media','obs','quick','approvals']){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=x.perms.includes(k);ch[k]=c;
+   c.onchange=async()=>{await j('/api/jarvis/wireless/devices/perms',{id:x.id,media:ch.media.checked,obs:ch.obs.checked,quick:ch.quick.checked,approvals:ch.approvals.checked});wload()};
+   l.append(c,document.createTextNode({media:' Multimedia',obs:' OBS',quick:' Accesos',approvals:' Aprobaciones'}[k]+' '));cb.append(l)}
   const rv=document.createElement('button');rv.textContent='Revocar';rv.onclick=async()=>{if(confirm('¿Revocar «'+x.name+'»? Su conexión se cierra al instante.')){await j('/api/jarvis/wireless/devices/revoke',{id:x.id});wload()}};
   r.append(n,cb,rv);d.append(r)}
  try{$('wDiag').textContent=await (await fetch('/api/jarvis/wireless/diagnostics')).text()}catch(e){}}
@@ -384,7 +398,7 @@ $('wEnable').onclick=async()=>{try{await j('/api/jarvis/wireless/enable',{enable
 $('wRestart').onclick=async()=>{if(confirm('Se reiniciará el agente (la tablet se reconectará sola).')){await fetch('/api/restart',{method:'POST'});setTimeout(wload,4000)}};
 $('wPref').onchange=async()=>{await j('/api/jarvis/wireless/preferred',{value:$('wPref').value})};
 $('wPair').onclick=async()=>{try{await j('/api/jarvis/wireless/pairing/'+(W.pairing.active?'cancel':'start'),{})}catch(e){let m='No válido';try{m=JSON.parse(e).error}catch(_){}alert(m)}wload()};
-$('wApprove').onclick=async()=>{await j('/api/jarvis/wireless/pairing/decision',{approve:true,media:$('pMedia').checked,obs:$('pObs').checked,quick:$('pQuick').checked});wload()};
+$('wApprove').onclick=async()=>{await j('/api/jarvis/wireless/pairing/decision',{approve:true,media:$('pMedia').checked,obs:$('pObs').checked,quick:$('pQuick').checked,approvals:$('pAppr').checked});wload()};
 $('wReject').onclick=async()=>{await j('/api/jarvis/wireless/pairing/decision',{approve:false});wload()};
 wload();setInterval(wload,2000);
 </script></body></html>

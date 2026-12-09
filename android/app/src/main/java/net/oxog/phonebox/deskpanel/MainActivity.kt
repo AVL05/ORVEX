@@ -1409,7 +1409,7 @@ class MainActivity : Activity(), SensorEventListener {
         const val PANEL_STREAM_RETRY_MAX_MS = 30_000L
         private const val FD_CENSUS_KEY = "fd-census"
         // the multimedia writes, plus the OBS scene / approved microphone mute and one approved application shortcut (each needs its own switch on the PC)
-        private val PILOT_MEDIA_ROUTES = setOf("/api/media/control", "/api/audio/master", "/api/audio/session", "/api/obs/scene", "/api/obs/mic", "/api/quick/launch")
+        private val PILOT_MEDIA_ROUTES = setOf("/api/media/control", "/api/audio/master", "/api/audio/session", "/api/obs/scene", "/api/obs/mic", "/api/quick/launch", "/api/approvals/decide")
         private val READ_ONLY_IMAGES = setOf("/agent/api/art", "/agent/api/media/art", "/agent/api/quick/icon", "/agent/api/controls/radio-logo", "/agent/api/apps/icon", "/agent/api/discord/img", "/agent/api/shortcuts/icon",
             "/agent/api/steam/cover", "/agent/api/wallpaper")
         private val PASSED_HEADERS = setOf("content-security-policy", "x-content-type-options")

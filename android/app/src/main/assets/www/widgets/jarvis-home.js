@@ -1,7 +1,7 @@
 // ORVEX Home: a customizable grid of widgets that read the same real, read-only frames as the other sections (state, work) and
 // poll the media / audio / OBS / quick / gaming routes only while a widget that needs them is on screen. Nothing here is simulated:
 // a widget whose data does not exist shows an empty state. Layout is saved on this device only (localStorage), never synchronized.
-import { h, icon, D, agentClock, sessionLog, api, setText, pilotPost, bridge, store, transport, sessName } from '../main.js';
+import { h, icon, D, agentClock, sessionLog, api, setText, pilotPost, bridge, store, transport, sessName, goPage } from '../main.js';
 import { W } from '../registry.js';
 
 export const HOME_KEY = 'orvex.home.v1';
@@ -9,7 +9,7 @@ export const COLS = 12, ROWS = 6, GAP = 8;
 
 const L = {
   en: { edit: 'Edit Home', add: 'Add widget', reset: 'Restore default', cancel: 'Cancel', save: 'Save', remove: 'Remove', resize: 'Resize', catalog: 'Widget catalog', close: 'Close',
-    noRoom: 'No free space for that widget', hint: 'Drag to move, corner to resize', online: 'Online', offline: 'Waiting for the PC', link: 'Local link, not the Internet', usb: 'USB', wifi: 'Wi-Fi',
+    apPending: (n) => n + (n === 1 ? ' approval waiting' : ' approvals waiting'), noRoom: 'No free space for that widget', hint: 'Drag to move, corner to resize', online: 'Online', offline: 'Waiting for the PC', link: 'Local link, not the Internet', usb: 'USB', wifi: 'Wi-Fi',
     agents: 'Agents', claude: 'Claude Code', codex: 'Codex', none: 'No sessions', idle: 'idle', working: 'working', waiting: 'need you', more: (n) => `+${n} more in Agents`,
     local: 'Approvals are made on the PC only', media: 'Now playing', nothing: 'Nothing is playing', nothingD: 'Start music on the PC.', playing: 'Playing', paused: 'Paused',
     volume: 'Volume', mute: 'Mute', unmute: 'Unmute', play: 'Play', pause: 'Pause', prev: 'Previous', next: 'Next', quick: 'Quick actions',
@@ -18,7 +18,7 @@ const L = {
     noGame: 'No game running', noFrames: 'No frame data', fps: 'FPS', low: '1% low', ms: 'ms', avg: 'avg', recent: 'Recent activity', noRecent: 'Nothing new since this tablet connected.',
     hardware: 'Hardware', unavail: 'Not available', placed: 'Layout saved', invalid: 'That position is not valid' },
   es: { edit: 'Editar Inicio', add: 'Añadir widget', reset: 'Restaurar', cancel: 'Cancelar', save: 'Guardar', remove: 'Quitar', resize: 'Redimensionar', catalog: 'Catálogo de widgets', close: 'Cerrar',
-    noRoom: 'No hay hueco para ese widget', hint: 'Arrastra para mover, la esquina para redimensionar', online: 'En línea', offline: 'Esperando al PC', link: 'Enlace local, no Internet', usb: 'USB', wifi: 'Wi-Fi',
+    apPending: (n) => n + (n === 1 ? ' aprobación pendiente' : ' aprobaciones pendientes'), noRoom: 'No hay hueco para ese widget', hint: 'Arrastra para mover, la esquina para redimensionar', online: 'En línea', offline: 'Esperando al PC', link: 'Enlace local, no Internet', usb: 'USB', wifi: 'Wi-Fi',
     agents: 'Agentes', claude: 'Claude Code', codex: 'Codex', none: 'Sin sesiones', idle: 'inactiva', working: 'trabajando', waiting: 'te necesita', more: (n) => `+${n} más en Agentes`,
     local: 'Las aprobaciones se hacen solo en el PC', media: 'Reproduciendo', nothing: 'No se reproduce nada', nothingD: 'Inicia música en el PC.', playing: 'Reproduciendo', paused: 'En pausa',
     volume: 'Volumen', mute: 'Silenciar', unmute: 'Activar sonido', play: 'Reproducir', pause: 'Pausar', prev: 'Anterior', next: 'Siguiente', quick: 'Acciones rápidas',
@@ -172,12 +172,14 @@ W['jv-home'] = {
       ram(body) { const s = stat('RAM', '', '', true); body.append(s.el); return () => { const p = D.state?.pc; if (p?.ramTotalGb) { const q = p.ramUsedGb / p.ramTotalGb * 100; s.set(pct(q), `${p.ramUsedGb.toFixed(1)} / ${Math.round(p.ramTotalGb)} GB`, q); } }; },
       agents(body, w, hh) {
         const attn = h('div', 'hm-attn'); attn.hidden = true;
+        const apb = h('button', 'hm-attn hm-apb'); apb.type = 'button'; apb.hidden = true; apb.onclick = () => goPage(2); // Agents, where the requests can be answered
         const list = h('div', 'hm-aglist'), more = h('small', 'hm-more'), recent = h('div', 'hm-recent');
-        body.append(h('div', 'hm-agw', h('div', 'hm-wh', icon('bot'), h('b', null, T.agents)), attn, list, more, hh >= 5 ? h('div', 'hm-sech', T.recent) : '', hh >= 5 ? recent : ''));
+        body.append(h('div', 'hm-agw', h('div', 'hm-wh', icon('bot'), h('b', null, T.agents)), attn, apb, list, more, hh >= 5 ? h('div', 'hm-sech', T.recent) : '', hh >= 5 ? recent : ''));
         const rows = Math.max(2, Math.floor((hh * 100 - 100 - (hh >= 5 ? 150 : 0)) / 52)); let sig = '', rsig = '';
         return () => {
           const ss = (D.work?.sessions || []).filter((s) => s.tool === 'claude' || s.tool === 'codex').sort((a, b) => (b.status === 'waiting') - (a.status === 'waiting') || (b.status === 'busy') - (a.status === 'busy'));
-          const nq = ss.filter((s) => s.status === 'waiting').length; attn.hidden = !nq; if (nq) setText(attn, '! ' + nq + ' ' + T.waiting + ' · ' + T.local);
+          const np = D.work?.approvals?.pending?.length || 0; apb.hidden = !np; if (np) setText(apb, '⚑ ' + T.apPending(np));
+          const nq = ss.filter((s) => s.status === 'waiting').length; attn.hidden = !nq; if (nq) setText(attn, '! ' + nq + ' ' + T.waiting + (D.work?.approvals ? '' : ' · ' + T.local));
           const sg = ss.map((s) => s.id + s.status + s.project + s.slot + (s.title || '')).join('|') + (D.work ? 1 : 0);
           if (sg !== sig) {
             sig = sg;

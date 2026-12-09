@@ -276,3 +276,20 @@ body.jarvis .jv-media { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-t
 body.jarvis .ai-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.jarvis .ai-ttl, body.jarvis .hm-ttl { font-style: normal; font-weight: 400; color: var(--text-2); margin-left: 8px; }
 body.jarvis .hm-sess .nw { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Phase 13B: permission requests (approve once / reject) in Agents, quiet monochrome with the attention amber */
+body.jarvis .hm-apb { text-align: left; cursor: pointer; color: var(--text); font-family: inherit; }
+body.jarvis .ai-appr { display: flex; flex-direction: column; gap: 10px; }
+body.jarvis .ai-appr[hidden] { display: none; }
+body.jarvis .ai-aps { display: flex; align-items: baseline; gap: 12px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); } body.jarvis .ai-aps small { text-transform: none; letter-spacing: 0; color: var(--text-3); }
+body.jarvis .ai-ap { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--surface, #141416); border: 1px solid rgba(245,158,11,.5); }
+body.jarvis .ai-ap.risky { border-color: rgba(239,68,68,.6); }
+body.jarvis .ai-ap.sending { opacity: .6; pointer-events: none; } body.jarvis .ai-ap.gone { opacity: .5; }
+body.jarvis .ai-aph { display: flex; align-items: center; gap: 10px; min-width: 0; } body.jarvis .ai-aph b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } body.jarvis .ai-aph small { color: var(--text-3); } body.jarvis .ai-apt { margin-left: auto; font-style: normal; font-size: 13px; color: var(--text-2); }
+body.jarvis .ai-apa { font-size: 14px; color: var(--text-2); }
+body.jarvis .ai-apd { margin: 0; max-height: 92px; overflow: auto; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); font: 13px/1.4 'ORVEX Mono', monospace; white-space: pre-wrap; word-break: break-all; }
+body.jarvis .ai-apr { font-size: 13px; color: #f87171; } body.jarvis .ai-apn { font-size: 13px; color: var(--text-3); } body.jarvis .ai-apn:empty { display: none; }
+body.jarvis .ai-apb { display: flex; gap: 10px; } body.jarvis .ai-apb button { flex: 1; min-height: 48px; border-radius: 10px; font: inherit; font-size: 15px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+body.jarvis .ai-apb .ai-ap-ok { background: var(--text); color: #0a0a0b; border-color: var(--text); } body.jarvis .ai-apb .ai-ap-ok.armed { background: #f87171; border-color: #f87171; }
+body.jarvis .ai-apol { display: flex; flex-direction: column; gap: 4px; } body.jarvis .ai-apo { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--text-3); } body.jarvis .ai-apo b { font-weight: 500; color: var(--text-2); }
+body.jarvis .ai-apo.approved b { color: #4ade80; } body.jarvis .ai-apo.denied b { color: #f87171; } body.jarvis .ai-apo.local b { color: #7dd3fc; }

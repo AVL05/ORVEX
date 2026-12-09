@@ -47,3 +47,10 @@ Detalle completo en [WIRELESS.md](WIRELESS.md). El perfil piloto no se desactiva
 - **Una suscripción SSE por dispositivo**: la nueva sustituye a la anterior.
 - Pruebas: `WirelessTests.cs` (59, incluidas negativas: no autenticado, revocado, ruta fuera de lista con todos los permisos, origen de navegador, administración local inaccesible, certificado distinto, repetición, código caducado/reutilizado/erróneo).
 - Residual: un agente sin firewall acotado depende de la subred; el aislamiento de redes Públicas lo da el firewall (no el agente); mDNS anuncia la huella parcial (16 hex) y el puerto a la subred permitida; certificado de 10 años sin rotación automática.
+
+## Aprobaciones remotas (fase 13B)
+- Desactivadas por defecto. Tres puertas: interruptor global local (`remoteApprovals`), interruptor USB (`remoteApprovalsUsb`) y permiso `approvals` por dispositivo Wi-Fi (también para *leer* la lista: muestra la acción exacta). La API administrativa y los ganchos siguen solo en loopback.
+- Solo `GET /api/approvals` y `POST /api/approvals/decide` (`allow`/`deny`, JSON ≤512 B). Sin «siempre», sin preguntas, sin otros orígenes (WorkBuddy, OpenCode…).
+- Solicitud real: llega por el gancho oficial, hay una sesión viva del producto con ese `session_id`, y la tablet devuelve su id + digest. Repetición, duplicado, carrera, caducidad, resolución local y reinicio del agente la invalidan (`ApprovalStore`: un solo `TrySetResult`, memoria solo).
+- Contexto mostrado: acción y detalle exactos solo si caben (≤800 caracteres, sin patrones de credenciales); cambios de archivos y todo lo demás exigen aprobación local. Nunca conversación, código ni rutas absolutas. Si la tablet se desconecta (5 s sin consultas) no se ofrecen solicitudes nuevas y el aviso original del producto sigue disponible.
+- Pruebas negativas: `PilotApprovalTests` (cerrado por defecto en todas las rutas, USB sin interruptor, sin clave, digest/id/«always»/cuerpo grande, repetición, resolución local, caducidad, reinicio, no ofrecido sin tablet).

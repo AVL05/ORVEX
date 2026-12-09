@@ -92,6 +92,8 @@ internal sealed class WirelessLink : IDisposable
     /// <summary>The permission a (method, path) needs; <see cref="WirelessPerm.None"/> means any paired device (read-only telemetry).</summary>
     internal static WirelessPerm Required(string method, PathString path)
     {
+        // the approval list shows the exact action a permission request asks for, so even reading it needs the permission
+        if (path == "/api/approvals" || path == "/api/approvals/decide") return WirelessPerm.Approvals;
         if (!HttpMethods.IsPost(method)) return WirelessPerm.None;
         if (path == "/api/media/control" || path == "/api/audio/master" || path == "/api/audio/session") return WirelessPerm.Media;
         if (path == "/api/obs/scene" || path == "/api/obs/mic") return WirelessPerm.Obs;

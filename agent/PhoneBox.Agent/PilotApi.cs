@@ -20,11 +20,23 @@ internal sealed record PilotGamingPointDto(double? Fps, double? AvgMs, double? M
 internal sealed record PilotGamingDto(string State, string? Game, long? SessionStartedAt, double? Fps, double? FpsAvg, double? Fps1Low,
     double? FrameMs, double? FrameP99Ms, string Metric, int WindowSec, IReadOnlyList<PilotGamingPointDto> History);
 
+/// <summary>One real permission request the tablet may answer (Phase 13B). Digest ties an answer to exactly what was shown.</summary>
+internal sealed record PilotApprovalDto(string Id, string Digest, string Tool, string? Session, string Project, string? Title, int? Slot, int? Siblings,
+    string Action, string Detail, bool HighRisk, long CreatedAt, long ExpiresAt);
+
+/// <summary>How a request ended: no command, path or URL is kept.</summary>
+internal sealed record PilotApprovalOutcomeDto(string Id, string Tool, string? Session, string Project, string Action, string Outcome, long At);
+
+/// <summary>Pending requests and recent outcomes; Now is this agent's clock, so the tablet's countdown cannot drift.</summary>
+internal sealed record PilotApprovalsDto(long Now, IReadOnlyList<PilotApprovalDto> Pending, IReadOnlyList<PilotApprovalOutcomeDto> Recent);
+
+internal sealed record PilotDecisionRequest(string? Id, string? Digest, string? Decision);
+
 /// <summary>Which identifying details the owner let the tablet see (so it can tell "no title yet" from "titles are hidden").</summary>
 internal sealed record PilotIdentityDto(bool Projects, bool Titles, bool Dirs);
 
 /// <summary>The "work" frame: AI sessions only. The other keys exist (empty) so the panel's reader finds what it expects.</summary>
-internal sealed record PilotWorkDto(IReadOnlyList<PilotSessionDto> Sessions, PilotIdentityDto? Identity = null)
+internal sealed record PilotWorkDto(IReadOnlyList<PilotSessionDto> Sessions, PilotIdentityDto? Identity = null, PilotApprovalsDto? Approvals = null)
 {
     public object? Github => null;
     public object? Workbuddy => null;
@@ -120,7 +132,8 @@ internal sealed record PilotConfigDto(string Version, PilotConfigBody Config);
 /// <summary>What the controlled sources of the USB responses are (production: <see cref="PilotApi.FromServices"/>).</summary>
 internal sealed record PilotSources(Func<PcSnapshot?> Pc, Func<IReadOnlyList<AgentSession>> Sessions, Func<IReadOnlyList<ProcGroup>> Procs,
     Func<AgentConfig> Settings, Func<string> ConfigVersion, Func<(long Seq, long Version)> PushPosition,
-    Func<GamingSnapshot>? Gaming = null, PilotMediaSources? Media = null, Func<PilotControlsConfig>? Controls = null);
+    Func<GamingSnapshot>? Gaming = null, PilotMediaSources? Media = null, Func<PilotControlsConfig>? Controls = null,
+    ApprovalStore? Approvals = null);
 
 /// <summary>
 /// Serves the tablet's five read-only paths itself while the pilot profile is on, from the DTOs above, and ends the request:
@@ -144,7 +157,9 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
     private readonly Dictionary<string, int> _projects = new(StringComparer.Ordinal);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public static PilotApi FromServices(IServiceProvider sp, RequestGate gate, int usbPort, WirelessLink? wireless = null) => new(new PilotSources(
+    public static PilotApi FromServices(IServiceProvider sp, RequestGate gate, int usbPort, WirelessLink? wireless = null) { var api = Create(sp, gate, usbPort, wireless); api.WireApprovals(); return api; }
+
+    private static PilotApi Create(IServiceProvider sp, RequestGate gate, int usbPort, WirelessLink? wireless) => new(new PilotSources(
         () => sp.GetRequiredService<SystemMonitor>().Snapshot(),
         () => sp.GetRequiredService<SessionMonitor>().PilotSnapshot(),
         () => sp.GetRequiredService<ProcessMonitor>().Snapshot(),
@@ -152,7 +167,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         () => sp.GetRequiredService<ConfigStore>().Version.ToString(),
         () => { var p = sp.GetRequiredService<PushStore>(); return (p.Seq, p.Version); },
         () => sp.GetRequiredService<GamingMonitor>().Snapshot(),
-        MediaSources(sp), () => sp.GetRequiredService<ConfigStore>().Get().PilotControls), gate, usbPort, wireless);
+        MediaSources(sp), () => sp.GetRequiredService<ConfigStore>().Get().PilotControls, sp.GetService<ApprovalStore>()), gate, usbPort, wireless);
 
     private static PilotMediaSources? MediaSources(IServiceProvider sp)
     {
@@ -196,7 +211,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
             g.FrameMs, g.FrameP99Ms, "presented", FrameStats.WindowMs / 1000, g.History.Select(h => new PilotGamingPointDto(h.Fps, h.AvgMs, h.MaxMs)).ToList());
     }
 
-    /// <summary>The last two folders of a working directory ("GithubORVEX"): enough to tell two projects apart, never an absolute path.</summary>
+    /// <summary>The last two folders of a working directory ("Github\ORVEX"): enough to tell two projects apart, never an absolute path.</summary>
     internal static string? ShortDir(string? cwd)
     {
         if (string.IsNullOrWhiteSpace(cwd)) return null;
@@ -206,16 +221,89 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         return tail.Length > 80 ? tail[^80..] : tail;
     }
 
-    internal PilotWorkDto Work()
+    // ---- Phase 13B: permission requests (allow once / deny), only when the owner's switch, this device's permission and a live request line up ----
+
+    private long _approvalsSeen = long.MinValue / 2;
+
+    /// <summary>Wires the store's "is a tablet there that may answer" check: the switch is on and an allowed tablet asked in the last 5 s.</summary>
+    internal void WireApprovals()
+    {
+        if (sources.Approvals is { } store)
+            store.PilotRemote = () => sources.Settings().PilotControls.RemoteApprovals && Environment.TickCount64 - Interlocked.Read(ref _approvalsSeen) < 5000;
+    }
+
+    /// <summary>Whether this request may see and answer permission requests: the PC switch, then the USB switch or this Wi-Fi device's own permission.</summary>
+    private bool ApprovalsAllowed(HttpContext ctx)
+    {
+        if (sources.Approvals is null) return false;
+        var c = sources.Settings().PilotControls;
+        if (!c.RemoteApprovals) return false;
+        if (ctx.Connection.LocalPort == usbPort) return c.RemoteApprovalsUsb;
+        return wireless is not null && ctx.Connection.LocalPort == wireless.Port
+            && wireless.Devices.Authenticate(ctx.Request.Headers.Authorization.ToString()) is { } d && d.Perms.HasFlag(WirelessPerm.Approvals);
+    }
+
+    private void Touch() => Interlocked.Exchange(ref _approvalsSeen, Environment.TickCount64);
+
+    private static string ToolOf(string source) => source == "Codex" ? "codex" : "claude";
+
+    internal PilotApprovalsDto Approvals(IReadOnlyDictionary<string, PilotSessionDto>? byRawId = null)
+    {
+        var store = sources.Approvals!;
+        if (byRawId is null) byRawId = SessionDtos().ById;
+        PilotSessionDto? Find(Approval a) => ToolOf(a.Source) == "codex"
+            ? byRawId.FirstOrDefault(kv => kv.Value.Tool == "codex" && kv.Key.Contains(a.Session, StringComparison.OrdinalIgnoreCase)).Value
+            : byRawId.GetValueOrDefault("claude:" + a.Session);
+        var pending = store.Snapshot().Where(a => a.Kind == "permission").Select(a =>
+        {
+            var s = Find(a);
+            return new PilotApprovalDto(a.Id, ApprovalStore.Digest(a), ToolOf(a.Source), s?.Id, s?.Project ?? "—", s?.Title, s?.Slot, s?.Siblings,
+                a.Tool, a.Detail, a.HighRisk, a.CreatedAt, a.ExpiresAt);
+        }).ToList();
+        var recent = store.Recent().Select(o => { var s = Find(new Approval(o.Id, o.Source, o.Session, o.Project, "", o.Action, "", null, 0, 0)); return new PilotApprovalOutcomeDto(o.Id, ToolOf(o.Source), s?.Id, s?.Project ?? "—", o.Action, o.Outcome, o.At); }).ToList();
+        return new PilotApprovalsDto(store.AgentNow(), pending, recent);
+    }
+
+    private async Task Decide(HttpContext ctx)
+    {
+        PilotDecisionRequest? body = null;
+        try
+        {
+            if (ctx.Request.ContentLength is > 0 and <= 512 && ctx.Request.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) == true)
+                body = await JsonSerializer.DeserializeAsync<PilotDecisionRequest>(ctx.Request.Body, Json, ctx.RequestAborted);
+        }
+        catch (JsonException) { }
+        static bool Hex(string? s, int n) => s is { } && s.Length == n && s.All(Uri.IsHexDigit);
+        if (body is null || !Hex(body.Id, 12) || !Hex(body.Digest, 16) || body.Decision is not ("allow" or "deny"))
+        { ctx.Response.StatusCode = StatusCodes.Status400BadRequest; return; }
+        Touch();
+        // refused: finished, never seen, changed since it was shown, expired or already answered: the same answer for all of them
+        var ok = sources.Approvals!.DecidePilot(body.Id!.ToLowerInvariant(), body.Digest!.ToLowerInvariant(), body.Decision!);
+        ctx.Response.StatusCode = ok ? StatusCodes.Status200OK : StatusCodes.Status409Conflict;
+        await Write(ctx, new { ok, error = ok ? null : "gone" });
+    }
+
+    private (List<PilotSessionDto> List, Dictionary<string, PilotSessionDto> ById) SessionDtos()
     {
         var identity = sources.Settings().PilotControls;
         var rows = sources.Sessions().Where(s => Tools.Contains(s.Tool)).ToList();
-        // sessions of one project told apart by when they started (then by id), so "ORVEX #2" stays the same session while it runs
         var groups = rows.GroupBy(s => s.Tool + "|" + s.Project).ToDictionary(g => g.Key,
             g => g.OrderBy(s => s.StartedAt).ThenBy(s => s.Id, StringComparer.Ordinal).Select(s => s.Id).ToList());
-        var list = rows.Select(s => { var g = groups[s.Tool + "|" + s.Project]; return Session(s, identity, g.IndexOf(s.Id) + 1, g.Count); })
-            .OfType<PilotSessionDto>().ToList();
-        return new(list, new PilotIdentityDto(identity.ShowProjectNames, identity.ShowSessionTitles, identity.ShowWorkingDirectory));
+        var list = new List<PilotSessionDto>(); var byId = new Dictionary<string, PilotSessionDto>(StringComparer.Ordinal);
+        foreach (var s in rows)
+        {
+            var g = groups[s.Tool + "|" + s.Project];
+            if (Session(s, identity, g.IndexOf(s.Id) + 1, g.Count) is { } dto) { list.Add(dto); byId[s.Id] = dto; }
+        }
+        return (list, byId);
+    }
+
+    internal PilotWorkDto Work(bool withApprovals = false)
+    {
+        var identity = sources.Settings().PilotControls;
+        var (list, byId) = SessionDtos();
+        return new(list, new PilotIdentityDto(identity.ShowProjectNames, identity.ShowSessionTitles, identity.ShowWorkingDirectory),
+            withApprovals && sources.Approvals is not null ? Approvals(byId) : null);
     }
 
     internal PilotStateDto State()
@@ -261,7 +349,13 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         {
             case "/api/state": await Write(ctx, State()); break;
             case "/api/config": await Write(ctx, Config()); break;
-            case "/api/work": await Write(ctx, Work()); break;
+            case "/api/work": { var ok = ApprovalsAllowed(ctx); if (ok) Touch(); await Write(ctx, Work(ok)); break; }
+            case "/api/approvals" when HttpMethods.IsGet(req.Method):
+                if (!ApprovalsAllowed(ctx)) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; break; }
+                Touch(); await Write(ctx, Approvals()); break;
+            case "/api/approvals/decide" when HttpMethods.IsPost(req.Method):
+                if (!ApprovalsAllowed(ctx)) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; break; }
+                await Decide(ctx); break;
             case "/api/gaming": await Write(ctx, Gaming()); break;
             case "/api/procs": await Write(ctx, Procs(int.TryParse(req.Query["top"], out var top) ? top : 12)); break;
             case "/api/stream": await Stream(ctx); break;
@@ -305,9 +399,11 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
                 // the key may have been revoked (a phone unplugged, a new key) or the profile may no longer allow the path
                 if (!gate.PhoneAllowed(port, req.IsHttps, method, path, origin, key)) break;
                 await ctx.Response.WriteAsync($"event: state\ndata: {JsonSerializer.Serialize(State(), Json)}\n\n", ct);
-                if (tick % 2 == 0)
+                var approvalsOk = ApprovalsAllowed(ctx);
+                if (approvalsOk) Touch();
+                if (tick % 2 == 0 || approvalsOk) // a request that appears or ends reaches the tablet within a second
                 {
-                    var work = JsonSerializer.Serialize(Work(), Json);
+                    var work = JsonSerializer.Serialize(Work(approvalsOk), Json);
                     if (work != lastWork) { lastWork = work; await ctx.Response.WriteAsync($"event: work\ndata: {work}\n\n", ct); }
                 }
                 await ctx.Response.Body.FlushAsync(ct);

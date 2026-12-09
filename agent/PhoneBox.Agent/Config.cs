@@ -941,6 +941,11 @@ public sealed class PilotControlsConfig
     public bool ShowSessionTitles { get; set; }
     /// <summary>The tablet also sees a shortened working directory (its last two folders). Never an absolute path.</summary>
     public bool ShowWorkingDirectory { get; set; }
+    // ---- Phase 13B: approving a Claude Code / Codex permission request from the tablet. Off until turned on here ----
+    /// <summary>Master switch: the tablet may allow once or deny a real permission request. Each paired Wi-Fi device also needs its own "approvals" permission.</summary>
+    public bool RemoteApprovals { get; set; }
+    /// <summary>The USB tablet may answer too (it has no per-device permission, so it has its own switch). Needs <see cref="RemoteApprovals"/>.</summary>
+    public bool RemoteApprovalsUsb { get; set; }
     /// <summary>Start an adb server (only <c>adb start-server</c>, only when none is running) so the tablet reconnects after a login.</summary>
     public bool StartAdbServer { get; set; } = true;
     /// <summary>A full path to adb.exe to use for that; empty: the Android SDK's platform-tools of this user.</summary>

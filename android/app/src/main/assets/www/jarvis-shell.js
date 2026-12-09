@@ -6,11 +6,13 @@ import { h, icon, sessionLog, store, setText, LOCALE } from './main.js';
 const KEY = 'orvex.notify.v1';
 const TXT = {
   en: { hist: 'Notifications', clear: 'Clear', dnd: 'Do not disturb', none: 'No notifications', dismiss: 'Dismiss', close: 'Close', off: 'Offline', retry: 'No connection to the PC. Retrying…',
-    ev: { waiting: 'needs you on the PC', completed: 'completed a turn', aborted: 'was interrupted' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notifications', online: 'Online', noPc: 'No PC' },
+    ev: { waiting: 'needs you on the PC', completed: 'completed a turn', aborted: 'was interrupted', approval: 'needs your approval', approved: 'approved from the tablet', denied: 'rejected from the tablet', expired: 'request expired', local: 'resolved on the PC' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notifications', online: 'Online', noPc: 'No PC' },
   es: { hist: 'Notificaciones', clear: 'Limpiar', dnd: 'No molestar', none: 'Sin notificaciones', dismiss: 'Descartar', close: 'Cerrar', off: 'Sin conexión', retry: 'Sin conexión con el PC. Reintentando…',
-    ev: { waiting: 'te necesita en el PC', completed: 'completó un turno', aborted: 'fue interrumpida' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notificaciones', online: 'En línea', noPc: 'Sin PC' },
+    ev: { waiting: 'te necesita en el PC', completed: 'completó un turno', aborted: 'fue interrumpida', approval: 'necesita tu aprobación', approved: 'aprobada desde la tablet', denied: 'rechazada desde la tablet', expired: 'la solicitud caducó', local: 'resuelta en el PC' }, claude: 'Claude Code', codex: 'Codex', bell: 'Notificaciones', online: 'En línea', noPc: 'Sin PC' },
 };
 let started = false;
+
+const QUIET = new Set(['approved', 'denied', 'expired', 'local']);
 
 export function startJarvisShell() {
   if (started) return; started = true;
@@ -55,7 +57,7 @@ export function startJarvisShell() {
 
   const toast = (i) => {
     const x = h('button', 'jv-ib', icon('x')); x.type = 'button'; x.setAttribute('aria-label', T.dismiss);
-    const el = h('div', 'jv-toast' + (i.kind === 'waiting' ? ' warn' : ''), h('div', null, h('b', null, i.tool === 'codex' ? T.codex : T.claude), h('span', null, i.name + ' ' + T.ev[i.kind])), x);
+    const el = h('div', 'jv-toast' + (i.kind === 'waiting' || i.kind === 'approval' ? ' warn' : ''), h('div', null, h('b', null, i.tool === 'codex' ? T.codex : T.claude), h('span', null, i.name + ' ' + T.ev[i.kind])), x);
     el.setAttribute('role', 'status'); x.onclick = () => el.remove(); toasts.append(el); while (toasts.children.length > 3) toasts.firstChild.remove();
     setTimeout(() => el.remove(), 5200);
   };
@@ -70,7 +72,7 @@ export function startJarvisShell() {
     for (const e of sessionLog.slice(seen)) {
       if (!T.ev[e.kind]) continue;
       const i = { id: e.at + e.kind + e.id, at: e.at, tool: e.tool, kind: e.kind, name: nm(e), read: open };
-      state.items.push(i); if (!state.dnd) toast(i);
+      state.items.push(i); if (!state.dnd && !QUIET.has(e.kind)) toast(i); // how a request ended is history, not a pop-up
     }
     if (sessionLog.length !== seen) { seen = sessionLog.length; state.items = state.items.slice(-50); save(); paintBadge(); if (open) paintDrawer(); }
     const c = document.querySelector('#dots .dot.on .dot-nm')?.textContent || ''; if (c !== lastCrumb) { lastCrumb = c; setText(crumb, c); }

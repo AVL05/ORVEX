@@ -4137,9 +4137,22 @@ export async function loadLlamaSwap() {
 }
 
 let workEpoch = 0;
+// Phase 13B: pending permission requests and how each one ended arrive in the work frame (null while the PC's switch or this
+// tablet's permission is off). A new request and every ending become notifications; the first frame only primes the lists.
+const apSeen = { pending: new Set(), recent: new Set(), primed: false };
+function logApprovalEvents(w) {
+  const ap = w?.approvals;
+  if (!ap) { apSeen.primed = false; apSeen.pending.clear(); apSeen.recent.clear(); return; }
+  const label = (x) => { const s = (w.sessions || []).find((q) => q.id === x.session); return s ? sessLabel(s) : (x.project || ''); };
+  for (const a of ap.pending || []) if (!apSeen.pending.has(a.id)) { apSeen.pending.add(a.id); if (apSeen.primed) sessionLog.push({ at: Date.now(), id: a.id, tool: a.tool, name: label(a), kind: 'approval' }); }
+  for (const o of ap.recent || []) if (!apSeen.recent.has(o.id)) { apSeen.recent.add(o.id); if (apSeen.primed) sessionLog.push({ at: Date.now(), id: o.id, tool: o.tool, name: label(o), kind: o.outcome }); }
+  apSeen.primed = true;
+}
+
 export function applyWork(w) {
   workEpoch++;
   D.work = w;
+  logApprovalEvents(w);
   notifyTransitions(w.sessions || [], w.changes || null);
   emit('work');
 }
@@ -4150,6 +4163,7 @@ export async function loadWork() {
     const w = await api('/work');
     if (stamp !== workEpoch) return;
     D.work = w;
+    logApprovalEvents(w);
     notifyTransitions(w.sessions || [], w.changes || null);
     emit('work');
   } catch (_) {}
