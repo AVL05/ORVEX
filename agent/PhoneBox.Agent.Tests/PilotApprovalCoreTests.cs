@@ -142,6 +142,34 @@ public sealed class PilotApprovalCoreTests
         Assert.DoesNotContain("git", JsonSerializer.Serialize(o));
     }
 
+    [Fact]
+    public async Task ARequestThatExpiresWhileBeingAuthorizedIsNotConsumed()
+    {
+        var s = Store(); var r = Req(ttlMs: 120);
+        var ask = s.RequestAsync(r, CancellationToken.None);
+        var result = s.Decide(r.Id, PilotApprovals.Digest(r), "allow", () => { Thread.Sleep(250); return true; }); // authorization is slow, the request runs out meanwhile
+        Assert.Equal(PilotDecideResult.Gone, result);
+        Assert.Null((await ask).Decision);
+        Assert.Equal("expired", Assert.Single(s.Recent()).Outcome);
+    }
+
+    [Fact]
+    public async Task ACancellationRacingAnAnswerLeavesExactlyOneOutcome()
+    {
+        for (var round = 0; round < 60; round++)
+        {
+            var s = Store(); var r = Req(id: PilotApprovals.NewId()); using var gone = new CancellationTokenSource();
+            var ask = s.RequestAsync(r, gone.Token);
+            using var gate = new ManualResetEventSlim(false);
+            var decide = Task.Run(() => { gate.Wait(); return s.Decide(r.Id, PilotApprovals.Digest(r), "allow", () => true); });
+            var cancel = Task.Run(() => { gate.Wait(); gone.Cancel(); });
+            gate.Set();
+            var res = await decide; await cancel; var answer = await ask;
+            if (res == PilotDecideResult.Accepted) Assert.Equal("allow", answer.Decision); // the answer won: it is delivered, the late cancel changes nothing
+            else { Assert.Equal(PilotDecideResult.Gone, res); Assert.Null(answer.Decision); Assert.Equal("cancelled", Assert.Single(s.Recent()).Outcome); }
+        }
+    }
+
     // ---------------- one structure: what is shown is what is bound ----------------
 
     [Fact]
@@ -167,12 +195,38 @@ public sealed class PilotApprovalCoreTests
         new(Sid, cwd, tool, JsonSerializer.SerializeToElement(input), unrecognized);
 
     [Fact]
-    public void ASimpleCommandAndAFileReadInsideTheWorkspaceAreOffered()
+    public void OnlyAHarmlessClosedListCommandIsOffered()
     {
         var (b, why) = PilotApprovalPolicy.Evaluate(P("Bash", new { command = "git status -s", description = "Check the tree", timeout = 30000, run_in_background = false }));
         Assert.Null(why); Assert.Equal("git status -s", b!.Command); Assert.Equal(30000, b.TimeoutMs);
-        var (r, why2) = PilotApprovalPolicy.Evaluate(P("Read", new { file_path = @"C:\w\ORVEX\src\a.cs", offset = 10, limit = 50 }));
-        Assert.Null(why2); Assert.Equal(@"C:\w\ORVEX\src\a.cs", r!.Path); Assert.Equal(10, r.Offset);
+        foreach (var ok in new[] { "git status", "git log --oneline -n 5", "git branch --show-current", "git rev-parse HEAD", "node --version", "dotnet --version", "pwd", "dir", "ls" })
+            Assert.Null(PilotApprovalPolicy.Evaluate(P("Bash", new { command = ok })).Refusal);
+    }
+
+    [Theory]
+    [InlineData("git push")] [InlineData("git status --foo")] [InlineData("git status -s extra")] [InlineData("git log -n 999")] [InlineData("git diff")] [InlineData("git config --list")]
+    [InlineData("python script.py")] [InlineData("python -c print(1)")] [InlineData("node -e 1")] [InlineData("npm install")] [InlineData("npx x")] [InlineData("powershell -c x")]
+    [InlineData("cmd /c dir")] [InlineData("curl https://x")] [InlineData(@"dir C:\")] [InlineData("type a.txt")] [InlineData("rm a")] [InlineData("git  status")] [InlineData("GIT status")]
+    [InlineData("whoami /all")] [InlineData("git status -s -x")]
+    public void AnythingOutsideTheClosedListStaysWithTheProduct(string cmd) =>
+        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = cmd })).Refusal);
+
+    [Fact]
+    public void ABackgroundRunIsNotOffered() =>
+        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "git status", run_in_background = true })).Refusal);
+
+    [Fact]
+    public void EveryReadIsDelegatedForNow()
+    {
+        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Read", new { file_path = @"C:\w\ORVEX\src\a.cs" })).Refusal);
+        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Read", new { file_path = @"C:\w\ORVEX\a.cs", offset = 1, limit = 5 })).Refusal);
+    }
+
+    [Fact]
+    public void CodexIsInformativeBecauseItsInputDoesNotSeparateTerminalFromNetwork()
+    {
+        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "git status" }), "codex").Refusal);
+        Assert.Null(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "git status" }), "claude").Refusal);
     }
 
     [Theory]
@@ -182,7 +236,7 @@ public sealed class PilotApprovalCoreTests
         Assert.NotNull(PilotApprovalPolicy.Evaluate(P(tool, new { url = "https://x", file_path = @"C:\w\ORVEX\a" })).Refusal);
 
     [Theory]
-    [InlineData("git status && git push")] [InlineData("git status; rm -rf x")] [InlineData("echo $(whoami)")] [InlineData("dir | more")] [InlineData("echo a > b.txt")]
+    [InlineData("git status && git push")] [InlineData("git status  ")] [InlineData("git status; rm -rf x")] [InlineData("echo $(whoami)")] [InlineData("dir | more")] [InlineData("echo a > b.txt")]
     [InlineData("echo %PATH%")] [InlineData("git log\nrm x")] [InlineData("echo `id`")] [InlineData("curl -H 'Authorization: Bearer abc' https://x")]
     [InlineData("export API_KEY=1")] [InlineData("type .env")] [InlineData("type C:\\Users\\a\\.ssh\\id_rsa")] [InlineData("echo ghp_abcdefghijklmnopqrstuvwxyz0123")]
     [InlineData("echo QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU2Nzg5")]
@@ -200,14 +254,7 @@ public sealed class PilotApprovalCoreTests
         Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "dir", timeout = "soon" })).Refusal);
         Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = " dir " })).Refusal);                                            // not shown exactly
         Assert.NotNull(PilotApprovalPolicy.Evaluate(new HookPayload(Sid, Cwd, "Bash")).Refusal);                                                // no input at all
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Read", new { file_path = @"C:\w\ORVEX\a.cs", pages = "1-2" })).Refusal);
-    }
-
-    [Theory]
-    [InlineData(@"C:\Users\x\other.txt")] [InlineData(@"C:\w\ORVEX\..\secret.txt")] [InlineData(@"C:\w\ORVEX\.env")] [InlineData(@"C:\w\ORVEX\id_rsa")]
-    [InlineData(@"C:\w\ORVEX2\a.cs")] [InlineData(@"src\a.cs")] [InlineData(@"C:\w\ORVEX\config.json")] [InlineData(@"C:\w\ORVEX\a.pem")]
-    public void AFileReadOutsideTheWorkspaceOrOfASensitiveFileStaysWithTheProduct(string path) =>
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Read", new { file_path = path })).Refusal);
+            }
 
     // ---------------- who the hook invocation really is ----------------
 

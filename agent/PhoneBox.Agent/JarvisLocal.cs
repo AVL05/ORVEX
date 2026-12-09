@@ -57,7 +57,7 @@ internal static class JarvisLocal
             usb = new { connected = adb.Connected, devices = adb.Connected ? adb.Devices.Split(", ").Length : 0, tunnelPort = usb.Port, stablePort = usb.StablePort, detail = adb.LastState },
             adb = new { startServer = c.PilotControls.StartAdbServer, trustedAdbFound = AdbServerStarter.TrustedAdb(c.PilotControls.AdbPath, androidHome: Environment.GetEnvironmentVariable("ANDROID_HOME")) is not null },
             media = new { controls = c.PilotControls.MediaControls },
-            approvals = new { remote = c.PilotControls.RemoteApprovals, usb = c.PilotControls.RemoteApprovalsUsb, claudeHook = PilotHooks.Installed(ClaudeHook.SettingsPath), codexHook = PilotHooks.Installed(CodexHook.HooksPath) },
+            approvals = new { remote = c.PilotControls.RemoteApprovals, usb = c.PilotControls.RemoteApprovalsUsb, claudeHook = Environment.ProcessPath is { } exe0 && PilotHooks.Installed(ClaudeHook.SettingsPath, exe0), codexHook = Environment.ProcessPath is { } exe1 && PilotHooks.Installed(CodexHook.HooksPath, exe1) },
             identity = new { projects = c.PilotControls.ShowProjectNames, titles = c.PilotControls.ShowSessionTitles, dirs = c.PilotControls.ShowWorkingDirectory },
             presentMon = new { installed = File.Exists(GamingMonitor.PresentMonPath) },
             obs = new { enabled = c.Obs.Enabled, url = c.Obs.Url, passwordSet = !string.IsNullOrEmpty(c.Obs.Password), state = obsState, readOnly = true },

@@ -16,21 +16,27 @@ internal static class PilotHooks
     internal const string Event = "PermissionRequest";
     private const string Tail = "\" " + OrvexHookClient.Arg + " permission";
     private const int KeepBackups = 5;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, object> Locks = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The exact command of the hook: the quoted path of this executable, the flag and the event.</summary>
     internal static string Command(string exePath) => "\"" + exePath + Tail;
 
-    /// <summary>Whether a hook entry is ORVEX's: a command that is exactly one quoted path followed by the flag and the event.</summary>
-    internal static bool IsOurs(JsonNode? hook)
+    /// <summary>
+    /// Whether a hook entry is ORVEX's: exactly the command of <paramref name="exePath"/> (its canonical full path, quoted, with the exact flag and event).
+    /// A hook of someone else, even one that names a file called PhoneBoxAgent.exe elsewhere, is never matched. After moving the agent, remove the hook
+    /// first (the entry of the old path is then no longer recognised as ours and stays untouched).
+    /// </summary>
+    internal static bool IsOurs(JsonNode? hook, string exePath)
     {
         if (hook is not JsonObject o || o["command"] is not JsonValue v || !v.TryGetValue<string>(out var cmd)) return false;
-        return cmd.Length > Tail.Length + 1 && cmd[0] == '"' && cmd.EndsWith(Tail, StringComparison.Ordinal) && cmd.Count(c => c == '"') == 2
-            && Path.GetFileName(cmd[1..^Tail.Length]).EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+        return string.Equals(cmd, Command(Canon(exePath)), StringComparison.OrdinalIgnoreCase) && (o["type"] is null || (o["type"] is JsonValue t && t.TryGetValue<string>(out var ty) && ty == "command"));
     }
 
-    internal static bool Installed(string path)
+    private static string Canon(string exePath) => Path.GetFullPath(exePath);
+
+    internal static bool Installed(string path, string exePath)
     {
-        try { return File.Exists(path) && Parse(File.ReadAllText(path)) is { } root && Entries(root).Any(); }
+        try { return File.Exists(path) && Parse(File.ReadAllText(path)) is { } root && Entries(root, exePath).Any(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { return false; }
     }
 
@@ -39,9 +45,9 @@ internal static class PilotHooks
         : JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }) as JsonObject
           ?? throw new InvalidDataException("the file is not a JSON object");
 
-    private static IEnumerable<(JsonArray Hooks, JsonNode Hook)> Entries(JsonObject root) =>
+    private static IEnumerable<(JsonArray Hooks, JsonNode Hook)> Entries(JsonObject root, string exePath) =>
         root["hooks"] is JsonObject hooks && hooks[Event] is JsonArray groups
-            ? groups.OfType<JsonObject>().Where(g => g["hooks"] is JsonArray).SelectMany(g => ((JsonArray)g["hooks"]!).Where(IsOurs).Select(h => (((JsonArray)g["hooks"]!), h!)))
+            ? groups.OfType<JsonObject>().Where(g => g["hooks"] is JsonArray).SelectMany(g => ((JsonArray)g["hooks"]!).Where(h => IsOurs(h, exePath)).Select(h => (((JsonArray)g["hooks"]!), h!)))
             : [];
 
     /// <summary>
@@ -49,8 +55,11 @@ internal static class PilotHooks
     /// </summary>
     internal static string? Configure(bool install, string path, string exePath, int timeoutSec = 330, Action? beforeReplace = null)
     {
+        // ORVEX's own operations on one file never overlap; another program's writes are caught by the comparison below
+        lock (Locks.GetOrAdd(Path.GetFullPath(path), _ => new object()))
         try
         {
+            exePath = Canon(exePath);
             byte[]? original = null;
             try { original = File.ReadAllBytes(path); } catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { }
             var text = original is null ? null : Encoding.UTF8.GetString(original);
@@ -61,7 +70,7 @@ internal static class PilotHooks
             if (hooks[Event] is { } gn && gn is not JsonArray) return "\"hooks." + Event + "\" is not a list: not changed";
             var groups = hooks[Event] as JsonArray ?? new JsonArray();
 
-            var mine = Entries(root).ToList();
+            var mine = Entries(root, exePath).ToList();
             var wanted = Command(exePath);
             // idempotent: one entry, already exactly what would be written
             if (install && mine.Count == 1 && mine[0].Hook is JsonObject one && one["command"]?.GetValue<string>() == wanted
@@ -71,7 +80,7 @@ internal static class PilotHooks
             foreach (var g in groups.OfType<JsonObject>().ToList())
             {
                 if (g["hooks"] is not JsonArray hs) continue;
-                foreach (var h in hs.Where(IsOurs).ToList()) hs.Remove(h);
+                foreach (var h in hs.Where(h => IsOurs(h, exePath)).ToList()) hs.Remove(h);
                 if (hs.Count == 0) groups.Remove(g); // only a group that held nothing but ours
             }
             if (install)
@@ -87,10 +96,10 @@ internal static class PilotHooks
             string? backup = null;
             if (original is not null)
             {
-                backup = path + ".orvex-" + DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff") + ".bak";
+                backup = path + ".orvex-" + DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff") + "-" + Guid.NewGuid().ToString("N")[..6] + ".bak";
                 AppPaths.WriteAllTextPrivate(backup, text!);
             }
-            var tmp = path + ".orvex-tmp";
+            var tmp = path + ".orvex-" + Guid.NewGuid().ToString("N") + ".tmp"; // exclusive to this operation
             AppPaths.WriteAllTextPrivate(tmp, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
             try
             {

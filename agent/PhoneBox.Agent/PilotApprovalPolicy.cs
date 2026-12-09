@@ -16,8 +16,18 @@ internal static class PilotApprovalPolicy
 {
     private const int MaxCommand = 400, MaxPath = 260, MaxNote = 200;
 
+    /// <summary>The operations a tablet may approve: whole-command patterns, no free arguments, no paths, no scripts, no interpreters.</summary>
+    internal static readonly Regex[] Harmless = new[]
+    {
+        @"git status( (-s|--short|-b|--branch|-sb|--porcelain))*",
+        @"git log( (--oneline|--graph|--decorate|--stat|-n [1-9][0-9]?|-[1-9][0-9]?))*",
+        @"git branch --show-current",
+        @"git rev-parse (HEAD|--abbrev-ref HEAD|--show-toplevel)",
+        @"(git|node|dotnet|python|npm) --version",
+        @"(pwd|whoami|hostname|ls|dir)",
+    }.Select(x => new Regex(@"\A" + x + @"\z", RegexOptions.Compiled | RegexOptions.CultureInvariant)).ToArray();
+
     private static readonly string[] BashKeys = ["command", "description", "timeout", "run_in_background"];
-    private static readonly string[] ReadKeys = ["file_path", "offset", "limit"];
 
     // a single simple command: no chaining, piping, redirection, substitution, expansion, escapes or line breaks
     private static readonly char[] ShellSyntax = [';', '&', '|', '<', '>', '`', '$', '(', ')', '{', '}', '^', '%', '!', '\n', '\r', '\t', '\0'];
@@ -46,13 +56,16 @@ internal static class PilotApprovalPolicy
     };
 
     /// <summary>The spec to offer, or null with why it stays on the PC. Fail closed.</summary>
-    internal static (ApprovalSpec? Spec, string? Refusal) Evaluate(HookPayload p)
+    internal static (ApprovalSpec? Spec, string? Refusal) Evaluate(HookPayload p, string product = "claude")
     {
-        if (p.Tool is not ("Bash" or "Read")) return (null, "this kind of action stays on the PC");
+        // Codex's hook input does not tell a terminal command from a network-access approval, and gives no other evidence to tell them apart
+        if (product != "claude") return (null, "this product's request cannot be told apart from a network approval");
+        // file reads stay with the product until their effective context can be shown whole
+        if (p.Tool is not "Bash") return (null, "this kind of action stays on the PC");
         if (p.Unrecognized) return (null, "it carries parameters that cannot be shown");
         if (!Plain(p.Cwd, MaxPath) || !Path.IsPathFullyQualified(p.Cwd)) return (null, "the working directory cannot be verified");
         if (p.Input.ValueKind != JsonValueKind.Object) return (null, "the request has no parameters");
-        return p.Tool == "Bash" ? Bash(p) : Read(p);
+        return Bash(p);
     }
 
     private static (ApprovalSpec?, string?) Bash(HookPayload p)
@@ -65,6 +78,8 @@ internal static class PilotApprovalPolicy
             return (null, "the command is not a single simple command that can be shown whole");
         if (cmd != cmd.Trim()) return (null, "the command is not shown exactly");
         if (Secretish.IsMatch(cmd) || Opaque.IsMatch(cmd) || Sensitive(cmd)) return (null, "the command may carry a credential or touch a sensitive file");
+        // the allow-list decides: a character filter alone is not enough. Only these exact, harmless, fully visible operations are offered
+        if (!Harmless.Any(r => r.IsMatch(cmd))) return (null, "the command is not in the closed list of harmless operations");
         string? note = null; int? timeout = null; var background = false;
         if (p.Input.TryGetProperty("description", out var d))
         {
@@ -80,26 +95,9 @@ internal static class PilotApprovalPolicy
         {
             if (b.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return (null, "the background flag cannot be shown");
             background = b.ValueKind == JsonValueKind.True;
+            if (background) return (null, "a background run cannot be bounded");
         }
         return (new ApprovalSpec("bash", p.Cwd, Command: cmd, Description: note, TimeoutMs: timeout, Background: background), null);
-    }
-
-    private static (ApprovalSpec?, string?) Read(HookPayload p)
-    {
-        var seen = new HashSet<string>();
-        foreach (var f in p.Input.EnumerateObject())
-            if (!ReadKeys.Contains(f.Name) || !seen.Add(f.Name)) return (null, "it carries parameters that cannot be shown");
-        if (Str(p.Input, "file_path") is not { Length: > 0 } path || !Plain(path, MaxPath) || !Path.IsPathFullyQualified(path)) return (null, "the file path cannot be verified");
-        string full, cwd;
-        try { full = Path.GetFullPath(path); cwd = Path.GetFullPath(p.Cwd); } catch (ArgumentException) { return (null, "the file path cannot be verified"); }
-        if (!string.Equals(full, path, StringComparison.OrdinalIgnoreCase)) return (null, "the file path is not in its plain form");
-        var root = cwd.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
-        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return (null, "the file is outside the working directory");
-        if (Sensitive(full[root.Length..]) || Secretish.IsMatch(full[root.Length..])) return (null, "the file may be sensitive");
-        int? offset = null, limit = null;
-        if (p.Input.TryGetProperty("offset", out var o)) { if (o.ValueKind != JsonValueKind.Number || !o.TryGetInt32(out var v) || v is < 0 or > 10_000_000) return (null, "the offset cannot be shown"); offset = v; }
-        if (p.Input.TryGetProperty("limit", out var l)) { if (l.ValueKind != JsonValueKind.Number || !l.TryGetInt32(out var v) || v is < 1 or > 10_000_000) return (null, "the limit cannot be shown"); limit = v; }
-        return (new ApprovalSpec("read", p.Cwd, Path: path, Offset: offset, Limit: limit), null);
     }
 
     private static string? Str(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

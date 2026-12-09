@@ -6,6 +6,18 @@
 - El [paquete de marca](../../assets/brand/BRAND-GUIDELINES.md) y la [guía de integración](MIGRATION-ORVEX.md) están preparados para revisión visual. La última instalación documentada sigue siendo la APK 09 y el agente 09C.
 - El primer push queda pendiente de autorización. Las entradas siguientes documentan el piloto anterior y contienen referencias históricas que se consultan en el repositorio de origen o en la copia de seguridad.
 
+## 13B.2 · Cierre de bloqueos de aprobaciones (2026-12-09) — construido, sin instalar ni activar
+
+Sin GO físico. Resuelve el NO-GO de la revisión de 13B.1 (commit de referencia `e99d538`). Detalle y límites en `SECURITY.md` (13B.2).
+
+| Bloqueo | Corrección | Código | Pruebas |
+| --- | --- | --- | --- |
+| Política demasiado amplia (Read, Bash genérico, Codex) | `Read` delegado; Codex informativo; Bash solo por lista cerrada de operaciones completas | `PilotApprovalPolicy.cs` | `PilotApprovalCoreTests` (lista, rechazos, Read, Codex, segundo plano) |
+| Revocación USB tras leer el POST; consumo atómico; presencia | Credencial revalidada tras el cuerpo y dentro de la sección crítica; caducidad releída tras autorizar; presencia por canal, no por POST | `PilotApi.cs` (`ChannelFor`, `Touch`, `Decide`), `PilotApprovals.cs` | `PilotApprovalRoutesTests` (USB/Wi-Fi con cuerpo lento, dos dispositivos, presencia, reloj), `PilotApprovalCoreTests` (caducidad durante autorización, cancelación concurrente) |
+| Ganchos ajenos, temporales, concurrencia | Propio = ruta canónica + argumentos exactos; temporal único; cerrojo por fichero | `PilotHooks.cs` | `PilotHooksInstallTests` (ajenos con mismo nombre, 24 operaciones concurrentes) |
+
+Operaciones que admite cada producto: **Claude Code**, solo `Bash` con las órdenes de la lista (git status/log/branch --show-current/rev-parse, --version de git/node/dotnet/python/npm, pwd, whoami, hostname, ls, dir); todo lo demás, en su aviso original. **Codex**: ninguna (informativo). Limitaciones: `git` puede ejecutar programas de la configuración del repositorio; sin confirmación del producto; el ejecutable del agente está en ruta escribible por el usuario; tras mover el agente hay que quitar el gancho antes. Pruebas: 285/285 en los grupos afectados; no se ejecutaron DailyOperation, AdbLifecycle ni pruebas de interfaz (sin cambios de interfaz). Instalación y rollback: como en 13B.1 (botones de `/jarvis`, copia `*.orvex-*.bak`).
+
 ## 13B.1 · Corrección de seguridad de las aprobaciones (2026-12-09) — construido, sin instalar ni activar
 
 Sustituye la arquitectura de 13B (ganchos HTTP por curl, `ApprovalStore`) tras el NO-GO de la revisión independiente sobre `1176f19`/`b6297fa`. **Sin GO**: falta revisión independiente y validación física. No se instaló nada, no se activaron ganchos ni aprobaciones y no se tocó la configuración de Claude Code ni Codex.

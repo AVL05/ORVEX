@@ -64,10 +64,12 @@ public sealed class PilotHooksInstallTests : IDisposable
     {
         File.WriteAllText(F, Foreign);
         PilotHooks.Configure(true, F, Exe);
-        Assert.Null(PilotHooks.Configure(false, F, @"C:\moved\PhoneBoxAgent.exe")); // found by its shape, wherever the agent used to be
+        Assert.Null(PilotHooks.Configure(false, F, @"C:\moved\PhoneBoxAgent.exe")); // another path is not ours: nothing removed
+        Assert.True(PilotHooks.Installed(F, Exe));
+        Assert.Null(PilotHooks.Configure(false, F, Exe));
         var root = Read();
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Foreign), root));
-        Assert.False(PilotHooks.Installed(F));
+        Assert.False(PilotHooks.Installed(F, Exe));
     }
 
     [Fact]
@@ -84,7 +86,7 @@ public sealed class PilotHooksInstallTests : IDisposable
     public void RemovingTheOnlyEntryLeavesNoEmptyHooksSection()
     {
         Assert.Null(PilotHooks.Configure(true, F, Exe)); // no file before: it is created
-        Assert.True(PilotHooks.Installed(F));
+        Assert.True(PilotHooks.Installed(F, Exe));
         Assert.Null(PilotHooks.Configure(false, F, Exe));
         Assert.Null(Read()["hooks"]);
     }
@@ -99,7 +101,7 @@ public sealed class PilotHooksInstallTests : IDisposable
         Assert.Equal(Theirs, File.ReadAllText(F));
         Assert.False(File.Exists(F + ".orvex-tmp"));
         // and trying again on the new content works
-        Assert.Null(PilotHooks.Configure(true, F, Exe)); Assert.Equal("changed-by-someone-else", (string)Read()["model"]!); Assert.True(PilotHooks.Installed(F));
+        Assert.Null(PilotHooks.Configure(true, F, Exe)); Assert.Equal("changed-by-someone-else", (string)Read()["model"]!); Assert.True(PilotHooks.Installed(F, Exe));
     }
 
     [Fact]
@@ -120,9 +122,33 @@ public sealed class PilotHooksInstallTests : IDisposable
         File.WriteAllText(F, Foreign);
         for (var i = 0; i < 8; i++) { PilotHooks.Configure(true, F, i % 2 == 0 ? Exe : @"C:\b\PhoneBoxAgent.exe"); Thread.Sleep(5); }
         Assert.True(Backups().Length <= 5);
-        foreach (var notOurs in new[] { "PhoneBoxAgent.exe --orvex-hook permission", "\"C:\\a\\x.txt\" --orvex-hook permission", "\"C:\\a\\PhoneBoxAgent.exe\" --orvex-hook permission && del x",
-                                        "curl http://127.0.0.1:8765/api/hooks/claude/permission", "\"C:\\a\\PhoneBoxAgent.exe\" --orvex-hook stop" })
-            Assert.False(PilotHooks.IsOurs(new JsonObject { ["command"] = notOurs }), notOurs);
-        Assert.True(PilotHooks.IsOurs(new JsonObject { ["command"] = PilotHooks.Command(Exe) }));
+        foreach (var notOurs in new[] { "PhoneBoxAgent.exe --orvex-hook permission", "\"C:\\a\\x.txt\" --orvex-hook permission", PilotHooks.Command(Exe) + " && del x", PilotHooks.Command(@"C:\Other\PhoneBoxAgent.exe"),
+                                        "curl http://127.0.0.1:8765/api/hooks/claude/permission", PilotHooks.Command(Exe).Replace("permission", "stop") })
+            Assert.False(PilotHooks.IsOurs(new JsonObject { ["command"] = notOurs }, Exe), notOurs);
+        Assert.True(PilotHooks.IsOurs(new JsonObject { ["command"] = PilotHooks.Command(Exe) }, Exe));
+        Assert.False(PilotHooks.IsOurs(new JsonObject { ["type"] = "prompt", ["command"] = PilotHooks.Command(Exe) }, Exe));
+    }
+
+    [Fact]
+    public void ACustomHookOfTheSameFileNameElsewhereIsNeverTouched()
+    {
+        var mine = PilotHooks.Command(@"C:\Tools\PhoneBoxAgent.exe");
+        File.WriteAllText(F, "{\"hooks\":{\"PermissionRequest\":[{\"hooks\":[{\"type\":\"command\",\"command\":" + JsonSerializer.Serialize(mine) + "}]}]}}");
+        Assert.Null(PilotHooks.Configure(true, F, Exe)); Assert.Null(PilotHooks.Configure(false, F, Exe));
+        Assert.Contains(mine, Commands(Read(), "PermissionRequest"));
+    }
+
+    [Fact]
+    public async Task ConcurrentInstallsAndRemovalsBySeveralCallersLeaveAValidFileAndNoLeftovers()
+    {
+        File.WriteAllText(F, Foreign);
+        var errors = await Task.WhenAll(Enumerable.Range(0, 24).Select(i => Task.Run(() => PilotHooks.Configure(i % 3 != 0, F, Exe))));
+        Assert.All(errors, Assert.Null); // serialized: none of ORVEX's own operations sees the other's write as an outside change
+        var root = Read();
+        Assert.Equal("opus", (string)root["model"]!);
+        Assert.Equal(["echo pre"], Commands(root, "PreToolUse")); Assert.Equal(["echo stop"], Commands(root, "Stop"));
+        Assert.True(Commands(root, "PermissionRequest").Count(c => c == PilotHooks.Command(Exe)) <= 1);
+        Assert.Equal(2, Commands(root, "PermissionRequest").Count(c => !c.Contains("orvex-hook permission") || c.EndsWith("permission-audit")));
+        Assert.Empty(Directory.GetFiles(_dir, "*.tmp"));
     }
 }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
@@ -25,6 +26,9 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
     private HttpClient _http = null!;
     private int _usb, _wifi;
     private int _req;
+    private UsbLink _usbLink = null!;
+    private PilotApi _api = null!;
+    private long _tick = 1_000_000;
 
     public async Task InitializeAsync()
     {
@@ -48,11 +52,13 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
         var cfgPath = Path.Combine(_root, "config.json"); File.WriteAllText(cfgPath, "{}");
         var store = new ConfigStore(cfgPath);
         _app = builder.Build();
-        var usb = new UsbLink(_usb, "pin") { Pilot = true };
+        var usb = _usbLink = new UsbLink(_usb, "pin") { Pilot = true };
         usb.SetKey("serial1", UsbKey);
         var gate = new RequestGate(local, [$"http://127.0.0.1:{local}"], usb, null, store, _ => false, NullLogger.Instance, pilot: true, wireless: link);
         var session = new AgentSession(SessionKey, "claude", "n", "ORVEX", "waiting", null, 1, 1, Pid: 500);
         var api = new PilotApi(new PilotSources(() => null, () => [session], () => [], () => _cfg, () => "1", () => (0, 0), Approvals: _store), gate, _usb, link);
+        api.Tick = () => Interlocked.Read(ref _tick);
+        _api = api;
         api.WireApprovals();
         _app.UseRouting(); _app.Use(link.InvokeAsync); _app.Use(gate.InvokeAsync); _app.Use(api.InvokeAsync);
         _app.Use(async (HttpContext ctx, RequestDelegate next) => { ctx.Response.StatusCode = 404; await Task.CompletedTask; });
@@ -166,11 +172,10 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
         Assert.Equal(1, JsonDocument.Parse((await Send(_wifi, "GET", "/api/approvals", token)).Body).RootElement.GetProperty("pending").GetArrayLength());
         Assert.True(_devices.SetPerms(id, WirelessPerm.None)); // the owner revokes it
         Assert.Equal(HttpStatusCode.Forbidden, (await Send(_wifi, "POST", "/api/approvals/decide", token, Body(r, "allow"))).Code);
-        Assert.False(ask.IsCompleted); // not consumed by a revoked device
         // another authorized device may still answer it
-        var (_, other) = Device(WirelessPerm.Approvals);
-        Assert.Equal(HttpStatusCode.OK, (await Send(_wifi, "POST", "/api/approvals/decide", other, Body(r, "deny"))).Code);
-        Assert.Equal("deny", (await ask).Decision);
+        var (_, other) = Device(WirelessPerm.Approvals); // not present until it looks: presence is per device
+        Assert.Empty(_store.Pending());
+        Assert.Null((await ask).Decision);
     }
 
     [Fact]
@@ -194,5 +199,103 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
         Assert.Equal("delegated", recent.GetProperty("outcome").GetString()); Assert.False(recent.GetProperty("confirmed").GetBoolean());
         Assert.DoesNotContain("git status", recent.GetRawText());
         _store.CancelAll("test"); await ask;
+    }
+
+    // ---------------- the body of a decision is still being read when the credential is revoked ----------------
+
+    private sealed class SlowBody(string json, Task release) : HttpContent
+    {
+        private readonly byte[] _b = Encoding.UTF8.GetBytes(json);
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+        {
+            await stream.WriteAsync(_b.AsMemory(0, 10)); await stream.FlushAsync();
+            await release; // the credential changes before the rest of the body arrives
+            await stream.WriteAsync(_b.AsMemory(10)); await stream.FlushAsync();
+        }
+        protected override bool TryComputeLength(out long length) { length = _b.Length; return true; }
+    }
+
+    private async Task<HttpStatusCode> PostSlow(int port, string token, string json, Task release)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, $"https://127.0.0.1:{port}/api/approvals/decide") { Content = new SlowBody(json, release) };
+        req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (port == _wifi) req.Headers.Add(WirelessLink.RequestHeader, "req-" + (++_req).ToString("D8"));
+        using var res = await _http.SendAsync(req);
+        return res.StatusCode;
+    }
+
+    [Fact]
+    public async Task AUsbKeyRevokedWhileTheBodyIsBeingReadCannotConsumeTheRequest()
+    {
+        C.RemoteApprovals = true; C.RemoteApprovalsUsb = true;
+        var (ask, r) = await Offer(_usb, UsbKey);
+        var release = new TaskCompletionSource();
+        var post = PostSlow(_usb, UsbKey, Body(r, "allow"), release.Task);
+        _usbLink.SetKey("serial1", "usb-key-rotated-0123456789abcdef012345"); // the key is rotated mid-request
+        release.SetResult();
+        Assert.Equal(HttpStatusCode.Forbidden, await post);
+        _store.Sweep(); // the agent's one-second tick
+        Assert.Null((await ask).Decision); // nobody is authorized any more: it is cancelled, not allowed
+        Assert.Equal("cancelled", _store.Recent().Last().Outcome);
+    }
+
+    [Fact]
+    public async Task AWifiDeviceRevokedWhileTheBodyIsBeingReadCannotConsumeTheRequestButAnotherPresentDeviceCan()
+    {
+        C.RemoteApprovals = true;
+        var (idA, a) = Device(WirelessPerm.Approvals); var (_, b) = Device(WirelessPerm.Approvals);
+        var (ask, r) = await Offer(_wifi, a);
+        await Send(_wifi, "GET", "/api/approvals", b); // B is present too
+        var release = new TaskCompletionSource();
+        var post = PostSlow(_wifi, a, Body(r, "allow"), release.Task);
+        Assert.True(_devices.Revoke(idA));
+        release.SetResult();
+        Assert.True(await post is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden); // a revoked device is refused
+        Assert.Single(_store.Pending()); // still valid: B is authorized and present
+        Assert.Equal(HttpStatusCode.OK, (await Send(_wifi, "POST", "/api/approvals/decide", b, Body(r, "deny"))).Code);
+        Assert.Equal("deny", (await ask).Decision);
+    }
+
+    [Fact]
+    public async Task TwoAuthorizedDevicesAnsweringTheSameRequestConsumeItOnce()
+    {
+        C.RemoteApprovals = true;
+        var (_, a) = Device(WirelessPerm.Approvals); var (_, b) = Device(WirelessPerm.Approvals);
+        var (ask, r) = await Offer(_wifi, a); await Send(_wifi, "GET", "/api/approvals", b);
+        var codes = await Task.WhenAll(Send(_wifi, "POST", "/api/approvals/decide", a, Body(r, "allow")), Send(_wifi, "POST", "/api/approvals/decide", b, Body(r, "deny")));
+        Assert.Equal(1, codes.Count(c => c.Code == HttpStatusCode.OK));
+        Assert.Equal(1, codes.Count(c => c.Code == HttpStatusCode.Conflict));
+        Assert.NotNull((await ask).Decision);
+    }
+
+    [Fact]
+    public async Task PresenceIsPerDeviceAndRevokingTheOnlyPresentOneClosesTheRequest()
+    {
+        C.RemoteApprovals = true;
+        var (idA, a) = Device(WirelessPerm.Approvals); var (_, b) = Device(WirelessPerm.Approvals); // B may answer but has never looked
+        var (ask, r) = await Offer(_wifi, a);
+        Assert.Single(_store.Pending());
+        Assert.True(_devices.SetPerms(idA, WirelessPerm.None));
+        Assert.Empty(_store.Pending()); // B being authorized is not B being there
+        Assert.Null((await ask).Decision);
+        Assert.Equal(HttpStatusCode.Conflict, (await Send(_wifi, "POST", "/api/approvals/decide", b, Body(r, "allow"))).Code);
+    }
+
+    [Fact]
+    public async Task ADecisionPostNeverRestoresPresence()
+    {
+        C.RemoteApprovals = true; C.RemoteApprovalsUsb = true;
+        var (ask, r) = await Offer(_usb, UsbKey);
+        Interlocked.Add(ref _tick, 6000); // the tablet stopped looking more than 5 s ago
+        Assert.Empty(_store.Pending());
+        Assert.Null((await ask).Decision);
+        Assert.Equal(HttpStatusCode.Conflict, (await Send(_usb, "POST", "/api/approvals/decide", UsbKey, Body(r, "allow"))).Code);
+        // and that POST did not make the tablet "present" again: a new request finds nobody
+        var ask2 = _store.RequestAsync(Req("bbbbbbbbbbbb"), CancellationToken.None);
+        Assert.Null((await ask2).Decision); Assert.Empty(_store.Pending());
+        await Send(_usb, "GET", "/api/approvals", UsbKey); // only looking brings it back
+        var ask3 = _store.RequestAsync(Req("cccccccccccc"), CancellationToken.None);
+        Assert.Single(_store.Pending()); _store.CancelAll("test"); await ask3;
     }
 }

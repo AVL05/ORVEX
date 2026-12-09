@@ -78,14 +78,14 @@ public sealed class PilotHookChannelTests : IAsyncLifetime
     public async Task ADenialReachesTheProductAsADenial()
     {
         Start();
-        var hook = Hook(Event("Read", new { file_path = @"C:\w\ORVEX\a.cs" }));
+        var hook = Hook(Event("Bash", new { command = "git status" }));
         await Until(() => _store.Pending().Count == 1);
         Decide(_store.Pending()[0], "deny");
         Assert.Contains("\"behavior\":\"deny\"", await hook);
     }
 
     [Theory]
-    [InlineData("Edit")] [InlineData("WebFetch")] [InlineData("mcp__srv__tool")] [InlineData("AskUserQuestion")] [InlineData("Whatever")]
+    [InlineData("Read")] [InlineData("Edit")] [InlineData("WebFetch")] [InlineData("mcp__srv__tool")] [InlineData("AskUserQuestion")] [InlineData("Whatever")]
     public async Task UnsupportedToolsAreDelegatedAndTheClientForwardsNoInput(string tool)
     {
         Start();

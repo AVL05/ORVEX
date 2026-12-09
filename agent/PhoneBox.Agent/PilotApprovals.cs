@@ -162,7 +162,10 @@ internal sealed class PilotApprovals(TimeProvider? clock = null)
             SweepLocked();
             if (!_byId.TryGetValue(id, out var e) || e.State != S.Pending) return PilotDecideResult.Gone;
             if (!CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(digest), Encoding.ASCII.GetBytes(Digest(e.Request)))) return PilotDecideResult.Mismatch;
+            // Linearization point: from the evaluation of authorized() to the state change below, nothing else can touch this request
+            // (every transition takes this lock). Revocation after this line finds a decision already consumed and cannot undo it.
             if (!authorized()) return PilotDecideResult.Revoked;
+            if (e.Request.ExpiresAt <= Now()) { CloseLocked(e, "expired", null); return PilotDecideResult.Gone; } // it ran out while being authorized
             e.State = S.Decided;
             e.DecidedAt = Now();
             e.Decision = decision;

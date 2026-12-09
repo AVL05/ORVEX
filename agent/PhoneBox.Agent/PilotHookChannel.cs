@@ -91,7 +91,7 @@ internal sealed class PilotHookChannel(PilotApprovals store, Func<IReadOnlyList<
         var (product, session) = attributed.Value;
 
         // 3. what may be shown: the closed schemas of the policy, or the product asks as usual
-        var (spec, refusal) = PilotApprovalPolicy.Evaluate(payload);
+        var (spec, refusal) = PilotApprovalPolicy.Evaluate(payload, product);
         if (spec is null)
         {
             store.Delegate(product, session.Id, PilotApprovalPolicy.DelegatedTitle(payload.Tool), refusal ?? "left to the product");

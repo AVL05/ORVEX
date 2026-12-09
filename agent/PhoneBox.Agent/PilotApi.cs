@@ -223,27 +223,51 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
 
     // ---- Phase 13B: permission requests (allow once / deny), only when the owner's switch, this device's permission and a live request line up ----
 
-    private long _approvalsSeen = long.MinValue / 2;
+    // ---- presence and authorization are per authenticated channel ("usb" or "wifi:<device id>"), never global ----
 
-    /// <summary>Wires the store's "is a tablet there that may answer" check: the switch is on and an allowed tablet asked in the last 5 s.</summary>
+    private const long PresenceMs = 5000;
+    internal Func<long> Tick { get; set; } = () => Environment.TickCount64; // tests move the clock
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Seen, Func<bool> StillAllowed)> _present = new();
+
+    /// <summary>Wires the store's "is a tablet there that may answer" check: some channel that asked in the last 5 s is still authorized right now.</summary>
     internal void WireApprovals()
     {
-        if (sources.Approvals is { } store)
-            store.RemoteReady = () => sources.Settings().PilotControls.RemoteApprovals && Environment.TickCount64 - Interlocked.Read(ref _approvalsSeen) < 5000;
+        if (sources.Approvals is { } store) store.RemoteReady = Ready;
     }
 
-    /// <summary>Whether this request may see and answer permission requests: the PC switch, then the USB switch or this Wi-Fi device's own permission.</summary>
-    private bool ApprovalsAllowed(HttpContext ctx)
+    private bool Ready()
     {
-        if (sources.Approvals is null) return false;
-        var c = sources.Settings().PilotControls;
-        if (!c.RemoteApprovals) return false;
-        if (ctx.Connection.LocalPort == usbPort) return c.RemoteApprovalsUsb;
-        return wireless is not null && ctx.Connection.LocalPort == wireless.Port
-            && wireless.Devices.Authenticate(ctx.Request.Headers.Authorization.ToString()) is { } d && d.Perms.HasFlag(WirelessPerm.Approvals);
+        var now = Tick();
+        foreach (var kv in _present)
+        {
+            if (now - kv.Value.Seen >= PresenceMs) { _present.TryRemove(kv); continue; }
+            if (kv.Value.StillAllowed()) return true; // a revoked key or device, or a switch turned off, no longer counts
+        }
+        return false;
     }
 
-    private void Touch() => Interlocked.Exchange(ref _approvalsSeen, Environment.TickCount64);
+    /// <summary>The channel this request authenticates as for approvals, or null: the owner's switch, the live credential (USB key or Wi-Fi device) and
+    /// the channel's own permission, all read now.</summary>
+    private string? ChannelFor(int port, bool https, string method, PathString path, string origin, string auth)
+    {
+        if (sources.Approvals is null) return null;
+        var c = sources.Settings().PilotControls;
+        if (!c.RemoteApprovals) return null;
+        if (!gate.PhoneAllowed(port, https, method, path, origin, auth)) return null;
+        if (port == usbPort) return c.RemoteApprovalsUsb ? "usb" : null;
+        return wireless is not null && port == wireless.Port && wireless.Devices.Authenticate(auth) is { } d && d.Perms.HasFlag(WirelessPerm.Approvals) ? "wifi:" + d.Id : null;
+    }
+
+    private string? Channel(HttpContext ctx) =>
+        ChannelFor(ctx.Connection.LocalPort, ctx.Request.IsHttps, ctx.Request.Method, ctx.Request.Path, ctx.Request.Headers.Origin.ToString(), ctx.Request.Headers.Authorization.ToString());
+
+    /// <summary>Marks this channel as present. Only reads call this (the list, the work frame, the stream): a decision never does.</summary>
+    private void Touch(HttpContext ctx)
+    {
+        int port = ctx.Connection.LocalPort; bool https = ctx.Request.IsHttps; string m = ctx.Request.Method, o = ctx.Request.Headers.Origin.ToString(), a = ctx.Request.Headers.Authorization.ToString(); var path = ctx.Request.Path;
+        if (ChannelFor(port, https, m, path, o, a) is not { } id) return;
+        _present[id] = (Tick(), () => ChannelFor(port, https, m, path, o, a) == id);
+    }
 
     private static string ToolOf(string source) => source == "Codex" ? "codex" : "claude";
 
@@ -274,12 +298,12 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         static bool Hex(string? s, int n) => s is { } && s.Length == n && s.All(Uri.IsHexDigit);
         if (body is null || !Hex(body.Id, 12) || !Hex(body.Digest, 16) || body.Decision is not ("allow" or "deny"))
         { ctx.Response.StatusCode = StatusCodes.Status400BadRequest; return; }
-        Touch();
         // refused: finished, never seen, changed since it was shown, expired or already answered: the same answer for all of them
-        // the authorization is read again inside the store's critical section, at the moment the answer would be consumed
-        var ok = sources.Approvals!.Decide(body.Id!.ToLowerInvariant(), body.Digest!.ToLowerInvariant(), body.Decision!, () => ApprovalsAllowed(ctx)) == PilotDecideResult.Accepted;
-        ctx.Response.StatusCode = ok ? StatusCodes.Status200OK : StatusCodes.Status409Conflict;
-        await Write(ctx, new { ok, error = ok ? null : "gone" });
+        // the body has been read: the credential is checked again now, and once more inside the store's critical section where the answer is consumed
+        if (Channel(ctx) is null) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return; }
+        var result = sources.Approvals!.Decide(body.Id!.ToLowerInvariant(), body.Digest!.ToLowerInvariant(), body.Decision!, () => Channel(ctx) is not null);
+        ctx.Response.StatusCode = result switch { PilotDecideResult.Accepted => StatusCodes.Status200OK, PilotDecideResult.Revoked => StatusCodes.Status403Forbidden, _ => StatusCodes.Status409Conflict };
+        if (result != PilotDecideResult.Revoked) await Write(ctx, new { ok = result == PilotDecideResult.Accepted, error = result == PilotDecideResult.Accepted ? null : "gone" });
     }
 
     private (List<PilotSessionDto> List, Dictionary<string, PilotSessionDto> ById) SessionDtos()
@@ -348,12 +372,12 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         {
             case "/api/state": await Write(ctx, State()); break;
             case "/api/config": await Write(ctx, Config()); break;
-            case "/api/work": { var ok = ApprovalsAllowed(ctx); if (ok) Touch(); await Write(ctx, Work(ok)); break; }
+            case "/api/work": { var ok = Channel(ctx) is not null; if (ok) Touch(ctx); await Write(ctx, Work(ok)); break; }
             case "/api/approvals" when HttpMethods.IsGet(req.Method):
-                if (!ApprovalsAllowed(ctx)) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; break; }
-                Touch(); await Write(ctx, Approvals()); break;
+                if (Channel(ctx) is null) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; break; }
+                Touch(ctx); await Write(ctx, Approvals()); break;
             case "/api/approvals/decide" when HttpMethods.IsPost(req.Method):
-                if (!ApprovalsAllowed(ctx)) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; break; }
+                if (Channel(ctx) is null) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; break; }
                 await Decide(ctx); break;
             case "/api/gaming": await Write(ctx, Gaming()); break;
             case "/api/procs": await Write(ctx, Procs(int.TryParse(req.Query["top"], out var top) ? top : 12)); break;
@@ -398,8 +422,8 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
                 // the key may have been revoked (a phone unplugged, a new key) or the profile may no longer allow the path
                 if (!gate.PhoneAllowed(port, req.IsHttps, method, path, origin, key)) break;
                 await ctx.Response.WriteAsync($"event: state\ndata: {JsonSerializer.Serialize(State(), Json)}\n\n", ct);
-                var approvalsOk = ApprovalsAllowed(ctx);
-                if (approvalsOk) Touch();
+                var approvalsOk = Channel(ctx) is not null;
+                if (approvalsOk) Touch(ctx);
                 if (tick % 2 == 0 || approvalsOk) // a request that appears or ends reaches the tablet within a second
                 {
                     var work = JsonSerializer.Serialize(Work(approvalsOk), Json);
