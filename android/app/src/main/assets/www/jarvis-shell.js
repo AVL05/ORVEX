@@ -20,7 +20,7 @@ export function startJarvisShell() {
   const save = () => store.set(KEY, { dnd: state.dnd, items: state.items.slice(-50) });
   let open = false, seen = sessionLog.length;
 
-  const logo = h('img', 'jv-logo'); logo.src = 'brand/orvex-header-dark.svg'; logo.alt = 'ORVEX'; logo.width = 92; logo.height = 24;
+  const logo = h('img', 'jv-logo'); logo.src = 'brand/orvex-logo-horizontal-dark.png'; logo.alt = 'ORVEX'; logo.width = 92; logo.height = 28; // PNG: the WebView refuses SVG sub-resources
   const crumb = h('span', 'jv-crumb');
   const dnd = h('button', 'jv-dnd', icon('bell-off'), h('span', null, T.dnd)); dnd.type = 'button'; dnd.hidden = !state.dnd;
   const bell = h('button', 'jv-ib', icon('bell')); bell.type = 'button'; bell.setAttribute('aria-label', T.bell);
@@ -30,7 +30,7 @@ export function startJarvisShell() {
   const toasts = h('div'); toasts.id = 'jv-toasts'; toasts.setAttribute('aria-live', 'polite');
   const drawer = h('aside'); drawer.id = 'jv-drawer'; drawer.hidden = true; drawer.setAttribute('aria-label', T.hist);
   const clk = h('div', 'jv-clockmode'); clk.id = 'jv-clockmode'; clk.hidden = true; clk.setAttribute('aria-live', 'polite');
-  const cImg = h('img'); cImg.src = 'brand/orvex-disconnected-dark.svg'; cImg.alt = 'ORVEX'; const cT = h('b'), cM = h('span');
+  const cImg = h('img'); cImg.src = 'brand/orvex-logo-stacked-dark.png'; cImg.alt = 'ORVEX'; const cT = h('b'), cM = h('span');
   clk.append(cImg, cT, cM);
   document.body.append(top, toasts, drawer, clk);
 

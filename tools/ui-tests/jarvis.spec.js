@@ -478,6 +478,14 @@ test('the minimal clock appears only after the PC has been unreachable for a whi
   await expect(page.locator('#jv-clockmode')).toBeHidden({ timeout: 3000 });
 });
 
+test('the brand images are PNG and really load (the WebView refuses SVG sub-resources)', async ({ page }) => {
+  await open(page);
+  const ok = await page.evaluate(() => { const i = document.querySelector('#jv-top .jv-logo'); const c = document.querySelector('#jv-clockmode img'); return [i.src, i.complete && i.naturalWidth > 0, c.src, c.complete && c.naturalWidth > 0]; });
+  expect(ok[0]).toMatch(/png$/); expect(ok[1]).toBe(true); expect(ok[2]).toMatch(/png$/); expect(ok[3]).toBe(true);
+  const bad = await page.evaluate(() => [...document.querySelectorAll('img')].filter((i) => i.src.toLowerCase().split("?")[0].endsWith(".svg")).length);
+  expect(bad).toBe(0);
+});
+
 test('the bundled brand and font are local and nothing is fetched from the Internet', async ({ page }) => {
   const external = [];
   page.on('request', (r) => { const u = new URL(r.url()); if (!['127.0.0.1', 'localhost'].includes(u.hostname) && u.protocol.startsWith('http')) external.push(r.url()); });

@@ -20,7 +20,7 @@ body.jarvis :is(.g-dial, .q-dial) .fg { filter: none; } /* no glow: it is a filt
 body.jarvis #jv-top {
   position: fixed; top: 0; left: 0; right: 0; height: var(--jv-top); z-index: 30; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; background: var(--bg);
 }
-body.jarvis #jv-top .jv-logo { height: 24px; width: auto; display: block; }
+body.jarvis #jv-top .jv-logo { width: 92px; height: auto; display: block; }
 body.jarvis #jv-top .jv-crumb { color: var(--text-3); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 body.jarvis #jv-top .jv-sp { flex: 1; }
 body.jarvis #jv-top .jv-conn { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
@@ -262,7 +262,7 @@ body.jarvis .jv-switch { display: flex; align-items: center; justify-content: sp
 
 /* ---- minimal clock while the PC is unreachable */
 body.jarvis .jv-clockmode { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-body.jarvis .jv-clockmode[hidden] { display: none; } body.jarvis .jv-clockmode img { width: 160px; height: auto; opacity: .9; margin-bottom: 8px; }
+body.jarvis .jv-clockmode[hidden] { display: none; } body.jarvis .jv-clockmode img { width: 200px; height: auto; opacity: .55; filter: grayscale(1); margin-bottom: 8px; } /* the dimmed, neutral mark of the guidelines */
 body.jarvis .jv-clockmode b { font-size: 120px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; } body.jarvis .jv-clockmode span { color: var(--text-3); font-size: 14px; }
 body.jarvis .w.jv-home { background: none; border: 0; box-shadow: none; }
 body.jarvis .hm-date { display: block; } body.jarvis .hm-date::first-letter { text-transform: uppercase; } body.jarvis .hm-date { text-transform: none; }
