@@ -38,6 +38,7 @@ if ($Action -eq 'Remove') {
   return
 }
 
+if ($ProgramPath) { $ProgramPath = [Environment]::ExpandEnvironmentVariables($ProgramPath) }
 if (-not $ProgramPath -or -not (Test-Path -LiteralPath $ProgramPath -PathType Leaf)) { throw '-ProgramPath must be the full path of the installed PhoneBoxAgent.exe.' }
 foreach ($n in $names) { if (Get-NetFirewallRule -DisplayName $n -ErrorAction SilentlyContinue) { throw "A rule named '$n' already exists. Run -Action Remove first." } }
 New-NetFirewallRule -DisplayName 'ORVEX Wireless' -Direction Inbound -Action Allow -Protocol TCP -LocalPort $Port -Program $ProgramPath -Profile Private -RemoteAddress LocalSubnet | Out-Null
