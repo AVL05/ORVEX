@@ -76,7 +76,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($test in 'build-staging', 'install-apk', 'windows-setup-phone', 'windows-source-publish') {
+          foreach ($test in 'build-staging', 'install-apk', 'windows-setup-phone', 'windows-source-publish', 'orvex-install') {
             & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "tools/test-$test.ps1"
             if ($LASTEXITCODE -ne 0) { throw "tools/test-$test.ps1 failed" }
           }
@@ -102,6 +102,14 @@ jobs:
           restore-keys: robolectric-
       - run: ./gradlew --no-daemon lintDebug assembleDebug testDebugUnitTest
         working-directory: android
+      # ORVEX: the minimal-privilege variant must keep building, and must declare no optional permission
+      - name: Minimal-privilege variant and unsigned release
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon lintDebug assembleDebug testDebugUnitTest assembleRelease -Porvex.minimal=true
+          aapt2="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2"
+          "$aapt2" dump permissions app/build/outputs/apk/release/app-release-unsigned.apk > "$RUNNER_TEMP/perms.txt"
+          if grep -E "RECORD_AUDIO|READ_CONTACTS|REQUEST_INSTALL_PACKAGES|BOOT_COMPLETED|POST_NOTIFICATIONS|FOREGROUND_SERVICE" "$RUNNER_TEMP/perms.txt"; then exit 1; fi
       - name: Kotlin checks of the stream and bridge code
         run: |
           python3 tools/test-agent-stream.py
