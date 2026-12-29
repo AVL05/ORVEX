@@ -1,5 +1,15 @@
 # Handoff de ORVEX
 
+## Fase 00B · Endurecimiento técnico y CI (2026-12-29)
+
+- **Validaciones reparadas:** `check-release.py` (identidad ORVEX), comprobaciones Kotlin (`test-agent-stream.py`, `test-bridge-checks.py`); los scripts Unix se omiten en Windows y se ejecutan en la CI de Linux.
+- **Warnings:** el agente compila sin avisos. Quedan avisos de analizadores en el proyecto de pruebas.
+- **Pruebas intermitentes:** eran carreras en las propias pruebas (nivel aleatorio de la demo, cola de valores, selector de idioma antes de cargar) y colisiones de puertos en los fixtures de Kestrel.
+- **13B.2:** auditoría interna y tres correcciones en [SECURITY.md](SECURITY.md). Las aprobaciones siguen desactivadas.
+- **ADB:** el agente solo arranca un servidor si Windows ve un dispositivo ADB; nunca reinicia ni mata uno existente.
+- **CI:** `.github/workflows/ci.yml` en `develop` y en PR a `main`. No publica ni firma nada.
+- **Pendiente:** revisión independiente de Codex, validación física en la tablet y variante Android sin permisos opcionales.
+
 ## Fase 00 · Limpieza y sincronización (2026-12-29)
 
 Sin cambios funcionales, sin instalar ni activar nada. Punto de recuperación local fuera del repositorio: `..\ORVEX-recovery-2026-12-29` (bundle de todas las refs, `.claude/agents`, `.wrongstack` y la APK debug anterior).

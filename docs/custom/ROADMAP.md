@@ -16,6 +16,7 @@ ORVEX es un panel personal para monitorizar y controlar funciones acotadas de Wi
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 00 (limpieza) | Consolidación del repositorio y sincronización de `develop` | Hecha. Ver [HANDOFF.md](HANDOFF.md) |
+| 00B (endurecimiento y CI) | Validaciones, pruebas estables, auditoría de 13B.2 y dependencias, GitHub Actions | Hecha. Revisión independiente y validación física pendientes |
 | 11 | Interfaz ORVEX en producción y flujo de agentes | Hecha; validación física parcial |
 | 12 | Conectividad inalámbrica segura y reconexión | Implementada y activada; validación física incompleta. Ver [WIRELESS.md](WIRELESS.md) |
 | 13A | Nombres reales de proyectos y sesiones | Hecha; pendiente de validación física |
@@ -27,12 +28,12 @@ Cada una requiere su propia autorización; no se adelantan.
 
 1. **Consolidación del dashboard**: una sola interfaz estable, sin estados simulados.
 2. **Validación física de Wi-Fi y USB** en la SM-T580: conmutación, reconexión, suspensión.
-3. **Seguridad y mínimo privilegio**: revisión independiente de 13B.2 y mensaje de log sobre el arranque de `adb`.
+3. **Seguridad y mínimo privilegio**: revisión independiente de 13B.2 y variante Android sin permisos opcionales.
 4. **Optimización del agente Windows** (sin Native AOT del agente completo).
 5. **Optimización del WebView Android**.
 6. **Consolidación de las funciones principales** (audio, macros declarativas, alertas, OBS).
 7. **Instalador Windows y APK firmada**, con la migración reversible de identificadores internos.
-8. **CI/CD y distribución**: hoy no hay workflows; `check-release.py`, los checks Kotlin y los manifests WinGet siguen apuntando a la estructura de PhoneBox.
+8. **Distribución**: la CI ya valida `develop` y los PR a `main`; faltan releases firmadas y adaptar los manifests WinGet, que aún apuntan a PhoneBox.
 9. **Validación de ORVEX 1.0** y promoción de `develop` a `main`.
 10. **Incorporación al portfolio**.
 
