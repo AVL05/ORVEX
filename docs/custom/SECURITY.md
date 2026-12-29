@@ -107,3 +107,35 @@ Detalle completo en [WIRELESS.md](WIRELESS.md). El perfil piloto no se desactiva
 - No hay evidencia de que el producto haya aplicado la decisión.
 
 Siguen pendientes la revisión independiente de Codex y la validación física; hasta entonces no se habilitan las aprobaciones.
+
+## Dependencias y permisos (Fase 00B, 2026-12-29)
+
+### Dependencias
+
+| Ámbito | Resultado | Decisión |
+| --- | --- | --- |
+| NuGet (directas y transitivas) | Sin vulnerabilidades conocidas | xUnit 2.9.3 figura como «Legacy»: sin fallo de seguridad ni de compatibilidad, no se migra a v3. `Microsoft.NET.Test.Sdk` y `xunit.runner.visualstudio` tienen parches menores sin necesidad actual |
+| npm (`tools/ui-tests`) | Sin vulnerabilidades | — |
+| Android, ejecución (12 artefactos) | Sin vulnerabilidades conocidas (OSV) | — |
+| Android, solo pruebas | `org.json` actualizado a 20260719. Quedan avisos en `guava` y `bcprov`, transitivos de las herramientas de prueba; no van en el APK | Revisar al actualizar Robolectric |
+| Python (`assets/brand/tools`, solo genera la marca) | Pillow 13.0.0: CVE-2026-137940 (`ImageMath`), sin versión corregida; el repositorio no usa `ImageMath` | Actualizar cuando exista parche |
+
+Las alertas de Dependabot sobre Pillow se evalúan contra la rama por defecto, `main`, que conserva 12.1.1. `develop` ya usa 13.0.0; las alertas se cerrarán al promocionar, salvo la que no tiene parche.
+
+### Permisos Android
+
+El manifiesto es el heredado de PhoneBox. Que un permiso esté declarado no significa que esté concedido.
+
+| Permiso | Uso | ¿Necesario en el piloto? |
+| --- | --- | --- |
+| `INTERNET` | Conexión con el agente | Sí |
+| `VIBRATE` | Respuesta háptica | No imprescindible; normal, sin aviso |
+| `ACCESS_NETWORK_STATE` | Botón Wake-on-LAN | No imprescindible; normal |
+| `SET_ALARM` | Widget de próxima alarma | No; normal |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` | Puente de portapapeles (desactivado; el receptor de arranque está deshabilitado) | No |
+| `READ_CONTACTS` | Nombre del contacto en llamadas | No; no conceder |
+| `RECORD_AUDIO` | Widget de dictado | No; no conceder |
+| `REQUEST_INSTALL_PACKAGES` | Autoactualización del APK | No; no autorizar |
+| `BIND_NOTIFICATION_LISTENER_SERVICE` (servicio) | Reenvío de notificaciones | No; no activar el acceso en Ajustes |
+
+No se ha retirado ninguno: exigiría quitar funciones heredadas sin validación física. Para ORVEX 1.0 se recomienda una variante de compilación mínima que no declare los permisos marcados como «No».
