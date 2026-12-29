@@ -112,8 +112,12 @@ test('a phone-sized widget stacks the two sides and keeps the buttons named', as
   await show(page, { size: { w: 6, h: 6 }, viewport: { width: 780, height: 360 } });
   const left = page.locator('.dcf-left'), right = page.locator('.dcf-right');
   await expect(left).toBeVisible();
-  const [l, r] = [await left.boundingBox(), await right.boundingBox()];
-  expect(r.y).toBeGreaterThan(l.y + l.height - 2); // stacked, not side by side
+  await expect(right).toBeVisible();
+  // both sides are read in one go: a redraw between two separate measurements leaves one of them without a box
+  await expect.poll(() => page.evaluate(() => {
+    const l = document.querySelector('.dcf-left')?.getBoundingClientRect(), r = document.querySelector('.dcf-right')?.getBoundingClientRect();
+    return l?.height && r?.height ? r.top - l.bottom : null;
+  })).toBeGreaterThan(-2); // stacked, not side by side
   await expect(page.locator('.dcf-call.mute .dcf-cl')).toBeHidden();
   await expect(page.locator('.dcf-call.mute')).toHaveAttribute('aria-label', /.+/);
 });
@@ -123,8 +127,9 @@ test('a redraw keeps the scrolled place on the right side', async ({ page }) => 
   await show(page, { size: { w: 12, h: 2 }, viewport: { width: 780, height: 360 } });
   const right = page.locator('.dcf-right');
   await expect(page.locator('.dcf-chan').first()).toBeVisible();
-  const max = await right.evaluate((el) => el.scrollHeight - el.clientHeight);
-  expect(max).toBeGreaterThan(10);
+  // the notification comes last, under the channel keys: until then the side may not scroll yet
+  await expect(page.locator('.dcf-ntf').first()).toBeAttached();
+  await expect.poll(() => right.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(10);
   await right.evaluate((el) => { el.scrollTop = el.scrollHeight; });
   const before = await right.evaluate((el) => el.scrollTop);
   // a change that redraws the widget (the mic): the place stays
