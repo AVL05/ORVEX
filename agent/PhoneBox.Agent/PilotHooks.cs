@@ -60,6 +60,9 @@ internal static class PilotHooks
         try
         {
             exePath = Canon(exePath);
+            // the hook is a shell command: a path that a shell would expand inside the quotes is never written into it
+            if (install && exePath.IndexOfAny(['$', '`', '%', '"']) >= 0)
+                return "the agent's path has characters a shell would expand ($ ` % \"): move it to another folder first";
             byte[]? original = null;
             try { original = File.ReadAllBytes(path); } catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { }
             var text = original is null ? null : Encoding.UTF8.GetString(original);

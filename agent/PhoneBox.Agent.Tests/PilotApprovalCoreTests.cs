@@ -18,6 +18,64 @@ public sealed class PilotApprovalCoreTests
 
     private static async Task Until(Func<bool> c) { for (var i = 0; i < 200 && !c(); i++) await Task.Delay(10); Assert.True(c()); }
 
+    // ---------------- policy: what is shown is what there is ----------------
+
+    [Theory]
+    [InlineData("\u202E")] // right-to-left override
+    [InlineData("\u2028")] // line separator: would forge a second line on the card
+    [InlineData("\u2029")]
+    [InlineData("\u200B")] // zero width space
+    [InlineData("\u2066")] // bidi isolate
+    [InlineData("\u00A0")] // a space that is not a space
+    [InlineData("\uE000")] // private use: no defined shape
+    [InlineData("\uD800")] // unpaired surrogate
+    public void TextThatWouldNotBeShownAsItIsStaysOnThePc(string hidden)
+    {
+        static HookPayload P(string cwd, string json) => new(Sid, cwd, "Bash", JsonDocument.Parse(json).RootElement.Clone());
+        Assert.NotNull(PilotApprovalPolicy.Evaluate(P(Cwd, """{"command":"git status","description":"Show the status"}""")).Spec);
+        Assert.Null(PilotApprovalPolicy.Evaluate(P(Cwd + hidden, """{"command":"git status"}""")).Spec);
+        var note = new HookPayload(Sid, Cwd, "Bash", JsonSerializer.SerializeToElement(new Dictionary<string, string> { ["command"] = "git status", ["description"] = "a" + hidden + "b" }));
+        Assert.Null(PilotApprovalPolicy.Evaluate(note).Spec);
+    }
+
+    [Fact]
+    public void AnOpaqueStringInTheNoteStaysOnThePc()
+    {
+        var p = new HookPayload(Sid, Cwd, "Bash", JsonSerializer.SerializeToElement(new Dictionary<string, string> { ["command"] = "git status", ["description"] = new string('a', 20) + new string('7', 20) }));
+        Assert.Null(PilotApprovalPolicy.Evaluate(p).Spec);
+    }
+
+    // ---------------- audit trail ----------------
+
+    private sealed class Lines : Microsoft.Extensions.Logging.ILogger<PilotApprovals>
+    {
+        public readonly List<string> All = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel level) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel level, Microsoft.Extensions.Logging.EventId id, TState state, Exception? e, Func<TState, Exception?, string> format) { lock (All) All.Add(format(state, e)); }
+    }
+
+    [Fact]
+    public async Task EveryAnswerAndOutcomeIsLoggedWithoutWhatItRuns()
+    {
+        var log = new Lines(); var s = new PilotApprovals(log: log) { RemoteReady = () => true };
+        var r = Req(cmd: "git log --oneline");
+        var ask = s.RequestAsync(r, CancellationToken.None);
+        s.Decide(r.Id, "0000000000000000", "allow", () => true, "wifi:dev1");
+        s.Decide("not\nanid", "0000000000000000", "allow", () => true, "usb");
+        s.Decide(r.Id, PilotApprovals.Digest(r), "deny", () => true, "usb");
+        await ask;
+        s.Delivered(r.Id, true);
+        var text = string.Join('\n', log.All);
+        Assert.Contains(r.Id + ": answer from wifi:dev1 -> Mismatch", text);
+        Assert.Contains("(invalid): answer from usb -> Gone", text);
+        Assert.Contains(r.Id + ": answer from usb -> Accepted (deny)", text);
+        Assert.Contains(r.Id + ": sent deny for claude", text);
+        Assert.DoesNotContain("git log", text);
+        Assert.DoesNotContain(r.Spec.Cwd, text);
+        Assert.DoesNotContain(PilotApprovals.Digest(r), text);
+    }
+
     // ---------------- store: atomic decisions, revocation, disconnection, replay, concurrency ----------------
 
     [Fact]

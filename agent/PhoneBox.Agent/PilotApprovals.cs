@@ -66,7 +66,7 @@ internal sealed record PilotAnswer(string? Decision, string Id);
 /// expiry and the authorization of whoever answers are checked and consumed in a single step, so a revocation, a disconnection, an expiry
 /// and an answer can race and exactly one of them wins. Memory only: nothing survives a restart of the agent.
 /// </summary>
-internal sealed class PilotApprovals(TimeProvider? clock = null)
+internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotApprovals>? log = null)
 {
     private const int MaxPending = 8, MaxRecent = 20;
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
@@ -154,7 +154,19 @@ internal sealed class PilotApprovals(TimeProvider? clock = null)
     /// answering channel's permission, read now) are all checked inside the same critical section that consumes the request: an
     /// authorization revoked at any point before this line cannot complete the decision, and a second answer finds nothing.
     /// </summary>
-    public PilotDecideResult Decide(string id, string digest, string decision, Func<bool> authorized)
+    public PilotDecideResult Decide(string id, string digest, string decision, Func<bool> authorized, string channel = "")
+    {
+        var result = Consume(id, digest, decision, authorized);
+        // the audit trail of every answer: who (the channel, never a credential), to which request, with what result; never what it runs
+        log?.LogInformation("approval {Id}: answer from {Channel} -> {Result}{Decision}", Loggable(id), channel.Length == 0 ? "?" : channel, result,
+            result == PilotDecideResult.Accepted ? " (" + decision + ")" : "");
+        return result;
+    }
+
+    // ids are 12 hex characters; anything else is not written to the log as it came
+    private static string Loggable(string id) => id.Length == 12 && id.All(Uri.IsHexDigit) ? id : "(invalid)";
+
+    private PilotDecideResult Consume(string id, string digest, string decision, Func<bool> authorized)
     {
         if (decision is not ("allow" or "deny")) return PilotDecideResult.Gone;
         lock (_gate)
@@ -225,5 +237,11 @@ internal sealed class PilotApprovals(TimeProvider? clock = null)
     private PilotOutcome Closed(PilotRequest r, string outcome, string? decision, string? why) =>
         new(r.Id, r.Product, r.SessionKey, r.Spec.Title, outcome, decision, false, why, Now());
 
-    private void AddRecent(PilotOutcome o) { _recent.Add(o); if (_recent.Count > MaxRecent) _recent.RemoveAt(0); }
+    private void AddRecent(PilotOutcome o)
+    {
+        log?.LogInformation("approval {Id}: {Outcome} {Decision} for {Product} session {Session}{Reason}",
+            o.Id, o.Outcome, o.Decision ?? "-", o.Product, o.SessionKey, o.Reason is null ? "" : " (" + o.Reason + ")");
+        _recent.Add(o);
+        if (_recent.Count > MaxRecent) _recent.RemoveAt(0);
+    }
 }

@@ -48,6 +48,18 @@ public sealed class PilotHooksInstallTests : IDisposable
         Assert.Equal(Foreign, File.ReadAllText(Backups()[0])); // the backup is the file as it was
     }
 
+    [Theory]
+    [InlineData(@"C:\Users\a\$(calc)\PhoneBoxAgent.exe")]
+    [InlineData(@"C:\Users\a\`calc`\PhoneBoxAgent.exe")]
+    [InlineData(@"C:\%TEMP%\PhoneBoxAgent.exe")]
+    public void APathAShellWouldExpandIsNeverWrittenIntoAHook(string exe)
+    {
+        File.WriteAllText(F, Foreign);
+        Assert.NotNull(PilotHooks.Configure(true, F, exe));
+        Assert.Equal(Foreign, File.ReadAllText(F));
+        Assert.Empty(Backups());
+    }
+
     [Fact]
     public void InstallingTwiceChangesNothingTheSecondTime()
     {

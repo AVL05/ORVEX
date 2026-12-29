@@ -300,8 +300,8 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         { ctx.Response.StatusCode = StatusCodes.Status400BadRequest; return; }
         // refused: finished, never seen, changed since it was shown, expired or already answered: the same answer for all of them
         // the body has been read: the credential is checked again now, and once more inside the store's critical section where the answer is consumed
-        if (Channel(ctx) is null) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return; }
-        var result = sources.Approvals!.Decide(body.Id!.ToLowerInvariant(), body.Digest!.ToLowerInvariant(), body.Decision!, () => Channel(ctx) is not null);
+        if (Channel(ctx) is not { } channel) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return; }
+        var result = sources.Approvals!.Decide(body.Id!.ToLowerInvariant(), body.Digest!.ToLowerInvariant(), body.Decision!, () => Channel(ctx) == channel, channel);
         ctx.Response.StatusCode = result switch { PilotDecideResult.Accepted => StatusCodes.Status200OK, PilotDecideResult.Revoked => StatusCodes.Status403Forbidden, _ => StatusCodes.Status409Conflict };
         if (result != PilotDecideResult.Revoked) await Write(ctx, new { ok = result == PilotDecideResult.Accepted, error = result == PilotDecideResult.Accepted ? null : "gone" });
     }

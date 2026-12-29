@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -83,7 +85,7 @@ internal static class PilotApprovalPolicy
         string? note = null; int? timeout = null; var background = false;
         if (p.Input.TryGetProperty("description", out var d))
         {
-            if (d.ValueKind != JsonValueKind.String || d.GetString() is not { } n || !Plain(n, MaxNote) || Secretish.IsMatch(n)) return (null, "the note cannot be shown");
+            if (d.ValueKind != JsonValueKind.String || d.GetString() is not { } n || !Plain(n, MaxNote) || Secretish.IsMatch(n) || Opaque.IsMatch(n)) return (null, "the note cannot be shown");
             note = n.Length == 0 ? null : n;
         }
         if (p.Input.TryGetProperty("timeout", out var t))
@@ -102,8 +104,21 @@ internal static class PilotApprovalPolicy
 
     private static string? Str(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
-    // printable text on one line, within the limit, with no ellipsis that would mean "cut"
-    private static bool Plain(string s, int max) => s.Length <= max && !s.Any(char.IsControl) && !s.Contains('…');
+    // text the tablet shows exactly as it is: one line, within the limit, with no ellipsis that would mean "cut", and nothing that is
+    // invisible or reorders what is around it (bidi overrides, zero width, line separators, odd spaces), which could forge another line
+    private static bool Plain(string s, int max)
+    {
+        if (s.Length > max || s.Contains('…')) return false;
+        foreach (var r in s.EnumerateRunes()) // an unpaired surrogate comes out as U+FFFD
+        {
+            if (r.Value == 0xFFFD) return false;
+            var category = Rune.GetUnicodeCategory(r);
+            if (category is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
+                or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned) return false;
+            if (category == UnicodeCategory.SpaceSeparator && r.Value != ' ') return false;
+        }
+        return true;
+    }
 
     private static bool Sensitive(string s) => SensitiveNames.Any(n => s.Contains(n, StringComparison.OrdinalIgnoreCase));
 }
