@@ -41,7 +41,8 @@ def main():
     output = Path(tempfile.mkdtemp(prefix="phonebox-stream-check-"))
     compiler_cp = os.pathsep.join(map(str, [compiler, *dependencies, annotations[-1]]))
     sources = [ROOT / "android/app/src/main/java/net/oxog/phonebox/deskpanel/AgentStream.kt",
-               ROOT / "tools/kotlin-tests/AgentLink.kt", ROOT / "tools/kotlin-tests/AgentStreamChecks.kt"]
+               ROOT / "tools/kotlin-tests/AgentLink.kt", ROOT / "tools/kotlin-tests/AgentStreamChecks.kt",
+               ROOT / "android/app/src/main/java/net/oxog/phonebox/deskpanel/TransportPolicy.kt"]
     subprocess.run(["java", "-cp", compiler_cp, "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler", "-no-stdlib", "-no-reflect",
                     "-jvm-target", "17", "-classpath", classpath, "-d", str(output), *map(str, sources)], check=True, timeout=60)
     result = subprocess.run(["java", "-cp", str(output) + os.pathsep + classpath,
@@ -109,7 +110,7 @@ object Settings { object Secure { const val ANDROID_ID = "android_id"; @JvmStati
 """,
     "NetStubs.kt": """package android.net
 class Uri private constructor(val scheme: String?, val host: String?, val path: String?, val encodedFragment: String?, val encodedQuery: String?) {
-    companion object { @JvmStatic fun decode(s: String): String = java.net.URLDecoder.decode(s, "UTF-8") }
+    companion object { @JvmStatic fun parse(s: String): Uri? = null; @JvmStatic fun decode(s: String): String = java.net.URLDecoder.decode(s, "UTF-8") }
 }
 class Network { fun bindSocket(socket: java.net.DatagramSocket) {}; fun bindSocket(socket: java.net.Socket) {} }
 class LinkAddress(val address: java.net.InetAddress)
@@ -126,9 +127,17 @@ object WebViewCompat { @JvmStatic fun getCurrentWebViewPackage(ctx: android.cont
 object WebSettings { @JvmStatic fun getDefaultUserAgent(ctx: android.content.Context): String = "" }
 """,
     "RStubs.kt": """package net.oxog.phonebox.deskpanel
-object R { object string { const val pair_failed_unreachable = 1; const val pair_failed_code = 2; const val pair_failed_answer = 3; const val pair_failed_certificate = 4 } }
+object R { object string { const val pair_failed_unreachable = 1; const val pair_failed_code = 2; const val pair_failed_answer = 3; const val pair_failed_certificate = 4; const val pair_failed_unconfirmed = 5 } }
 // No certificate pin from the agent yet, so AgentLink never uses USB here: these checks cover Wi-Fi.
 object UsbKey { fun pin(context: android.content.Context): String? = null; fun get(context: android.content.Context): String = "k" }
+""",
+    # The Android Keystore and DNS-SD need a device: the token is stored as it is, and nothing is discovered.
+    "DeviceStubs.kt": """package net.oxog.phonebox.deskpanel
+object SecretBox { fun seal(plain: String): String = plain; fun open(stored: String): String = stored }
+class NsdFinder(context: android.content.Context) {
+    class Found(val name: String, val host: String, val port: Int, val fp16: String?)
+    fun find(timeoutMs: Long): List<Found> = emptyList()
+}
 """,
     "JsonStubs.kt": """package org.json
 class JSONArray(items: Collection<*> = emptyList<Any?>()) {
@@ -487,7 +496,7 @@ def check_agent_link(compiler_cp: str, classpath: str, base_out: Path) -> None:
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
     deskpanel = ROOT / "android/app/src/main/java/net/oxog/phonebox/deskpanel"
     # Compile the production link and its dependencies that do not require Android.
-    src_files = [deskpanel / name for name in ("AgentLink.kt", "UsbProbe.kt", "WakePacket.kt", "BridgeClip.kt")]
+    src_files = [deskpanel / name for name in ("AgentLink.kt", "UsbProbe.kt", "WakePacket.kt", "BridgeClip.kt", "TransportPolicy.kt")]
     for name, content in LINK_STUBS.items():
         path = src_dir / name
         path.write_text(content, encoding="utf-8")

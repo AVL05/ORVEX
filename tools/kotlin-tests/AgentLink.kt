@@ -17,8 +17,10 @@ class AgentLink(
     private val next: () -> InputStream,
 ) {
     class Reply(val code: Int, val body: InputStream)
-    enum class Route { USB, WIFI }
+    enum class Route { NONE, USB, WIFI }
     class Stream(val route: Route, val reply: Reply, val computer: String)
+    /** The user's transport choice: only with USB does the stream rotate off a Wi-Fi connection. */
+    @Volatile var preference = TransportPref.USB
     val paths = CopyOnWriteArrayList<String>()
     val timeouts = CopyOnWriteArrayList<Int>()
     val headers = CopyOnWriteArrayList<Map<String, String>>()
