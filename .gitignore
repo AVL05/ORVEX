@@ -17,6 +17,13 @@ android/.kotlin/
 *.jks
 *.keystore
 *.p12
+*.pfx
+*.pem
+*.key
+
+# Installable binaries are release assets, not sources
+*.apk
+*.aab
 
 # Build output
 dist/
@@ -60,6 +67,11 @@ tools/ui-tests/test-results/
 !/assets/brand/tools/requirements.txt
 !/design/orvex/assets/fonts/OFL-LICENSE.txt
 !/design/orvex/assets/LUCIDE-LICENSE.txt
+!/agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt
+!/android/app/src/androidTest/assets/tls-test-cert.pem
+!/android/app/src/androidTest/assets/tls-test-key.pem
+!/android/app/src/main/assets/www/fonts/OFL-*.txt
+!/extras/umidigi-bison/debloat-list.txt
 /assets/brand/.venv/
 # Python bytecode
 __pycache__/
