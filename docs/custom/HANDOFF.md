@@ -1,5 +1,22 @@
 # Handoff de ORVEX
 
+## Fase 00 · Limpieza y sincronización (2026-12-29)
+
+Sin cambios funcionales, sin instalar ni activar nada. Punto de recuperación local fuera del repositorio: `..\ORVEX-recovery-2026-12-29` (bundle de todas las refs, `.claude/agents`, `.wrongstack` y la APK debug anterior).
+
+**Cambios:** test de `adb` aislado (arrancaba un `adb.exe` real si había Android SDK y dejaba procesos huérfanos); lint Android en verde (cadenas `wl_*` solo en/es); Pillow 13.0.0 en la herramienta de marca (recursos idénticos byte a byte); `.gitignore` cubre claves privadas y binarios; documentación al día.
+
+**Verificación:** .NET Release 6260/6260; Android `lintDebug`, `assembleDebug`, 86 tests OK; `verify.py` de marca OK (199 ficheros); NuGet y npm sin vulnerabilidades conocidas. Playwright 1533/1584 con 6 workers y el equipo cargado; de las 51 fallidas, 50 pasan con 2 workers. `deck-meter-scale.spec.js:29` es intermitente (nivel animado de la demo).
+
+**Fallos preexistentes, sin corregir:**
+- `check-release.py`: espera el catálogo y los enlaces del README de PhoneBox.
+- `test-agent-stream.py` y `test-bridge-checks.py`: no compilan; su lista de fuentes no incluye tipos de la fase 11 (`TransportPref`).
+- `test-unix-*.py`: no ejecutables de forma válida en Windows.
+- Warnings de compilación .NET (`CS0649`, `CS8604`, `xUnit1031`).
+- No hay `.github/workflows`.
+
+**Pendiente:** validación física en la SM-T580 (Wi-Fi, USB, fases 11–13B) y los instrumented tests de Android; revisión de seguridad de 13B.2.
+
 ## Historial independiente · 2026-12-09
 
 - Continúa la fase 11 desde develop. Ambas ramas parten del mismo commit inicial, con el piloto funcional 09 y el prototipo 10B. La rama main queda reservada al futuro canal estable.
@@ -525,7 +542,7 @@ Se registra el estado inicial antes de instalar; el reverse a quitar es el extre
 .NET completo **5861/5861** (una vez); Python (`check-release`, `test-agent-stream`, `test-bridge-checks`) OK; Playwright dirigido (clock‑colon, sessions‑layout, widgets‑clock‑refresh, night‑clock‑fit) 10/10, sin repetir la suite. Código Android y frontend sin cambios.
 
 ## Artefactos nuevos (checkout limpio de `74bb46e3`, `git status` vacío; no sobrescriben `02B1-c67dbc46`)
-`C:\Users\Alex\PhoneBox-pilot-artifacts\02B2-74bb46e3\` (logs, `SHA256.txt`, `MANIFEST.md`).
+`%USERPROFILE%\PhoneBox-pilot-artifacts\02B2-74bb46e3\` (logs, `SHA256.txt`, `MANIFEST.md`).
 | Archivo | Bytes | SHA-256 |
 |---|---|---|
 | `agent\PhoneBoxAgent.exe` (PE x64, self-contained, sin firmar) | 182 565 412 | `AECAF4BF45690854B0E3DBCF82C5079C015F9F6EFB98C8959AE64B9D2AC59F67` |
