@@ -193,6 +193,7 @@ class ClipboardService : Service() {
 
         /** Starts or stops the service to match the phone's switch. Safe to call often; a start reconnects a stream that is not connected. */
         fun sync(context: Context) {
+            if (BuildConfig.MINIMAL) return // no service or receiver is declared
             val app = context.applicationContext
             val intent = Intent(app, ClipboardService::class.java)
             val clipOn = BridgePrefs.clipboardEnabled(app)

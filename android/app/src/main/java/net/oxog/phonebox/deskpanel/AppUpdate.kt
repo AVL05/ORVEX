@@ -68,6 +68,7 @@ class AppUpdate(context: Context, private val link: AgentLink) {
     }
 
     private fun run(attempt: Int): String {
+        if (BuildConfig.MINIMAL) return "none" // updates are installed by the owner from the computer
         if (pinned()) return "pinned"
         // Android 8+: installing needs the user's per-app "Install unknown apps" switch. Opening it here (and not in the
         // middle of the install) lets the user come back to the panel and tap the update again.

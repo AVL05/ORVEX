@@ -17,6 +17,7 @@ object BridgeEntryPoints {
 
     /** Syncs both clipboard entry points and the notification listener to their switches. Safe to call often. */
     fun update(context: Context) {
+        if (BuildConfig.MINIMAL) return
         setEnabled(context, BridgePrefs.clipboardEnabled(context))
         setComponent(context.packageManager, ComponentName(context, PhoneNotificationListener::class.java),
             BridgePrefs.notificationsEnabled(context) || BridgePrefs.phoneMediaEnabled(context))
@@ -24,6 +25,7 @@ object BridgeEntryPoints {
 
     /** Safe to call on every resume: a component already in the wanted state is not touched (each change is written to disk). */
     fun setEnabled(context: Context, on: Boolean) {
+        if (BuildConfig.MINIMAL) return // the components are not declared: enabling one would throw
         val pm = context.packageManager
         val names = mutableListOf(SendToMacActivity::class.java.name, BridgeBootReceiver::class.java.name, TILE_PREFERENCES)
         // by name, and only from Android 7: the tile class extends TileService, which older systems do not have

@@ -5,9 +5,12 @@ plugins {
 
 // Release signing: values come from ~/.gradle/gradle.properties or environment variables
 // (PHONEBOX_STORE_FILE, PHONEBOX_STORE_PASSWORD, PHONEBOX_KEY_ALIAS, PHONEBOX_KEY_PASSWORD).
-// Without them, release builds fall back to the debug key so the project still builds anywhere.
+// Without them a release build is left unsigned, which Android will not install: it is never signed with the debug key.
 fun signingValue(name: String): String? =
     (project.findProperty(name) as String?) ?: System.getenv(name)
+
+// ORVEX minimal privilege: always for release; for debug with -Porvex.minimal=true (see src/minimal/AndroidManifest.xml)
+val minimalDebug = project.findProperty("orvex.minimal") == "true"
 
 android {
     namespace = "net.oxog.phonebox.deskpanel"
@@ -37,8 +40,17 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
+            buildConfigField("boolean", "MINIMAL", "true")
         }
+        debug {
+            buildConfigField("boolean", "MINIMAL", "$minimalDebug")
+        }
+    }
+
+    sourceSets {
+        getByName("release") { manifest.srcFile("src/minimal/AndroidManifest.xml") }
+        if (minimalDebug) getByName("debug") { manifest.srcFile("src/minimal/AndroidManifest.xml") }
     }
 
     buildFeatures {

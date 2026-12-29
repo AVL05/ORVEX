@@ -1212,7 +1212,7 @@ class MainActivity : Activity(), SensorEventListener {
         /** The panel's overview button: opens the phone's own Phone bridge screen. */
         @JavascriptInterface
         fun openBridge(key: String) {
-            if (!ok(key)) return
+            if (!ok(key) || BuildConfig.MINIMAL) return
             runOnUiThread { startActivity(Intent(this@MainActivity, BridgeActivity::class.java)) }
         }
 
@@ -1355,7 +1355,7 @@ class MainActivity : Activity(), SensorEventListener {
 
         /** Dictation widget: true when the phone has a speech recognizer. */
         @JavascriptInterface
-        fun canListen(key: String): Boolean = ok(key) && dictation.available()
+        fun canListen(key: String): Boolean = ok(key) && !BuildConfig.MINIMAL && dictation.available()
 
         /**
          * Dictation widget: listens once ([lang] a BCP 47 tag or "") and returns the session's id; results arrive
@@ -1363,7 +1363,7 @@ class MainActivity : Activity(), SensorEventListener {
          */
         @JavascriptInterface
         fun listen(key: String, lang: String, offline: Boolean): Int =
-            if (!ok(key)) 0 else dictation.start(lang.take(20).filter { it.isLetterOrDigit() || it == '-' }, offline)
+            if (!ok(key) || BuildConfig.MINIMAL) 0 else dictation.start(lang.take(20).filter { it.isLetterOrDigit() || it == '-' }, offline)
 
         @JavascriptInterface
         fun stopListening(key: String, id: Int) { if (ok(key) && id > 0) dictation.stop(id) }

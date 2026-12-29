@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ORVEX minimal privilege (release, or any build with -Porvex.minimal=true): merged over src/main. Removes what the tablet
+     panel does not need. The code behind each entry is switched off by BuildConfig.MINIMAL. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+
+    <application>
+        <activity android:name=".BridgeActivity" tools:node="remove" />
+        <activity-alias android:name=".BridgeTilePreferences" tools:node="remove" />
+        <activity android:name=".SendToMacActivity" tools:node="remove" />
+        <activity android:name=".ReadClipboardActivity" tools:node="remove" />
+        <service android:name=".SendClipboardTile" tools:node="remove" tools:ignore="NewApi" /> <!-- a removal, not a use -->
+        <service android:name=".ClipboardService" tools:node="remove" />
+        <service android:name=".PhoneNotificationListener" tools:node="remove" />
+        <receiver android:name=".AppUpdate$Receiver" tools:node="remove" />
+        <receiver android:name=".BridgeBootReceiver" tools:node="remove" />
+    </application>
+</manifest>
