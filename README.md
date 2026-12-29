@@ -21,6 +21,10 @@ Piloto en desarrollo. La fase 09 contiene la última referencia funcional instal
 | Panel | Vistas de Inicio, Sistema, Agentes, Gaming y Multimedia en el piloto. El editor de widgets de 10B funciona con datos simulados. La personalización del panel real corresponde a la fase 11. |
 | Conectividad | USB en el piloto. El indicador de Internet de 10B forma parte de la demostración. |
 
+## Catálogo heredado
+
+El editor de páginas heredado de PhoneBox incluye **155 widgets** y **31 templates** (plantillas). El panel ORVEX por defecto usa solo las vistas descritas arriba.
+
 ## Prototipo e identidad
 
 Abre [el prototipo de la fase 10B](design/orvex/index.html) en Chrome o Edge. La referencia de diseño es una ventana de 1280 × 800. La [documentación del sistema de diseño](docs/custom/DESIGN-SYSTEM-ORVEX.md) detalla los estados simulados.

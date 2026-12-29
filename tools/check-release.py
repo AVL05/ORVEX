@@ -61,6 +61,10 @@ def check_languages():
             assert sorted(re.findall(pattern, text)) == sorted(re.findall(pattern, value)), (code, key)
 
     android = values(res / 'values/strings.xml', 'string')
+    # translatable="false" (the brand name) exists in the default file only, as Android expects
+    for n in ET.parse(res / 'values/strings.xml').findall('string'):
+        if n.attrib.get('translatable') == 'false':
+            del android[n.attrib['name']]
     windows = values(agent / 'TrayStrings.resx', 'data', 'value')
     android_folders = {'id': 'in', 'pt-BR': 'b+pt+BR', 'zh-Hant': 'zh-rTW'}
     for code in sorted(codes - {'en'}):
@@ -103,7 +107,11 @@ def check_languages():
     readmes = {'en': root / 'README.md'}
     readmes.update({code: root / f'docs/README.{code}.md' for code in codes - {'en'}})
     assert set((root / 'docs').glob('README.*.md')) == set(readmes.values()) - {readmes['en']}
+    # docs/README.*.md are PhoneBox's translated guides, kept as upstream reference: they still link to each other.
+    # README.md is ORVEX's own (Spanish) and is checked by check_orvex_readme instead of carrying that language list.
     for code, path in readmes.items():
+        if code == 'en':
+            continue
         content = path.read_text(encoding='utf-8')
         first_links = re.search(r'<h1[^>]*>PhoneBox</h1>\s*<p[^>]*>(.*?)</p>', content, re.S)[1]
         links = {(path.parent / href).resolve() for href in re.findall(r'href="([^"]+)"', first_links)}
@@ -112,3 +120,22 @@ def check_languages():
 
 
 check_languages()
+
+
+def check_orvex_readme():
+    path = root / 'README.md'
+    content = path.read_text(encoding='utf-8')
+    assert content.startswith('# ORVEX\n'), 'README title is not ORVEX'
+    links = re.findall(r'\]\(([^)#\s]+)(?:#[^)]*)?\)', content)
+    local = [link for link in links if '://' not in link]
+    missing = [link for link in local if not (root / link).exists()]
+    assert not missing, ('Broken README links', missing)
+    # ORVEX derives from PhoneBox: the attribution, the MIT licence and the third-party notices stay reachable
+    assert 'https://github.com/ersinkoc/phonebox' in links, 'PhoneBox attribution missing'
+    for required in ('LICENSE', 'agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt', 'assets/brand/LICENSES.md'):
+        assert required in local, ('README does not link', required)
+    assert 'Copyright' in (root / 'LICENSE').read_text(encoding='utf-8')
+    print(f'PASS: ORVEX README; {len(local)} local links resolve')
+
+
+check_orvex_readme()
