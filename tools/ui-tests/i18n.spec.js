@@ -315,6 +315,8 @@ test('a widget title typed in Turkish uses Turkish capitals', async ({ page }) =
 test('the saved Japanese preference reaches the settings and the phone panel', async ({ page }) => {
   await page.goto('/settings/#general');
   await expect(page.locator('#save')).toBeDisabled();
+  // Save is disabled in the static page too: the picker only listens once the settings have loaded
+  await page.waitForFunction(() => document.getElementById('langSel').onchange !== null);
   await page.locator('#langSel').selectOption('ja');
   await expect(page.locator('#save')).toHaveText('保存');
   await page.locator('#save').click();

@@ -20,16 +20,16 @@ async function open(page) {
   const handle = await page.locator('[data-id="html-test"] iframe.html-frame').elementHandle();
   const frame = await handle.contentFrame();
   await expect.poll(() => frame.evaluate(() => typeof window.phonebox?.run)).toBe('function');
-  // the demo answers in the page (no network request), so the runs are recorded around its fetch; __delay holds each
-  // answer back, and __refuse answers that many runs with 429 (the agent's limit) before the demo sees them
+  // the demo answers in the page (no network request), so the runs are recorded around its fetch; __hold holds the
+  // answers back until it resolves, and __refuse answers that many runs with 429 (the agent's limit) before the demo sees them
   await page.evaluate(() => {
-    const original = window.fetch; window.__runs = []; window.__delay = 0; window.__refuse = 0;
+    const original = window.fetch; window.__runs = []; window.__hold = null; window.__refuse = 0;
     window.fetch = async (input, init) => {
       const u = new URL(String(input.url || input), location.href);
       if (!u.pathname.includes('/api/run/')) return original(input, init);
       const r = { url: decodeURIComponent(u.pathname.split('/').pop()) + u.search, start: performance.now() };
       window.__runs.push(r);
-      if (window.__delay) await new Promise((done) => setTimeout(done, window.__delay));
+      if (window.__hold) await window.__hold;
       const res = window.__refuse > 0 ? (window.__refuse--, new Response('{}', { status: 429 })) : await original(input, init);
       r.status = res.status; r.end = performance.now();
       return res;
@@ -68,10 +68,19 @@ test('a long drag sends at most about 4 values a second, each one the newest', a
 
 test('a value waits for the one on its way, so they run in order', async ({ page }) => {
   const frame = await open(page);
-  await page.evaluate(() => { window.__delay = 700; });
+  // the first answer is held until both later values reached the panel, so no timing decides what is on its way;
+  // __got is filled by a listener added after the panel's own, so a value listed there has been queued
+  await page.evaluate(() => {
+    window.__hold = new Promise((release) => { window.__release = release; });
+    window.__got = [];
+    addEventListener('message', (e) => { if (e.data?.phonebox === 'run') window.__got.push(e.data.value); });
+  });
   await frame.evaluate(() => phonebox.run('seek', 1));
-  await page.waitForTimeout(350);
+  await expect.poll(() => sent(page)).toEqual(['seek?value=1']);
   await frame.evaluate(() => { phonebox.run('seek', 2); phonebox.run('seek', 3); });
+  await expect.poll(() => page.evaluate(() => window.__got.at(-1))).toBe(3);
+  expect(await sent(page)).toEqual(['seek?value=1']); // nothing is sent while the first one is on its way
+  await page.evaluate(() => window.__release());
   await expect.poll(() => runs(page), { timeout: 4000 }).toEqual(['seek?value=1 200', 'seek?value=3 200']);
   const [a, b] = await page.evaluate(() => window.__runs);
   expect(b.start).toBeGreaterThanOrEqual(a.end);
