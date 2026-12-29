@@ -242,7 +242,7 @@ public sealed class Tray : IHostedService
         using var tick = new System.Windows.Forms.Timer { Interval = 5000 };
         tick.Tick += (_, _) => Texts();
         tick.Start();
-        Application.Run(_ctx);
+        Application.Run(_ctx!); // Run() creates it before calling this
         _icon.Visible = false;
         _icon.Dispose();
     }

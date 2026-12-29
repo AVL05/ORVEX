@@ -21,6 +21,7 @@ internal static class Autostart
     /// <summary>Turns it on or off; null on success, else the reason.</summary>
     public static string? Set(bool enabled)
     {
+        if (!OperatingSystem.IsWindows()) return "Start at sign-in is only available on Windows";
         try
         {
             if (!enabled) { if (File.Exists(AppPaths.StartupShortcut)) File.Delete(AppPaths.StartupShortcut); return null; }

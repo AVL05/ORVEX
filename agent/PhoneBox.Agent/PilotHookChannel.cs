@@ -25,6 +25,7 @@ internal sealed class PilotHookChannel(PilotApprovals store, Func<IReadOnlyList<
     /// <summary>The pipe name for this Windows user and this executable: another user's agent, or another copy, uses another name.</summary>
     internal static string NameFor(string imagePath)
     {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("The hook channel is Windows only");
         var who = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value ?? Environment.UserName;
         return Prefix + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(who + "|" + Path.GetFullPath(imagePath).ToLowerInvariant()))).ToLowerInvariant()[..24];
     }
