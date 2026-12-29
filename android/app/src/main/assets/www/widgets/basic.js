@@ -623,15 +623,19 @@ W.chart = {
         if (single) {
           const [v, u] = metricText(single, s);
           const chip = single.sub?.(s) || '';
-          rebuild(main, [v, u, chip].join('\u0000'), () => [h('b', null, v), h('small', null, u), h('span', 'chips', chip ? h('span', 'chip', h('bdi', null, chip)) : '')]);
+          rebuild(main, 'single', () => [h('b'), h('small'), h('span', 'chips')]);
+          const [value, unit, chips] = main.children;
+          setText(value, v);
+          setText(unit, u);
+          rebuild(chips, chip ? 'chip' : 'none', () => (chip ? [h('span', 'chip', h('bdi'))] : []));
+          if (chip) setText(chips.firstChild.firstChild, chip);
           setText(head.lastChild, single.title?.(s) || '');
         } else {
           const white = document.body.dataset.theme === 'white';
-          const mainKey = [white, ...keys.map((k) => [k, ...metricText(METRICS[k], s), color(METRICS[k].color)].join('\u0000'))].join('\u0001');
+          const mainKey = [white, ...keys.map((k) => k + color(METRICS[k].color))].join('\u0001');
           rebuild(main, mainKey, () => keys.map((k, i) => {
             const mm = METRICS[k];
-            const [v, u] = metricText(mm, s);
-            const e = h('span', 'multi', (k === 'down' ? '↓ ' : k === 'up' ? '↑ ' : tp(mm.label) + ' '), h('b', null, v + ' ' + u));
+            const e = h('span', 'multi', (k === 'down' ? '↓ ' : k === 'up' ? '↑ ' : tp(mm.label) + ' '), h('b'));
             if (white) {
               const dash = whiteChartDash(i);
               const ns = 'http://www.w3.org/2000/svg';
@@ -651,6 +655,7 @@ W.chart = {
             }
             return e;
           }));
+          keys.forEach((k, i) => setText(main.children[i].querySelector('b'), metricText(METRICS[k], s).join(' ')));
           setText(head.lastChild, isNet && s.ping ? tpv('Ping {ms} · loss {loss}%', { ms: s.ping.ms != null ? Math.round(s.ping.ms) + ' ' + tp('ms') : '—', loss: s.ping.lossPct }) : '');
         }
         chart(canvas, keys.map((k) => ({ data: hist[METRICS[k].hist || k], color: color(METRICS[k].color), max: METRICS[k].max(s) })), { grid: true });
@@ -679,18 +684,25 @@ W.meters = {
     head.append(gpuPicker);
     box.append(head, list);
     bindProcessLink(box, 'mem');
-    const meter = (name, txt, pct, c) => {
-      const e = h('div', 'meter', h('div', 'm-row', h('span', null, name), h('span', null, txt)), h('div', 'track', h('i')));
-      e.querySelector('i').style.width = Math.min(100, pct) + '%';
-      if (c) e.style.setProperty('--c', c);
-      return e;
+    // a row is made once; a state frame every second only writes what changed in it
+    const meterEl = () => {
+      const name = h('span'), value = h('span'), bar = h('i');
+      const el = h('div', 'meter', h('div', 'm-row', name, value), h('div', 'track', bar));
+      return { el, set(label, txt, pct, c) {
+        setText(name, label);
+        setText(value, txt);
+        const width = Math.min(100, pct) + '%';
+        if (bar.style.width !== width) bar.style.width = width;
+        if (c && el.style.getPropertyValue('--c') !== c) el.style.setProperty('--c', c);
+      } };
     };
+    let rows = [], diskRows = [];
     const render = (pc) => {
         if (!pc) return;
         const s = pc.uptimeSec, d = Math.floor(s / 86400), hr = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-        up.textContent = tp('Up ') + (d ? t('time.dH', { d, h: hr }) : hr ? t('time.hMin', { h: hr, m }) : t('time.min', { m }));
-        const rows = [meter(tp('RAM'), `${r1(pc.ramUsedGb)} / ${Math.round(pc.ramTotalGb)} ${tp('GB')}`, (pc.ramUsedGb / pc.ramTotalGb) * 100)];
-        if (pc.swapTotalGb) rows.push(meter(tp('SWAP'), `${swapGb(pc.swapUsedGb)} / ${swapGb(pc.swapTotalGb)} ${tp('GB')}`, (pc.swapUsedGb / pc.swapTotalGb) * 100, cssVar('--swap')));
+        setText(up, tp('Up ') + (d ? t('time.dH', { d, h: hr }) : hr ? t('time.hMin', { h: hr, m }) : t('time.min', { m })));
+        const values = [[tp('RAM'), `${r1(pc.ramUsedGb)} / ${Math.round(pc.ramTotalGb)} ${tp('GB')}`, (pc.ramUsedGb / pc.ramTotalGb) * 100]];
+        if (pc.swapTotalGb) values.push([tp('SWAP'), `${swapGb(pc.swapUsedGb)} / ${swapGb(pc.swapTotalGb)} ${tp('GB')}`, (pc.swapUsedGb / pc.swapTotalGb) * 100, cssVar('--swap')]);
         const gpus = gpusOf(D.state);
         const storedName = store.get('meters-gpu', null);
         let selectedIndex = gpus.findIndex((gpu) => gpu.name === storedName);
@@ -712,10 +724,16 @@ W.meters = {
         if (gpuPicker.hidden !== pickerHidden) gpuPicker.hidden = pickerHidden;
         if (gpus.length && gpuPicker.value !== String(selectedIndex)) gpuPicker.value = String(selectedIndex);
         const selected = gpus[selectedIndex], gpuMemory = gpuMem(selected);
-        if (gpuMemory) rows.push(meter(`${gpuMemory.label === 'VRAM' ? 'VRAM' : 'GPU'} · ${shortGpu(selected.name)}`,
-          `${r1(gpuMemory.used)} / ${Math.round(gpuMemory.total)} ${tp('GB')}`, (gpuMemory.used / gpuMemory.total) * 100, cssVar('--gpu')));
-        const disks = h('div', 'disks', ...(pc.disks || []).map((dk) => meter(dk.name === '/' ? tp('DISK') : dk.name, Math.round((dk.usedGb / dk.totalGb) * 100) + '%', (dk.usedGb / dk.totalGb) * 100, '#94a3b8')));
-        list.replaceChildren(...rows, disks);
+        if (gpuMemory) values.push([`${gpuMemory.label === 'VRAM' ? 'VRAM' : 'GPU'} · ${shortGpu(selected.name)}`,
+          `${r1(gpuMemory.used)} / ${Math.round(gpuMemory.total)} ${tp('GB')}`, (gpuMemory.used / gpuMemory.total) * 100, cssVar('--gpu')]);
+        const disks = pc.disks || [];
+        rebuild(list, values.length + '/' + disks.length, () => {
+          rows = values.map(meterEl);
+          diskRows = disks.map(meterEl);
+          return [...rows.map((row) => row.el), h('div', 'disks', ...diskRows.map((row) => row.el))];
+        });
+        values.forEach((value, i) => rows[i].set(...value));
+        disks.forEach((dk, i) => diskRows[i].set(dk.name === '/' ? tp('DISK') : dk.name, Math.round((dk.usedGb / dk.totalGb) * 100) + '%', (dk.usedGb / dk.totalGb) * 100, '#94a3b8'));
     };
     return {
       update() {

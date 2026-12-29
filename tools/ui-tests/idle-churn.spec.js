@@ -158,3 +158,29 @@ test('a configuration change that removes the sessions widget leaves no stale ro
   await page.evaluate(async (f) => { const { D, emit } = await import('/panel/main.js'); D.work = f; emit('work'); }, sessionsFrame({ status: 'busy' }));
   await expect(page.locator('button.sess.busy')).toHaveCount(2);
 });
+
+test('memory meters, a chart and the process title keep their nodes when only the figures change', async ({ page }) => {
+  await open(page, [
+    { id: 'm', type: 'meters', x: 0, y: 0, w: 4, h: 4, options: {} },
+    { id: 'c', type: 'chart', x: 4, y: 0, w: 4, h: 3, options: { metrics: ['cpu'] } },
+    { id: 'n', type: 'chart', x: 8, y: 0, w: 4, h: 3, options: { metrics: ['down', 'up'] } },
+    { id: 'p', type: 'topprocs', x: 0, y: 4, w: 4, h: 3, options: {} },
+  ]);
+  const frame = (ram) => page.evaluate(async (used) => {
+    const { D, emit } = await import('/panel/main.js');
+    D.state = { pc: { cpu: used * 5, cpuTemp: 40, ramUsedGb: used, ramTotalGb: 16, netDownBps: used * 1000, netUpBps: 10,
+      uptimeSec: 3600, gpus: [], disks: [{ name: 'C:', usedGb: used * 10, totalGb: 500 }] } };
+    D.procs = { groups: [] };
+    emit('state');
+  }, ram);
+  await frame(4);
+  await expect(page.locator('.meters .meter')).toHaveCount(2);
+  // every element that exists after the first frame is still the same element after the figures change
+  await page.evaluate(() => { window.__kept = [...document.querySelectorAll('.meters *, .s-main *, .tp-list ~ *, .w-title *')]; });
+  await frame(8);
+  await expect(page.locator('.meters .meter').first()).toContainText('8 / 16');
+  await expect(page.locator('.meters .meter .track i').first()).toHaveAttribute('style', /width: 50%/);
+  await expect(page.locator('.s-main b').first()).toHaveText('40');
+  await expect(page.locator('.w-title')).toContainText('(40%)');
+  expect(await page.evaluate(() => window.__kept.length > 8 && window.__kept.every((e) => e.isConnected))).toBe(true);
+});

@@ -2374,7 +2374,8 @@ W.topprocs = {
     const byMem = o.sort === 'mem';
     const list = h('div', 'tp-list');
     box.style.setProperty('--c', '#f472b6');
-    const title = h('div', 'w-title', en(byMem ? 'Top memory' : 'Top CPU'));
+    const tailText = document.createTextNode(''); // the figure after the title changes every second: only it is written
+    const title = h('div', 'w-title', en(byMem ? 'Top memory' : 'Top CPU'), tailText);
     box.append(title, list);
     const rowMap = new Map();
     return {
@@ -2383,10 +2384,10 @@ W.topprocs = {
         if (byMem && pc?.ramTotalGb) {
           const pct = Math.round((pc.ramUsedGb / pc.ramTotalGb) * 100);
           const tail = ` (${pct}% · ${Math.round(pc.ramUsedGb)}/${Math.round(pc.ramTotalGb)} GB)`;
-          rebuild(title, tail, () => [en('Top memory'), tail]);
+          if (tailText.data !== tail) tailText.data = tail;
         } else if (!byMem && pc?.cpu != null) {
           const tail = ` (${Math.round(pc.cpu)}%)`;
-          rebuild(title, tail, () => [en('Top CPU'), tail]);
+          if (tailText.data !== tail) tailText.data = tail;
         }
         const data = D.procs;
         if (!data?.groups?.length) { rowMap.clear(); list.replaceChildren(h('div', 'empty', t('w.measuring'))); return; }
