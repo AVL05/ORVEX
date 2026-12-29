@@ -62,7 +62,7 @@ foreach ($line in Get-Content -LiteralPath $sums) {
     if ($line -notmatch '^([0-9a-f]{64}) \*([A-Za-z0-9._-]+)$') { throw "Línea no válida en SHA256SUMS.txt: $line" }
     $listed[$Matches[2]] = $Matches[1]
 }
-foreach ($name in $exeName, 'THIRD-PARTY-NOTICES.txt', 'LICENSE') {
+foreach ($name in $exeName, 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'config.default.json') {
     if (-not $listed.ContainsKey($name)) { throw "SHA256SUMS.txt no incluye $name." }
     $hash = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $name) -Algorithm SHA256).Hash.ToLower()
     if ($hash -ne $listed[$name]) { throw "$name no coincide con SHA256SUMS.txt: paquete alterado o incompleto." }
@@ -73,6 +73,9 @@ if (Test-Path -LiteralPath $exe) { Copy-Item -LiteralPath $exe -Destination $pre
 foreach ($name in $exeName, 'THIRD-PARTY-NOTICES.txt', 'LICENSE') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $InstallDir $name) -Force
 }
+# the shortcuts name this config, so a first install needs one; an existing one is never touched
+$config = Join-Path $InstallDir 'config.json'
+if (-not (Test-Path -LiteralPath $config)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'config.default.json') -Destination $config }
 New-Shortcut $menu
 if ($Autostart) {
     New-Item -ItemType Directory -Force -Path $StartupDir | Out-Null

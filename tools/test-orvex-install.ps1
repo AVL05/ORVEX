@@ -14,7 +14,8 @@ function Write-Package([string]$agent) {
     Set-Content -LiteralPath (Join-Path $pkg 'PhoneBoxAgent.exe') -Value $agent -NoNewline
     Set-Content -LiteralPath (Join-Path $pkg 'THIRD-PARTY-NOTICES.txt') -Value 'notices'
     Set-Content -LiteralPath (Join-Path $pkg 'LICENSE') -Value 'license'
-    $sums = 'PhoneBoxAgent.exe', 'THIRD-PARTY-NOTICES.txt', 'LICENSE' |
+    Set-Content -LiteralPath (Join-Path $pkg 'config.default.json') -Value '{}'
+    $sums = 'PhoneBoxAgent.exe', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'config.default.json' |
         ForEach-Object { '{0} *{1}' -f (Get-FileHash -LiteralPath (Join-Path $pkg $_) -Algorithm SHA256).Hash.ToLower(), $_ }
     Set-Content -LiteralPath (Join-Path $pkg 'SHA256SUMS.txt') -Value $sums
 }
@@ -28,6 +29,7 @@ try {
     & $install @target
     Assert ((Get-Content $exe -Raw) -eq 'v1') 'install copies the agent'
     Assert (-not (Test-Path $startupLink)) 'autostart is off unless asked'
+    Assert ((Get-Content (Join-Path $target.InstallDir 'config.json') -Raw).Trim() -eq '{}') 'a first install gets the default settings'
 
     $config = Join-Path $target.InstallDir 'config.json'
     Set-Content -LiteralPath $config -Value 'mine'

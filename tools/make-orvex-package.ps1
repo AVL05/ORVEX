@@ -21,7 +21,7 @@ dotnet publish $project -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --s
 if ($LASTEXITCODE) { throw "dotnet publish falló ($LASTEXITCODE)" }
 
 Copy-Item (Join-Path $publish 'PhoneBoxAgent.exe'), (Join-Path $publish 'THIRD-PARTY-NOTICES.txt') $stage
-Copy-Item (Join-Path $repo 'LICENSE'), (Join-Path $repo 'packaging\orvex\Install-Orvex.ps1') $stage
+Copy-Item (Join-Path $repo 'LICENSE'), (Join-Path $repo 'packaging\orvex\Install-Orvex.ps1'), (Join-Path $project 'config.default.json') $stage
 $sums = Get-ChildItem -LiteralPath $stage -File | Sort-Object Name |
     ForEach-Object { '{0} *{1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
 [IO.File]::WriteAllLines((Join-Path $stage 'SHA256SUMS.txt'), [string[]]$sums, (New-Object Text.UTF8Encoding $false))
