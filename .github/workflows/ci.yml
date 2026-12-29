@@ -94,6 +94,12 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+      # Robolectric downloads the Android runtime from Maven Central while the tests run, outside Gradle's cache
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/app/build.gradle.kts', 'android/app/src/test/**') }}
+          restore-keys: robolectric-
       - run: ./gradlew --no-daemon lintDebug assembleDebug testDebugUnitTest
         working-directory: android
       - name: Kotlin checks of the stream and bridge code
