@@ -1275,12 +1275,15 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
     /// <summary>Claude Code writes its process' start time (a FILETIME) into the session file; another process with the same PID started later.</summary>
     private static bool SameStart(int pid, long fileTimeUtc)
     {
+        if (OperatingSystem.IsWindows())
+            return ProcessProbe.Times(pid) is not { } t || Math.Abs(t.Started - fileTimeUtc) < 10_000_000; // 1 s; unreadable counts as the same
         try { using var p = Process.GetProcessById(pid); return Math.Abs(p.StartTime.ToFileTimeUtc() - fileTimeUtc) < 10_000_000; } // 1 s
         catch { return true; }
     }
 
     private static bool Alive(int pid)
     {
+        if (OperatingSystem.IsWindows()) return ProcessProbe.Running(pid);
         try { using var p = Process.GetProcessById(pid); return !p.HasExited; }
         catch { return false; }
     }

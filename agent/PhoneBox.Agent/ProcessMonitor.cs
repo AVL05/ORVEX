@@ -119,14 +119,12 @@ public sealed class ProcessMonitor(ILogger<ProcessMonitor> log, SessionMonitor s
                     if (string.IsNullOrEmpty(name)) continue;
 
                     double cpu = 0;
-                    try
+                    if (CpuTime(p) is { } t)
                     {
-                        var t = p.TotalProcessorTime;
                         cpuNow[p.Id] = t;
                         if (elapsed > 0 && _lastCpu.TryGetValue(p.Id, out var prev))
                             cpu = Math.Max(0, (t - prev).TotalSeconds / elapsed / _cores * 100);
                     }
-                    catch { /* protected process: CPU time is not readable */ }
                     pidCpu[p.Id] = cpu;
 
 #if !WINDOWS
@@ -239,8 +237,7 @@ public sealed class ProcessMonitor(ILogger<ProcessMonitor> log, SessionMonitor s
 #else
                     try { mem = p.WorkingSet64; } catch { }
 #endif
-                    long? started = null;
-                    try { started = new DateTimeOffset(p.StartTime).ToUnixTimeMilliseconds(); } catch { }
+                    var started = StartedUnixMs(p);
                     string? window = null;
                     try { window = string.IsNullOrWhiteSpace(p.MainWindowTitle) ? null : p.MainWindowTitle; } catch { }
                     var locked = p.Id == 0 || p.Id == _selfPid || Protected.Contains(name) || !Mine(p);
@@ -364,6 +361,25 @@ public sealed class ProcessMonitor(ILogger<ProcessMonitor> log, SessionMonitor s
                 if (started[kid] >= parentStart && seen.Add(kid)) { result.Add(kid); queue.Enqueue(kid); }
         }
         return result;
+    }
+
+    // null for a protected process, whose times are not readable
+    private static TimeSpan? CpuTime(Process p)
+    {
+#if WINDOWS
+        return ProcessProbe.Times(p.Id)?.Cpu;
+#else
+        try { return p.TotalProcessorTime; } catch { return null; }
+#endif
+    }
+
+    private static long? StartedUnixMs(Process p)
+    {
+#if WINDOWS
+        return ProcessProbe.Times(p.Id) is { } t ? DateTimeOffset.FromFileTime(t.Started).ToUnixTimeMilliseconds() : null;
+#else
+        try { return new DateTimeOffset(p.StartTime).ToUnixTimeMilliseconds(); } catch { return null; }
+#endif
     }
 
     /// <summary>Windows: same logon session as the agent. Linux / macOS: same user.</summary>
