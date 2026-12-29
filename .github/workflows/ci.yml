@@ -1,0 +1,141 @@
+name: CI
+
+# Validation only: nothing is published, deployed or signed, and no secret is used.
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Scripts, resources and secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: assets/brand/tools/requirements.txt
+      - run: python tools/check-secrets.py
+      - run: python tools/check-release.py
+      - run: pip install -r assets/brand/tools/requirements.txt pip-audit==2.10.1
+      - run: python assets/brand/tools/verify.py
+      # CVE-2026-137940 (Pillow ImageMath) has no fixed release, and the brand tools do not use ImageMath
+      - run: pip-audit -r assets/brand/tools/requirements.txt --ignore-vuln CVE-2026-137940
+      - name: Script tests
+        run: |
+          python tools/test-copilot-bridge.py
+          python tools/test-winget-manifests.py
+          python tools/test-unix-autostart.py
+          python tools/test-unix-installer.py
+          python tools/test-unix-uninstall.py
+          python tools/test-unix-setup-phone.py
+
+  agent:
+    name: Agent (.NET, Windows)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('agent/**/*.csproj') }}
+      - name: Restore and audit NuGet packages, direct and transitive
+        run: dotnet restore agent/PhoneBox.Agent.Tests -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905"
+      - run: dotnet build agent/PhoneBox.Agent.Tests -c Release --no-restore
+      - run: dotnet test agent/PhoneBox.Agent.Tests -c Release --no-build --blame-hang-timeout 5m
+      - name: Start the built agent and check its API
+        run: |
+          $version = (Select-String -Path android/app/build.gradle.kts -Pattern 'versionName = "([^"]+)"').Matches[0].Groups[1].Value
+          python tools/smoke-agent.py agent/PhoneBox.Agent/bin/Release/net10.0-windows10.0.19041.0/PhoneBoxAgent.exe --version $version
+      - name: PowerShell script tests
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($test in 'build-staging', 'install-apk', 'windows-setup-phone', 'windows-source-publish') {
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "tools/test-$test.ps1"
+            if ($LASTEXITCODE -ne 0) { throw "tools/test-$test.ps1 failed" }
+          }
+
+  android:
+    name: Android (lint, build, unit tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: ./gradlew --no-daemon lintDebug assembleDebug testDebugUnitTest
+        working-directory: android
+      - name: Kotlin checks of the stream and bridge code
+        run: |
+          python3 tools/test-agent-stream.py
+          python3 tools/test-bridge-checks.py
+      - name: Audit Maven dependencies
+        run: |
+          (cd android && ./gradlew --no-daemon -q app:dependencies > "$RUNNER_TEMP/deps.txt")
+          python3 tools/audit-android-deps.py "$RUNNER_TEMP/deps.txt"
+
+  ui:
+    name: UI tests (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/ui-tests/package-lock.json
+      - run: npm ci
+        working-directory: tools/ui-tests
+      - run: npm audit --audit-level=low
+        if: matrix.shard == 1
+        working-directory: tools/ui-tests
+      - run: npx playwright install --with-deps chromium
+        working-directory: tools/ui-tests
+      - run: npx playwright test --shard=${{ matrix.shard }}/4
+        working-directory: tools/ui-tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-test-report-${{ matrix.shard }}
+          path: ui-test-report/
+          retention-days: 7
+          if-no-files-found: ignore
