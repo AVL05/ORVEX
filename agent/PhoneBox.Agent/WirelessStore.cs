@@ -71,9 +71,19 @@ internal sealed class WirelessSettingsStore(string path)
             if (Valid(copy) is { } problem) return problem;
             if (reservedPorts.Contains(copy.Port)) return "port";
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var tmp = path + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(copy, Opts));
-            File.Move(tmp, path, true);
+            try
+            {
+                var tmp = path + ".tmp";
+                File.WriteAllText(tmp, JsonSerializer.Serialize(copy, Opts));
+                File.Move(tmp, path, true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // turning something off must not come back after a restart: a missing file means "wireless off"
+                var narrows = !copy.Enabled || copy.Interfaces.Count < Load().Interfaces.Count;
+                if (narrows) { _cached = copy; try { File.Delete(path); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } }
+                return "the settings could not be saved";
+            }
             _cached = copy;
             return null;
         }
@@ -114,10 +124,20 @@ internal sealed class WirelessDevices
         Load();
     }
 
+    /// <summary>Present while a restriction (revocation, fewer permissions) is being written. If it survives, the file on disk may still
+    /// grant what was taken away, so nothing in it is trusted.</summary>
+    private string Pending => _path + ".restricting";
+
     private void Load()
     {
         try
         {
+            if (File.Exists(Pending))
+            {
+                File.Delete(_path); // the tablets pair again; the alternative is a revoked one coming back
+                File.Delete(Pending);
+                return;
+            }
             if (!File.Exists(_path)) return;
             var raw = File.ReadAllBytes(_path);
             var json = Dpapi.Unprotect(raw);
@@ -126,6 +146,30 @@ internal sealed class WirelessDevices
                 if (d.Id.Length > 0 && d.SecretHash.Length > 0) _devices[d.Id] = d;
         }
         catch (Exception e) when (e is IOException or JsonException or CryptographicException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>
+    /// Writes a change that takes rights away. It is applied in memory first and stays applied; on disk it is announced before it is
+    /// written, so a failure or a crash in between can never bring the old rights back. False when it could not be saved.
+    /// </summary>
+    private bool SaveRestriction()
+    {
+        var announced = false;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            File.WriteAllBytes(Pending, []);
+            announced = true;
+            Save();
+            File.Delete(Pending);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            // without the announcement, the only safe state on disk is no file at all
+            if (!announced) try { File.Delete(_path); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
+            return false;
+        }
     }
 
     private void Save()
@@ -158,7 +202,8 @@ internal sealed class WirelessDevices
             var now = _clock();
             var device = new WirelessDevice { Id = id, Name = CleanName(name), SecretHash = Hash(secret), Perms = perms, CreatedAt = now, LastSeen = now };
             _devices[id] = device;
-            Save();
+            try { Save(); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or CryptographicException) { _devices.Remove(id); return null; }
             return (device, id + "." + secret);
         }
     }
@@ -181,7 +226,7 @@ internal sealed class WirelessDevices
             if (!ok) return null;
             var now = _clock();
             d!.LastSeen = now;
-            if (now - _persistedSeen > 5 * 60_000) { _persistedSeen = now; try { Save(); } catch (IOException) { } }
+            if (now - _persistedSeen > 5 * 60_000) { _persistedSeen = now; try { Save(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or CryptographicException) { } }
             return Copy(d);
         }
     }
@@ -196,26 +241,44 @@ internal sealed class WirelessDevices
         lock (_lock) return _devices.Values.Select(Copy).OrderBy(d => d.CreatedAt).ToList();
     }
 
+    /// <summary>Changes on every change of a device's permissions: what was offered under one version is not answered under another.</summary>
+    public int Version(string id) { lock (_lock) return _versions.GetValueOrDefault(id); }
+    private readonly Dictionary<string, int> _versions = new(StringComparer.Ordinal);
+
+    /// <summary>False when the device is unknown or the change could not be saved (a grant is then not applied; a removal is).</summary>
     public bool SetPerms(string id, WirelessPerm perms)
     {
         lock (_lock)
         {
             if (!_devices.TryGetValue(id, out var d)) return false;
+            var before = d.Perms;
             d.Perms = perms & WirelessPerm.All;
-            Save();
-            return true;
+            if (d.Perms == before) return true;
+            _versions[id] = _versions.GetValueOrDefault(id) + 1;
+            if ((before & ~d.Perms) == 0)
+            {
+                // only new grants: not on disk, not granted
+                try { Save(); return true; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or CryptographicException) { d.Perms = before; return false; }
+            }
+            var saved = SaveRestriction();
+            if (!saved) d.Perms &= before; // never keep a new grant that is not on disk
+            return saved;
         }
     }
 
+    /// <summary>Revokes at once, whatever the disk says. False when the device is unknown or the revocation could not be saved.</summary>
     public bool Revoke(string id)
     {
+        bool saved;
         lock (_lock)
         {
             if (!_devices.Remove(id)) return false;
-            Save();
+            _versions.Remove(id);
+            saved = SaveRestriction();
         }
         Revoked?.Invoke(id);
-        return true;
+        return saved;
     }
 }
 

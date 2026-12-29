@@ -226,6 +226,11 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
     // ---- presence and authorization are per authenticated channel ("usb" or "wifi:<device id>"), never global ----
 
     private const long PresenceMs = 5000;
+    /// <summary>The USB key is one secret shared by whatever holds the tunnel: it does not name a device, so it never decides (audit
+    /// finding M1). Only tests turn this on.</summary>
+    internal bool UsbMayDecide { get; set; }
+    // what each channel has actually been shown: a decision for anything else is refused
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Id, string Channel), byte> _offered = new();
     internal Func<long> Tick { get; set; } = () => Environment.TickCount64; // tests move the clock
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Seen, Func<bool> StillAllowed)> _present = new();
 
@@ -254,8 +259,9 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         var c = sources.Settings().PilotControls;
         if (!c.RemoteApprovals) return null;
         if (!gate.PhoneAllowed(port, https, method, path, origin, auth)) return null;
-        if (port == usbPort) return c.RemoteApprovalsUsb ? "usb" : null;
-        return wireless is not null && port == wireless.Port && wireless.Devices.Authenticate(auth) is { } d && d.Perms.HasFlag(WirelessPerm.Approvals) ? "wifi:" + d.Id : null;
+        if (port == usbPort) return UsbMayDecide && c.RemoteApprovalsUsb ? "usb" : null;
+        // the identity carries the version of the device's permissions: taking them away and giving them back is a new channel
+        return wireless is not null && port == wireless.Port && wireless.Devices.Authenticate(auth) is { } d && d.Perms.HasFlag(WirelessPerm.Approvals) ? $"wifi:{d.Id}@{wireless.Devices.Version(d.Id)}" : null;
     }
 
     private string? Channel(HttpContext ctx) =>
@@ -271,13 +277,17 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
 
     private static string ToolOf(string source) => source == "Codex" ? "codex" : "claude";
 
-    internal PilotApprovalsDto Approvals(IReadOnlyDictionary<string, PilotSessionDto>? byRawId = null)
+    internal PilotApprovalsDto Approvals(IReadOnlyDictionary<string, PilotSessionDto>? byRawId = null, string? channel = null)
     {
         var store = sources.Approvals!;
         if (byRawId is null) byRawId = SessionDtos().ById;
         PilotSessionDto? Find(string key) => byRawId.GetValueOrDefault(key);
-        var pending = store.Pending().Select(r =>
+        var waiting = store.Pending();
+        foreach (var key in _offered.Keys)
+            if (waiting.All(r => r.Id != key.Id)) _offered.TryRemove(key, out _);
+        var pending = waiting.Select(r =>
         {
+            if (channel is not null) _offered[(r.Id, channel)] = 0;
             var s = Find(r.SessionKey);
             return new PilotApprovalDto(r.Id, PilotApprovals.Digest(r), r.Product, s?.Id, s?.Project ?? "—", s?.Title, s?.Slot, s?.Siblings,
                 r.Spec.Title, r.Spec.Show(), r.Spec.Kind == "bash", r.CreatedAt, r.ExpiresAt);
@@ -301,8 +311,10 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         // refused: finished, never seen, changed since it was shown, expired or already answered: the same answer for all of them
         // the body has been read: the credential is checked again now, and once more inside the store's critical section where the answer is consumed
         if (Channel(ctx) is not { } channel) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return; }
-        var result = sources.Approvals!.Decide(body.Id!.ToLowerInvariant(), body.Digest!.ToLowerInvariant(), body.Decision!, () => Channel(ctx) == channel, channel);
-        ctx.Response.StatusCode = result switch { PilotDecideResult.Accepted => StatusCodes.Status200OK, PilotDecideResult.Revoked => StatusCodes.Status403Forbidden, _ => StatusCodes.Status409Conflict };
+        var id = body.Id!.ToLowerInvariant();
+        var result = sources.Approvals!.Decide(id, body.Digest!.ToLowerInvariant(), body.Decision!,
+            () => Channel(ctx) == channel && _offered.ContainsKey((id, channel)), channel);
+        ctx.Response.StatusCode = result switch { PilotDecideResult.Accepted => StatusCodes.Status200OK, PilotDecideResult.Revoked => StatusCodes.Status403Forbidden, PilotDecideResult.Unrecorded => StatusCodes.Status503ServiceUnavailable, _ => StatusCodes.Status409Conflict };
         if (result != PilotDecideResult.Revoked) await Write(ctx, new { ok = result == PilotDecideResult.Accepted, error = result == PilotDecideResult.Accepted ? null : "gone" });
     }
 
@@ -321,12 +333,12 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         return (list, byId);
     }
 
-    internal PilotWorkDto Work(bool withApprovals = false)
+    internal PilotWorkDto Work(string? approvalsChannel = null)
     {
         var identity = sources.Settings().PilotControls;
         var (list, byId) = SessionDtos();
         return new(list, new PilotIdentityDto(identity.ShowProjectNames, identity.ShowSessionTitles, identity.ShowWorkingDirectory),
-            withApprovals && sources.Approvals is not null ? Approvals(byId) : null);
+            approvalsChannel is not null && sources.Approvals is not null ? Approvals(byId, approvalsChannel) : null);
     }
 
     internal PilotStateDto State()
@@ -372,10 +384,10 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         {
             case "/api/state": await Write(ctx, State()); break;
             case "/api/config": await Write(ctx, Config()); break;
-            case "/api/work": { var ok = Channel(ctx) is not null; if (ok) Touch(ctx); await Write(ctx, Work(ok)); break; }
+            case "/api/work": { var channel = Channel(ctx); if (channel is not null) Touch(ctx); await Write(ctx, Work(channel)); break; }
             case "/api/approvals" when HttpMethods.IsGet(req.Method):
                 if (Channel(ctx) is null) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; break; }
-                Touch(ctx); await Write(ctx, Approvals()); break;
+                Touch(ctx); await Write(ctx, Approvals(channel: Channel(ctx))); break;
             case "/api/approvals/decide" when HttpMethods.IsPost(req.Method):
                 if (Channel(ctx) is null) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; break; }
                 await Decide(ctx); break;
@@ -422,11 +434,12 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
                 // the key may have been revoked (a phone unplugged, a new key) or the profile may no longer allow the path
                 if (!gate.PhoneAllowed(port, req.IsHttps, method, path, origin, key)) break;
                 await ctx.Response.WriteAsync($"event: state\ndata: {JsonSerializer.Serialize(State(), Json)}\n\n", ct);
-                var approvalsOk = Channel(ctx) is not null;
+                var channel = Channel(ctx);
+                var approvalsOk = channel is not null;
                 if (approvalsOk) Touch(ctx);
                 if (tick % 2 == 0 || approvalsOk) // a request that appears or ends reaches the tablet within a second
                 {
-                    var work = JsonSerializer.Serialize(Work(approvalsOk), Json);
+                    var work = JsonSerializer.Serialize(Work(channel), Json);
                     if (work != lastWork) { lastWork = work; await ctx.Response.WriteAsync($"event: work\ndata: {work}\n\n", ct); }
                 }
                 await ctx.Response.Body.FlushAsync(ct);

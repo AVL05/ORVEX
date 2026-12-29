@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Xunit;
 using PhoneBox.Agent;
 
@@ -16,6 +17,52 @@ public sealed class PilotApprovalCoreTests
 
     private static PilotApprovals Store(bool ready = true) => new() { RemoteReady = () => ready };
 
+    /// <summary>A stand-in list: production approves nothing (audit H1), but the schema, binding and delivery rules must keep holding
+    /// for whatever is ever added.</summary>
+    internal static readonly Regex[] TestOps = new[]
+    {
+        @"git status( (-s|--short|-b|--branch|-sb|--porcelain))*", @"git log( (--oneline|--graph|--decorate|--stat|-n [1-9][0-9]?|-[1-9][0-9]?))*",
+        @"git branch --show-current", @"git rev-parse (HEAD|--abbrev-ref HEAD|--show-toplevel)", @"(git|node|dotnet|python|npm) --version", @"(pwd|whoami|hostname|ls|dir)",
+    }.Select(x => new Regex(@"\A" + x + @"\z", RegexOptions.CultureInvariant)).ToArray();
+
+    private static (ApprovalSpec? Spec, string? Refusal) Eval(HookPayload p, string product = "claude") => PilotApprovalPolicy.Evaluate(p, product, TestOps);
+
+    [Theory]
+    [InlineData("git status")] [InlineData("git log --oneline")] [InlineData("git --version")] [InlineData("ls")] [InlineData("whoami")]
+    public void ProductionOffersNoOperationAtAll(string command)
+    {
+        var p = new HookPayload(Sid, Cwd, "Bash", JsonSerializer.SerializeToElement(new Dictionary<string, string> { ["command"] = command }));
+        Assert.Empty(PilotApprovalPolicy.Decidable);
+        Assert.Null(PilotApprovalPolicy.Evaluate(p).Spec);
+        Assert.NotNull(PilotApprovalPolicy.Evaluate(p).Refusal);
+    }
+
+    [Fact]
+    public async Task ADecisionIsOnDiskBeforeItIsTakenAndWithoutTheTrailThereIsNone()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "pb-audit-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var path = Path.Combine(dir, "audit.jsonl");
+            var s = new PilotApprovals(audit: new ApprovalAudit(path)) { RemoteReady = () => true };
+            var r = Req(); var ask = s.RequestAsync(r, CancellationToken.None);
+            Assert.Equal(PilotDecideResult.Accepted, s.Decide(r.Id, PilotApprovals.Digest(r), "deny", () => true, "wifi:d@0"));
+            var line = Assert.Single(File.ReadAllLines(path));
+            Assert.Contains("\"decided\"", line); Assert.Contains(r.Id, line); Assert.Contains("wifi:d@0", line);
+            Assert.DoesNotContain("git status", line); Assert.DoesNotContain(PilotApprovals.Digest(r), line);
+            await ask;
+
+            // the trail cannot be written (a directory is in its place): the answer is refused and the request stays the product's
+            var blocked = Path.Combine(dir, "blocked"); Directory.CreateDirectory(blocked);
+            var broken = new PilotApprovals(audit: new ApprovalAudit(blocked)) { RemoteReady = () => true };
+            var r2 = Req("bbbbbbbbbbbb"); var ask2 = broken.RequestAsync(r2, CancellationToken.None);
+            Assert.Equal(PilotDecideResult.Unrecorded, broken.Decide(r2.Id, PilotApprovals.Digest(r2), "allow", () => true, "wifi:d@0"));
+            broken.CancelAll("test");
+            Assert.Null((await ask2).Decision);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     private static async Task Until(Func<bool> c) { for (var i = 0; i < 200 && !c(); i++) await Task.Delay(10); Assert.True(c()); }
 
     // ---------------- policy: what is shown is what there is ----------------
@@ -32,17 +79,17 @@ public sealed class PilotApprovalCoreTests
     public void TextThatWouldNotBeShownAsItIsStaysOnThePc(string hidden)
     {
         static HookPayload P(string cwd, string json) => new(Sid, cwd, "Bash", JsonDocument.Parse(json).RootElement.Clone());
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P(Cwd, """{"command":"git status","description":"Show the status"}""")).Spec);
-        Assert.Null(PilotApprovalPolicy.Evaluate(P(Cwd + hidden, """{"command":"git status"}""")).Spec);
+        Assert.NotNull(Eval(P(Cwd, """{"command":"git status","description":"Show the status"}""")).Spec);
+        Assert.Null(Eval(P(Cwd + hidden, """{"command":"git status"}""")).Spec);
         var note = new HookPayload(Sid, Cwd, "Bash", JsonSerializer.SerializeToElement(new Dictionary<string, string> { ["command"] = "git status", ["description"] = "a" + hidden + "b" }));
-        Assert.Null(PilotApprovalPolicy.Evaluate(note).Spec);
+        Assert.Null(Eval(note).Spec);
     }
 
     [Fact]
     public void AnOpaqueStringInTheNoteStaysOnThePc()
     {
         var p = new HookPayload(Sid, Cwd, "Bash", JsonSerializer.SerializeToElement(new Dictionary<string, string> { ["command"] = "git status", ["description"] = new string('a', 20) + new string('7', 20) }));
-        Assert.Null(PilotApprovalPolicy.Evaluate(p).Spec);
+        Assert.Null(Eval(p).Spec);
     }
 
     // ---------------- audit trail ----------------
@@ -255,10 +302,10 @@ public sealed class PilotApprovalCoreTests
     [Fact]
     public void OnlyAHarmlessClosedListCommandIsOffered()
     {
-        var (b, why) = PilotApprovalPolicy.Evaluate(P("Bash", new { command = "git status -s", description = "Check the tree", timeout = 30000, run_in_background = false }));
+        var (b, why) = Eval(P("Bash", new { command = "git status -s", description = "Check the tree", timeout = 30000, run_in_background = false }));
         Assert.Null(why); Assert.Equal("git status -s", b!.Command); Assert.Equal(30000, b.TimeoutMs);
         foreach (var ok in new[] { "git status", "git log --oneline -n 5", "git branch --show-current", "git rev-parse HEAD", "node --version", "dotnet --version", "pwd", "dir", "ls" })
-            Assert.Null(PilotApprovalPolicy.Evaluate(P("Bash", new { command = ok })).Refusal);
+            Assert.Null(Eval(P("Bash", new { command = ok })).Refusal);
     }
 
     [Theory]
@@ -267,31 +314,31 @@ public sealed class PilotApprovalCoreTests
     [InlineData("cmd /c dir")] [InlineData("curl https://x")] [InlineData(@"dir C:\")] [InlineData("type a.txt")] [InlineData("rm a")] [InlineData("git  status")] [InlineData("GIT status")]
     [InlineData("whoami /all")] [InlineData("git status -s -x")]
     public void AnythingOutsideTheClosedListStaysWithTheProduct(string cmd) =>
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = cmd })).Refusal);
+        Assert.NotNull(Eval(P("Bash", new { command = cmd })).Refusal);
 
     [Fact]
     public void ABackgroundRunIsNotOffered() =>
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "git status", run_in_background = true })).Refusal);
+        Assert.NotNull(Eval(P("Bash", new { command = "git status", run_in_background = true })).Refusal);
 
     [Fact]
     public void EveryReadIsDelegatedForNow()
     {
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Read", new { file_path = @"C:\w\ORVEX\src\a.cs" })).Refusal);
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Read", new { file_path = @"C:\w\ORVEX\a.cs", offset = 1, limit = 5 })).Refusal);
+        Assert.NotNull(Eval(P("Read", new { file_path = @"C:\w\ORVEX\src\a.cs" })).Refusal);
+        Assert.NotNull(Eval(P("Read", new { file_path = @"C:\w\ORVEX\a.cs", offset = 1, limit = 5 })).Refusal);
     }
 
     [Fact]
     public void CodexIsInformativeBecauseItsInputDoesNotSeparateTerminalFromNetwork()
     {
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "git status" }), "codex").Refusal);
-        Assert.Null(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "git status" }), "claude").Refusal);
+        Assert.NotNull(Eval(P("Bash", new { command = "git status" }), "codex").Refusal);
+        Assert.Null(Eval(P("Bash", new { command = "git status" }), "claude").Refusal);
     }
 
     [Theory]
     [InlineData("WebFetch")] [InlineData("WebSearch")] [InlineData("mcp__srv__tool")] [InlineData("Edit")] [InlineData("Write")] [InlineData("MultiEdit")]
     [InlineData("NotebookEdit")] [InlineData("AskUserQuestion")] [InlineData("Glob")] [InlineData("Grep")] [InlineData("NetworkAccess")] [InlineData("SomethingNew")] [InlineData("")]
     public void EveryOtherToolAndUnknownSchemaStaysWithTheProduct(string tool) =>
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P(tool, new { url = "https://x", file_path = @"C:\w\ORVEX\a" })).Refusal);
+        Assert.NotNull(Eval(P(tool, new { url = "https://x", file_path = @"C:\w\ORVEX\a" })).Refusal);
 
     [Theory]
     [InlineData("git status && git push")] [InlineData("git status  ")] [InlineData("git status; rm -rf x")] [InlineData("echo $(whoami)")] [InlineData("dir | more")] [InlineData("echo a > b.txt")]
@@ -299,19 +346,19 @@ public sealed class PilotApprovalCoreTests
     [InlineData("export API_KEY=1")] [InlineData("type .env")] [InlineData("type C:\\Users\\a\\.ssh\\id_rsa")] [InlineData("echo ghp_abcdefghijklmnopqrstuvwxyz0123")]
     [InlineData("echo QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU2Nzg5")]
     public void ACommandThatIsNotOneSimpleVisibleCommandStaysWithTheProduct(string cmd) =>
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = cmd })).Refusal);
+        Assert.NotNull(Eval(P("Bash", new { command = cmd })).Refusal);
 
     [Fact]
     public void ARequestWithAMissingOrUnrepresentedParameterStaysWithTheProduct()
     {
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { description = "no command" })).Refusal);
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "dir", dangerouslyDisableSandbox = true })).Refusal);           // a field the card cannot show
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "dir" }, unrecognized: true)).Refusal);                          // the hook client dropped fields
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "dir" }, cwd: "relative\\dir")).Refusal);                        // no verifiable working directory
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = new string('a', 401) })).Refusal);                                // would be cut
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = "dir", timeout = "soon" })).Refusal);
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(P("Bash", new { command = " dir " })).Refusal);                                            // not shown exactly
-        Assert.NotNull(PilotApprovalPolicy.Evaluate(new HookPayload(Sid, Cwd, "Bash")).Refusal);                                                // no input at all
+        Assert.NotNull(Eval(P("Bash", new { description = "no command" })).Refusal);
+        Assert.NotNull(Eval(P("Bash", new { command = "dir", dangerouslyDisableSandbox = true })).Refusal);           // a field the card cannot show
+        Assert.NotNull(Eval(P("Bash", new { command = "dir" }, unrecognized: true)).Refusal);                          // the hook client dropped fields
+        Assert.NotNull(Eval(P("Bash", new { command = "dir" }, cwd: "relative\\dir")).Refusal);                        // no verifiable working directory
+        Assert.NotNull(Eval(P("Bash", new { command = new string('a', 401) })).Refusal);                                // would be cut
+        Assert.NotNull(Eval(P("Bash", new { command = "dir", timeout = "soon" })).Refusal);
+        Assert.NotNull(Eval(P("Bash", new { command = " dir " })).Refusal);                                            // not shown exactly
+        Assert.NotNull(Eval(new HookPayload(Sid, Cwd, "Bash")).Refusal);                                                // no input at all
             }
 
     // ---------------- who the hook invocation really is ----------------

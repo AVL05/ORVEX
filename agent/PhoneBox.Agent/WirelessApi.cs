@@ -113,6 +113,9 @@ internal static class WirelessApi
         try { return await JsonSerializer.DeserializeAsync<T>(req.Body, Strict, req.HttpContext.RequestAborted); } catch (JsonException) { return null; }
     }
 
+    private static IResult NotSaved() =>
+        Results.Json(new { error = "the change could not be saved: check the disk; after a restart the tablets may need to pair again" }, Out, statusCode: 500);
+
     public static void Map(WebApplication app)
     {
         var endpoint = app.Services.GetRequiredService<AgentEndpoint>();
@@ -175,13 +178,15 @@ internal static class WirelessApi
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<PermsRequest>(ctx.Request) is not { Id: { Length: > 0 and <= 24 } id } r) return Results.BadRequest(new { error = "invalid" });
-            return link.Devices.SetPerms(id, ToPerm(r.Media, r.Obs, r.Quick, r.Approvals)) ? Results.Json(new { ok = true }, Out) : Results.NotFound();
+            if (link.Devices.List().All(d => d.Id != id)) return Results.NotFound();
+            return link.Devices.SetPerms(id, ToPerm(r.Media, r.Obs, r.Quick, r.Approvals)) ? Results.Json(new { ok = true }, Out) : NotSaved();
         });
         app.MapPost("/api/jarvis/wireless/devices/revoke", async (HttpContext ctx) =>
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<RevokeRequest>(ctx.Request) is not { Id: { Length: > 0 and <= 24 } id }) return Results.BadRequest(new { error = "invalid" });
-            return link.Devices.Revoke(id) ? Results.Json(new { ok = true }, Out) : Results.NotFound();
+            if (link.Devices.List().All(d => d.Id != id)) return Results.NotFound();
+            return link.Devices.Revoke(id) ? Results.Json(new { ok = true }, Out) : NotSaved();
         });
     }
 }

@@ -56,7 +56,7 @@ internal sealed record PilotRequest(string Id, string Invocation, string Product
 /// always false today; the tablet must not say "resolved" on anything less.</param>
 internal sealed record PilotOutcome(string Id, string Product, string SessionKey, string Action, string Outcome, string? Decision, bool Confirmed, string? Reason, long At);
 
-internal enum PilotDecideResult { Accepted, Gone, Mismatch, Revoked }
+internal enum PilotDecideResult { Accepted, Gone, Mismatch, Revoked, Unrecorded }
 
 /// <summary>What the hook channel is to do with the product's prompt: the decision, or none (the product asks as usual).</summary>
 internal sealed record PilotAnswer(string? Decision, string Id);
@@ -66,7 +66,7 @@ internal sealed record PilotAnswer(string? Decision, string Id);
 /// expiry and the authorization of whoever answers are checked and consumed in a single step, so a revocation, a disconnection, an expiry
 /// and an answer can race and exactly one of them wins. Memory only: nothing survives a restart of the agent.
 /// </summary>
-internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotApprovals>? log = null)
+internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotApprovals>? log = null, ApprovalAudit? audit = null)
 {
     private const int MaxPending = 8, MaxRecent = 20;
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
@@ -156,7 +156,7 @@ internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotAp
     /// </summary>
     public PilotDecideResult Decide(string id, string digest, string decision, Func<bool> authorized, string channel = "")
     {
-        var result = Consume(id, digest, decision, authorized);
+        var result = Consume(id, digest, decision, authorized, channel);
         // the audit trail of every answer: who (the channel, never a credential), to which request, with what result; never what it runs
         log?.LogInformation("approval {Id}: answer from {Channel} -> {Result}{Decision}", Loggable(id), channel.Length == 0 ? "?" : channel, result,
             result == PilotDecideResult.Accepted ? " (" + decision + ")" : "");
@@ -166,7 +166,7 @@ internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotAp
     // ids are 12 hex characters; anything else is not written to the log as it came
     private static string Loggable(string id) => id.Length == 12 && id.All(Uri.IsHexDigit) ? id : "(invalid)";
 
-    private PilotDecideResult Consume(string id, string digest, string decision, Func<bool> authorized)
+    private PilotDecideResult Consume(string id, string digest, string decision, Func<bool> authorized, string channel)
     {
         if (decision is not ("allow" or "deny")) return PilotDecideResult.Gone;
         lock (_gate)
@@ -178,6 +178,10 @@ internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotAp
             // (every transition takes this lock). Revocation after this line finds a decision already consumed and cannot undo it.
             if (!authorized()) return PilotDecideResult.Revoked;
             if (e.Request.ExpiresAt <= Now()) { CloseLocked(e, "expired", null); return PilotDecideResult.Gone; } // it ran out while being authorized
+            // the decision is on disk before anyone can act on it; with no trail there is no decision (the product asks as usual)
+            if (audit is not null && !audit.TryAppend(new { at = Now(), stage = "decided", id, e.Request.Invocation, e.Request.Product, session = e.Request.SessionKey, channel, decision }))
+                return PilotDecideResult.Unrecorded;
+            // Point of no return: from here the decision reaches the product; a revocation, disconnection or expiry no longer stops it
             e.State = S.Decided;
             e.DecidedAt = Now();
             e.Decision = decision;
@@ -241,6 +245,7 @@ internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotAp
     {
         log?.LogInformation("approval {Id}: {Outcome} {Decision} for {Product} session {Session}{Reason}",
             o.Id, o.Outcome, o.Decision ?? "-", o.Product, o.SessionKey, o.Reason is null ? "" : " (" + o.Reason + ")");
+        audit?.TryAppend(new { at = o.At, stage = o.Outcome, id = o.Id, product = o.Product, session = o.SessionKey, decision = o.Decision });
         _recent.Add(o);
         if (_recent.Count > MaxRecent) _recent.RemoveAt(0);
     }

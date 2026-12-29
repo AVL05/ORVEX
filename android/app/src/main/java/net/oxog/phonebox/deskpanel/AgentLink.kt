@@ -78,7 +78,11 @@ class AgentLink(private val context: Context) {
         }
         return try {
             val a = JSONArray(prefs.getString("pcs", "[]"))
-            (0 until a.length()).mapNotNull { runCatching { Pc.from(a.getJSONObject(it)) }.getOrNull() }
+            val loaded = (0 until a.length()).mapNotNull { runCatching { Pc.from(a.getJSONObject(it)) }.getOrNull() }
+            // a token an older version stored in the clear is sealed (or dropped) now, not at the next change
+            val clear = (0 until a.length()).any { a.optJSONObject(it)?.optString("token").orEmpty().let { t -> t.isNotEmpty() && !SecretBox.isSealed(t) } }
+            if (clear && loaded.size == a.length()) prefs.edit().putString("pcs", JSONArray().apply { loaded.forEach { put(it.json()) } }.toString()).apply()
+            loaded
         } catch (_: Exception) { emptyList() }
     }
 

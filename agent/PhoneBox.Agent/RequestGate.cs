@@ -16,7 +16,8 @@ namespace PhoneBox.Agent;
 /// <param name="lanPort">The Wi-Fi listener's port, or null when the agent did not open one.</param>
 /// <param name="spotifyCallback">True for the browser's return from the Spotify sign-in, which a foreign site starts.</param>
 internal sealed class RequestGate(int localPort, string[] sameOrigins, UsbLink usb, int? lanPort, ConfigStore config,
-    Func<HttpContext, bool> spotifyCallback, ILogger log, bool? pilot = null, WirelessLink? wireless = null)
+    Func<HttpContext, bool> spotifyCallback, ILogger log, bool? pilot = null, WirelessLink? wireless = null,
+    Func<HttpContext, bool>? localCaller = null)
 {
     /// <summary>The restricted pilot profile (see <see cref="PilotProfile"/>): decided by the caller, defaulting to the process setting.</summary>
     private readonly bool _pilot = pilot ?? PilotProfile.Active;
@@ -121,7 +122,9 @@ internal sealed class RequestGate(int localPort, string[] sameOrigins, UsbLink u
         else
         {
             var host = ctx.Request.Host.Host;
-            if ((host != "127.0.0.1" && host != "localhost") || (origin != "" && !sameOrigins.Contains(origin))
+            // who is calling, asked to the operating system (LocalCaller): loopback, Host and Origin authenticate nobody
+            if ((localCaller is not null && !localCaller(ctx))
+                || (host != "127.0.0.1" && host != "localhost") || (origin != "" && !sameOrigins.Contains(origin))
                 || IsBridgePath(ctx.Request.Path)
                 || (_pilot && PilotProfile.Blocked(ctx.Request.Path))
                 || (!spotifyCallback(ctx) && BrowserGuard.IsForeign(ctx.Request.Headers["Sec-Fetch-Site"], ctx.Request.Headers["Sec-Fetch-Mode"], ctx.Request.Method, ctx.Request.Path)))

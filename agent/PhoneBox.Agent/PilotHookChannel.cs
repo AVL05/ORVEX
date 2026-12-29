@@ -15,7 +15,8 @@ namespace PhoneBox.Agent;
 /// cancellation and delivery are bound to.
 /// </summary>
 internal sealed class PilotHookChannel(PilotApprovals store, Func<IReadOnlyList<AgentSession>> sessions, Func<int> timeoutSec, IProcessInfo os,
-    string pipeName, string imagePath, ILogger log, TimeProvider? clock = null)
+    string pipeName, string imagePath, ILogger log, TimeProvider? clock = null,
+    IReadOnlyList<System.Text.RegularExpressions.Regex>? decidable = null)
 {
     internal const string Prefix = "orvex-hook-v1-";
     private const int MaxLine = 16 * 1024, MaxConcurrent = 8;
@@ -92,7 +93,7 @@ internal sealed class PilotHookChannel(PilotApprovals store, Func<IReadOnlyList<
         var (product, session) = attributed.Value;
 
         // 3. what may be shown: the closed schemas of the policy, or the product asks as usual
-        var (spec, refusal) = PilotApprovalPolicy.Evaluate(payload, product);
+        var (spec, refusal) = PilotApprovalPolicy.Evaluate(payload, product, decidable);
         if (spec is null)
         {
             store.Delegate(product, session.Id, PilotApprovalPolicy.DelegatedTitle(payload.Tool), refusal ?? "left to the product");

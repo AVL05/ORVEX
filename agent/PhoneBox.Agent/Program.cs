@@ -160,7 +160,7 @@ if (OperatingSystem.IsLinux()) builder.Services.AddHostedService<SessionEnvironm
 #endif
 builder.Services.AddSingleton<CommandRunner>();
 builder.Services.AddSingleton<ApprovalStore>();
-if (PilotProfile.Active) { builder.Services.AddSingleton<PilotApprovals>(); builder.Services.AddHostedService<PilotApprovalsService>(); }
+if (PilotProfile.Active) { builder.Services.AddSingleton(new ApprovalAudit(Path.Combine(configDir, "approvals-audit.jsonl"))); builder.Services.AddSingleton<PilotApprovals>(); builder.Services.AddHostedService<PilotApprovalsService>(); }
 builder.Services.AddSingleton<CopilotApprovals>();
 builder.Services.AddSingleton<HomeAssistant>();
 builder.Services.AddSingleton<AppConsole>();
@@ -382,7 +382,9 @@ app.MapGet("/api/latency", () => Results.Json(timings.Summary()));
 var gate = new RequestGate(Port, SameOrigins, usb, activeLanPort, configStore,
     ctx => ctx.Request.Method == "GET" && ctx.Request.Path == "/api/controls/spotify/callback"
         && app.Services.GetRequiredService<SpotifyControl>().HasPendingState(ctx.Request.Query["state"]),
-    app.Logger, wireless: wireless);
+    app.Logger, wireless: wireless,
+    // pilot profile: the local port answers only processes of the user the agent runs as
+    localCaller: PilotProfile.Active ? LocalCaller.IsCurrentUser : null);
 app.UseWebSockets();
 app.UseRouting();
 // the wireless listener authenticates, rate-limits and permission-checks its own requests before anything else sees them

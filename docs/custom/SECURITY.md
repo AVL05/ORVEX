@@ -139,3 +139,20 @@ El manifiesto es el heredado de PhoneBox. Que un permiso esté declarado no sign
 | `BIND_NOTIFICATION_LISTENER_SERVICE` (servicio) | Reenvío de notificaciones | No; no activar el acceso en Ajustes |
 
 No se ha retirado ninguno: exigiría quitar funciones heredadas sin validación física. Para ORVEX 1.0 se recomienda una variante de compilación mínima que no declare los permisos marcados como «No».
+
+## Fase 00C · Correcciones tras la auditoría independiente de `91b779a` (2026-12-29)
+
+Las aprobaciones remotas **siguen desactivadas** y la auditoría **no se da por cerrada**: Codex debe revisar estos cambios. El informe original no está en el repositorio; la tabla parte del resumen del propietario.
+
+| Id | Hallazgo | Corrección | Pruebas | Riesgo residual |
+|---|---|---|---|---|
+| H1 | Ejecución indirecta (`git status/log`, resolución por `PATH`/`cwd`) | `PilotApprovalPolicy.Decidable` está **vacía**: todo se delega al aviso nativo. El mecanismo se conserva y se prueba con una lista inyectada | `ProductionOffersNoOperationAtAll` | Ninguno para la ejecución remota mientras la lista siga vacía |
+| H2 | Administración local sin autenticar | El puerto local solo atiende conexiones cuyo proceso cliente tiene el SID del usuario del agente (`LocalCaller`, `GetExtendedTcpTable` + token). Si no se puede saber, 403. Cubre activación, hooks, emparejamiento, permisos, revocación y configuración | `AuditFixesTests` | Un proceso hostil **del mismo usuario** no está cubierto. Solo se aplica con el perfil piloto |
+| M1 | Identidad del dispositivo | USB nunca decide (clave compartida del túnel). La identidad Wi-Fi incluye la versión de permisos y solo se acepta respuesta a lo que ese canal tiene ofrecido | `PilotApprovalRoutesTests` | El token Wi-Fi identifica la instalación de la app, no a la persona |
+| M2 | Concurrencia | Punto de no retorno: el consumo bajo el único cerrojo de `PilotApprovals`, después de comprobar autorización y caducidad y de escribir el registro | pruebas de carrera existentes y nuevas | Una revocación posterior a ese punto no deshace la decisión |
+| M3 | Persistencia de `WirelessStore` | Las restricciones se aplican en memoria y se anuncian en disco (`*.restricting`) antes de escribirse; si algo falla, al reiniciar no se confía en ningún dispositivo. Las concesiones que no se guardan no se aplican. El error llega a `/jarvis` | `AuditFixesTests` | Ante un fallo de disco hay que volver a emparejar |
+| Visual | Contenido engañoso | Sin operaciones decidibles no se muestra ninguna tarjeta accionable. Se conserva la delegación de caracteres bidireccionales, de formato y truncados | existentes | **Antes de admitir una operación** hay que resolver la inspección completa y el aislamiento de direccionalidad en la tarjeta |
+| Auditoría | Sin registro persistente | `approvals-audit.jsonl` junto a la configuración: identificadores, canal y resultado, nunca orden, ruta ni digest; 2 × 512 KiB; sin registro no hay decisión | `ADecisionIsOnDisk…` | Un proceso del mismo usuario puede editarlo |
+| Credenciales | `SecretBox` guardaba en claro si fallaba el Keystore | Sin sellado no se guarda (se vuelve a emparejar); un token antiguo en claro se sella al cargar. Windows: DPAPI de usuario | `SecretBoxTest` | Android 5 (sin Keystore AES) debe emparejar tras cada arranque |
+
+**Hooks.** Versiones presentes en este PC: Claude Code 2.1.358 y Codex CLI 0.179.0. No hay ningún hook de ORVEX instalado ni se ha modificado la configuración personal. Sus capacidades reales frente a una aprobación **no se han vuelto a verificar**: con la lista vacía no hay nada que un hook pueda conseguir, y `/jarvis` ya no ofrece instalarlos.

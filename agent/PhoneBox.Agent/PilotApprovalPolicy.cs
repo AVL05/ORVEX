@@ -18,16 +18,14 @@ internal static class PilotApprovalPolicy
 {
     private const int MaxCommand = 400, MaxPath = 260, MaxNote = 200;
 
-    /// <summary>The operations a tablet may approve: whole-command patterns, no free arguments, no paths, no scripts, no interpreters.</summary>
-    internal static readonly Regex[] Harmless = new[]
-    {
-        @"git status( (-s|--short|-b|--branch|-sb|--porcelain))*",
-        @"git log( (--oneline|--graph|--decorate|--stat|-n [1-9][0-9]?|-[1-9][0-9]?))*",
-        @"git branch --show-current",
-        @"git rev-parse (HEAD|--abbrev-ref HEAD|--show-toplevel)",
-        @"(git|node|dotnet|python|npm) --version",
-        @"(pwd|whoami|hostname|ls|dir)",
-    }.Select(x => new Regex(@"\A" + x + @"\z", RegexOptions.Compiled | RegexOptions.CultureInvariant)).ToArray();
+    /// <summary>
+    /// The operations a tablet may approve: whole-command patterns. <b>Empty on purpose</b> (audit finding H1): what a command really runs
+    /// depends on how its name resolves (PATH, the working directory, shell aliases) and on configuration the request does not carry
+    /// (git runs programs named by the repository's own config: fsmonitor, signature verification, filters). Nothing can be shown that
+    /// guarantees the effect, so every request is left to the product's own prompt. An entry may only return with a way to verify what it
+    /// runs; a pattern over the command text is not one. Tests pass their own list to exercise the rest of the mechanism.
+    /// </summary>
+    internal static readonly IReadOnlyList<Regex> Decidable = [];
 
     private static readonly string[] BashKeys = ["command", "description", "timeout", "run_in_background"];
 
@@ -58,7 +56,7 @@ internal static class PilotApprovalPolicy
     };
 
     /// <summary>The spec to offer, or null with why it stays on the PC. Fail closed.</summary>
-    internal static (ApprovalSpec? Spec, string? Refusal) Evaluate(HookPayload p, string product = "claude")
+    internal static (ApprovalSpec? Spec, string? Refusal) Evaluate(HookPayload p, string product = "claude", IReadOnlyList<Regex>? decidable = null)
     {
         // Codex's hook input does not tell a terminal command from a network-access approval, and gives no other evidence to tell them apart
         if (product != "claude") return (null, "this product's request cannot be told apart from a network approval");
@@ -67,10 +65,10 @@ internal static class PilotApprovalPolicy
         if (p.Unrecognized) return (null, "it carries parameters that cannot be shown");
         if (!Plain(p.Cwd, MaxPath) || !Path.IsPathFullyQualified(p.Cwd)) return (null, "the working directory cannot be verified");
         if (p.Input.ValueKind != JsonValueKind.Object) return (null, "the request has no parameters");
-        return Bash(p);
+        return Bash(p, decidable ?? Decidable);
     }
 
-    private static (ApprovalSpec?, string?) Bash(HookPayload p)
+    private static (ApprovalSpec?, string?) Bash(HookPayload p, IReadOnlyList<Regex> decidable)
     {
         var seen = new HashSet<string>();
         foreach (var f in p.Input.EnumerateObject())
@@ -80,8 +78,8 @@ internal static class PilotApprovalPolicy
             return (null, "the command is not a single simple command that can be shown whole");
         if (cmd != cmd.Trim()) return (null, "the command is not shown exactly");
         if (Secretish.IsMatch(cmd) || Opaque.IsMatch(cmd) || Sensitive(cmd)) return (null, "the command may carry a credential or touch a sensitive file");
-        // the allow-list decides: a character filter alone is not enough. Only these exact, harmless, fully visible operations are offered
-        if (!Harmless.Any(r => r.IsMatch(cmd))) return (null, "the command is not in the closed list of harmless operations");
+        // the allow-list decides: a character filter alone is not enough
+        if (!decidable.Any(r => r.IsMatch(cmd))) return (null, "no operation can be verified well enough to approve it remotely");
         string? note = null; int? timeout = null; var background = false;
         if (p.Input.TryGetProperty("description", out var d))
         {

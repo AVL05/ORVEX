@@ -36,7 +36,7 @@ public sealed class PilotHookChannelTests : IAsyncLifetime
 
     private void Start(string? serverImage = null)
     {
-        var channel = new PilotHookChannel(_store, () => _sessions, () => 60, new Os(_t), _pipe, serverImage ?? _image, NullLogger.Instance);
+        var channel = new PilotHookChannel(_store, () => _sessions, () => 60, new Os(_t), _pipe, serverImage ?? _image, NullLogger.Instance, decidable: PilotApprovalCoreTests.TestOps);
         _run = channel.RunAsync(_stop.Token);
     }
 

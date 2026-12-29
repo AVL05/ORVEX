@@ -11,9 +11,10 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Seals the wireless device token with an AES-256-GCM key that lives in the Android Keystore (hardware-backed where the
- * tablet has it) and never leaves it, so a copy of the app's preferences file does not carry a usable token. Where the
- * Keystore is unavailable (Android 5, a JVM unit test) the value is stored as it is: the app data is private to the app
- * either way. A sealed value that cannot be opened (the key was lost) reads as empty, which the agent answers with 401
+ * tablet has it) and never leaves it, so a copy of the app's preferences file does not carry a usable token. A token
+ * that cannot be sealed (Android 5, a broken Keystore) is not stored at all: it works until the app restarts and then
+ * the tablet pairs again. A token stored in the clear by an older version is still read and is sealed on the spot.
+ * A sealed value that cannot be opened (the key was lost) reads as empty, which the agent answers with 401
  * and the app shows as "authentication required": the tablet is paired again, never silently trusted.
  */
 object SecretBox {
@@ -36,13 +37,17 @@ object SecretBox {
         return generator.generateKey()
     }
 
+    /** True for a stored value this box sealed. */
+    fun isSealed(stored: String): Boolean = stored.startsWith(PREFIX)
+
+    /** The value to store: sealed, or empty when it cannot be sealed. Never the plain text. */
     fun seal(plain: String): String = try {
-        val k = key() ?: return plain
+        val k = key() ?: return ""
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, k) // the Keystore picks a fresh random IV
         val sealed = cipher.iv + cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
         PREFIX + Base64.encodeToString(sealed, Base64.NO_WRAP)
-    } catch (_: Throwable) { plain }
+    } catch (_: Throwable) { "" }
 
     fun open(stored: String): String {
         if (!stored.startsWith(PREFIX)) return stored // a token stored before sealing existed

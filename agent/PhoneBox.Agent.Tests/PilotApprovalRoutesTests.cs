@@ -56,7 +56,7 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
         usb.SetKey("serial1", UsbKey);
         var gate = new RequestGate(local, [$"http://127.0.0.1:{local}"], usb, null, store, _ => false, NullLogger.Instance, pilot: true, wireless: link);
         var session = new AgentSession(SessionKey, "claude", "n", "ORVEX", "waiting", null, 1, 1, Pid: 500);
-        var api = new PilotApi(new PilotSources(() => null, () => [session], () => [], () => _cfg, () => "1", () => (0, 0), Approvals: _store), gate, _usb, link);
+        var api = new PilotApi(new PilotSources(() => null, () => [session], () => [], () => _cfg, () => "1", () => (0, 0), Approvals: _store), gate, _usb, link) { UsbMayDecide = true };
         api.Tick = () => Interlocked.Read(ref _tick);
         _api = api;
         api.WireApprovals();
@@ -96,6 +96,7 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
     {
         await Send(port, "GET", "/api/approvals", token); // the tablet is there
         var r = Req(); var ask = _store.RequestAsync(r, CancellationToken.None);
+        await Send(port, "GET", "/api/approvals", token); // and has been shown this request: only then may it answer
         return (ask, r);
     }
 
@@ -199,6 +200,45 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
         Assert.Equal("delegated", recent.GetProperty("outcome").GetString()); Assert.False(recent.GetProperty("confirmed").GetBoolean());
         Assert.DoesNotContain("git status", recent.GetRawText());
         _store.CancelAll("test"); await ask;
+    }
+
+    // ---------------- audit findings M1: device identity ----------------
+
+    [Fact]
+    public async Task InProductionTheUsbKeyNeverDecidesWhateverTheSwitchesSay()
+    {
+        _api.UsbMayDecide = false;
+        C.RemoteApprovals = true; C.RemoteApprovalsUsb = true;
+        var r = Req();
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(_usb, "GET", "/api/approvals", UsbKey)).Code);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(_usb, "POST", "/api/approvals/decide", UsbKey, Body(r, "allow"))).Code);
+        Assert.Equal(JsonValueKind.Null, JsonDocument.Parse((await Send(_usb, "GET", "/api/work", UsbKey)).Body).RootElement.GetProperty("approvals").ValueKind);
+    }
+
+    [Fact]
+    public async Task ARequestThatWasNeverShownToTheDeviceCannotBeAnsweredByIt()
+    {
+        C.RemoteApprovals = true;
+        var (_, a) = Device(WirelessPerm.Approvals); var (_, b) = Device(WirelessPerm.Approvals);
+        var (ask, r) = await Offer(_wifi, a); // B never listed it
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(_wifi, "POST", "/api/approvals/decide", b, Body(r, "allow"))).Code);
+        Assert.False(ask.IsCompleted);
+        _store.CancelAll("test"); await ask;
+    }
+
+    [Fact]
+    public async Task PermissionTakenAwayAndGivenBackDoesNotReviveWhatWasShownBefore()
+    {
+        C.RemoteApprovals = true;
+        var (id, a) = Device(WirelessPerm.Approvals); var (_, b) = Device(WirelessPerm.Approvals);
+        var (ask, r) = await Offer(_wifi, a);
+        await Send(_wifi, "GET", "/api/approvals", b); // keeps the request alive while A changes
+        Assert.True(_devices.SetPerms(id, WirelessPerm.None));
+        Assert.True(_devices.SetPerms(id, WirelessPerm.Approvals));
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(_wifi, "POST", "/api/approvals/decide", a, Body(r, "allow"))).Code);
+        await Send(_wifi, "GET", "/api/approvals", a); // shown again, under the new permission
+        Assert.Equal(HttpStatusCode.OK, (await Send(_wifi, "POST", "/api/approvals/decide", a, Body(r, "deny"))).Code);
+        Assert.Equal("deny", (await ask).Decision);
     }
 
     // ---------------- the body of a decision is still being read when the credential is revoked ----------------
