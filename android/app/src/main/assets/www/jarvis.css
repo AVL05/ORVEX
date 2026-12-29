@@ -107,7 +107,8 @@ body.jarvis .ai-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 
 body.jarvis .ai-note { font-size: 13px; color: var(--muted); line-height: 1.45; }
 body.jarvis .ai-tl { flex: 1; min-height: 0; overflow: auto; background: rgba(255,255,255,.03); border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
 body.jarvis .ai-tl-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; } body.jarvis .ai-tl-h b { font-size: 17px; } body.jarvis .ai-tl-h small { color: var(--muted); font-size: 12px; }
-body.jarvis .ai-ev { display: grid; grid-template-columns: 84px 10px 1fr; gap: 12px; align-items: center; font-size: 15px; min-height: 32px; white-space: nowrap; }
+body.jarvis .ai-ev { display: grid; grid-template-columns: 84px 10px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 15px; min-height: 32px; white-space: nowrap; }
+body.jarvis .ai-ev-x { overflow: hidden; text-overflow: ellipsis; }
 body.jarvis .ai-ev-t { color: var(--muted); font-variant-numeric: tabular-nums; } body.jarvis .ai-ev-d { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; }
 body.jarvis .ai-ev.busy .ai-ev-d { background: #f59e0b; } body.jarvis .ai-ev.waiting .ai-ev-d { background: #ef4444; } body.jarvis .ai-ev.completed .ai-ev-d { background: #22c55e; } body.jarvis .ai-ev.aborted .ai-ev-d { background: #a78bfa; }
 
