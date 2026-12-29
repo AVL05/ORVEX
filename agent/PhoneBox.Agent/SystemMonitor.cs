@@ -69,7 +69,18 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
         _ = Task.Run(() => CpuTempLoop(ct), ct);
 
         var (idle0, total0) = CpuTimes();
-        var net = new NetworkRateSampler(NetBytes, log);
+        // Windows reads an adapter's counters afresh on every call, so the list itself can be kept; elsewhere it is read again each time
+        var adapters = new NetworkAdapterCache(CountedAdapters, () => Environment.TickCount64, OperatingSystem.IsWindows() ? 30_000 : 0);
+        NetworkAddressChangedEventHandler addressChanged = (_, _) => adapters.Invalidate();
+        NetworkAvailabilityChangedEventHandler availabilityChanged = (_, _) => adapters.Invalidate();
+        NetworkChange.NetworkAddressChanged += addressChanged;
+        NetworkChange.NetworkAvailabilityChanged += availabilityChanged;
+        using var unsubscribe = ct.Register(() =>
+        {
+            NetworkChange.NetworkAddressChanged -= addressChanged;
+            NetworkChange.NetworkAvailabilityChanged -= availabilityChanged;
+        });
+        var net = new NetworkRateSampler(adapters.Read, log);
         net.Sample(Chosen(), Stopwatch.GetTimestamp());
         var tick = 0;
 
@@ -768,21 +779,16 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
 
     // the interface list itself can throw (NetworkInformationException on macOS while Wi-Fi drops): the caller,
     // NetworkRateSampler, skips that reading (#1008)
-    private static Dictionary<string, (long Rx, long Tx)> NetBytes(IReadOnlyList<string> chosen)
+    private static IReadOnlyList<(string Id, Func<(long Rx, long Tx)> Read)> CountedAdapters(IReadOnlyList<string> chosen)
     {
-        var counters = new Dictionary<string, (long Rx, long Tx)>();
+        var adapters = new List<(string Id, Func<(long Rx, long Tx)> Read)>();
         foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
         {
             if (ni.OperationalStatus != OperationalStatus.Up) continue;
             if (!Counted(ni.Name, ni.Description, ni.NetworkInterfaceType, chosen, FlagsOf(ni.Id))) continue;
-            try
-            {
-                var s = ni.GetIPStatistics();
-                counters[ni.Id] = (s.BytesReceived, s.BytesSent);
-            }
-            catch { }
+            adapters.Add((ni.Id, () => { var s = ni.GetIPStatistics(); return (s.BytesReceived, s.BytesSent); }));
         }
-        return counters;
+        return adapters;
     }
 
     internal static (double Down, double Up) NetworkRates(
