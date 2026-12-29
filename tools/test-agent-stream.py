@@ -133,7 +133,7 @@ object UsbKey { fun pin(context: android.content.Context): String? = null; fun g
 """,
     # The Android Keystore and DNS-SD need a device: the token is stored as it is, and nothing is discovered.
     "DeviceStubs.kt": """package net.oxog.phonebox.deskpanel
-object SecretBox { fun seal(plain: String): String = plain; fun open(stored: String): String = stored }
+object SecretBox { fun seal(plain: String): String = plain; fun open(stored: String): String = stored; fun isSealed(stored: String): Boolean = true }
 class NsdFinder(context: android.content.Context) {
     class Found(val name: String, val host: String, val port: Int, val fp16: String?)
     fun find(timeoutMs: Long): List<Found> = emptyList()
@@ -148,6 +148,7 @@ class JSONArray(items: Collection<*> = emptyList<Any?>()) {
     fun getString(i: Int): String = list[i].toString()
     fun optString(i: Int): String = list.getOrNull(i)?.toString() ?: ""
     fun getJSONObject(i: Int): JSONObject = list[i] as JSONObject
+    fun optJSONObject(i: Int): JSONObject? = list.getOrNull(i) as? JSONObject
     override fun toString(): String = list.joinToString(",", "[", "]") { renderVal(it) }
 }
 class JSONObject(internal val map: MutableMap<String, Any?> = linkedMapOf()) {
