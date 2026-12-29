@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ORVEX wireless connection (Phase 11): Connection settings dialog. -->
-<resources>
+<!-- ORVEX ships these in English and Spanish only; other locales fall back to English. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="wl_title">ORVEX connection</string>
     <string name="wl_status">Status: %1$s</string>
     <string name="wl_status_wifi">connected over Wi-Fi</string>
