@@ -64,6 +64,8 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('agent/**/*.csproj') }}
       - name: Restore and audit NuGet packages, direct and transitive
         run: dotnet restore agent/PhoneBox.Agent.Tests -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905"
+      # the agent itself for every target it ships on Windows: the test project only builds its net10.0 one
+      - run: dotnet build agent/PhoneBox.Agent -c Release --no-restore
       - run: dotnet build agent/PhoneBox.Agent.Tests -c Release --no-restore
       - run: dotnet test agent/PhoneBox.Agent.Tests -c Release --no-build --blame-hang-timeout 5m
       - name: Start the built agent and check its API
