@@ -12,6 +12,7 @@ from zipfile import ZipFile
 SETUP = Path(__file__).resolve().parents[1] / 'setup.sh'
 
 
+@unittest.skipIf(sys.platform == "win32", "needs a POSIX shell (/bin/bash): runs on Linux and macOS")
 class SetupPhoneTests(unittest.TestCase):
     def install(self, mode, root, expected_code=0, options=()):
         bin_dir = root / 'bin'

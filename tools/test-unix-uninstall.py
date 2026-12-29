@@ -2,12 +2,14 @@
 import os
 import pathlib
 import subprocess
+import sys
 import tempfile
 import unittest
 
 UNINSTALLER = pathlib.Path(__file__).resolve().parents[1] / 'scripts/uninstall.sh'
 
 
+@unittest.skipIf(sys.platform == "win32", "needs a POSIX shell (/bin/bash): runs on Linux and macOS")
 class UninstallTests(unittest.TestCase):
     def run_uninstaller(self, *options, code, removes_agent):
         with tempfile.TemporaryDirectory(prefix='phonebox removal ') as directory:

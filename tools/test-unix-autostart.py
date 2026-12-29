@@ -10,6 +10,7 @@ import unittest
 INSTALL = pathlib.Path(__file__).resolve().parents[1] / 'scripts/install.sh'
 
 
+@unittest.skipIf(sys.platform == "win32", "needs a POSIX shell (/bin/bash): runs on Linux and macOS")
 class AutostartTests(unittest.TestCase):
     def install(self, os_name, root):
         commands = root / 'bin'
