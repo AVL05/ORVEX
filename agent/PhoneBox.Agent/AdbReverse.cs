@@ -1059,14 +1059,19 @@ public sealed class AdbReverse(ConfigStore cfg, ILogger<AdbReverse> log, AgentEn
     /// <summary>Asks the next round to look for the adb server at once (after Windows resumes, or from the tray's Reconnect).</summary>
     public void Nudge() { _nextLinkAttempt = 0; _serverStarts = 0; }
 
+    /// <summary>Starts an adb server with the given adb.exe (the tests replace it).</summary>
+    internal Func<string, int, CancellationToken, Task<bool>>? StartServer { get; init; }
+
     private async Task<bool> TryStartServerAsync(int port, CancellationToken ct)
     {
         var ops = cfg.Get().PilotControls;
         if (!ops.StartAdbServer || _serverStarts >= 3 || Environment.TickCount64 - _serverStartAt < 30_000) return false;
+        // nothing to serve: a server is not started while Windows lists no physical ADB device (null = cannot tell)
+        if (WindowsAdbDevices() is { Count: 0 }) return false;
         var adb = AdbServerStarter.TrustedAdb(ops.AdbPath, androidHome: Environment.GetEnvironmentVariable("ANDROID_HOME"));
         if (adb is null) return false;
         _serverStartAt = Environment.TickCount64; _serverStarts++;
-        var ok = await AdbServerStarter.StartAsync(adb, port, log, ct);
+        var ok = await (StartServer?.Invoke(adb, port, ct) ?? AdbServerStarter.StartAsync(adb, port, log, ct));
         Report(ok ? "pilot: an adb server was started with the trusted local adb.exe" : "pilot: no adb server is running and it could not be started");
         return ok;
     }
@@ -1083,7 +1088,7 @@ public sealed class AdbReverse(ConfigStore cfg, ILogger<AdbReverse> log, AgentEn
         if (_link is { Alive: false }) DropServer("the adb server connection was lost");
         if (_link is null)
         {
-            // bounded: one cheap attempt per round at first, then ever slower (4 s, 8 s ... 60 s); never starts a server
+            // bounded: one cheap attempt per round at first, then ever slower (4 s, 8 s ... 60 s)
             if (Environment.TickCount64 < _nextLinkAttempt) return;
             try
             {
@@ -1093,13 +1098,17 @@ public sealed class AdbReverse(ConfigStore cfg, ILogger<AdbReverse> log, AgentEn
             }
             catch (IOException ex)
             {
-                // no server at all: one bounded attempt to start one with a known adb.exe (never a restart of an existing one)
+                // no server at all: with startAdbServer on and a device plugged in, a bounded attempt to start one with a
+                // known adb.exe (never a restart of an existing one)
                 if (await TryStartServerAsync(port, ct)) { _nextLinkAttempt = 0; return; }
                 _linkFailures++;
                 _nextLinkAttempt = Environment.TickCount64 + Math.Min(4_000L << Math.Min(_linkFailures, 4), 60_000);
                 SetDevices([]);
                 usb?.Retain([]);
-                Report($"pilot: {ex.Message}. The pilot never starts, restarts or replaces an adb server; start it yourself (adb start-server) and it is picked up (attempt {_linkFailures})");
+                var start = cfg.Get().PilotControls.StartAdbServer
+                    ? "A server is started only when none runs, a USB device is present and a trusted adb.exe is found"
+                    : "Starting a server is off (startAdbServer)";
+                Report($"pilot: {ex.Message}. {start}; an existing server is never restarted or replaced. You can run adb start-server (attempt {_linkFailures})");
                 return;
             }
         }

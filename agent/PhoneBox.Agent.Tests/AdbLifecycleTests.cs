@@ -186,6 +186,32 @@ public sealed class AdbLifecycleTests : IDisposable
 
     private static string[] Rules(FakeAdbServer s, string id = "2") => s.Rules[id].ToArray();
 
+    [Theory]
+    [InlineData(0, true, 0)]   // no device on the bus: no server is started
+    [InlineData(1, true, 1)]
+    [InlineData(1, false, 0)]  // switched off
+    public async Task AnAdbServerIsStartedOnlyForAPluggedInDeviceAndOnlyWhenAllowed(int devices, bool allowed, int expected)
+    {
+        var free = new TcpListener(IPAddress.Loopback, 0);
+        free.Start();
+        var port = ((IPEndPoint)free.LocalEndpoint).Port;
+        free.Stop();
+        Directory.CreateDirectory(Path.Combine(_dir, "tools"));
+        var exe = Path.Combine(_dir, "tools", "adb.exe");
+        File.WriteAllText(exe, ""); // found by TrustedAdb, never run: StartServer stands in
+        var path = Path.Combine(_dir, "config.json");
+        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new { pilotControls = new { startAdbServer = allowed, adbPath = exe } }));
+        var started = 0;
+        using var adb = new AdbReverse(new ConfigStore(path), _log)
+        {
+            Pilot = true, Windows = true, ServerPort = () => port, ServerTimeout = TimeSpan.FromMilliseconds(800),
+            WindowsAdbDevices = () => devices == 0 ? [] : [new UsbAdbDevice("04E8", "6860", Tablet.ToUpperInvariant())],
+            StartServer = (_, _, _) => { started++; return Task.FromResult(false); },
+        };
+        await Pass(adb);
+        Assert.Equal(expected, started);
+    }
+
     // ---------------- Task 2: reverse mappings ----------------
 
     [Fact]

@@ -64,7 +64,7 @@ su clave. No es un borrado automático: no existe `compare-and-delete` en ADB y 
 
 | Situación | Comportamiento |
 |---|---|
-| Inicio de Windows / de sesión | Con el inicio automático activado, arranca el agente; si no hay servidor ADB, intenta **una** vez (como máximo 3 intentos por arranque, 30 s entre ellos) `adb start-server` con el `adb.exe` del SDK de tu usuario (o el de `pilotControls.adbPath`); nunca reinicia ni mata uno existente |
+| Inicio de Windows / de sesión | Con el inicio automático activado, arranca el agente; si no hay servidor ADB y Windows ve un dispositivo ADB conectado, intenta **una** vez (como máximo 3 intentos por arranque, 30 s entre ellos) `adb start-server` con el `adb.exe` del SDK de tu usuario (o el de `pilotControls.adbPath`); nunca reinicia ni mata uno existente |
 | Tablet desconectada y vuelta a conectar | Se identifica de nuevo por USB físico (serial único, `device`) y se adopta o crea la regla |
 | Reinicio del agente | Mismo puerto: la regla existente se adopta, la tablet vuelve sola en unos segundos |
 | Servidor ADB reiniciado por otra herramienta | El agente detecta la pérdida, descarta lo verificado y comprueba todo de nuevo con el servidor nuevo |
@@ -73,7 +73,7 @@ su clave. No es un borrado automático: no existe `compare-and-delete` en ADB y 
 | Sin ADB y sin SDK | La página indica «sin conexión»; no se instala nada |
 
 Opciones en `config.json` (sección `pilotControls`): `mediaControls` (false por defecto), `startAdbServer` (true), `adbPath` (vacío = SDK del usuario).
-El inicio automático del servidor se desactiva con `"startAdbServer": false`.
+El inicio automático del servidor se desactiva con `"startAdbServer": false`. El servidor `adb` es un demonio compartido: sigue en marcha al cerrar el agente, a propósito, porque pararlo cortaría a otras aplicaciones que usen ADB. Para pararlo a mano: `adb kill-server`.
 
 ## Tablet (Android 12L)
 
