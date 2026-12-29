@@ -2390,7 +2390,7 @@ W.topprocs = {
           if (tailText.data !== tail) tailText.data = tail;
         }
         const data = D.procs;
-        if (!data?.groups?.length) { rowMap.clear(); list.replaceChildren(h('div', 'empty', t('w.measuring'))); return; }
+        if (!data?.groups?.length) { rowMap.clear(); if (!list.querySelector(':scope > .empty:only-child')) list.replaceChildren(h('div', 'empty', t('w.measuring'))); return; }
         if (list.querySelector('.empty')) list.replaceChildren();
         const n = Math.max(1, Math.floor((box.clientHeight - 30) / 24));
         const top = [...data.groups].sort((a, b) => (byMem ? b.memMb - a.memMb : b.cpu - a.cpu)).slice(0, n);
