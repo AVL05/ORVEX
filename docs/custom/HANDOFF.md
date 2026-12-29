@@ -724,9 +724,9 @@ Causa no investigada; Node 24 vs 22 y carga de la máquina son sospechosos. Mant
 | --- | --- | --- |
 | APK mínima, `693ff360…` | `10-02c\apk\app-debug.apk` | Instalada en la SM-T580 |
 | APK anterior, `109258e4…` | `10-01-91b779a\apk\app-debug.apk` | Vuelta atrás: `adb install -r` |
-| Paquete Windows | `10-02c\windows2\ORVEX-0.10.14-win-x64.zip` | **Sin instalar**: en ejecución sigue el agente `676df914…` |
+| Paquete Windows | `10-02c\windows-final\ORVEX-0.10.14-win-x64.zip` | **Sin instalar**: en ejecución sigue el agente `676df914…` |
 
-El paquete Windows se generó antes de los dos últimos commits, que solo tocan el panel y la documentación.
+Informe final y veredictos: [REPORT-1.0.md](REPORT-1.0.md).
 
 **Pendiente del propietario:** instalar el agente nuevo, revisión independiente de Codex, matriz física de [VALIDATION-1.0.md](VALIDATION-1.0.md), clave de firma Android, decisión sobre Inno Setup y firma de código.
 
