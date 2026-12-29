@@ -164,11 +164,12 @@ public sealed class AdbLifecycleTests : IDisposable
 
     private static Func<int, int, int?> Owner(FakeAdbServer server) => (_, _) => { server.OwnerQuery?.Invoke(); return server.Pid; };
 
+    // startAdbServer is off: with an Android SDK installed the pilot would otherwise start a real adb.exe on the fake's port
     private AdbReverse Agent(FakeAdbServer server, string? json = null, bool pilot = true)
     {
         _adbPath = CommandLine();
         var path = Path.Combine(_dir, "config.json");
-        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new { adbPath = _adbPath, display = new { homeScreen = true, keepAwake = true, openOnConnect = true } }));
+        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new { adbPath = _adbPath, pilotControls = new { startAdbServer = false }, display = new { homeScreen = true, keepAwake = true, openOnConnect = true } }));
         return new AdbReverse(new ConfigStore(path), _log)
         {
             Pilot = pilot, Windows = true, WindowsAdbDevices = () => [new UsbAdbDevice("04E8", "6860", Tablet.ToUpperInvariant())],
@@ -286,7 +287,7 @@ public sealed class AdbLifecycleTests : IDisposable
             case "server-replaced": server.Kill(); server.Restart(); await Pass(adb); await Pass(adb); break;
             case "server-lost": server.Kill(); await Pass(adb); await Pass(adb); break;
             case "phone-now-ignored":
-                File.WriteAllText(Path.Combine(_dir, "config.json"), System.Text.Json.JsonSerializer.Serialize(new { adbPath = _adbPath, ignoredDeviceSerials = new[] { Tablet } }));
+                File.WriteAllText(Path.Combine(_dir, "config.json"), System.Text.Json.JsonSerializer.Serialize(new { adbPath = _adbPath, pilotControls = new { startAdbServer = false }, ignoredDeviceSerials = new[] { Tablet } }));
                 await Task.Delay(50); await Pass(adb); break;
             case "mapping-replaced-concurrently": server.Rules["2"].Clear(); server.Rules["2"].Add("tcp:8765 tcp:7777"); await Pass(adb); break;
             case "exception-during-round": server.OwnerQuery = () => throw new IOException("boom"); await Pass(adb); break;
