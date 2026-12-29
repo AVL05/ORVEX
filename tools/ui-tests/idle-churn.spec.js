@@ -175,6 +175,8 @@ test('memory meters, a chart and the process title keep their nodes when only th
   }, ram);
   await frame(4);
   await expect(page.locator('.meters .meter')).toHaveCount(2);
+  // a kept bar must not animate: the transition would run on most frames of every second
+  await expect(page.locator('.meters .track i').first()).toHaveCSS('transition-duration', '0s');
   // every element that exists after the first frame is still the same element after the figures change
   await page.evaluate(() => { window.__kept = [...document.querySelectorAll('.meters *, .s-main *, .tp-list ~ *, .w-title *')]; });
   await frame(8);
