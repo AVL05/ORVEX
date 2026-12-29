@@ -47,8 +47,16 @@ try {
     & $install @target -Rollback
     Assert ((Get-Content $exe -Raw) -eq 'v1') 'rollback restores the previous agent'
 
+    # an autostart made by the tray menu for this install is not doubled, and goes with the program
+    Remove-Item -LiteralPath $startupLink -Force
+    $trayLink = Join-Path $target.StartupDir 'PhoneBox.lnk'
+    $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($trayLink); $lnk.TargetPath = $exe; $lnk.Save()
+    Write-Package 'v3'
+    & $install @target -Autostart
+    Assert (-not (Test-Path $startupLink)) 'the tray autostart is not doubled'
+
     & $install @target -Uninstall
-    Assert (-not (Test-Path $exe) -and -not (Test-Path $startupLink)) 'uninstall removes the program and shortcuts'
+    Assert (-not (Test-Path $exe) -and -not (Test-Path $trayLink)) 'uninstall removes the program and shortcuts'
     Assert (Test-Path $config) 'uninstall keeps the settings'
 } finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue

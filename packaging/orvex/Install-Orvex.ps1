@@ -40,7 +40,12 @@ function New-Shortcut([string]$path) {
     $lnk.Save()
 }
 
+# the autostart the agent's own tray menu makes: it counts as one when it starts this install
+$trayStartup = Join-Path $StartupDir 'PhoneBox.lnk'
+$trayStartsThis = (Test-Path -LiteralPath $trayStartup) -and (New-Object -ComObject WScript.Shell).CreateShortcut($trayStartup).TargetPath -eq $exe
+
 if ($Uninstall) {
+    if ($trayStartsThis) { Remove-Item -LiteralPath $trayStartup -Force }
     foreach ($file in $menu, $startup, $exe, $previous, $notices, $license) {
         if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
     }
@@ -77,7 +82,7 @@ foreach ($name in $exeName, 'THIRD-PARTY-NOTICES.txt', 'LICENSE') {
 $config = Join-Path $InstallDir 'config.json'
 if (-not (Test-Path -LiteralPath $config)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'config.default.json') -Destination $config }
 New-Shortcut $menu
-if ($Autostart) {
+if ($Autostart -and -not $trayStartsThis) {
     New-Item -ItemType Directory -Force -Path $StartupDir | Out-Null
     New-Shortcut $startup
 } elseif (Test-Path -LiteralPath $startup) {
