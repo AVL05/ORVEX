@@ -1,6 +1,6 @@
 # Línea base de rendimiento ORVEX 1.0 (fase 01)
 
-**Veredicto: CONDITIONAL GO.** Hay línea base del agente (sin tablet y por USB) y de la tablet por USB, sin bloqueos. Quedan sin medir Wi-Fi, energía, sesiones prolongadas, otras configuraciones de widgets y juegos, y la matriz física está casi entera pendiente ([VALIDATION-1.0.md](VALIDATION-1.0.md)).
+**Veredicto: CONDITIONAL GO.** Hay línea base del agente (sin tablet y con tablet) y de la tablet, sin bloqueos. **Corrección (Fase 02):** las medidas rotuladas «USB» se tomaron con el cable conectado, pero en modo «Automático» la app prefiere Wi-Fi; el transporte real de la fase 01 no se verificó. Quedan sin medir Wi-Fi, energía, sesiones prolongadas, otras configuraciones de widgets y juegos, y la matriz física está casi entera pendiente ([VALIDATION-1.0.md](VALIDATION-1.0.md)).
 
 Candidato `91b779a` (CI en verde). Agente publicado como en producción (Release, autocontenido, un fichero). Datos brutos en [benchmarks/1.0-phase01/](benchmarks/1.0-phase01/). No se cambió código del producto.
 
@@ -150,3 +150,50 @@ Mismo script, configuración y página que la base.
 ## Reproducir
 
 Ver `tools/perf/README.md`.
+
+## Fase 02 · Optimizaciones y resultados
+
+Las cifras absolutas dependen del estado del PC (el mismo binario pasó de 10 a 33 ms en `/api/config` entre dos tandas). **Solo se comparan mediciones pareadas o intercaladas**, no con la fase 01.
+
+### Agente (antes `91b779a`, después fase 02; dos instancias aisladas en paralelo, ventanas de 60 s)
+
+| Métrica | Antes | Después | Cambio |
+| --- | --- | --- | --- |
+| CPU en reposo, mediana (3 ventanas) | 0,47 % | 0,39 % | −16 % |
+| CPU con stream y procesos, mediana (4 ventanas) | 0,74 % | 0,70 % | −5 % |
+| Memoria privada / working set con carga | ≈ 56 / 161 MiB | ≈ 56 / 161 MiB | sin cambio |
+| Latencia p50 `/api/state` / `/api/config` | 1,57 / 9,4 ms | 1,56 / 9,2 ms | sin cambio |
+| `Win32Exception` / `ArgumentException` por cada 5 s | 87 / 2,5 | 0 / 0 | eliminadas |
+| Memoria asignada por cada 5 s | 2,72 MB | 2,33 MB | −14 % |
+| Arranque hasta primer `/api/state` | 863–885 ms | 870–897 ms | sin cambio |
+
+Cambios: lista de adaptadores de red en caché (invalidada por eventos de Windows, cambio de selección, error de lectura o 30 s) y consultas de procesos sin excepciones (`ProcessProbe`).
+
+**`ConfigStore.Get()` no se ha tocado.** Instrumentado: ≈ 30 llamadas/s a ≤ 18 µs, ≈ 0,003 % de CPU. No compensa cachear algo que aplica revocaciones e interruptores; el ≈ 18 % de la fase 01 salía de muy poco tiempo activo muestreado.
+
+### Tablet (SM-T580, Wi-Fi, pantalla de Inicio, mismo agente, A-B-A-B)
+
+| Métrica | Antes | Después | Cambio |
+| --- | --- | --- | --- |
+| CPU app + renderer (% de un núcleo, 4 ventanas) | 46,5 | 41,4 | −11 % |
+| PSS total (app, renderer, servicio WebView) | ≈ 391 MiB | ≈ 382 MiB | −2 % |
+| Memoria gráfica | ≈ 86 MiB | ≈ 80 MiB | −7 % |
+| Arranque en frío (mediana) | 1461 ms | 1461 ms | sin cambio |
+| Frames por segundo | 1,3 | 1,3 | sin cambio |
+
+- Los widgets de hardware conservan sus nodos (≈ 1400 nodos creados cada 20 s → ≈ 80, y el aviso de procesos restante quedó corregido después).
+- **Regresión detectada y corregida antes de publicar:** la primera versión subía la CPU a ≈ 51 % porque las barras, al conservarse, se animaban 0,6 s de cada segundo (`transition: width`).
+- La mejora incluye la variante de mínimo privilegio; no se ha separado su aportación.
+- Los percentiles de frame **no se han repetido**: `gfxinfo` no sirve en este dispositivo y no se recalculó hasta `SwapBuffers`.
+
+### Objetivos aspiracionales
+
+| Objetivo | Resultado |
+| --- | --- |
+| Windows: CPU ≤ 0,15 % sin tablet / ≤ 0,30 % con tablet | No alcanzado (0,39 %); con tablet no se midió el agente nuevo |
+| Windows: privada ≤ 45 MiB, WS ≤ 120 MiB, arranque ≤ 0,8 s | No alcanzados |
+| Windows: sin excepciones repetitivas | Parcial: quedan sensores y productos ausentes (≈ 10/min) |
+| Android: PSS ≤ 350 MiB, CPU ≤ 25 %, arranque ≤ 1200 ms | No alcanzados |
+| Android: p95 ≤ 20 ms | No medido |
+
+Lo que queda no muestra puntos calientes gestionados (la traza son esperas). Bajar más exige perfilado nativo (ETW), revisar `nvidia-smi` y los monitores heredados, y en Android reducir capas de composición, con impacto en el diseño.

@@ -53,3 +53,11 @@ Repetir con `-Label wifi` (sin cable de datos requiere ADB, así que se mide con
 **Energía:** con USB la tablet carga y la corriente no es significativa. Medir aparte: `adb shell dumpsys batterystats --reset`, desenchufar, 60 min con el panel por Wi-Fi, reconectar y guardar `adb shell dumpsys batterystats net.oxog.phonebox.deskpanel` junto con el nivel inicial y final.
 
 **Impacto en juegos:** mismo escenario reproducible (benchmark integrado), 3 pasadas sin agente y 3 con agente y tablet conectada, FPS medio, 1 % low y frametimes con PresentMon.
+
+## Comprobaciones de la fase 02 (2026-12-29, automáticas)
+
+No sustituyen a la matriz anterior, que requiere una persona.
+
+- APK de mínimo privilegio instalada sobre la anterior con `adb install -r`: datos y conexión conservados.
+- Inicio, Sistema, Agentes, Gaming y Multimedia cargan sin errores en logcat.
+- La app conecta por **Wi-Fi** con el cable puesto (comportamiento de «Automático»). El transporte USB queda por verificar con «USB preferido».

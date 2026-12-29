@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### ORVEX
+
+- Security: local administration on the agent now requires the same Windows user; remote approvals offer no operation and stay off; device revocations survive storage failures.
+- Performance: the agent caches the counted network adapters and queries processes without exceptions; the panel keeps hardware widget nodes between updates.
+- Android: minimal-privilege variant (`release` and `-Porvex.minimal=true`); release builds are no longer signed with the debug key.
+- Windows: per-user ORVEX package with verified install, rollback and uninstall (`tools/make-orvex-package.ps1`).
+- Fixes: two untranslated Spanish strings and a clipped activity row.
+
 ## 0.10.14 — 2026-12-07
 
 - **Custom notification sounds (#1339, #1355)**: upload MP3, WAV or OGG files in Settings and pick them as notification or chime sounds on the phone panel.

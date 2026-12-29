@@ -8,7 +8,7 @@ ORVEX no es un asistente de inteligencia artificial ni integra modelos de lengua
 
 ## Estado del proyecto
 
-Piloto en desarrollo. La fase 09 contiene la última referencia funcional instalada y documentada. La fase 10B es un prototipo de diseño que utiliza datos sintéticos. La fase 11 parte de `develop`.
+Piloto en desarrollo hacia la 1.0; todavía **no hay ninguna release publicada**. El panel real funciona en una SM-T580 con un PC Windows 11. La fase 10B es un prototipo de diseño con datos sintéticos.
 
 | Área | Estado |
 | --- | --- |
@@ -19,7 +19,7 @@ Piloto en desarrollo. La fase 09 contiene la última referencia funcional instal
 | OBS Studio | Estado y controles autorizados de escena y mute de las entradas seleccionadas. |
 | Accesos rápidos | Lanzamiento de las aplicaciones autorizadas en el PC. |
 | Panel | Vistas de Inicio, Sistema, Agentes, Gaming y Multimedia en el piloto. El editor de widgets de 10B funciona con datos simulados. La personalización del panel real corresponde a la fase 11. |
-| Conectividad | USB en el piloto. El indicador de Internet de 10B forma parte de la demostración. |
+| Conectividad | USB y, opcionalmente, Wi-Fi local emparejado (desactivado por defecto). El indicador de Internet de 10B forma parte de la demostración. |
 
 ## Catálogo heredado
 
@@ -35,6 +35,8 @@ La identidad utiliza un monograma O + X y JetBrains Mono. El [paquete de marca](
 
 ## Continuar el desarrollo
 
+- [Instalación, actualización y vuelta atrás](docs/custom/INSTALL.md)
+- [Rendimiento medido](docs/custom/PERFORMANCE-1.0.md)
 - [Handoff](docs/custom/HANDOFF.md)
 - [Hoja de ruta](docs/custom/ROADMAP.md)
 - [Migración e integración gráfica](docs/custom/MIGRATION-ORVEX.md)

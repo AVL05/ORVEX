@@ -156,3 +156,13 @@ Las aprobaciones remotas **siguen desactivadas** y la auditoría **no se da por 
 | Credenciales | `SecretBox` guardaba en claro si fallaba el Keystore | Sin sellado no se guarda (se vuelve a emparejar); un token antiguo en claro se sella al cargar. Windows: DPAPI de usuario | `SecretBoxTest` | Android 5 (sin Keystore AES) debe emparejar tras cada arranque |
 
 **Hooks.** Versiones presentes en este PC: Claude Code 2.1.358 y Codex CLI 0.179.0. No hay ningún hook de ORVEX instalado ni se ha modificado la configuración personal. Sus capacidades reales frente a una aprobación **no se han vuelto a verificar**: con la lista vacía no hay nada que un hook pueda conseguir, y `/jarvis` ya no ofrece instalarlos.
+
+## Variante Android de mínimo privilegio (2026-12-29)
+
+`release`, o cualquier compilación con `-Porvex.minimal=true`, fusiona `android/app/src/minimal/AndroidManifest.xml`. La APK resultante declara solo `INTERNET`, `VIBRATE`, `ACCESS_NETWORK_STATE` y `SET_ALARM` (verificado con `aapt2 dump permissions` y en la SM-T580).
+
+- Se retiran: contactos, micrófono, instalación de APK, notificaciones, servicio en primer plano, arranque automático y los componentes del puente del teléfono, escucha de notificaciones y autoactualización.
+- El código correspondiente queda inerte con `BuildConfig.MINIMAL`. El límite es el manifiesto: sin declaración, Android no concede el permiso.
+- Componentes exportados restantes: `MainActivity` (lanzador y enlaces de emparejado), `HomeAlias` (desactivado por defecto), `PanelTile` (protegido por `BIND_QUICK_SETTINGS_TILE`) y `UsbKeyProvider` (protegido por `DUMP`).
+- `release` ya no se firma con la clave debug: sin clave propia queda sin firmar.
+- Pendiente de revisión: que un enlace `orvex://pair` de otra app no pueda emparejar sin confirmación (comportamiento heredado, no re-verificado aquí).
