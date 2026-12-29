@@ -243,6 +243,13 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
 
     // ---------------- the body of a decision is still being read when the credential is revoked ----------------
 
+    private Task Reading()
+    {
+        var seen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _api.ReadingDecision = () => seen.TrySetResult();
+        return seen.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
     private sealed class SlowBody(string json, Task release) : HttpContent
     {
         private readonly byte[] _b = Encoding.UTF8.GetBytes(json);
@@ -271,7 +278,9 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
         C.RemoteApprovals = true; C.RemoteApprovalsUsb = true;
         var (ask, r) = await Offer(_usb, UsbKey);
         var release = new TaskCompletionSource();
+        var reading = Reading();
         var post = PostSlow(_usb, UsbKey, Body(r, "allow"), release.Task);
+        await reading; // rotating earlier would be refused by the gate (401) instead of by the handler
         _usbLink.SetKey("serial1", "usb-key-rotated-0123456789abcdef012345"); // the key is rotated mid-request
         release.SetResult();
         Assert.Equal(HttpStatusCode.Forbidden, await post);
@@ -288,10 +297,12 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
         var (ask, r) = await Offer(_wifi, a);
         await Send(_wifi, "GET", "/api/approvals", b); // B is present too
         var release = new TaskCompletionSource();
+        var reading = Reading();
         var post = PostSlow(_wifi, a, Body(r, "allow"), release.Task);
+        await reading;
         Assert.True(_devices.Revoke(idA));
         release.SetResult();
-        Assert.True(await post is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden); // a revoked device is refused
+        Assert.Equal(HttpStatusCode.Forbidden, await post); // a revoked device is refused
         Assert.Single(_store.Pending()); // still valid: B is authorized and present
         Assert.Equal(HttpStatusCode.OK, (await Send(_wifi, "POST", "/api/approvals/decide", b, Body(r, "deny"))).Code);
         Assert.Equal("deny", (await ask).Decision);

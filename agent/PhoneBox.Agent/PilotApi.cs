@@ -229,6 +229,8 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
     /// <summary>The USB key is one secret shared by whatever holds the tunnel: it does not name a device, so it never decides (audit
     /// finding M1). Only tests turn this on.</summary>
     internal bool UsbMayDecide { get; set; }
+    /// <summary>Raised once the gate has let a decision through, before its body is read. Only tests set it.</summary>
+    internal Action? ReadingDecision { get; set; }
     // what each channel has actually been shown: a decision for anything else is refused
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Id, string Channel), byte> _offered = new();
     internal Func<long> Tick { get; set; } = () => Environment.TickCount64; // tests move the clock
@@ -298,6 +300,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
 
     private async Task Decide(HttpContext ctx)
     {
+        ReadingDecision?.Invoke();
         PilotDecisionRequest? body = null;
         try
         {
