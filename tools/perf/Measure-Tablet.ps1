@@ -21,6 +21,8 @@ function Sh([string]$command) { (adb -s $Serial shell $command) -join "`n" }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 # a dozing screen renders nothing and reports no launch time: such a run would be worthless
 if ((Sh 'dumpsys power') -notmatch 'mWakefulness=Awake') { throw 'The tablet screen is off: wake and unlock it first' }
+# behind the lock screen the activity is never drawn: no launch time and no frames
+if ((Sh 'dumpsys window') -match 'isKeyguardShowing=true') { throw 'The tablet is locked: unlock it first' }
 
 function Get-PanelProcesses {
     # the app, its WebView renderer and the WebView provider services
