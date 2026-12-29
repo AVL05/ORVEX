@@ -140,6 +140,8 @@ class ClipboardService : Service() {
         try { builder.execute(close) } catch (_: java.util.concurrent.RejectedExecutionException) { close.run() }
     }
 
+    // the minimal variant removes this service from the manifest and never starts it (sync returns at once)
+    @android.annotation.SuppressLint("ForegroundServiceType")
     private fun goForeground() {
         val notification = notification()
         if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
