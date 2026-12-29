@@ -86,3 +86,24 @@ Detalle completo en [WIRELESS.md](WIRELESS.md). El perfil piloto no se desactiva
 - `PilotApi.Decide` además revalida la credencial (clave USB o dispositivo Wi-Fi) **después de leer el cuerpo** y devuelve 403 si ya no vale; la decisión nunca llama a `Touch`.
 - **Presencia por canal autenticado** (`usb` o `wifi:<id de dispositivo>`): solo las lecturas (lista, trama `work`, flujo) la marcan; caduca a los 5 s y se vuelve a comprobar con la credencial viva. Revocar un dispositivo o rotar la clave USB le quita la presencia; otro dispositivo autorizado **y presente** puede seguir resolviendo la solicitud vigente; uno autorizado pero que nunca consultó no cuenta.
 - **Ganchos:** una entrada es de ORVEX solo si su comando es exactamente la ruta canónica de este ejecutable entre comillas más `--orvex-hook permission`. Tras mover el agente, quitar el gancho antes. Temporales exclusivos por operación, operaciones de ORVEX serializadas por fichero, copia previa y detección de cambios externos (los riesgos de escrituras concurrentes de terceros no se resuelven con más arquitectura).
+
+### Fase 00B · Auditoría interna de 13B.2 (no es la revisión independiente)
+
+**Revisado y sin cambios:** autenticación por canal y permiso por dispositivo; ligadura id–invocación–producto–sesión–contenido (digest); caducidad; un solo uso frente a réplica y carreras; revocación; desconexión; aislamiento Claude/Codex (Codex, solo informativo); lista cerrada sin argumentos libres; tubería de usuario actual con verificación de imagen en ambos extremos; la tablet pinta el contenido como nodos de texto. Las aprobaciones siguen desactivadas por defecto.
+
+**Corregido, con pruebas negativas:**
+
+| Hallazgo | Corrección |
+| --- | --- |
+| Caracteres Unicode de formato, bidireccionales, separadores, espacios no estándar o de uso privado en el directorio o la descripción podían alterar lo que se ve en la tablet | La solicitud se delega al PC. La descripción con cadenas opacas también |
+| No quedaba rastro persistente de las decisiones | Log de cada respuesta (canal y resultado) y de cada desenlace; nunca la orden, el directorio ni el digest |
+| La ruta del ejecutable podía contener caracteres que el shell expande dentro del comando del gancho | No se instala el gancho si la ruta contiene `$`, `` ` ``, `%` o `"` |
+
+**Riesgo residual:**
+- Un proceso hostil del mismo usuario no está cubierto: puede fabricar una solicitud ejecutando el cliente del gancho bajo una sesión de Claude (la decisión solo vuelve a quien la fabricó) u ocupar la tubería.
+- `git status` y `git log` pueden ejecutar programas configurados en el repositorio.
+- El ejecutable del agente está en una ruta que el usuario puede escribir.
+- Codex se liga solo por id de sesión.
+- No hay evidencia de que el producto haya aplicado la decisión.
+
+Siguen pendientes la revisión independiente de Codex y la validación física; hasta entonces no se habilitan las aprobaciones.
