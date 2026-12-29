@@ -27,6 +27,9 @@ test('the meter maps a peak to dB', async ({ page }) => {
 });
 
 test('each channel bar is clipped to its level and keeps its colours in place', async ({ page }) => {
+  // The demo's /api/controls/levels moves every peak by 0.8 + 0.4 * Math.random(), about 100 ms after the first paint,
+  // so the exact values below would only hold until that answer arrives. 0.5 makes the factor exactly 1.
+  await page.addInitScript(() => { Math.random = () => 0.5; });
   await show(page);
   // the demo's Spotify and Browser sessions peak at 0.55 and 0.25
   for (const [name, peak] of [['Spotify', 0.55], ['Browser', 0.25]]) {
@@ -34,5 +37,20 @@ test('each channel bar is clipped to its level and keeps its colours in place', 
     await expect(bar).toBeVisible();
     await expect.poll(() => bar.evaluate((e) => getComputedStyle(e).clipPath)).toBe(inset(peak));
     expect(await bar.evaluate((e) => getComputedStyle(e).transform)).toBe('none');
+  }
+  // and it still holds once level polls have answered, which is where the race was
+  await page.evaluate(() => {
+    window.__levels = 0;
+    const inner = window.fetch;
+    window.fetch = async (input, init) => {
+      const answer = await inner(input, init);
+      if (String(typeof input === 'string' ? input : input.url).includes('/controls/levels')) window.__levels++;
+      return answer;
+    };
+  });
+  await expect.poll(() => page.evaluate(() => window.__levels), { timeout: 10000 }).toBeGreaterThan(2);
+  for (const [name, peak] of [['Spotify', 0.55], ['Browser', 0.25]]) {
+    const bar = page.locator('.deck-channel', { hasText: name }).locator('.deck-meter i');
+    expect(await bar.evaluate((e) => getComputedStyle(e).clipPath)).toBe(inset(peak));
   }
 });
