@@ -1,0 +1,14 @@
+﻿{
+    "date":  "2026-12-29T16:29:36",
+    "label":  "usb",
+    "model":  "SM-T580",
+    "android":  "12",
+    "rom":  "19.1-20250312-UNOFFICIAL-gtaxlwifi",
+    "webview":  "Current WebView Update Service state\n  Current WebView package (name, version): (com.android.webview, 133.0.6943.137)",
+    "version":  "versionName=0.10.14 lastUpdateTime=2026-12-29 16:28:29",
+    "brightness":  "57",
+    "battery":  "Current Battery Service state: AC powered: false USB powered: true Wireless powered: false Max charging current: 460000 Max charging voltage: 5000000 Charge counter: 3423700 status: 2 health: 2 present: true level: 46 scale: 100 voltage: 3933 temperature: 198 technology: Li-ion",
+    "reps":  5,
+    "warmupSec":  60,
+    "windowSec":  60
+}

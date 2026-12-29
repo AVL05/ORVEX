@@ -1,6 +1,6 @@
 # Línea base de rendimiento ORVEX 1.0 (fase 01)
 
-**Veredicto: CONDITIONAL GO.** El agente tiene línea base reproducible y ningún bloqueo. La tablet y la validación física **no están medidas** con el candidato: no se puede optimizar su lado hasta completar [VALIDATION-1.0.md](VALIDATION-1.0.md).
+**Veredicto: CONDITIONAL GO.** Hay línea base del agente (sin tablet y por USB) y de la tablet por USB, sin bloqueos. Quedan sin medir Wi-Fi, energía, sesiones prolongadas, otras configuraciones de widgets y juegos, y la matriz física está casi entera pendiente ([VALIDATION-1.0.md](VALIDATION-1.0.md)).
 
 Candidato `91b779a` (CI en verde). Agente publicado como en producción (Release, autocontenido, un fichero). Datos brutos en [benchmarks/1.0-phase01/](benchmarks/1.0-phase01/). No se cambió código del producto.
 
@@ -49,11 +49,58 @@ Intervalos declarados en el código (no todos activos; varios dependen de config
 
 No es un A/B: las referencias eran el piloto en vivo con tablet y otra carga de sesiones; la actual no tiene tablet. No se concluye mejora ni regresión.
 
-Tablet: sin datos nuevos. Referencias vigentes, anteriores a las optimizaciones de 03B (que siguen sin medirse en físico): PSS de la app 226–234 MiB, ≈ 436 MiB con los procesos WebView, app 17,8 % + renderer 15,6 % de un núcleo en reposo, arranque en frío 2564 ms.
+Tablet: ver abajo.
+
+## Agente con la tablet por USB
+
+Agente instalado (mismo binario) con la configuración real del usuario, panel en la página Inicio; 3 × 120 s observando el proceso sin consultarlo.
+
+| Métrica | Sin tablet (aislado) | Con tablet USB |
+|---|---|---|
+| CPU media | 0,31 % | 0,54 % (0,49–0,58) |
+| CPU p95 | 0,78 % | 1,07 % |
+| Memoria privada / working set (MiB) | 55 / 155 | 60 / 159 |
+| Cambios de contexto/s | ≈ 440 | ≈ 960 |
+
+La diferencia incluye el túnel, `AdbReverse`, el listener inalámbrico activado (8767) y la configuración real (por ejemplo, OBS): no es solo el coste de la tablet.
+
+## Tablet por USB (SM-T580, Android 12L, WebView 133)
+
+Panel en Inicio con seis widgets, brillo 57, cargando. 5 arranques en frío y 5 ventanas de 60 s tras 60 s de calentamiento.
+
+| Métrica | Mediana (rango) | Referencia anterior |
+|---|---|---|
+| Arranque en frío (`TotalTime`) | 1461 ms (1194–1511) | 2564 ms (02C) |
+| PSS app (MiB) | 204 (201–208) | 226–234 |
+| PSS renderer / `webview_apk` / `webview_service` (MiB) | 139 / 38 / 22 | 142 / 39 / 22 |
+| PSS total del panel (MiB) | ≈ 403 | ≈ 436 |
+| Gráficos de la app (MiB) | 85,5 | 104 |
+| CPU app + renderer (% de un núcleo) | 21,5 + 22,8 | 17,8 + 15,6 |
+| CPU `surfaceflinger` | 4,7 % | 4,7 % |
+| Fotogramas/s en reposo | 1,3 | 1,3 |
+| Tiempo de fotograma hasta `SwapBuffers` p50 / p95 / p99 (391 fotogramas) | 15,6 / 26,7 / 33,1 ms; 43 % > 16,7 ms | — |
+| Temperatura de batería / RAM disponible | 20,9–21,8 °C / ≈ 730 MB | — |
+
+Las referencias son de otra página, otra carga y otro método de arranque: **no son un A/B** y no acreditan mejora ni regresión.
+
+- **Jank de `gfxinfo` no válido:** el controlador no registra `FrameCompleted`, así que `jankyPct` y los percentiles de `frames-usb.csv` se deben ignorar.
+- **Página** (CDP, 120 s): ≈ 6 layouts/s, ≈ 10 recálculos de estilo/s, 160 ms de tarea por segundo; nodos DOM en sierra de 1400 a 4400 (≈ +100/s), heap JS plano (8,7–9,6 MiB).
+- **CPU por hilo** (30 s): `CrRendererMain` 17,8 %, `Chrome_InProcGpu` 4,9 %, principal de la app 4,2 %, `Compositor` 3,9 %, `Chrome_IOThread` 3,4 %.
+- **Red** (30 s): `state` 1 Hz, `media` 0,5 Hz, `work` y `audio` 0,3 Hz; un solo 403 (`phone/battery`): la retención de 403 de 03B funciona.
 
 ## Cuellos de botella
 
-Atribución: 60 s de `dotnet-trace` y `dotnet-counters` (11.0, instalados solo en la carpeta de artefactos). Los porcentajes son del tiempo gestionado activo muestreado (≈ 2 s por minuto, sin esperas ni bucle de mensajes): indican orden de magnitud, no CPU exacta.
+Agente: 60 s de `dotnet-trace` y `dotnet-counters` (11.0, instalados solo en la carpeta de artefactos). Los porcentajes son del tiempo gestionado activo muestreado (≈ 2 s por minuto, sin esperas ni bucle de mensajes): indican orden de magnitud, no CPU exacta.
+
+**Panel (tablet)**
+
+| # | Hallazgo (medido) | Impacto | Esfuerzo | Riesgo |
+|---|---|---|---|---|
+| T1 | `meter` (`widgets/basic.js:683`, `:634`) y `widgets/pc.js:2392` reconstruyen el DOM en cada `state` | ≈ 100 nodos/s; alimenta `CrRendererMain`, el mayor consumidor | Bajo-medio (mismo patrón `rebuild` de 03B) | Bajo |
+| T2 | `spectrum.js keepAlive`: 4 temporizadores/s sin reproducción | Muy pequeño | Bajo | Bajo |
+| T3 | Capas de composición del WebView (85 MiB de gráficos) | Mayor partida de memoria de la app | Alto | Alto (diseño) |
+
+**Agente**
 
 | # | Hallazgo (medido) | Impacto | Esfuerzo | Riesgo |
 |---|---|---|---|---|
@@ -64,40 +111,41 @@ Atribución: 60 s de `dotnet-trace` y `dotnet-counters` (11.0, instalados solo e
 | 5 | Sensores y productos ausentes: LibreHardwareMonitor (`:8085`, timeouts de 2 s) y `~/.workbuddy/settings.json` (10 excepciones/min) | Pequeño | Bajo | Bajo |
 | 6 | `nvidia-smi` residente | CPU despreciable en 03A; energía sin medir | Medio | Medio (telemetría de GPU) |
 | 7 | Monitores heredados de PhoneBox registrados siempre (más de 30) | No atribuible por separado: casi no aparecen en las muestras | Medio | Medio |
-| 8 | Capas de composición del WebView (104 MiB de gráficos, 03A) | El mayor en tablet | Alto | Alto (diseño) |
 
-Descartados con evidencia: serialización, asignaciones y GC del agente no destacan. Renderizado, DOM, canvas y temporizadores del panel: pendientes de medición física.
+Descartados con evidencia: serialización, asignaciones y GC del agente no destacan; el canvas no aparece entre las reconstrucciones.
 
 ## No medido
 
-- Todo lo de la tablet (PSS, CPU, gráficos, FPS, jank, energía, arranque, widgets, sesiones prolongadas). Perfetto **no sirve** en este kernel (3.18): no registra datos de ftrace; `Measure-Tablet.ps1 -TraceSec` usa `atrace`.
-- Consumo del agente con tablet por USB y por Wi-Fi, y con widgets activos (salvo el de procesos, simulado).
+- Por Wi-Fi (agente y tablet), otras configuraciones de widgets, sesiones prolongadas, energía y actividad de la app en segundo plano.
 - Impacto en juegos.
+- Perfetto: **no sirve** en este kernel (3.18), no registra datos de ftrace. La traza de `atrace` pierde cambios de contexto y no se usa para atribuir CPU.
 - ETW con `wpr` (necesita elevación) y tráfico de red fuera de loopback.
 - Cada escenario tiene 3 × 120 s: no cubre deriva de memoria de horas.
 
 ## Objetivos propuestos para 1.0
 
-Mismas condiciones y script; los de tablet son provisionales hasta medir.
+Mismo script, configuración y página que la base.
 
 | Métrica | Base | Objetivo |
 |---|---|---|
-| CPU agente media en reposo | 0,31 % | ≤ 0,20 % |
-| CPU agente p95 | 0,8 % | ≤ 0,8 % (sin regresión) |
-| Memoria privada | 55 MiB | ≤ 60 MiB, plana en 8 h |
-| Arranque hasta `/api/state` | 0,9 s | ≤ 1,0 s |
-| `/api/state` p99 | 8,8 ms | ≤ 10 ms |
+| CPU agente media, sin tablet / USB | 0,31 / 0,54 % | ≤ 0,20 / ≤ 0,35 % |
+| CPU agente p95 | 0,8 / 1,1 % | sin regresión |
+| Memoria privada del agente | 55–60 MiB | ≤ 60 MiB, plana en 8 h |
+| Arranque del agente / `/api/state` p99 | 0,9 s / 8,8 ms | ≤ 1,0 s / ≤ 10 ms |
 | Excepciones en régimen estable | hasta 60/s | < 1/min |
-| PSS app / total (provisional) | 234 / 436 MiB | sin regresión |
-| CPU app + renderer en reposo (provisional) | 33 % de un núcleo | ≤ 25 % |
+| CPU app + renderer en reposo | 44 % de un núcleo | ≤ 30 % |
+| Nodos DOM creados en reposo | ≈ 100/s | ≤ 20/s |
+| PSS app / total | 204 / 403 MiB | sin regresión |
+| Arranque en frío de la app | 1461 ms | ≤ 1500 ms |
 
 ## Plan de la fase 02
 
-1. **Bloqueante:** completar la matriz física y la línea base de la tablet (USB, Wi-Fi, pocos y muchos widgets, 30 min, energía, juego).
-2. Cachear la lista de interfaces y refrescarla con `NetworkChange`; leer solo contadores en cada tick (#1).
-3. Evitar excepciones repetidas: recordar procesos ilegibles y PID muertos (#3, #4) y espaciar reintentos de productos ausentes (#5).
-4. `ConfigStore.Get()`: solo con diseño que conserve la aplicación inmediata de cambios de seguridad, con pruebas negativas (#2).
-5. Repetir `Measure-Agent.ps1` y comparar; después decidir sobre la tablet (#8) y `nvidia-smi` (#6) con datos.
+1. Completar la matriz física y lo no medido (Wi-Fi, widgets, 8 h, energía, juego).
+2. **Panel:** no reconstruir `meter` ni el widget de `pc.js` si los datos no cambian (T1).
+3. **Agente:** cachear la lista de interfaces y refrescarla con `NetworkChange` (#1).
+4. Recordar procesos ilegibles y PID muertos y espaciar reintentos de productos ausentes (#3–#5).
+5. `ConfigStore.Get()`: solo con un diseño que conserve la aplicación inmediata de cambios de seguridad y con pruebas negativas (#2).
+6. Repetir las mediciones; decidir con datos sobre capas (T3) y `nvidia-smi` (#6).
 
 ## Reproducir
 

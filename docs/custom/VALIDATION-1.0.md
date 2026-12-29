@@ -18,9 +18,9 @@ Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` a
 
 | ID | Prueba | Pasos | Resultado esperado | Estado |
 |---|---|---|---|---|
-| V01 | Instalación y primer arranque | Instalar; abrir la app | Panel visible, sin errores; una sola instancia del agente | ⏳ |
-| V02 | Permisos | `adb shell dumpsys package net.oxog.phonebox.deskpanel` | `RECORD_AUDIO` y `READ_CONTACTS` sin conceder | ✅ (APK anterior) / ⏳ (candidata) |
-| V03 | Conexión USB | Cable conectado, agente en marcha | «En línea» en ≤ 15 s; `adb reverse --list` con una sola regla `tcp:8765` | ⏳ |
+| V01 | Instalación y primer arranque | Instalar; abrir la app | Panel visible, sin errores; una sola instancia del agente | ✅ 2026-12-29 |
+| V02 | Permisos | `adb shell dumpsys package net.oxog.phonebox.deskpanel` | `RECORD_AUDIO` y `READ_CONTACTS` sin conceder | ✅ 2026-12-29 |
+| V03 | Conexión USB | Cable conectado, agente en marcha | «En línea» en ≤ 15 s; `adb reverse --list` con una sola regla `tcp:8765` | ✅ 2026-12-29 (tiempo de conexión sin cronometrar) |
 | V04 | Emparejamiento Wi-Fi | `/jarvis` › Conexión inalámbrica › emparejar; comparar huella | Exige aprobación en el PC; permisos de escritura desmarcados | ⏳ |
 | V05 | Wi-Fi segura | Quitar el cable | Sigue «En línea» por Wi-Fi | ⏳ |
 | V06 | Conmutación | Poner y quitar el cable con «Automático», «Wi-Fi preferido» y «USB preferido» | Cambia de ruta sin oscilar ni duplicar datos | ⏳ |
@@ -30,7 +30,7 @@ Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` a
 | V10 | Certificado incorrecto | Con el agente parado, renombrar `wireless-cert.pfx`; arrancar (genera otro) | La tablet rechaza el nuevo certificado y no envía su token. Restaurar el fichero después | ⏳ |
 | V11 | Dashboard y widgets | Recorrer páginas; añadir, mover y quitar widgets; reiniciar la app | La disposición persiste; sin solapamientos | ⏳ |
 | V12 | Hardware | Comparar CPU, GPU, RAM y red con el Administrador de tareas | Coincidencia razonable; sensores no disponibles marcados como tales | ⏳ |
-| V13 | Claude Code y Codex | Abrir una sesión de cada; provocar una petición de permiso | La tablet muestra estado redactado; el permiso se decide **solo en el PC** | ⏳ |
+| V13 | Claude Code y Codex | Abrir una sesión de cada; provocar una petición de permiso | La tablet muestra estado, y nombres o títulos solo si se activaron en el PC; el permiso se decide **solo en el PC** | ⏳ |
 | V14 | Multimedia | Reproducir audio; probar controles si están activados | Estado correcto; con controles desactivados, ningún botón actúa | ⏳ |
 | V15 | OBS | Abrir OBS con WebSocket; cambiar de escena | Refleja escena, directo y grabación | ⏳ |
 | V16 | Gaming | Abrir un juego 10 min | Detecta el juego; FPS si PresentMon tiene permiso | ⏳ |

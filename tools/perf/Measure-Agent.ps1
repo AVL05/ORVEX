@@ -13,7 +13,9 @@ param(
     [int]$LatencyRequests = 1000,
     [int]$StartupRuns = 5,
     # folder holding dotnet-counters.exe / dotnet-trace.exe (dotnet tool install --tool-path): adds one profiled window
-    [string]$DiagnosticsDir = ''
+    [string]$DiagnosticsDir = '',
+    # observe an agent that is already running (e.g. with the tablet connected): never started, queried or stopped
+    [int]$AttachId = 0
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -26,7 +28,8 @@ $ignored = if ($IgnoreSerial) { '"' + $IgnoreSerial + '"' } else { '' }
 $text = $text -replace '"ignoredDeviceSerials"\s*:\s*\[\s*\]', ('"ignoredDeviceSerials": [' + $ignored + '], "pilotControls": { "startAdbServer": false }')
 [IO.File]::WriteAllText($config, $text, (New-Object Text.UTF8Encoding $false))
 
-if (Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue) { throw "Port $Port is already in use" }
+if ($AttachId) { $StartupRuns = 0; $LatencyRequests = 0; $AgentExe = (Get-Process -Id $AttachId).Path }
+elseif (Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue) { throw "Port $Port is already in use" }
 $base = "http://127.0.0.1:$Port"
 $logical = [Environment]::ProcessorCount
 Add-Type -AssemblyName System.Net.Http
@@ -88,16 +91,17 @@ $startup = for ($i = 1; $i -le $StartupRuns; $i++) {
 $startup | Export-Csv (Join-Path $OutDir 'startup.csv') -NoTypeInformation
 
 # --- load scenarios ---
-$agent = (Start-Agent).Process
+$agent = if ($AttachId) { Get-Process -Id $AttachId } else { (Start-Agent).Process }
 $samples = New-Object Collections.Generic.List[object]
 $summary = New-Object Collections.Generic.List[object]
 $stream = $null
 try {
     Start-Sleep -Seconds $WarmupSec
     foreach ($rep in 1..$Reps) {
-        foreach ($scenario in 'idle', 'stream', 'stream+procs') {
+        $scenarios = if ($AttachId) { @('attached') } else { 'idle', 'stream', 'stream+procs' }
+        foreach ($scenario in $scenarios) {
             $streamFile = Join-Path $OutDir "stream-$rep-$($scenario -replace '\+','-').sse"
-            if ($scenario -ne 'idle') {
+            if ($scenario -like 'stream*') {
                 $stream = Start-Process curl.exe -ArgumentList '-s', '-N', "$base/api/stream" -RedirectStandardOutput $streamFile -PassThru -WindowStyle Hidden
             }
             Start-Sleep -Seconds 10
@@ -189,7 +193,7 @@ try {
 }
 finally {
     if ($stream) { Stop-Process -Id $stream.Id -Force -ErrorAction SilentlyContinue }
-    Stop-Agent $agent
+    if (-not $AttachId) { Stop-Agent $agent }
     $http.Dispose()
 }
 $startup | Format-Table -AutoSize
