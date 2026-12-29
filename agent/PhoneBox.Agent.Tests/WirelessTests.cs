@@ -329,7 +329,7 @@ public sealed class WirelessEndToEndTests : IAsyncLifetime
         _cert = WirelessLink.LoadCertificate(_root);
         for (var attempt = 0; ; attempt++)
         {
-            (_wirelessPort, _usbPort, _local) = (UsbLink.FreeLoopbackPort(), UsbLink.FreeLoopbackPort(), UsbLink.FreeLoopbackPort());
+            (_wirelessPort, _usbPort, _local) = (TestPorts.Reserve(), TestPorts.Reserve(), TestPorts.Reserve());
             if (new[] { _wirelessPort, _usbPort, _local }.Distinct().Count() < 3) continue;
             try { _app = await StartAsync(); break; }
             catch (IOException) when (attempt < 5) { }

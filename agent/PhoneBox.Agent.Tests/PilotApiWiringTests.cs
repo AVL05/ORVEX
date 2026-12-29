@@ -72,7 +72,7 @@ public sealed class PilotApiWiringTests : IAsyncLifetime
         _cert = Lan.Certificate(_root);
         for (var attempt = 0; ; attempt++)
         {
-            (_local, _usbPort) = (UsbLink.FreeLoopbackPort(), UsbLink.FreeLoopbackPort());
+            (_local, _usbPort) = (TestPorts.Reserve(), TestPorts.Reserve());
             if (_local == _usbPort) continue;
             try { _app = await StartAsync(); break; }
             catch (IOException) when (attempt < 5) { }

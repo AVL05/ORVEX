@@ -38,7 +38,7 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
         _devices = new WirelessDevices(Path.Combine(_root, "devices.dat"));
         _cert = WirelessLink.LoadCertificate(_root);
         int local;
-        do { (_wifi, _usb, local) = (UsbLink.FreeLoopbackPort(), UsbLink.FreeLoopbackPort(), UsbLink.FreeLoopbackPort()); } while (new[] { _wifi, _usb, local }.Distinct().Count() < 3);
+        (_wifi, _usb, local) = (TestPorts.Reserve(), TestPorts.Reserve(), TestPorts.Reserve());
         var link = new WirelessLink(settings, _devices, new WirelessPairing(), _cert, _wifi, () => [], pilot: true);
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();

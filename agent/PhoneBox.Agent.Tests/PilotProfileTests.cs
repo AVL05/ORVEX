@@ -54,7 +54,7 @@ public sealed class PilotProfileTests : IAsyncLifetime
         _cert = Lan.Certificate(_root);
         for (var attempt = 0; ; attempt++)
         {
-            (_local, _usbPort, _wifi) = (UsbLink.FreeLoopbackPort(), UsbLink.FreeLoopbackPort(), UsbLink.FreeLoopbackPort());
+            (_local, _usbPort, _wifi) = (TestPorts.Reserve(), TestPorts.Reserve(), TestPorts.Reserve());
             if (_local == _usbPort || _local == _wifi || _usbPort == _wifi) continue;
             try { _app = await StartAsync(); break; }
             catch (IOException) when (attempt < 5) { /* a port was taken between picking and binding it */ }
