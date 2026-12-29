@@ -44,7 +44,7 @@ internal static class LocalCaller
             {
                 using var theirs = new WindowsIdentity(token);
                 using var mine = WindowsIdentity.GetCurrent();
-                return theirs.User is { } user && user.Equals(mine.User);
+                return theirs.User is { } user && mine.User is { } own && user.Equals(own);
             }
             finally { CloseHandle(token); }
         }
