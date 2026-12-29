@@ -1,5 +1,11 @@
 # Handoff de ORVEX
 
+## 1.0 · Fase 01: línea base y validación física (2026-12-29, en curso)
+
+- **Hecho:** candidato `91b779a` compilado (agente Release y APK `debug`, misma firma que la instalada) en `%USERPROFILE%\PhoneBox-pilot-artifacts\10-01-91b779a\`, con copia de la APK y el agente instalados. Línea base del agente sin tablet en [PERFORMANCE-1.0.md](PERFORMANCE-1.0.md) (**CONDITIONAL GO**).
+- **Pendiente (requiere al propietario):** instalar el candidato y ejecutar [VALIDATION-1.0.md](VALIDATION-1.0.md) y `tools/perf/Measure-Tablet.ps1`. No se instaló nada en la tablet ni se sustituyó el agente.
+- Aprobaciones remotas desactivadas; auditoría independiente de Codex pendiente.
+
 ## Fase 00B · Endurecimiento técnico y CI (2026-12-29)
 
 - **Validaciones reparadas:** `check-release.py` (identidad ORVEX), comprobaciones Kotlin (`test-agent-stream.py`, `test-bridge-checks.py`); los scripts Unix se omiten en Windows y se ejecutan en la CI de Linux.

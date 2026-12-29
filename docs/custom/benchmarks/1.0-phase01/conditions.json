@@ -1,0 +1,16 @@
+﻿{
+    "date":  "2026-12-29T15:20:47",
+    "os":  "Microsoft Windows 11 Pro 26300",
+    "cpu":  "12th Gen Intel(R) Core(TM) i7-12650H",
+    "logical":  16,
+    "ramGB":  15.7,
+    "powerPlan":  "Equilibrado",
+    "onBattery":  false,
+    "agentSha256":  "676df9145cd371119554647b68b63a2b6612b0c475c6e46346d5647555441480",
+    "claudeProcesses":  20,
+    "codexProcesses":  2,
+    "reps":  3,
+    "warmupSec":  60,
+    "durationSec":  120,
+    "intervalSec":  2
+}

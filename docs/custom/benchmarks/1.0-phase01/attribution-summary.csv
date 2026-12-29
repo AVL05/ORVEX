@@ -1,0 +1,7 @@
+"scenario","rep","cpuMeanPct","cpuP95Pct","cpuMaxPct","privateMB","workingSetMB","threadsMax","handlesMax","children","contextSwitchesPerSec","ioReadKBPerSec","ioWriteKBPerSec","ioReadOpsPerSec","streamKBPerSec","systemCpuPct"
+"idle","1","0,461","1,066","4,141","55,3","153","32","967","nvidia-smi.exe","442","3","0","10","0","9,8"
+"stream","1","0,344","0,866","1,846","56,9","156,1","28","971","nvidia-smi.exe","429","3","0","10,4","2,04","13,6"
+"stream+procs","1","0,405","0,728","1,3","57,4","159","28","974","nvidia-smi.exe","402","3,1","0","10,2","2,06","10,9"
+"idle","2","0,339","0,723","0,974","56,5","159,1","27","979","nvidia-smi.exe","435","3,1","0","10,3","0","13,3"
+"stream","2","0,388","1,015","1,308","58,8","161,8","28","989","nvidia-smi.exe","444","3,1","0","10,4","2,06","13,4"
+"stream+procs","2","0,363","0,826","2,036","62,4","165,4","30","1016","nvidia-smi.exe","415","3","0","9,9","2,06","10,7"
