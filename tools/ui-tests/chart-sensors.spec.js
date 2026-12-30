@@ -23,13 +23,18 @@ test('every chart area is painted before the first metric line', async ({ page }
 
 test('Pages shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
   await page.goto('/settings/');
+  // the page reads /api/info on load and every 5 s: the first answer is waited for, and from then on every read, its own
+  // included, gets the state under test, so none can paint over it
+  await expect(page.locator('#lhmStatus')).toHaveText('Sensor source connected');
   const report = (os, lhm) => page.evaluate(async ({ os, lhm }) => {
-    const read = window.fetch;
-    window.fetch = (input, ...rest) => input === '/api/info'
-      ? Promise.resolve(Response.json({ os, sensors: { lhm }, devices: [], version: 'test' }))
-      : read(input, ...rest);
-    try { await loadInfo(); }
-    finally { window.fetch = read; }
+    window.reported = { os, sensors: { lhm }, devices: [], version: 'test' };
+    if (!window.readForReal) {
+      window.readForReal = window.fetch;
+      window.fetch = (input, ...rest) => input === '/api/info'
+        ? Promise.resolve(Response.json(window.reported))
+        : window.readForReal(input, ...rest);
+    }
+    await loadInfo();
   }, { os, lhm });
   await report('windows', 'unavailable');
   const help = page.locator('#lhmHelp');
