@@ -12,11 +12,12 @@ ORVEX muestra en una segunda pantalla el estado del equipo, las sesiones de Clau
 
 | Vista | Contenido |
 | --- | --- |
-| Inicio | Reloj, conexión, red, sesiones, reproducción y hardware; temporizador y calendario propios de la tablet |
+| Inicio | Reloj, conexión, red, sesiones, reproducción y hardware; calendario propio de la tablet |
 | Sistema | CPU, GPU, memoria, discos, temperaturas disponibles y procesos |
-| Agentes | Sesiones de Claude Code y Codex en solo lectura, con aviso cuando te necesitan |
+| Agentes | Sesiones de Claude Code y Codex en solo lectura, con aviso sonoro cuando terminan o te necesitan; aprobaciones de Claude Code opcionales |
 | Gaming | Juego detectado, FPS y tiempo de frame (con PresentMon) |
-| Multimedia | Reproducción, volumen y OBS, con controles que activas en el PC |
+| Multimedia | Reproducción, volumen, salida de audio y OBS, con controles que activas en el PC |
+| Deck | Botones de atajos para Photoshop, Premiere Pro, VS Code, navegador, Discord y juego (opcional) |
 
 | ![Sistema](docs/custom/screenshots/1.0/2-system.png) | ![Agentes](docs/custom/screenshots/1.0/3-ai.png) |
 | --- | --- |
@@ -37,7 +38,7 @@ Actualización, vuelta atrás, Wi-Fi y compilación desde el código: [guía de 
 
 ## Seguridad
 
-El agente aplica un perfil restringido, activo por defecto: la tablet solo alcanza una lista cerrada de rutas, no puede ejecutar comandos y no decide permisos de Claude Code ni de Codex. Las aprobaciones remotas están desactivadas. Los límites se aplican en el agente, no ocultando botones. Detalle en [controles de seguridad](docs/custom/SECURITY.md); para informar de un problema, [SECURITY.md](SECURITY.md).
+El agente aplica un perfil restringido, activo por defecto: la tablet solo alcanza una lista cerrada de rutas y no puede enviar comandos al PC. Vienen desactivados el Deck (solo pulsaciones fijas definidas en el agente) y las aprobaciones de Claude Code; si activas estas últimas, la tablet puede aprobar el comando que Claude Code esté pidiendo, así que trátala como el propio teclado del PC. Los límites se aplican en el agente, no ocultando botones. Detalle en [controles de seguridad](docs/custom/SECURITY.md); para informar de un problema, [SECURITY.md](SECURITY.md).
 
 ## Límites conocidos
 

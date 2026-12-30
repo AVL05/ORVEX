@@ -19,6 +19,13 @@ internal static class PilotApprovalPolicy
     private const int MaxCommand = 400, MaxPath = 260, MaxNote = 200;
 
     /// <summary>
+    /// D-14, the owner's own switch (PilotControls.ApproveCommands): any command that can be <b>shown whole</b> may be answered from
+    /// the tablet. It claims nothing about what the command does — it is the same yes or no as the prompt on the PC. Every other
+    /// check (one visible line, length, no credential or sensitive file, closed parameters) still applies.
+    /// </summary>
+    internal static readonly IReadOnlyList<Regex> WholeCommands = [new(@"\A[^\r\n]+\z", RegexOptions.CultureInvariant)];
+
+    /// <summary>
     /// The operations a tablet may approve: whole-command patterns. <b>Empty on purpose</b> (audit finding H1): what a command really runs
     /// depends on how its name resolves (PATH, the working directory, shell aliases) and on configuration the request does not carry
     /// (git runs programs named by the repository's own config: fsmonitor, signature verification, filters). Nothing can be shown that
@@ -74,8 +81,9 @@ internal static class PilotApprovalPolicy
         foreach (var f in p.Input.EnumerateObject())
             if (!BashKeys.Contains(f.Name) || !seen.Add(f.Name)) return (null, "it carries parameters that cannot be shown");
         if (Str(p.Input, "command") is not { Length: > 0 } cmd) return (null, "the command is missing");
-        if (cmd.Length > MaxCommand || cmd.IndexOfAny(ShellSyntax) >= 0 || cmd.Any(char.IsControl) || cmd.Contains('…'))
-            return (null, "the command is not a single simple command that can be shown whole");
+        var whole = ReferenceEquals(decidable, WholeCommands);
+        if (!Plain(cmd, MaxCommand) || (!whole && cmd.IndexOfAny(ShellSyntax) >= 0))
+            return (null, "the command is not a single line that can be shown whole");
         if (cmd != cmd.Trim()) return (null, "the command is not shown exactly");
         if (Secretish.IsMatch(cmd) || Opaque.IsMatch(cmd) || Sensitive(cmd)) return (null, "the command may carry a credential or touch a sensitive file");
         // the allow-list decides: a character filter alone is not enough

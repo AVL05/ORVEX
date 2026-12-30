@@ -97,7 +97,7 @@ public class DailyOperationTests : IDisposable
 
     [Theory]
     [InlineData("GET", "/jarvis")] [InlineData("GET", "/api/jarvis/status")] [InlineData("GET", "/api/jarvis/diagnostics")]
-    [InlineData("POST", "/api/jarvis/startup")] [InlineData("POST", "/api/jarvis/media-controls")] [InlineData("POST", "/api/jarvis/identity")] [InlineData("POST", "/api/jarvis/approvals")] [InlineData("POST", "/api/jarvis/hooks")] [InlineData("POST", "/api/jarvis/obs")] [InlineData("POST", "/api/jarvis/reconnect")]
+    [InlineData("POST", "/api/jarvis/startup")] [InlineData("POST", "/api/jarvis/media-controls")] [InlineData("POST", "/api/jarvis/identity")] [InlineData("POST", "/api/jarvis/approvals")] [InlineData("POST", "/api/jarvis/hooks")] [InlineData("POST", "/api/jarvis/obs")] [InlineData("POST", "/api/jarvis/reconnect")] [InlineData("POST", "/api/jarvis/deck")]
     public void TheTabletCannotReachTheLocalManagementPage(string method, string path) =>
         Assert.False(PilotProfile.PhoneAllowed(method, new PathString(path)));
 

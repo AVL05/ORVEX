@@ -14,7 +14,10 @@ internal sealed record PilotMediaDto(bool Available, string? App, string? Title,
 
 internal sealed record PilotOutputDto(string Name, int Volume, bool Muted);
 internal sealed record PilotAudioSessionDto(string Id, string Name, int Volume, bool Muted, bool Active);
-internal sealed record PilotAudioDto(bool Available, PilotOutputDto? Output, IReadOnlyList<PilotAudioSessionDto> Sessions, bool ControlsEnabled);
+/// <summary>An output device the owner can switch to: a per-run opaque id and its name, never the Windows device id.</summary>
+internal sealed record PilotOutputChoiceDto(string Id, string Name, bool Current);
+internal sealed record PilotAudioDto(bool Available, PilotOutputDto? Output, IReadOnlyList<PilotAudioSessionDto> Sessions, bool ControlsEnabled,
+    IReadOnlyList<PilotOutputChoiceDto>? Outputs = null);
 
 internal sealed record PilotObsMicDto(string Name, bool? Muted);
 /// <summary>The OBS card: state, scenes, streaming and recording, Studio Mode, the approved microphones, and whether the PC allows the two writes.</summary>
@@ -25,6 +28,7 @@ internal sealed record PilotObsDto(string State, bool Streaming, long StreamMs, 
 internal sealed record PilotMediaControlRequest(string? Action);
 internal sealed record PilotMasterRequest(int? Volume, bool? Muted);
 internal sealed record PilotSessionRequest(string? Id, int? Volume, bool? Muted);
+internal sealed record PilotOutputRequest(string? Id);
 internal sealed record PilotObsSceneRequest(string? Scene);
 internal sealed record PilotObsMicRequest(string? Name, bool? Muted);
 
@@ -32,11 +36,11 @@ internal sealed record PilotMediaSources(Func<MediaSnapshot?> Media, Func<AlbumA
     Func<DeckAudio> Audio, Func<string, int?, bool?, bool> SetDevice, Func<string, int?, bool?, bool> SetSession,
     Func<ObsSnapshot> Obs, Func<bool> ObsEnabled, Func<bool> ControlsEnabled,
     Func<string?, CancellationToken, Task<ObsWrite>>? ObsScene = null, Func<string?, bool?, CancellationToken, Task<ObsWrite>>? ObsMic = null,
-    Func<bool>? ObsControlsEnabled = null);
+    Func<bool>? ObsControlsEnabled = null, Func<string, bool>? SetDefaultOutput = null);
 
 internal sealed class PilotMediaApi(PilotMediaSources src, byte[] salt, Func<long>? clock = null)
 {
-    internal const int MaxBody = 1024, MaxArtBytes = 512 * 1024, MinWriteGapMs = 60, MaxSessions = 12;
+    internal const int MaxBody = 1024, MaxArtBytes = 512 * 1024, MinWriteGapMs = 60, MaxSessions = 12, MaxOutputs = 6;
     internal static readonly string[] Actions = ["play", "pause", "next", "previous"];
     private static readonly string[] ArtTypes = ["image/png", "image/jpeg", "image/webp", "image/bmp"];
     private static readonly JsonSerializerOptions Strict = new(JsonSerializerDefaults.Web) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
@@ -82,7 +86,8 @@ internal sealed class PilotMediaApi(PilotMediaSources src, byte[] salt, Func<lon
         var sessions = a.Sessions.Where(s => s.DeviceId == o.Id)
             .OrderByDescending(s => s.Active).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Take(MaxSessions)
             .Select(s => new PilotAudioSessionDto(Opaque(s.Id), Clip(s.Name, 40), Math.Clamp(s.Volume, 0, 100), s.Muted, s.Active)).ToList();
-        return new(true, new(Clip(o.Name, 60), Math.Clamp(o.Volume, 0, 100), o.Muted), sessions, on);
+        var outputs = a.Devices.Where(d => d.Direction == "output").Take(MaxOutputs).Select(d => new PilotOutputChoiceDto(Opaque(d.Id), Clip(d.Name, 60), d.Id == o.Id)).ToList();
+        return new(true, new(Clip(o.Name, 60), Math.Clamp(o.Volume, 0, 100), o.Muted), sessions, on, outputs);
     }
 
     internal PilotObsDto Obs()
@@ -140,6 +145,17 @@ internal sealed class PilotMediaApi(PilotMediaSources src, byte[] salt, Func<lon
         var real = a.Sessions.FirstOrDefault(s => s.DeviceId == o.Id && Opaque(s.Id) == id);
         if (real is null) return Result.Unknown; // the session ended meanwhile: not an error worth more than this
         return src.SetSession(real.Id, r.Volume, r.Muted) ? Result.Ok : Result.Unsupported;
+    }
+
+    /// <summary>Makes one of the listed outputs the default one; the tablet names it by the opaque id it was given.</summary>
+    internal Result SetOutput(PilotOutputRequest r)
+    {
+        if (!src.ControlsEnabled() || src.SetDefaultOutput is null) return Result.Disabled;
+        if (r.Id is not { Length: 13 } id || id[0] != 'a' || !id.Skip(1).All(Uri.IsHexDigit)) return Result.Invalid;
+        if (TooFast("output")) return Result.TooFast;
+        var real = src.Audio().Devices.FirstOrDefault(d => d.Direction == "output" && Opaque(d.Id) == id);
+        if (real is null) return Result.Unknown; // unplugged since it was listed
+        return src.SetDefaultOutput(real.Id) ? Result.Ok : Result.Unsupported;
     }
 
     private static Result From(ObsWrite w) => w switch
@@ -231,6 +247,12 @@ internal sealed class PilotMediaApi(PilotMediaSources src, byte[] salt, Func<lon
                 var r = b is null ? Result.Invalid : SetSession(b);
                 await Json(ctx, Status(r), new { ok = r == Result.Ok, error = r == Result.Ok ? null : Code(r) }); return true;
             }
+            case "/api/audio/output" when post:
+            {
+                var b = await ReadBody<PilotOutputRequest>(ctx);
+                var r = b is null ? Result.Invalid : SetOutput(b);
+                await Json(ctx, Status(r), new { ok = r == Result.Ok, error = r == Result.Ok ? null : Code(r) }); return true;
+            }
             case "/api/obs/scene" when post:
             {
                 var b = await ReadBody<PilotObsSceneRequest>(ctx);
@@ -243,7 +265,7 @@ internal sealed class PilotMediaApi(PilotMediaSources src, byte[] salt, Func<lon
                 var r = b is null ? Result.Invalid : await ObsMic(b, ctx.RequestAborted);
                 await Json(ctx, Status(r), new { ok = r == Result.Ok, error = r == Result.Ok ? null : Code(r) }); return true;
             }
-            case "/api/media" or "/api/audio" or "/api/obs" or "/api/media/art" or "/api/media/control" or "/api/audio/master" or "/api/audio/session" or "/api/obs/scene" or "/api/obs/mic":
+            case "/api/media" or "/api/audio" or "/api/obs" or "/api/media/art" or "/api/media/control" or "/api/audio/master" or "/api/audio/session" or "/api/obs/scene" or "/api/obs/mic" or "/api/audio/output":
                 ctx.Response.StatusCode = 405; return true;
             default: return false;
         }

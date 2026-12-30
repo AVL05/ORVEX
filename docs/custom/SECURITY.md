@@ -166,3 +166,21 @@ Las aprobaciones remotas **siguen desactivadas** y la auditoría **no se da por 
 - Componentes exportados restantes: `MainActivity` (lanzador y enlaces de emparejado), `HomeAlias` (desactivado por defecto), `PanelTile` (protegido por `BIND_QUICK_SETTINGS_TILE`) y `UsbKeyProvider` (protegido por `DUMP`).
 - `release` ya no se firma con la clave debug: sin clave propia queda sin firmar.
 - Pendiente de revisión: que un enlace `orvex://pair` de otra app no pueda emparejar sin confirmación (comportamiento heredado, no re-verificado aquí).
+
+## D-14 · Deck, salida de audio y aprobación de comandos (2026-12-30)
+
+Sustituye, solo cuando el propietario lo activa, a «no hay aprobación remota» y «la tablet no provoca pulsaciones». Decisión en [DECISIONS.md](DECISIONS.md) (14). **Sin revisión independiente.**
+
+| Capacidad | Límite aplicado en el agente |
+| --- | --- |
+| Deck | `pilotControls.deck` apagado; `GET /api/deck` y `POST /api/deck/press` (cuerpo ≤128, sin campos extra); combinaciones compiladas; botones de una aplicación solo con ella en primer plano; ≥80 ms entre pulsaciones; permiso «Deck» por Wi-Fi |
+| Salida de audio | Mismo interruptor y permiso que multimedia; solo un identificador opaco de una salida ya listada |
+| Comandos de Claude Code | `remoteApprovals` + `approveCommands` + gancho instalado + permiso por dispositivo; una línea ≤400 visible entera, sin caracteres invisibles o bidireccionales, credenciales ni ficheros sensibles; una vez o rechazar |
+
+**Riesgos residuales**
+
+- Con los comandos activados, quien controle la tablet (o su clave) puede aprobar una orden destructiva que Claude Code haya pedido. No se analiza qué hace la orden: la auditoría H1 sigue siendo cierta. Los filtros de credenciales son heurísticos.
+- La tablet no puede crear solicitudes: solo responder a una real y vigente.
+- El Deck escribe en la ventana activa. Entre la comprobación de primer plano y `SendInput` cabe un cambio de ventana. Los perfiles Discord y «Juego y Windows» son globales; incluyen «Escritorio» y «Vista de tareas».
+- Las combinaciones de Discord dependen de que se asignen en Discord; sin asignar, llegan a la aplicación activa.
+- Se consultan nombres de proceso de la ventana activa (no títulos ni rutas) y no salen del PC.

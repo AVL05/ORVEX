@@ -16,7 +16,7 @@ namespace PhoneBox.Agent;
 /// </summary>
 internal sealed class PilotHookChannel(PilotApprovals store, Func<IReadOnlyList<AgentSession>> sessions, Func<int> timeoutSec, IProcessInfo os,
     string pipeName, string imagePath, ILogger log, TimeProvider? clock = null,
-    IReadOnlyList<System.Text.RegularExpressions.Regex>? decidable = null)
+    IReadOnlyList<System.Text.RegularExpressions.Regex>? decidable = null, Func<bool>? approveCommands = null)
 {
     internal const string Prefix = "orvex-hook-v1-";
     private const int MaxLine = 16 * 1024, MaxConcurrent = 8;
@@ -93,7 +93,7 @@ internal sealed class PilotHookChannel(PilotApprovals store, Func<IReadOnlyList<
         var (product, session) = attributed.Value;
 
         // 3. what may be shown: the closed schemas of the policy, or the product asks as usual
-        var (spec, refusal) = PilotApprovalPolicy.Evaluate(payload, product, decidable);
+        var (spec, refusal) = PilotApprovalPolicy.Evaluate(payload, product, decidable ?? (approveCommands?.Invoke() == true ? PilotApprovalPolicy.WholeCommands : null));
         if (spec is null)
         {
             store.Delegate(product, session.Id, PilotApprovalPolicy.DelegatedTitle(payload.Tool), refusal ?? "left to the product");
@@ -273,7 +273,8 @@ internal sealed class PilotApprovalsService(PilotApprovals store, SessionMonitor
     protected override async Task ExecuteAsync(CancellationToken stop)
     {
         if (!OperatingSystem.IsWindows() || Environment.ProcessPath is not { } image) return;
-        var channel = new PilotHookChannel(store, () => sessions.PilotSnapshot(), () => config.Get().Claude.TimeoutSec, new WindowsProcessInfo(), PilotHookChannel.NameFor(image), image, log);
+        var channel = new PilotHookChannel(store, () => sessions.PilotSnapshot(), () => config.Get().Claude.TimeoutSec, new WindowsProcessInfo(), PilotHookChannel.NameFor(image), image, log,
+            approveCommands: () => config.Get().PilotControls.ApproveCommands);
         var run = channel.RunAsync(stop);
         using var tick = new PeriodicTimer(TimeSpan.FromSeconds(1));
         try { while (await tick.WaitForNextTickAsync(stop)) store.Sweep(); }

@@ -305,18 +305,16 @@ body.jarvis .ai-ap.risky { border-color: rgba(239,68,68,.6); }
 body.jarvis .ai-ap.sending { opacity: .6; pointer-events: none; } body.jarvis .ai-ap.gone { opacity: .5; }
 body.jarvis .ai-aph { display: flex; align-items: center; gap: 10px; min-width: 0; } body.jarvis .ai-aph b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } body.jarvis .ai-aph small { color: var(--text-3); } body.jarvis .ai-apt { margin-left: auto; font-style: normal; font-size: 13px; color: var(--text-2); }
 body.jarvis .ai-apa { font-size: 14px; color: var(--text-2); }
-body.jarvis .ai-apd { margin: 0; max-height: 92px; overflow: auto; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); font: 13px/1.4 'ORVEX Mono', monospace; white-space: pre-wrap; word-break: break-all; }
+body.jarvis .ai-apd { margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); font: 13px/1.4 'ORVEX Mono', monospace; white-space: pre-wrap; word-break: break-all; }
+/* what is being approved is read exactly as it will run: the whole text, left to right, whatever characters it holds */
+body.jarvis .ai-apd { direction: ltr; unicode-bidi: bidi-override; text-align: left; overflow-wrap: anywhere; flex: none; }
 body.jarvis .ai-apr { font-size: 13px; color: #f87171; } body.jarvis .ai-apn { font-size: 13px; color: var(--text-3); } body.jarvis .ai-apn:empty { display: none; }
 body.jarvis .ai-apb { display: flex; gap: 10px; } body.jarvis .ai-apb button { flex: 1; min-height: 48px; border-radius: 10px; font: inherit; font-size: 15px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
 body.jarvis .ai-apb .ai-ap-ok { background: var(--text); color: #0a0a0b; border-color: var(--text); } body.jarvis .ai-apb .ai-ap-ok.armed { background: #f87171; border-color: #f87171; }
 body.jarvis .ai-apol { display: flex; flex-direction: column; gap: 4px; } body.jarvis .ai-apo { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--text-3); } body.jarvis .ai-apo b { font-weight: 500; color: var(--text-2); }
 body.jarvis .ai-apo.sent-allow b { color: #4ade80; } body.jarvis .ai-apo.sent-deny b { color: #f87171; } body.jarvis .ai-apo.delegated b, body.jarvis .ai-apo.unconfirmed b { color: #7dd3fc; }
 
-/* ---- everyday widgets: countdown timer and month calendar ---- */
-body.jarvis .hm-timerw { justify-content: space-between; } body.jarvis .hm-timerw .hm-state { margin-left: auto; text-transform: none; letter-spacing: 0; }
-body.jarvis .hm-count { font-size: 40px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; }
-body.jarvis .hm-timerw[data-state="idle"] .hm-count { color: var(--text-3); }
-body.jarvis .hm-trow { display: flex; gap: 6px; } body.jarvis .hm-trow .hm-chip { flex: 1; min-width: 0; min-height: 44px; justify-content: center; padding: 0 4px; white-space: nowrap; }
+/* ---- month calendar ---- */
 body.jarvis .hm-calw { gap: 4px; }
 body.jarvis .hm-mhead { display: flex; align-items: center; gap: 8px; } body.jarvis .hm-mtitle { flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; }
 body.jarvis .hm-mtitle::first-letter { text-transform: uppercase; }
@@ -324,8 +322,21 @@ body.jarvis .hm-week, body.jarvis .hm-days { display: grid; grid-template-column
 body.jarvis .hm-week { color: var(--text-3); font-size: 11px; text-transform: uppercase; }
 body.jarvis .hm-days { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); font-size: 13px; } body.jarvis .hm-days span { display: grid; place-items: center; border-radius: 8px; }
 body.jarvis .hm-days span.today { background: var(--accent); color: #fff; font-weight: 700; }
-body.jarvis .hm-alarm { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(0,0,0,.82); }
-body.jarvis .hm-alarm-box { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 40px 56px; border-radius: 20px; background: var(--surface); border: 2px solid var(--accent); }
-body.jarvis .hm-alarm-box > svg { width: 64px; height: 64px; color: var(--accent); } body.jarvis .hm-alarm-box > b { font-size: 34px; }
-body.jarvis .hm-alarm-row { display: flex; gap: 14px; } body.jarvis .hm-alarm-row .hm-tb { min-height: 60px; min-width: 160px; justify-content: center; font-size: 18px; }
 body.jarvis .hm-w.short .hm-volw { gap: 2px; justify-content: center; } body.jarvis .hm-w.short { padding-top: 6px; padding-bottom: 6px; }
+
+/* ---- audio output switch ---- */
+body.jarvis .mm-outs[hidden] { display: none; } body.jarvis .mm-outs { margin-top: 8px; } body.jarvis .mm-outs button.mm-chip { max-width: 100%; min-height: 44px; } body.jarvis .mm-outs button.mm-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* ---- Deck ---- */
+body.jarvis .jv-deck { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; padding: 16px; }
+body.jarvis .dk-head { display: flex; align-items: center; gap: 16px; min-width: 0; } body.jarvis .dk-head > b { font-size: 20px; }
+body.jarvis .dk-tabs { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; } body.jarvis .dk-tabs[hidden], body.jarvis .dk-grid[hidden], body.jarvis .dk-empty[hidden] { display: none; }
+body.jarvis .dk-tab { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font: inherit; font-size: 15px; }
+body.jarvis .dk-tab.cur { background: var(--text); color: #0a0a0b; border-color: var(--text); }
+body.jarvis .dk-tab.front::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #4ade80; }
+body.jarvis .dk-sub { display: flex; justify-content: space-between; gap: 16px; min-height: 20px; font-size: 14px; color: var(--text-3); } body.jarvis .dk-flash { margin-left: auto; color: var(--text); }
+body.jarvis .dk-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); grid-auto-rows: 150px; align-content: start; gap: 12px; }
+body.jarvis .dk-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface, #141416); color: var(--text); font: inherit; font-size: 15px; text-align: center; }
+body.jarvis .dk-btn svg { width: 30px; height: 30px; } body.jarvis .dk-btn:active:not(:disabled) { background: rgba(255,255,255,.12); } body.jarvis .dk-btn:disabled { opacity: .4; }
+body.jarvis .dk-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: var(--text-3); }
+body.jarvis .dk-empty svg { width: 48px; height: 48px; } body.jarvis .dk-empty b { font-size: 20px; color: var(--text); }

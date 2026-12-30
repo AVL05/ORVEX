@@ -34,9 +34,9 @@ public sealed class PilotHookChannelTests : IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    private void Start(string? serverImage = null)
+    private void Start(string? serverImage = null, Func<bool>? approveCommands = null)
     {
-        var channel = new PilotHookChannel(_store, () => _sessions, () => 60, new Os(_t), _pipe, serverImage ?? _image, NullLogger.Instance, decidable: PilotApprovalCoreTests.TestOps);
+        var channel = new PilotHookChannel(_store, () => _sessions, () => 60, new Os(_t), _pipe, serverImage ?? _image, NullLogger.Instance, decidable: approveCommands is null ? PilotApprovalCoreTests.TestOps : null, approveCommands: approveCommands);
         _run = channel.RunAsync(_stop.Token);
     }
 
@@ -72,6 +72,20 @@ public sealed class PilotHookChannelTests : IAsyncLifetime
         var o = _store.Recent()[0];
         Assert.Equal(("sent", "allow", false), (o.Outcome, o.Decision, o.Confirmed));
         Assert.Equal(PilotDecideResult.Gone, Decide(r, "allow")); // replay
+    }
+
+    [Fact]
+    public async Task WholeCommandsAreOfferedOnlyWhileTheOwnersSwitchIsOnAndItIsReadPerRequest()
+    {
+        var on = false;
+        Start(approveCommands: () => on);
+        Assert.Equal("", await Hook(Event("Bash", new { command = "git commit -m x && git status" })));
+        Assert.Empty(_store.Pending());
+        on = true;
+        var hook = Hook(Event("Bash", new { command = "git commit -m x && git status" }));
+        await Until(() => _store.Pending().Count == 1);
+        Decide(_store.Pending()[0], "deny");
+        Assert.Contains("\"behavior\":\"deny\"", await hook);
     }
 
     [Fact]

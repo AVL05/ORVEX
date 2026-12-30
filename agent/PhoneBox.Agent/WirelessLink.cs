@@ -94,8 +94,9 @@ internal sealed class WirelessLink : IDisposable
     {
         // the approval list shows the exact action a permission request asks for, so even reading it needs the permission
         if (path == "/api/approvals" || path == "/api/approvals/decide") return WirelessPerm.Approvals;
+        if (path == "/api/deck" || path == "/api/deck/press") return WirelessPerm.Deck; // the list already says which application is in front
         if (!HttpMethods.IsPost(method)) return WirelessPerm.None;
-        if (path == "/api/media/control" || path == "/api/audio/master" || path == "/api/audio/session") return WirelessPerm.Media;
+        if (path == "/api/media/control" || path == "/api/audio/master" || path == "/api/audio/session" || path == "/api/audio/output") return WirelessPerm.Media;
         if (path == "/api/obs/scene" || path == "/api/obs/mic") return WirelessPerm.Obs;
         if (path == "/api/quick/launch") return WirelessPerm.Quick;
         return WirelessPerm.All; // not a wireless write at all (cannot be reached: PilotProfile.PhoneAllowed refuses it first)

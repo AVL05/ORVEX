@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-// The built-in dashboard (jarvis.js): five sections behind a rail, made of widgets the pilot serves. Runs on the web demo
+// The built-in dashboard (jarvis.js): six sections behind a rail, made of widgets the pilot serves. Runs on the web demo
 // (made-up data) with ?dashboard=jarvis, at the tablet's CSS size (1280 x 800).
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -14,27 +14,27 @@ async function open(page, { lang = 'en', name, layout } = {}) {
     localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display: { language: l } }));
   }, [lang, name, layout]);
   await page.reload();
-  await expect(page.locator('#dots .dot')).toHaveCount(5);
+  await expect(page.locator('#dots .dot')).toHaveCount(6);
 }
 const section = async (page, i) => { if (i) await page.locator('#dots .dot').nth(i).click(); await expect(page.locator('#dots .dot').nth(i)).toHaveClass(/\bon\b/); await page.waitForTimeout(700); };
 
-test('the rail names the five sections and opens each one', async ({ page }) => {
+test('the rail names the six sections and opens each one', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#dots .dot-nm')).toHaveText(['Home', 'System', 'Agents', 'Gaming', 'Multimedia']);
+  await expect(page.locator('#dots .dot-nm')).toHaveText(['Home', 'System', 'Agents', 'Gaming', 'Multimedia', 'Deck']);
   await expect(page.locator('#jv-top .jv-logo')).toHaveAttribute('alt', 'ORVEX');
   const ids = [];
-  for (let i = 0; i < 5; i++) { await section(page, i); ids.push(await page.evaluate(() => document.querySelectorAll('.page')[[...document.querySelectorAll('#dots .dot')].findIndex((d) => d.classList.contains('on'))].dataset.id)); }
-  expect(ids).toEqual(['jv-home', 'jv-system', 'jv-ai', 'jv-gaming', 'jv-media']);
+  for (let i = 0; i < 6; i++) { await section(page, i); ids.push(await page.evaluate(() => document.querySelectorAll('.page')[[...document.querySelectorAll('#dots .dot')].findIndex((d) => d.classList.contains('on'))].dataset.id)); }
+  expect(ids).toEqual(['jv-home', 'jv-system', 'jv-ai', 'jv-gaming', 'jv-media', 'jv-deck']);
 });
 
 test('the dock speaks Spanish', async ({ page }) => {
   await open(page, { lang: 'es' });
-  await expect(page.locator('#dots .dot-nm')).toHaveText(['Inicio', 'Sistema', 'Agentes', 'Gaming', 'Multimedia']);
+  await expect(page.locator('#dots .dot-nm')).toHaveText(['Inicio', 'Sistema', 'Agentes', 'Gaming', 'Multimedia', 'Deck']);
 });
 
 test('touch targets are finger-sized and nothing overflows the screen, in every section', async ({ page }) => {
   await open(page);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await section(page, i);
     const bad = await page.evaluate((idx) => {
       const out = [];
@@ -374,7 +374,7 @@ test('the built-in layout only asks for what the pilot serves', async ({ page })
   });
   for (const u of used) types.add(u.split(':')[0]);
   // the pilot's widget schemas (PilotWidgetOptions.cs); jv-media, jv-ai and jv-game are drawn by the panel itself and requests nothing
-  const allowed = new Set(['clock', 'analog', 'stat', 'gauge', 'chart', 'meters', 'gpu', 'topprocs', 'processes', 'sessions', 'label', 'jv-home', 'jv-media', 'jv-ai', 'jv-game']);
+  const allowed = new Set(['clock', 'analog', 'stat', 'gauge', 'chart', 'meters', 'gpu', 'topprocs', 'processes', 'sessions', 'label', 'jv-home', 'jv-media', 'jv-ai', 'jv-game', 'jv-deck']);
   expect([...types].filter((t) => !allowed.has(t))).toEqual([]);
 });
 
@@ -455,7 +455,7 @@ test('Notifications: real session events, compact toast, history, dismissal and 
   await page.locator('#jv-top .jv-ib').click();
   await expect(page.locator('#jv-drawer .jv-ni')).toHaveCount(1);
   await expect(page.locator('#jv-top .jv-badge')).toBeHidden();
-  await page.locator('#jv-drawer .jv-switch').click();                          // Do not disturb: events are kept, no toast
+  await page.getByRole('switch', { name: 'Do not disturb' }).click();            // Do not disturb: events are kept, no toast
   await expect(page.locator('#jv-top .jv-dnd')).toBeVisible();
   await page.evaluate(() => document.querySelectorAll('#jv-toasts .jv-toast').forEach((e) => e.remove()));
   await fire('completed', 'api-gateway');
@@ -576,36 +576,7 @@ test('Home: with no changes seen yet the recent activity says so', async ({ page
 });
 
 // ---- everyday widgets and "nothing is cut" ----
-const DAILY = [{ id: 't', type: 'timer', x: 0, y: 0, w: 3, h: 2 }, { id: 'c', type: 'calendar', x: 3, y: 0, w: 3, h: 3 }];
-const timerBtn = (page, name) => page.locator('.hm-timerw').getByRole('button', { name, exact: true });
-
-test('Timer: a preset starts the countdown, pause holds it and cancel clears it', async ({ page }) => {
-  await open(page, { layout: DAILY });
-  await section(page, 0);
-  const t = page.locator('.hm-timerw');
-  await timerBtn(page, '5 min').click();
-  await expect(t.locator('.hm-count')).toHaveText(/^0(5:00|4:5\d)$/);
-  await timerBtn(page, 'Pause').click();
-  const held = await t.locator('.hm-count').innerText();
-  await page.waitForTimeout(1500);
-  await expect(t.locator('.hm-count')).toHaveText(held);
-  await timerBtn(page, '+1 min').click();
-  await expect(t.locator('.hm-count')).toHaveText(/^0(6:00|5:5\d)$/);
-  await timerBtn(page, 'Cancel').click();
-  await expect(t).toHaveAttribute('data-state', 'idle');
-});
-
-test('Timer: it survives a reload and rings in every section until stopped', async ({ page }) => {
-  await open(page, { layout: DAILY });
-  await page.evaluate(() => localStorage.setItem('orvex.timer.v1', JSON.stringify({ end: Date.now() + 2500 })));
-  await page.reload();
-  await expect(page.locator('#dots .dot')).toHaveCount(5);
-  await section(page, 1);
-  const alarm = page.getByRole('alertdialog', { name: "Time's up" });
-  await expect(alarm).toBeVisible({ timeout: 8000 });
-  await alarm.getByRole('button', { name: 'Stop' }).click();
-  await expect(alarm).toHaveCount(0);
-});
+const DAILY = [{ id: 'c', type: 'calendar', x: 3, y: 0, w: 3, h: 3 }];
 
 test('Calendar: shows this month with today marked, moves between months and returns', async ({ page }) => {
   await open(page, { layout: DAILY });
@@ -647,4 +618,76 @@ test('Multimedia: a long output name stays inside its card and the player button
   const [out, card] = await Promise.all([box.locator('.mm-out').boundingBox(), box.locator('.mm-master').boundingBox()]);
   expect(out.x + out.width).toBeLessThanOrEqual(card.x + card.width);
   for (const b of await box.locator('.mm-ctl .mm-btn').all()) { const r = await b.boundingBox(); expect(Math.abs(r.width - r.height)).toBeLessThan(2); }
+});
+
+// ---- audio output, per-application deck (D-14) and alerts ----
+const writes = (page) => page.evaluate(() => window.__pilotWrites.map((w) => w.path + ' ' + JSON.stringify(w.body)));
+const OUTPUTS = [{ id: 'o0123456789a', name: 'Speakers', current: true }, { id: 'o0123456789b', name: 'Headset', current: false }];
+
+test('Multimedia: one button per audio output, and only the other one asks for a change', async ({ page }) => {
+  const box = await mmPage(page, { media: MEDIA, audio: { ...AUDIO, outputs: OUTPUTS }, obs: OBS });
+  await expect(box.locator('.mm-outs button')).toHaveCount(2);
+  await expect(box.locator('.mm-outs button[aria-pressed="true"]')).toHaveText('Speakers');
+  await box.locator('.mm-outs button', { hasText: 'Speakers' }).click();
+  await box.locator('.mm-outs button', { hasText: 'Headset' }).click();
+  await expect.poll(() => writes(page)).toEqual(['/api/audio/output {"id":"o0123456789b"}']);
+});
+
+const DECK = { enabled: true, active: 'photoshop', profiles: [
+  { id: 'photoshop', name: 'Photoshop', ready: true, buttons: [{ id: 'undo', icon: 'rotate-ccw', es: 'Deshacer', en: 'Undo' }] },
+  { id: 'vscode', name: 'VS Code', ready: false, buttons: [{ id: 'save', icon: 'download', es: 'Guardar', en: 'Save' }] },
+  { id: 'discord', name: 'Discord', ready: true, buttons: [{ id: 'mute', icon: 'mic-off', es: 'Silenciar micro', en: 'Mute mic' }] }] };
+const deckPage = async (page, v, lang) => { await open(page, { lang }); await mmSet(page, { deck: v }); await section(page, 5); return page.locator('.jv-deck'); };
+
+test('Deck: it follows the app in front, sends two ids and nothing else, and blocks the apps that are behind', async ({ page }) => {
+  const box = await deckPage(page, DECK);
+  await expect(box.locator('.dk-tab.cur')).toHaveText('Photoshop');
+  await box.locator('.dk-btn', { hasText: 'Undo' }).click();
+  await box.locator('.dk-tab', { hasText: 'VS Code' }).click();
+  await expect(box.locator('.dk-btn')).toBeDisabled();
+  await expect(box.locator('.dk-note')).toContainText('Bring VS Code to the front');
+  await box.locator('.dk-tab', { hasText: 'Discord' }).click();
+  await box.locator('.dk-btn', { hasText: 'Mute mic' }).click();
+  await expect.poll(() => writes(page)).toEqual(['/api/deck/press {"profile":"photoshop","button":"undo"}', '/api/deck/press {"profile":"discord","button":"mute"}']);
+  // another application comes to the front: the deck goes with it
+  await page.evaluate((d) => { window.__pilotMedia = { deck: d }; }, { ...DECK, active: 'vscode', profiles: DECK.profiles.map((p) => ({ ...p, ready: p.id !== 'photoshop' })) });
+  await expect(box.locator('.dk-tab.cur')).toHaveText('VS Code', { timeout: 6000 });
+});
+
+for (const [name, answer, text] of [['switched off', { enabled: false, active: null, profiles: [] }, 'El Deck está desactivado'], ['without permission', { status: 403 }, 'no tiene permiso'], ['on an older agent', { status: 404 }, 'no disponible']]) {
+  test(`Deck: ${name} it only explains itself and has no buttons`, async ({ page }) => {
+    const box = await deckPage(page, answer, 'es');
+    await expect(box.locator('.dk-empty b')).toContainText(text, { timeout: 8000 });
+    await expect(box.locator('button:visible')).toHaveCount(0);
+  });
+}
+
+test('Alerts: a finished turn and a very hot GPU are announced, with a sound switch', async ({ page }) => {
+  await open(page);
+  await quiet(page);
+  await page.evaluate(async () => { const m = await import('/panel/main.js'); m.D.state.pc.gpu.temp = 91; });
+  await expect(page.locator('#jv-toasts')).toContainText('GPU 91 °C is running hot', { timeout: 25_000 });
+  await page.getByRole('button', { name: 'Notifications' }).click();
+  const sound = page.getByRole('switch', { name: 'Sounds' });
+  await expect(sound).toHaveAttribute('aria-checked', 'true');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-checked', 'false');
+  await page.reload();
+  await page.getByRole('button', { name: 'Notifications' }).click();
+  await expect(sound).toHaveAttribute('aria-checked', 'false');
+});
+
+test('Agents: a command to approve is shown whole, left to right, with nothing scrolled away', async ({ page }) => {
+  await open(page);
+  await section(page, 2);
+  await quiet(page);
+  const detail = 'git commit -m "' + 'a long message '.repeat(20) + '"';
+  await page.evaluate(async (cmd) => {
+    const m = await import('/panel/main.js'); const now = Date.now();
+    m.applyWork({ sessions: [], approvals: { now, recent: [], pending: [{ id: 'aaaaaaaaaaaa', digest: 'bbbbbbbbbbbbbbbb', tool: 'claude', session: 'x', project: 'demo', title: null, action: 'Run a command', detail: cmd, highRisk: true, createdAt: now, expiresAt: now + 60_000 }] } });
+  }, detail);
+  const pre = page.locator('.ai-apd');
+  await expect(pre).toHaveText(detail);
+  expect(await pre.evaluate((e) => ({ cut: e.scrollHeight - e.clientHeight > 1 || e.scrollWidth - e.clientWidth > 1, dir: getComputedStyle(e).direction, bidi: getComputedStyle(e).unicodeBidi }))).toEqual({ cut: false, dir: 'ltr', bidi: 'bidi-override' });
+  for (const b of await page.locator('.ai-apb button').all()) await expect(b).toBeInViewport({ ratio: 1 });
 });

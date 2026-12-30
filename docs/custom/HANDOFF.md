@@ -1,5 +1,13 @@
 # Handoff de ORVEX
 
+## 1.0.0 · Deck, salida de audio, avisos y aprobaciones opcionales (2026-12-30)
+
+- Nuevo (D-14): sección Deck, cambio de salida de audio, avisos sonoros y de GPU caliente, y aprobación opcional de comandos de Claude Code. Temporizador retirado.
+- Requiere agente y APK nuevos; con el agente anterior el Deck se muestra como no disponible.
+- Activación (propietario, en `/jarvis`): «Deck por aplicación»; para aprobaciones, los dos interruptores e instalar el gancho; en tablets Wi-Fi, permisos «Deck» y «Aprobaciones». Discord: asignar Ctrl+Alt+Mayús+F9/F10/F11.
+- Sin verificar: respuesta real de Claude Code a una aprobación desde la tablet, sonido en la SM-T580 y pulsaciones en Photoshop, Premiere y Discord.
+- Pendiente: revisión independiente de Codex de D-14 antes de publicar la release.
+
 ## 1.0.0 · Preparación de la primera versión pública (2026-12-30)
 
 - Versión 1.0.0 (`versionCode` 69), nombre e icono ORVEX en interfaz y ejecutable, instalador `packaging/orvex/ORVEX.iss`, scripts de firma del APK, README público y capturas de demostración.

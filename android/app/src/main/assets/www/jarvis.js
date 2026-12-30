@@ -1,4 +1,4 @@
-// The built-in dashboard: five sections (Home, System, Agents, Gaming, Multimedia) made of the widgets the pilot already
+// The built-in dashboard: six sections (Home, System, Agents, Gaming, Multimedia, Deck) made of the widgets the pilot already
 // serves, on a 12 x 8 grid (the tablet grid; 1920 x 1200 is 1.6:1). Data only: no imports but the build flag, so main.js
 // can use it while it is still loading. Nothing here asks the agent for more than state, work, procs and config.
 import { DASHBOARD } from './build-flags.js';
@@ -20,8 +20,8 @@ export const jarvisName = (display) => {
 };
 
 const TXT = {
-  en: { home: 'Home', system: 'System', ai: 'Agents', gaming: 'Gaming', media: 'Multimedia' },
-  es: { home: 'Inicio', system: 'Sistema', ai: 'Agentes', gaming: 'Gaming', media: 'Multimedia' },
+  en: { home: 'Home', system: 'System', ai: 'Agents', gaming: 'Gaming', media: 'Multimedia', deck: 'Deck' },
+  es: { home: 'Inicio', system: 'Sistema', ai: 'Agentes', gaming: 'Gaming', media: 'Multimedia', deck: 'Deck' },
 };
 const wid = (id, type, x, y, w, h, options = {}) => ({ id, type, x, y, w, h, options });
 const stat = (id, metric, x, y, w, h) => wid(id, 'stat', x, y, w, h, { metric });
@@ -50,6 +50,9 @@ export function jarvisPages(es) {
     ] },
     { id: 'jv-media', title: T.media, icon: '🎵', enabled: true, widgets: [
       wid('media', 'jv-media', 0, 0, 12, 8),
+    ] },
+    { id: 'jv-deck', title: T.deck, icon: '⌨', enabled: true, widgets: [
+      wid('deck', 'jv-deck', 0, 0, 12, 8),
     ] },
   ];
 }

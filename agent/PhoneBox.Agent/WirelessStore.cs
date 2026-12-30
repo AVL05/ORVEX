@@ -15,7 +15,9 @@ internal enum WirelessPerm
     Quick = 4,
     /// <summary>See and answer (allow once / deny) Claude Code and Codex permission requests; also needs pilotControls.remoteApprovals on the PC.</summary>
     Approvals = 8,
-    All = Media | Obs | Quick | Approvals,
+    /// <summary>The per-application deck: fixed key presses on this computer; also needs pilotControls.deck.</summary>
+    Deck = 16,
+    All = Media | Obs | Quick | Approvals | Deck,
 }
 
 /// <summary>The owner's wireless switches, in <c>wireless.json</c> next to the config. Off by default; holds no secret.</summary>

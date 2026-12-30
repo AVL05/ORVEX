@@ -6,12 +6,16 @@ Primera versión pública de ORVEX, derivada de PhoneBox 0.10.14 (ver atribució
 
 ### ORVEX
 
-- Home: two everyday widgets that run entirely on the tablet, a countdown timer with a full-screen alarm and a month calendar.
+- Home: a month calendar widget that runs entirely on the tablet.
+- Deck: a sixth section with fixed shortcut buttons for Photoshop, Premiere Pro, VS Code, the browser, Discord and gaming. Off by default; the combinations are compiled into the agent and an application's buttons only work while it is in front.
+- Multimedia: switch the Windows audio output from the tablet.
+- Alerts: a sound when an agent finishes or needs you, and a warning when the GPU stays at 85 °C or more.
+- Claude Code approvals from the tablet for terminal commands that can be shown whole. Off by default, behind three switches on the PC and a per-device permission.
 - Fixes: no widget cuts its content at any size, the Multimedia columns no longer overlap, the Gaming chart has a legend, and times and Spanish labels are consistent.
 - Identity: the interface, installer and executable now carry the ORVEX name and icon.
 - Fixes: the page overview is reachable again under the ORVEX header, Home names session changes in the panel language and never shows a cut session row.
 
-- Security: local administration on the agent now requires the same Windows user; remote approvals offer no operation and stay off; device revocations survive storage failures.
+- Security: local administration on the agent now requires the same Windows user; remote approvals stay off unless the owner switches them on; device revocations survive storage failures.
 - Performance: the agent caches the counted network adapters and queries processes without exceptions; the panel keeps hardware widget nodes between updates.
 - Android: minimal-privilege variant (`release` and `-Porvex.minimal=true`); release builds are no longer signed with the debug key.
 - Windows: per-user ORVEX package with verified install, rollback and uninstall (`tools/make-orvex-package.ps1`).

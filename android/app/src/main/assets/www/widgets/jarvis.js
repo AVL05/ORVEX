@@ -327,7 +327,8 @@ W['jv-media'] = {
     const master = h('input', 'mm-range'); master.type = 'range'; master.min = 0; master.max = 100; master.step = 1; master.setAttribute('aria-label', T.master);
     const masterV = h('b', 'mm-pct'), bMute = mkBtn('volume-2', T.mute);
     const mvEmpty = h('div', 'mm-empty small', h('b', null, T.noAudio), h('span', null, T.noAudioD));
-    const mvBody = h('div', 'mm-mv', h('div', 'mm-mv-h', h('div', null, outLbl, outName)), h('div', 'mm-row', bMute, master, masterV));
+    const outs = h('div', 'mm-chips mm-outs'); let outSig = '';
+    const mvBody = h('div', 'mm-mv', h('div', 'mm-mv-h', h('div', null, outLbl, outName)), h('div', 'mm-row', bMute, master, masterV), outs);
     const mv = h('section', 'mm-card mm-master', mvEmpty, mvBody);
     const offNote = h('div', 'mm-off', icon('lock'), h('span', null, T.off));
 
@@ -402,6 +403,16 @@ W['jv-media'] = {
       if (bMute.firstChild.dataset.icon !== want) bMute.replaceChildren(icon(want));
       bMute.setAttribute('aria-label', a.output.muted ? T.unmute : T.mute);
       master.classList.toggle('muted', a.output.muted);
+      // one button per output, only when there is something to switch to
+      const list = (a.outputs || []).length > 1 ? a.outputs : [], sig = JSON.stringify([list, a.controlsEnabled]);
+      if (sig === outSig) return;
+      outSig = sig; outs.hidden = !list.length;
+      outs.replaceChildren(...list.map((o) => {
+        const b = h('button', 'mm-chip' + (o.current ? ' cur' : ''), icon('volume-2'), h('span', null, o.name)); b.type = 'button';
+        b.disabled = !a.controlsEnabled; b.setAttribute('aria-pressed', String(o.current));
+        b.onclick = () => { if (o.current) return; haptic(); send('/audio/output', { id: o.id }).then(() => poll('a', true)); };
+        return b;
+      }));
     };
 
     const paintMixer = () => {

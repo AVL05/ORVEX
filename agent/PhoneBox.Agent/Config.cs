@@ -946,6 +946,10 @@ public sealed class PilotControlsConfig
     public bool RemoteApprovals { get; set; }
     /// <summary>The USB tablet may answer too (it has no per-device permission, so it has its own switch). Needs <see cref="RemoteApprovals"/>.</summary>
     public bool RemoteApprovalsUsb { get; set; }
+    /// <summary>D-14: also offer the tablet a Claude Code terminal command that can be shown whole. Off: every command is decided on the PC.</summary>
+    public bool ApproveCommands { get; set; }
+    /// <summary>D-14: the per-application deck. The tablet asks for one of the agent's own buttons by id; only key presses are sent.</summary>
+    public bool Deck { get; set; }
     /// <summary>Start an adb server (only <c>adb start-server</c>, only when none is running) so the tablet reconnects after a login.</summary>
     public bool StartAdbServer { get; set; } = true;
     /// <summary>A full path to adb.exe to use for that; empty: the Android SDK's platform-tools of this user.</summary>

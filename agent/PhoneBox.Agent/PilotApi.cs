@@ -133,7 +133,7 @@ internal sealed record PilotConfigDto(string Version, PilotConfigBody Config);
 internal sealed record PilotSources(Func<PcSnapshot?> Pc, Func<IReadOnlyList<AgentSession>> Sessions, Func<IReadOnlyList<ProcGroup>> Procs,
     Func<AgentConfig> Settings, Func<string> ConfigVersion, Func<(long Seq, long Version)> PushPosition,
     Func<GamingSnapshot>? Gaming = null, PilotMediaSources? Media = null, Func<PilotControlsConfig>? Controls = null,
-    PilotApprovals? Approvals = null);
+    PilotApprovals? Approvals = null, PilotDeckApi? Deck = null);
 
 /// <summary>
 /// Serves the tablet's five read-only paths itself while the pilot profile is on, from the DTOs above, and ends the request:
@@ -167,7 +167,8 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         () => sp.GetRequiredService<ConfigStore>().Version.ToString(),
         () => { var p = sp.GetRequiredService<PushStore>(); return (p.Seq, p.Version); },
         () => sp.GetRequiredService<GamingMonitor>().Snapshot(),
-        MediaSources(sp), () => sp.GetRequiredService<ConfigStore>().Get().PilotControls, sp.GetService<PilotApprovals>()), gate, usbPort, wireless);
+        MediaSources(sp), () => sp.GetRequiredService<ConfigStore>().Get().PilotControls, sp.GetService<PilotApprovals>(),
+        new PilotDeckApi(() => sp.GetRequiredService<ConfigStore>().Get().PilotControls.Deck)), gate, usbPort, wireless);
 
     private static PilotMediaSources? MediaSources(IServiceProvider sp)
     {
@@ -176,7 +177,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
         var cfg = sp.GetRequiredService<ConfigStore>();
         return new(() => media.Snapshot(), () => media.Art, media.ControlExactAsync, deck.PilotAudio, deck.PilotSetDevice, deck.PilotSetSession,
             () => { obs.Touch(); return obs.Snapshot(); }, () => cfg.Get().Obs.Enabled, () => cfg.Get().PilotControls.MediaControls,
-            obs.SetSceneAsync, obs.SetMicMutedAsync, () => cfg.Get().PilotControls.ObsControls);
+            obs.SetSceneAsync, obs.SetMicMutedAsync, () => cfg.Get().PilotControls.ObsControls, deck.PilotSetDefaultOutput);
     }
 
     // ---- projections ----
@@ -400,6 +401,7 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
             default:
                 if (MediaApi is { } m && await m.HandleAsync(ctx)) break;
                 if (QuickApi is { } q && await q.HandleAsync(ctx)) break;
+                if (sources.Deck is { } deck && await deck.HandleAsync(ctx)) break;
                 ctx.Response.StatusCode = StatusCodes.Status404NotFound; break; // the gate lets nothing else this far
         }
     }

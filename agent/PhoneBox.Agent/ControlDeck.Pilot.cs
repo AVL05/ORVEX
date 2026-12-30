@@ -13,6 +13,11 @@ public sealed partial class ControlDeck
         try { return _native.Device(id, volume, muted); } catch { return false; }
     }
 
+    internal bool PilotSetDefaultOutput(string id)
+    {
+        try { return _native.DefaultDevice(id); } catch { return false; }
+    }
+
     internal bool PilotSetSession(string id, int? volume, bool? muted)
     {
         try { return _native.Session(id, volume, muted); } catch { return false; }

@@ -870,14 +870,25 @@
     }
     // the pilot's multimedia DTOs: a test sets window.__pilotMedia = { media, audio, obs } (an object with "status" answers that HTTP
     // status); the writes are recorded in window.__pilotWrites so a test can see exactly what the page sent
-    if (window.__pilotMedia && ['/api/media', '/api/audio', '/api/obs', '/api/quick'].includes(path) && method === 'GET') {
+    if (window.__pilotMedia && ['/api/media', '/api/audio', '/api/obs', '/api/quick', '/api/deck'].includes(path) && method === 'GET') {
       const d = window.__pilotMedia[path.slice(5)];
       return d && d.status ? new Response('{}', { status: d.status, headers: { 'content-type': 'application/json' } }) : json(d || {});
     }
-    if (window.__pilotMedia && ['/api/media/control', '/api/audio/master', '/api/audio/session', '/api/obs/scene', '/api/obs/mic', '/api/quick/launch'].includes(path) && method === 'POST') {
+    if (window.__pilotMedia && ['/api/media/control', '/api/audio/master', '/api/audio/session', '/api/audio/output', '/api/obs/scene', '/api/obs/mic', '/api/quick/launch', '/api/deck/press'].includes(path) && method === 'POST') {
       (window.__pilotWrites ||= []).push({ path, body: JSON.parse(body || '{}') });
       return json({ ok: true });
     }
+    // the per-application deck (D-14): made-up profiles for the web demo, nothing is sent anywhere
+    if (path === '/api/deck' && method === 'GET') {
+      const key = (id, icon, es, en) => ({ id, icon, es, en });
+      return json({ enabled: true, active: 'photoshop', profiles: [
+        { id: 'photoshop', name: 'Photoshop', ready: true, buttons: [key('brush', 'pencil', 'Pincel', 'Brush'), key('eraser', 'x', 'Borrador', 'Eraser'), key('undo', 'rotate-ccw', 'Deshacer', 'Undo'), key('newlayer', 'layers', 'Capa nueva', 'New layer'), key('save', 'download', 'Guardar', 'Save'), key('export', 'image', 'Exportar', 'Export')] },
+        { id: 'vscode', name: 'VS Code', ready: false, buttons: [key('files', 'file', 'Ir a fichero', 'Go to file'), key('palette', 'terminal', 'Comandos', 'Command palette')] },
+        { id: 'discord', name: 'Discord', ready: true, buttons: [key('mute', 'mic-off', 'Silenciar micro', 'Mute mic'), key('deafen', 'volume-x', 'Ensordecer', 'Deafen'), key('overlay', 'layers', 'Superposición', 'Overlay')] },
+        { id: 'game', name: 'Juego y Windows', ready: true, buttons: [key('clip', 'video', 'Guardar clip', 'Save clip'), key('shot', 'camera', 'Captura', 'Screenshot'), key('desktop', 'monitor', 'Escritorio', 'Desktop')] },
+      ] });
+    }
+    if (path === '/api/deck/press' && method === 'POST') return json({ ok: true });
     if ((path === '/api/volume' || path === '/api/media/volume') && method === 'POST') {
       // the agent answers with the new volume state (AudioSnapshot); the demo player has no mixer session of its own,
       // so Now Playing's volume row falls back to the computer's volume, as on a PC whose player has none

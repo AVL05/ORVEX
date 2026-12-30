@@ -3,7 +3,8 @@ namespace PhoneBox.Agent;
 /// <summary>
 /// Restricted pilot profile of this fork (see docs/custom/SECURITY.md). Deny by default for everything the tablet can
 /// reach: over USB it may only <c>GET</c> a short list of read-only paths; the Wi-Fi listener is never opened; webhooks,
-/// permission approvals, command/macro execution and the trackpad are refused on every channel. The decision is made in
+/// command/macro execution and the trackpad are refused on every channel (the two narrow exceptions, each off by default on
+/// the PC, are answering a real permission request and the deck's fixed key presses, D-14). The decision is made in
 /// <see cref="RequestGate"/> / <see cref="UsbLink"/>, before routing, so a hidden or modified UI cannot widen it.
 /// <para>On by default. It can only be switched off by the environment variable <c>PHONEBOX_PILOT=off</c> of the agent's
 /// own process: no config value, API call or tablet request can do it.</para>
@@ -31,12 +32,12 @@ internal static class PilotProfile
     {
         // the six multimedia writes (each still needs PilotControls.MediaControls on the PC, checked where it runs)
         // plus Phase 09's three: the OBS scene, an approved OBS microphone's mute, one approved shortcut (each needs its own switch on the PC)
-        if (HttpMethods.IsPost(method)) return path == "/api/media/control" || path == "/api/audio/master" || path == "/api/audio/session"
-            || path == "/api/obs/scene" || path == "/api/obs/mic" || path == "/api/quick/launch"
+        if (HttpMethods.IsPost(method)) return path == "/api/media/control" || path == "/api/audio/master" || path == "/api/audio/session" || path == "/api/audio/output"
+            || path == "/api/obs/scene" || path == "/api/obs/mic" || path == "/api/quick/launch" || path == "/api/deck/press"
             || path == "/api/approvals/decide"; // Phase 13B: allow once / deny one real request (the agent checks the switches, the device permission and the request itself)
         if (!HttpMethods.IsGet(method)) return false;
         return path == "/api/media" || path == "/api/media/art" || path == "/api/audio" || path == "/api/obs" || path == "/api/state" || path == "/api/stream" || path == "/api/config" || path == "/api/work" || path == "/api/procs" || path == "/api/gaming"
-            || path == "/api/quick" || path == "/api/quick/icon" || path == "/api/approvals";
+            || path == "/api/quick" || path == "/api/quick/icon" || path == "/api/deck" || path == "/api/approvals";
     }
 
     /// <summary>

@@ -3,7 +3,7 @@
 // a widget whose data does not exist shows an empty state. Layout is saved on this device only (localStorage), never synchronized.
 import { h, icon, D, agentClock, sessionLog, api, setText, pilotPost, bridge, store, transport, sessName, goPage, fmtHM } from '../main.js';
 import { W } from '../registry.js';
-import { buildTimer, buildCalendar } from './jarvis-daily.js';
+import { buildCalendar } from './jarvis-daily.js';
 
 export const HOME_KEY = 'orvex.home.v1';
 export const COLS = 12, ROWS = 6, GAP = 8;
@@ -46,7 +46,6 @@ export const DEFS = {
   obs: { icon: 'video', es: 'Estado de OBS', en: 'OBS status', sizes: [[3, 2], [4, 2]], min: [2, 1], max: [6, 3], needs: ['o'] },
   battery: { icon: 'battery', es: 'Batería de la tablet', en: 'Tablet battery', sizes: [[2, 1], [2, 2]], min: [2, 1], max: [3, 2] },
   gaming: { icon: 'gamepad-2', es: 'Resumen de gaming', en: 'Gaming summary', sizes: [[4, 2], [4, 3]], min: [3, 2], max: [6, 4], needs: ['g'] },
-  timer: { icon: 'timer', es: 'Temporizador', en: 'Timer', sizes: [[3, 2], [4, 2]], min: [3, 2], max: [6, 3] },
   calendar: { icon: 'calendar', es: 'Calendario', en: 'Calendar', sizes: [[3, 4], [4, 4]], min: [3, 3], max: [5, 6] },
 };
 export const DEFAULT_LAYOUT = [
@@ -144,7 +143,6 @@ W['jv-home'] = {
     // ---- widgets: build(body, w, h) returns a paint() that updates text in place ----
     const stat = (label, big, sub, bar) => { const v = h('b', 'hm-big'), s = h('span', 'hm-sub'), i = h('i'); const el = h('div', 'hm-stat', h('small', null, label), v, s, h('div', 'hm-meter', i)); el.querySelector('.hm-meter').hidden = !bar; return { el, set(t, st, p) { setText(v, t); setText(s, st || ''); if (bar) { i.style.width = Math.max(2, Math.min(100, p || 0)) + '%'; i.parentElement.dataset.l = lvl(p || 0); } } }; };
     const BUILD = {
-      timer: (body) => buildTimer(body),
       calendar: (body) => buildCalendar(body),
       clock(body, w) {
         const t = h('b', 'hm-time'), d = h('span', 'hm-date'); t.style.fontSize = (w >= 4 ? 84 : w >= 3 ? 56 : 40) + 'px';
