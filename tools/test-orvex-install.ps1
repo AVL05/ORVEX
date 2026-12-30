@@ -38,6 +38,8 @@ try {
     Assert ((Get-Content $exe -Raw) -eq 'v2') 'update replaces the agent'
     Assert (Test-Path $startupLink) 'autostart creates the shortcut'
     Assert ((Get-Content $config -Raw).Trim() -eq 'mine') 'update keeps the settings'
+    & $install @target -Autostart
+    Assert ((Get-Content (Join-Path $target.InstallDir 'PhoneBoxAgent.previous.exe') -Raw) -eq 'v1') 'reinstalling the same version keeps the one to go back to'
 
     Set-Content -LiteralPath (Join-Path $pkg 'PhoneBoxAgent.exe') -Value 'tampered' -NoNewline
     $refused = $false

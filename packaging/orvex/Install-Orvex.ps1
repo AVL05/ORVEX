@@ -74,7 +74,10 @@ foreach ($name in $exeName, 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'config.defaul
 }
 
 New-Item -ItemType Directory -Force -Path $InstallDir, $ProgramsDir | Out-Null
-if (Test-Path -LiteralPath $exe) { Copy-Item -LiteralPath $exe -Destination $previous -Force }
+# reinstalling the version already there must not replace the one a rollback would restore
+if ((Test-Path -LiteralPath $exe) -and (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLower() -ne $listed[$exeName]) {
+    Copy-Item -LiteralPath $exe -Destination $previous -Force
+}
 foreach ($name in $exeName, 'THIRD-PARTY-NOTICES.txt', 'LICENSE') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $InstallDir $name) -Force
 }

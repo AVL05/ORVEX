@@ -11,7 +11,7 @@ namespace PhoneBox.Agent;
 /// <param name="Kind">"bash" (a terminal command) or "read" (a file read).</param>
 /// <param name="Cwd">The working directory the action runs in, exactly as the product sent it.</param>
 internal sealed record ApprovalSpec(string Kind, string Cwd, string? Command = null, string? Path = null, int? Offset = null, int? Limit = null,
-    string? Description = null, int? TimeoutMs = null, bool Background = false)
+    string? Description = null, int? TimeoutMs = null, bool Background = false, bool Whole = false)
 {
     /// <summary>The title of the card.</summary>
     public string Title => Kind == "bash" ? "Run a command" : "Read a file";
@@ -88,6 +88,9 @@ internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotAp
 
     /// <summary>True while an authorized tablet is there to see requests (wired by <see cref="PilotApi"/>). Without it nothing is offered.</summary>
     internal Func<bool> RemoteReady { get; set; } = () => false;
+
+    /// <summary>D-14: the owner's switch for commands offered whole, read now (wired by <see cref="PilotApi"/>). Off cancels the ones waiting.</summary>
+    internal Func<bool> CommandsAllowed { get; set; } = () => false;
 
     public long Now() => _clock.GetUtcNow().ToUnixTimeMilliseconds();
 
@@ -219,6 +222,7 @@ internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotAp
         {
             if (e.Request.ExpiresAt <= now) CloseLocked(e, "expired", null);
             else if (!ready) CloseLocked(e, "cancelled", "the authorized tablet is gone");
+            else if (e.Request.Spec.Whole && !CommandsAllowed()) CloseLocked(e, "cancelled", "command approvals were switched off");
         }
         // a decision whose delivery was never reported (the hook channel died) is closed as unconfirmed, never left to pile up
         foreach (var e in _byId.Values.Where(e => e.State == S.Decided && now - e.DecidedAt > 15_000).ToList())

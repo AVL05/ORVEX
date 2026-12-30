@@ -78,6 +78,7 @@ public sealed class PilotHookChannelTests : IAsyncLifetime
     public async Task WholeCommandsAreOfferedOnlyWhileTheOwnersSwitchIsOnAndItIsReadPerRequest()
     {
         var on = false;
+        _store.CommandsAllowed = () => on;
         Start(approveCommands: () => on);
         Assert.Equal("", await Hook(Event("Bash", new { command = "git commit -m x && git status" })));
         Assert.Empty(_store.Pending());
@@ -86,6 +87,21 @@ public sealed class PilotHookChannelTests : IAsyncLifetime
         await Until(() => _store.Pending().Count == 1);
         Decide(_store.Pending()[0], "deny");
         Assert.Contains("\"behavior\":\"deny\"", await hook);
+    }
+
+    [Fact]
+    public async Task SwitchingCommandApprovalsOffCancelsTheCommandAlreadyWaiting()
+    {
+        var on = true;
+        _store.CommandsAllowed = () => on;
+        Start(approveCommands: () => on);
+        var hook = Hook(Event("Bash", new { command = "git commit -m x && git status" }));
+        await Until(() => _store.Pending().Count == 1);
+        var r = _store.Pending()[0];
+        on = false;
+        Assert.Equal(PilotDecideResult.Gone, Decide(r, "allow"));
+        Assert.Equal("", await hook); // the product asks in its own prompt
+        Assert.Equal("cancelled", Assert.Single(_store.Recent()).Outcome);
     }
 
     [Fact]

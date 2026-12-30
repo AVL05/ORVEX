@@ -105,7 +105,7 @@ internal static class PilotApprovalPolicy
             background = b.ValueKind == JsonValueKind.True;
             if (background) return (null, "a background run cannot be bounded");
         }
-        return (new ApprovalSpec("bash", p.Cwd, Command: cmd, Description: note, TimeoutMs: timeout, Background: background), null);
+        return (new ApprovalSpec("bash", p.Cwd, Command: cmd, Description: note, TimeoutMs: timeout, Background: background, Whole: whole), null);
     }
 
     private static string? Str(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

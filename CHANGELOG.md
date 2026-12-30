@@ -13,6 +13,7 @@ Primera versión pública de ORVEX, derivada de PhoneBox 0.10.14 (ver atribució
 - Claude Code approvals from the tablet for terminal commands that can be shown whole. Off by default, behind three switches on the PC and a per-device permission.
 - Fixes: no widget cuts its content at any size, the Multimedia columns no longer overlap, the Gaming chart has a legend, and times and Spanish labels are consistent.
 - Identity: the interface, installer and executable now carry the ORVEX name and icon.
+- Fixes: switching command approvals off now cancels a command already waiting on the tablet; reinstalling the same version with `Install-Orvex.ps1` keeps the previous agent for `-Rollback`.
 - Fixes: the page overview is reachable again under the ORVEX header, Home names session changes in the panel language and never shows a cut session row.
 
 - Security: local administration on the agent now requires the same Windows user; remote approvals stay off unless the owner switches them on; device revocations survive storage failures.

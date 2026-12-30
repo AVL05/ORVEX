@@ -240,7 +240,9 @@ internal sealed class PilotApi(PilotSources sources, RequestGate gate, int usbPo
     /// <summary>Wires the store's "is a tablet there that may answer" check: some channel that asked in the last 5 s is still authorized right now.</summary>
     internal void WireApprovals()
     {
-        if (sources.Approvals is { } store) store.RemoteReady = Ready;
+        if (sources.Approvals is not { } store) return;
+        store.RemoteReady = Ready;
+        store.CommandsAllowed = () => sources.Settings().PilotControls.ApproveCommands;
     }
 
     private bool Ready()
