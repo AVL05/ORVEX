@@ -1,6 +1,6 @@
 ; ORVEX for Windows: a per-user installer (no administrator, no firewall change) built by tools/make-orvex-package.ps1 -Installer.
-; It installs where Install-Orvex.ps1 does, so either one updates the other. Settings, keys and logs are never overwritten
-; or removed. Unsigned: Windows SmartScreen warns. Needs Inno Setup 6.3 or later.
+; It installs where Install-Orvex.ps1 does, so either one updates the other. Settings and keys live in %APPDATA%\ORVEX,
+; which the agent creates (or carries over from an earlier install) and Setup never touches. Unsigned: Windows SmartScreen warns. Needs Inno Setup 6.3 or later.
 #ifndef AppVersion
   #error Pass /DAppVersion=x.y.z
 #endif
@@ -13,7 +13,7 @@
 
 [Setup]
 ; never change: it is how a later installer recognises (and upgrades) this one
-AppId={{7B3E7C52-9C1F-4E8B-9A4D-0F2C6D5E1A93}
+AppId={{C4A1E2D9-6B7F-4C35-9E82-1D5A8F30B7C6}
 AppName=ORVEX
 AppVersion={#AppVersion}
 AppVerName=ORVEX {#AppVersion}
@@ -27,7 +27,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutDir}
-OutputBaseFilename=ORVEX-{#AppVersion}-win-x64-setup
+OutputBaseFilename=ORVEX-Setup
 LicenseFile={#StageDir}\LICENSE
 SetupIconFile=..\..\assets\brand\windows\installer\orvex-installer.ico
 UninstallDisplayIcon={app}\ORVEX.exe
@@ -49,6 +49,8 @@ es.Autostart=Iniciar ORVEX con Windows
 en.Autostart=Start ORVEX with Windows
 es.Running=Cierra ORVEX (icono de la bandeja > Salir) antes de continuar.
 en.Running=Close ORVEX (tray icon > Quit) before continuing.
+es.PreviousRunning=Cierra el agente anterior (icono de la bandeja > Salir) antes de continuar.
+en.PreviousRunning=Close the previous agent (tray icon > Quit) before continuing.
 
 [Tasks]
 Name: "autostart"; Description: "{cm:Autostart}"; Flags: unchecked
@@ -57,20 +59,50 @@ Name: "autostart"; Description: "{cm:Autostart}"; Flags: unchecked
 Source: "{#StageDir}\ORVEX.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#StageDir}\config.default.json"; DestDir: "{app}"; DestName: "config.json"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [Icons]
-Name: "{userprograms}\ORVEX"; Filename: "{app}\ORVEX.exe"; Parameters: "--config ""{app}\config.json"""; WorkingDir: "{app}"
-; an autostart made by the agent's tray menu is not doubled
-Name: "{userstartup}\ORVEX"; Filename: "{app}\ORVEX.exe"; Parameters: "--config ""{app}\config.json"""; WorkingDir: "{app}"; Tasks: autostart; Check: NoTrayAutostart
+Name: "{userprograms}\ORVEX"; Filename: "{app}\ORVEX.exe"; WorkingDir: "{app}"
+; the same shortcut the agent's tray menu makes; an autostart chosen before (also for the previous agent) stays
+Name: "{userstartup}\ORVEX"; Filename: "{app}\ORVEX.exe"; WorkingDir: "{app}"; Check: WantsAutostart
 
 [Run]
-Filename: "{app}\ORVEX.exe"; Parameters: "--config ""{app}\config.json"""; WorkingDir: "{app}"; Description: "ORVEX"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\ORVEX.exe"; WorkingDir: "{app}"; Description: "ORVEX"; Flags: postinstall nowait skipifsilent
 
 [Code]
-function NoTrayAutostart: Boolean;
+var
+  HadAutostart: Boolean;
+
+// the previous agent's autostart, under its own name or the one the earlier installer used
+function StartsPreviousAgent(Link: String): Boolean;
+var
+  Shell, Shortcut: Variant;
 begin
-  Result := not FileExists(ExpandConstant('{userstartup}\ORVEX.lnk'));
+  Result := False;
+  if not FileExists(Link) then exit;
+  Shell := CreateOleObject('WScript.Shell');
+  Shortcut := Shell.CreateShortcut(Link);
+  Result := CompareText(ExtractFileName(Shortcut.TargetPath), 'PhoneBoxAgent.exe') = 0;
+end;
+
+// read before [Icons] writes over it
+function InitializeSetup: Boolean;
+begin
+  HadAutostart := FileExists(ExpandConstant('{userstartup}\ORVEX.lnk'))
+    or StartsPreviousAgent(ExpandConstant('{userstartup}\PhoneBox.lnk'));
+  Result := True;
+end;
+
+function WantsAutostart: Boolean;
+begin
+  Result := HadAutostart or WizardIsTaskSelected('autostart');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Old: String;
+begin
+  Old := ExpandConstant('{userstartup}\PhoneBox.lnk');
+  if (CurStep = ssPostInstall) and StartsPreviousAgent(Old) then DeleteFile(Old);
 end;
 
 // a running agent holds its own file: opening it for writing is the test
@@ -92,7 +124,10 @@ end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  if AgentHeld then Result := CustomMessage('Running') else Result := '';
+  Result := '';
+  // two agents would fight over the same port and tablet
+  if AgentHeld then Result := CustomMessage('Running')
+  else if CheckForMutexes('Local\PhoneBox.Agent') then Result := CustomMessage('PreviousRunning');
 end;
 
 function InitializeUninstall: Boolean;

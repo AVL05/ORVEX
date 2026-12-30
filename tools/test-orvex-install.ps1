@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $root = Join-Path ([IO.Path]::GetTempPath()) ('orvex-install-test-' + [Guid]::NewGuid().ToString('N'))
 $pkg = Join-Path $root 'pkg'
-$target = @{ InstallDir = (Join-Path $root 'install'); ProgramsDir = (Join-Path $root 'programs'); StartupDir = (Join-Path $root 'startup') }
+$target = @{ InstallDir = (Join-Path $root 'install'); ProgramsDir = (Join-Path $root 'programs'); StartupDir = (Join-Path $root 'startup'); LegacyProcess = 'orvex-test-no-such-process' }
 New-Item -ItemType Directory -Force -Path $pkg | Out-Null
 Copy-Item (Join-Path $repo 'packaging\orvex\Install-Orvex.ps1') $pkg
 
@@ -14,8 +14,7 @@ function Write-Package([string]$agent) {
     Set-Content -LiteralPath (Join-Path $pkg 'ORVEX.exe') -Value $agent -NoNewline
     Set-Content -LiteralPath (Join-Path $pkg 'THIRD-PARTY-NOTICES.txt') -Value 'notices'
     Set-Content -LiteralPath (Join-Path $pkg 'LICENSE') -Value 'license'
-    Set-Content -LiteralPath (Join-Path $pkg 'config.default.json') -Value '{}'
-    $sums = 'ORVEX.exe', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'config.default.json' |
+    $sums = 'ORVEX.exe', 'THIRD-PARTY-NOTICES.txt', 'LICENSE' |
         ForEach-Object { '{0} *{1}' -f (Get-FileHash -LiteralPath (Join-Path $pkg $_) -Algorithm SHA256).Hash.ToLower(), $_ }
     Set-Content -LiteralPath (Join-Path $pkg 'SHA256SUMS.txt') -Value $sums
 }
@@ -29,15 +28,15 @@ try {
     & $install @target
     Assert ((Get-Content $exe -Raw) -eq 'v1') 'install copies the agent'
     Assert (-not (Test-Path $startupLink)) 'autostart is off unless asked'
-    Assert ((Get-Content (Join-Path $target.InstallDir 'config.json') -Raw).Trim() -eq '{}') 'a first install gets the default settings'
+    Assert (-not (Test-Path (Join-Path $target.InstallDir 'config.json'))) 'the installer writes no settings: the agent creates or migrates them'
 
-    $config = Join-Path $target.InstallDir 'config.json'
+    $config = Join-Path $target.InstallDir 'agent.log'
     Set-Content -LiteralPath $config -Value 'mine'
     Write-Package 'v2'
     & $install @target -Autostart
     Assert ((Get-Content $exe -Raw) -eq 'v2') 'update replaces the agent'
     Assert (Test-Path $startupLink) 'autostart creates the shortcut'
-    Assert ((Get-Content $config -Raw).Trim() -eq 'mine') 'update keeps the settings'
+    Assert ((Get-Content $config -Raw).Trim() -eq 'mine') 'update keeps the files of the agent'
     & $install @target -Autostart
     Assert ((Get-Content (Join-Path $target.InstallDir 'ORVEX.previous.exe') -Raw) -eq 'v1') 'reinstalling the same version keeps the one to go back to'
 
@@ -49,17 +48,23 @@ try {
     & $install @target -Rollback
     Assert ((Get-Content $exe -Raw) -eq 'v1') 'rollback restores the previous agent'
 
-    # an autostart made by the tray menu for this install is not doubled, and goes with the program
+    # the previous agent's autostart is replaced by ours, keeping the choice; its folder is not this script's to touch
     Remove-Item -LiteralPath $startupLink -Force
-    $trayLink = Join-Path $target.StartupDir 'ORVEX.lnk'
-    $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($trayLink); $lnk.TargetPath = $exe; $lnk.Save()
+    $legacyLink = Join-Path $target.StartupDir 'PhoneBox.lnk'
+    $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($legacyLink); $lnk.TargetPath = Join-Path $root 'old\PhoneBoxAgent.exe'; $lnk.Save()
     Write-Package 'v3'
-    & $install @target -Autostart
-    Assert (-not (Test-Path $startupLink)) 'the tray autostart is not doubled'
+    & $install @target
+    Assert ((Test-Path $startupLink) -and -not (Test-Path $legacyLink)) 'the previous autostart is replaced, not doubled'
+
+    Write-Package 'v4'
+    $running = $target.Clone(); $running.LegacyProcess = (Get-Process -Id $PID).ProcessName
+    $refused = $false
+    try { & $install @running } catch { $refused = $true }
+    Assert ($refused -and (Get-Content $exe -Raw) -eq 'v3') 'a running previous agent stops the install'
 
     & $install @target -Uninstall
-    Assert (-not (Test-Path $exe) -and -not (Test-Path $trayLink)) 'uninstall removes the program and shortcuts'
-    Assert (Test-Path $config) 'uninstall keeps the settings'
+    Assert (-not (Test-Path $exe) -and -not (Test-Path $startupLink)) 'uninstall removes the program and shortcuts'
+    Assert (Test-Path $config) 'uninstall keeps the files of the agent'
 } finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
 }

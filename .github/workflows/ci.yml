@@ -81,21 +81,24 @@ jobs:
           ./tools/install-inno-setup.ps1
           $out = Join-Path $env:RUNNER_TEMP 'orvex'
           ./tools/make-orvex-package.ps1 -OutDir $out -Installer
-          $setup = (Get-ChildItem $out -Filter 'ORVEX-*-setup.exe').FullName
+          $setup = Join-Path $out 'ORVEX-Setup.exe'
           $app = Join-Path $env:LOCALAPPDATA 'ORVEX'
           $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
           if ($p.ExitCode) { throw "setup failed: $($p.ExitCode)" }
-          foreach ($f in 'ORVEX.exe', 'config.json', 'unins000.exe') { if (-not (Test-Path (Join-Path $app $f))) { throw "missing $f" } }
+          foreach ($f in 'ORVEX.exe', 'unins000.exe') { if (-not (Test-Path (Join-Path $app $f))) { throw "missing $f" } }
+          $settings = Join-Path $env:APPDATA 'ORVEX\config.json'
+          New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
+          if (-not (Test-Path $settings)) { Set-Content $settings '{}' }
           $p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru -Wait
           Start-Sleep -Seconds 5
           if (Test-Path (Join-Path $app 'ORVEX.exe')) { throw 'uninstall left the agent' }
-          if (-not (Test-Path (Join-Path $app 'config.json'))) { throw 'uninstall removed the settings' }
+          if (-not (Test-Path $settings)) { throw 'uninstall removed the settings' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: orvex-windows
           path: |
             ${{ runner.temp }}/orvex/*.zip
-            ${{ runner.temp }}/orvex/*-setup.exe
+            ${{ runner.temp }}/orvex/ORVEX-Setup.exe
           retention-days: 30
 
   android:
