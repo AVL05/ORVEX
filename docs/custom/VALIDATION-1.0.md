@@ -11,6 +11,8 @@ Estados: ✅ superada · ❌ fallida · ⏳ pendiente · ⛔ bloqueada.
 - V03 por USB: `adb reverse` `tcp:8765→tcp:52397` en la SM-T580 esperada, 4 conexiones de `adb` al puerto USB del agente y 0 al puerto Wi-Fi tras 2 minutos; sin errores en el log.
 - Defectos hallados y corregidos al preparar V06: la cabecera tapaba el botón de conexión y la actividad reciente salía sin traducir.
 - V05 y V06 («USB preferido»), muestreo cada 2 s en el PC: cable fuera hacia las 10:58:02, conexiones Wi-Fi activas a las 10:58:09; cable dentro a las 10:58:25, conexiones USB a las 10:58:32. En pantalla, el propietario vio el cambio casi al instante al quitar y unos 2 s al poner, sin «Sin PC». Sin errores en el log. Las conexiones Wi-Fi antiguas se cierran en los minutos siguientes.
+- V06 («Wi-Fi preferido»): conexiones al puerto Wi-Fi desde las 11:01:33 y tarjeta en «Wi-Fi». El historial del servicio Wi-Fi de la tablet no registra ningún apagado ni reconexión entre las 10:06 y las 11:02, así que no hay tiempos medidos del respaldo ni de la recuperación. Repetir ese paso.
+- Defecto abierto: en Inicio, la última fila de «Agentes» sale cortada cuando las cuatro entradas de actividad reciente ocupan dos líneas.
 
 ## Instalar y revertir
 
@@ -31,7 +33,7 @@ Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` a
 | V03 | Conexión USB | Cable conectado, agente en marcha | «En línea» en ≤ 15 s; `adb reverse --list` con una sola regla `tcp:8765` | ✅ 2026-12-29; repetida el 2026-12-30 con «USB preferido» (ruta verificada desde el PC) |
 | V04 | Emparejamiento Wi-Fi | `/jarvis` › Conexión inalámbrica › emparejar; comparar huella | Exige aprobación en el PC; permisos de escritura desmarcados | ⏳ |
 | V05 | Wi-Fi segura | Quitar el cable | Sigue «En línea» por Wi-Fi | ✅ 2026-12-30 (con «USB preferido»; unos 20 s sin cable, no es una prueba prolongada) |
-| V06 | Conmutación | Poner y quitar el cable con «Automático», «Wi-Fi preferido» y «USB preferido» | Cambia de ruta sin oscilar ni duplicar datos | ⏳ parcial 2026-12-30: «USB preferido» superado en ambos sentidos; faltan «Wi-Fi preferido» y «Automático» |
+| V06 | Conmutación | Poner y quitar el cable con «Automático», «Wi-Fi preferido» y «USB preferido» | Cambia de ruta sin oscilar ni duplicar datos | ⏳ parcial 2026-12-30: «USB preferido» superado; «Wi-Fi preferido» conecta por Wi-Fi; su respaldo a USB sin Wi-Fi y la recuperación, observados por el propietario pero sin confirmar en registros; «Automático» pendiente |
 | V07 | Reconexión automática | Cerrar y abrir el agente; apagar y encender el Wi-Fi de la tablet | Vuelve sola sin tocar la tablet | ⏳ |
 | V08 | Suspensión y reanudación | Suspender el PC 5 min; aparte, apagar la pantalla de la tablet 30 min | Reconecta sola; sin procesos duplicados | ⏳ |
 | V09 | Revocación | Revocar la tablet en `/jarvis` con el panel abierto por Wi-Fi | Pierde acceso al instante («autenticación necesaria»); volver a emparejar | ⏳ |
