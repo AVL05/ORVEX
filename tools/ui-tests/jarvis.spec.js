@@ -632,7 +632,7 @@ test('Home: no widget cuts its content at its smallest size, in Spanish', async 
     await expect.poll(() => page.locator('.hm-w').evaluate((card) => {
       const box = card.getBoundingClientRect(), out = [];
       for (const e of card.querySelectorAll('*')) {
-        if (e.closest('svg, [hidden], .hm-qin') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        if (e.closest('svg, [hidden], .hm-qin') || !(e.matches('button, input') || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))) continue;
         const r = e.getBoundingClientRect();
         if (r.width && (r.bottom > box.bottom + 1 || r.right > box.right + 1 || r.top < box.top - 1)) out.push(e.textContent.trim());
       }

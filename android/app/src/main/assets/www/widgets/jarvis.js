@@ -420,7 +420,7 @@ W['jv-media'] = {
           mute.onclick = () => { r.muted = !r.muted; r.el.classList.toggle('muted', r.muted); send('/audio/session', { id: r.id, muted: r.muted }).then(() => poll('a', true)); };
         }
         r.el.classList.toggle('quiet', !s.active);
-        setText(r.name, s.name);
+        setText(r.name, es && s.name === 'System sounds' ? 'Sonidos del sistema' : s.name);
         if (!r.drag || Date.now() - r.drag > 1500) { r.range.value = s.volume; setText(r.pct, s.volume + '%'); r.drag = 0; }
         r.muted = s.muted; r.el.classList.toggle('muted', s.muted);
         const dis = !audio.controlsEnabled; r.range.disabled = dis; r.mute.disabled = dis;

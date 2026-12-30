@@ -864,7 +864,7 @@ export function ringSvg(pct, elapsed) {
 }
 
 // ---------------------------------------------------------------- metrics (stat, gauge, chart widgets)
-export const shortCpu = (n) => (n || '').replace(/^(AMD|Intel\(R\))\s*/, '').split(' ').slice(0, 4).join(' ');
+export const shortCpu = (n) => (n || '').replace(/\((TM|R)\)/gi, '').replace(/^(\d+\w\w Gen )?(AMD|Intel)\s+/i, '').split(' ').slice(0, 4).join(' ');
 export const gpuOf = (s) => s?.pc?.gpu;
 /** All GPUs, main one first (older agents only send pc.gpu). */
 export const gpusOf = (s) => (s?.pc?.gpus?.length ? s.pc.gpus : s?.pc?.gpu ? [s.pc.gpu] : []);
