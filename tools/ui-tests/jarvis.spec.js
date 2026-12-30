@@ -569,3 +569,8 @@ test('Home: a long recent activity hides whole session rows instead of cutting o
   const { rows, more } = await fit();
   expect(more).toContain('+' + (7 - rows) + ' ');
 });
+
+test('Home: with no changes seen yet the recent activity says so', async ({ page }) => {
+  await open(page); // the demo's first frame logs nothing, so the list starts empty
+  await expect(page.locator('.jv-home .hm-recent .hm-none')).toBeVisible();
+});

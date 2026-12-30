@@ -175,7 +175,7 @@ W['jv-home'] = {
         const apb = h('button', 'hm-attn hm-apb'); apb.type = 'button'; apb.hidden = true; apb.onclick = () => goPage(2); // Agents, where the requests can be answered
         const list = h('div', 'hm-aglist'), more = h('small', 'hm-more'), recent = h('div', 'hm-recent');
         body.append(h('div', 'hm-agw', h('div', 'hm-wh', icon('bot'), h('b', null, T.agents)), attn, apb, list, more, hh >= 5 ? h('div', 'hm-sech', T.recent) : '', hh >= 5 ? recent : ''));
-        const rows = Math.max(2, Math.floor((hh * 100 - 100 - (hh >= 5 ? 150 : 0)) / 52)); let sig = '', rsig = '';
+        const rows = Math.max(2, Math.floor((hh * 100 - 100 - (hh >= 5 ? 150 : 0)) / 52)); let sig = '', rsig = null; // null: the empty log still has to paint its own note
         return () => {
           const ss = (D.work?.sessions || []).filter((s) => s.tool === 'claude' || s.tool === 'codex').sort((a, b) => (b.status === 'waiting') - (a.status === 'waiting') || (b.status === 'busy') - (a.status === 'busy'));
           const np = D.work?.approvals?.pending?.length || 0; apb.hidden = !np; if (np) setText(apb, '⚑ ' + T.apPending(np));
