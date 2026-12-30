@@ -11,7 +11,8 @@
     <AssemblyName>ORVEX</AssemblyName>
     <RootNamespace>ORVEX.Agent</RootNamespace>
     <Product>ORVEX</Product>
-    <Company>ORVEX</Company>
+    <Company>AVL05</Company>
+    <Copyright>Copyright (c) 2026 AVL05; portions Copyright (c) 2026 Ersin KOÇ. MIT License.</Copyright>
     <Description>ORVEX desktop agent: feeds the ORVEX Android desk panel over USB or Wi-Fi.</Description>
     <Version>1.0.0</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

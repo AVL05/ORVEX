@@ -149,6 +149,21 @@ public sealed class LegacyMigrationTests : IDisposable
     }
 
     [Fact]
+    public void APairedTabletStillAuthenticatesAndARevokedOneStaysOut()
+    {
+        if (!OperatingSystem.IsWindows()) return; // the pairing file is sealed with DPAPI
+        Put(Pilot, "config.json", "{}");
+        var before = new WirelessDevices(Path.Combine(Pilot, "wireless-devices.dat"));
+        var (_, kept) = before.Create("kept")!.Value;
+        var (gone, revoked) = before.Create("revoked")!.Value;
+        Assert.True(before.Revoke(gone.Id));
+        Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
+        var after = new WirelessDevices(Path.Combine(Target, "wireless-devices.dat"));
+        Assert.NotNull(after.Authenticate("Bearer " + kept));
+        Assert.Null(after.Authenticate("Bearer " + revoked));
+    }
+
+    [Fact]
     public void AnExistingConfigurationIsNeverOverwritten()
     {
         PilotInstall();
