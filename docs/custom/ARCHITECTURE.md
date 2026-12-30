@@ -1,6 +1,6 @@
 # Arquitectura
 
-Resumen de lo propio de ORVEX; el detalle heredado está en [docs/DEVELOPMENT.md](../DEVELOPMENT.md).
+Resumen de lo propio de ORVEX; el detalle de desarrollo está en [docs/DEVELOPMENT.md](../DEVELOPMENT.md).
 
 ## Componentes
 
@@ -19,7 +19,7 @@ Resumen de lo propio de ORVEX; el detalle heredado está en [docs/DEVELOPMENT.md
 | Wi-Fi (puerto propio, solo si se activa) | TLS con huella fijada y token por tablet | La misma lista, más permisos por dispositivo |
 | Tubería con nombre | Usuario actual y ejecutable del agente en ambos extremos | Gancho `PermissionRequest` de Claude Code |
 
-El puerto Wi-Fi heredado de ORVEX (8766) no se abre con el perfil piloto.
+El puerto Wi-Fi general (8766) no se abre con el perfil piloto.
 
 ## Puntos de cambio de autorización
 
@@ -29,4 +29,4 @@ El puerto Wi-Fi heredado de ORVEX (8766) no se abre con el perfil piloto.
 
 `agent/ORVEX.Agent.Tests` (xUnit), `tools/ui-tests` (Playwright), `tools/kotlin-tests`, pruebas JVM de Android y scripts en `tools/`.
 
-Política de divergencia con el upstream: parches pequeños y aislados.
+Política de cambios: pequeños y aislados.

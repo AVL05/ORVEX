@@ -32,7 +32,7 @@ Producto y versión · **Inicio con Windows** · **Conexión USB** (estado, puer
 desactivar) · **PresentMon** (instalado o no) · **OBS** (activar, URL y contraseña) · **Diagnóstico** (texto sin secretos).
 
 - La contraseña de OBS es de solo escritura: se guarda en `config.json` del PC y nunca se muestra, ni en la página, ni en el registro, ni por USB.
-  La URL de OBS solo admite `ws://127.0.0.1`, `localhost` o `[::1]`. OBS se consulta en solo lectura; no hay forma de emitir ni grabar desde JARVIS.
+  La URL de OBS solo admite `ws://127.0.0.1`, `localhost` o `[::1]`. OBS se consulta en solo lectura; no hay forma de emitir ni grabar desde ORVEX.
 - `tools\set-obs-password.ps1` sigue funcionando como alternativa por consola.
 
 ## Inicio con Windows (activado el 2026-12-09 por el usuario)
@@ -78,11 +78,11 @@ El inicio automático del servidor se desactiva con `"startAdbServer": false`. E
 ## Tablet (Android 12L)
 
 Lo que ya soporta la app, sin root ni permisos nuevos:
-- **Recuperar el panel tras reiniciar la app**: el panel se reconstruye al abrir la app (ORVEX/JARVIS) y se reconecta solo al túnel cuando el agente responde.
+- **Recuperar el panel tras reiniciar la app**: el panel se reconstruye al abrir la app (ORVEX) y se reconecta solo al túnel cuando el agente responde.
 - **Pantalla encendida**: `FLAG_KEEP_SCREEN_ON` mientras el agente está vivo (modo de reposo de la app); apagado de pantalla/atenuación configurables en la app.
 - **Brillo e inactividad**: ajustes de la app (brillo, modo nocturno, volver a Inicio tras inactividad). Volver a Inicio **no** interrumpe Juegos mientras hay captura.
-- **Tras reiniciar la tablet**: Android 12 impide abrir actividades desde segundo plano. La forma admitida es fijar JARVIS como **app de inicio** (Ajustes de la app
-  activa el alias `HomeAlias`; después eliges JARVIS en el selector de «App de inicio» de Android). Así arranca al encender y vuelve tras cualquier cierre. No hay
+- **Tras reiniciar la tablet**: Android 12 impide abrir actividades desde segundo plano. La forma admitida es fijar ORVEX como **app de inicio** (Ajustes de la app
+  activa el alias `HomeAlias`; después eliges ORVEX en el selector de «App de inicio» de Android). Así arranca al encender y vuelve tras cualquier cierre. No hay
   arranque automático adicional ni se cambia ningún ajuste del sistema sin tu confirmación.
 - El pairing/ADB inalámbrico sigue desactivado; el agente no abre la app en la tablet (en el piloto es manual).
 

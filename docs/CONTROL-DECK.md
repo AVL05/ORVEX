@@ -38,9 +38,7 @@ This document tracks implementation and evidence; a catalog entry or demo is not
   physical-phone audio playback are not established by these local checks. Power, service, foreground-window and
   display mutations were not run against the user's active work.
 
-For publication, follow RELEASING.md: exact-commit CI, native builds/smokes, signed APK, release tag,
-checksums/provenance, downloaded Windows-binary smoke and physical-device version/preservation checks. Unit tests,
-preview data and catalog entries do not replace those checks.
+Unit tests, preview data and catalog entries do not replace physical-device checks.
 
 ## Setup
 

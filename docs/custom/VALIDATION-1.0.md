@@ -21,13 +21,7 @@ Estados: ✅ superada · ❌ fallida · ⏳ pendiente · ⛔ bloqueada.
 
 ## Instalar y revertir
 
-Los ejecuta el propietario, como usuario estándar. Antes: icono ORVEX/JARVIS › **Salir**, tablet por USB, desbloqueada.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\perf\Install-Candidate.ps1 -ArtifactDir "$env:USERPROFILE\ORVEX-pilot-artifacts\10-01-91b779a"
-```
-
-Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` anteriores. El script verifica los hashes, exige una SM-T580, no sobrescribe un agente sin copia verificada y se niega si las aprobaciones remotas están activadas. No toca reglas `adb reverse`, firewall ni inicio automático.
+Los ejecuta el propietario, como usuario estándar, siguiendo la [guía de instalación](INSTALL.md). Antes: cerrar el agente desde la bandeja.
 
 ## Matriz
 
@@ -58,6 +52,20 @@ Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` a
 | V23 | Aprobación de comandos | **Solo tras la revisión de Codex**: activar, instalar el gancho, aprobar y rechazar; apagar «comandos» con una orden esperando | Claude Code respeta la respuesta; al apagar, decide el PC | ⛔ |
 | V24 | APK `release` firmada | Instalar desde cero y emparejar | Cuatro permisos normales; panel operativo | ⛔ sin clave de firma |
 | V25 | Instalador y vuelta atrás | Actualizar el agente y ejecutar `-Rollback` en el PC | Vuelve la versión anterior con la configuración intacta | ⏳ |
+
+## Sesión única de identidad y migración
+
+Pendiente. Hacerla de una vez, con la tablet a mano y en este orden:
+
+| ID | Prueba | Resultado esperado | Estado |
+|---|---|---|---|
+| V26 | Cerrar el agente anterior, instalar `ORVEX-Setup.exe` y abrir ORVEX | Arranca con la configuración anterior; `%LOCALAPPDATA%\ORVEX\agent.log` registra `migration Migrated` | ⏳ |
+| V27 | Menú Inicio, bandeja, Administrador de tareas y Aplicaciones instaladas | Solo nombre e icono ORVEX | ⏳ |
+| V28 | Instalar la APK nueva y conectar por USB | Panel «En línea»; icono y nombre ORVEX en el lanzador y en Ajustes rápidos | ⏳ |
+| V29 | Emparejar por Wi-Fi escaneando el QR, con la APK anterior aún instalada | Solo se ofrece ORVEX | ⏳ |
+| V30 | Reiniciar Windows | Arranca un solo agente, ORVEX | ⏳ |
+
+Después: revocar la tablet antigua en `/jarvis`, desinstalar la app anterior y repetir la regla de firewall.
 
 V09 y V10 modifican estado de emparejamiento: hacerlos al final. Las negativas de autorización (rutas prohibidas, tokens, repetición de peticiones) están cubiertas por `agent/ORVEX.Agent.Tests` y por [PILOT-PROCEDURE.md](../history/PILOT-PROCEDURE.md) §6.
 

@@ -1,6 +1,6 @@
-# Centro multimedia de JARVIS (Fase 07)
+# Centro multimedia de ORVEX (Fase 07)
 
-Página **Multimedia** del dashboard JARVIS: reproducción actual, volumen general y salida, mezclador por aplicación y estado de OBS.
+Página **Multimedia** del dashboard de ORVEX: reproducción actual, volumen general y salida, mezclador por aplicación y estado de OBS.
 
 ## Qué datos usa
 

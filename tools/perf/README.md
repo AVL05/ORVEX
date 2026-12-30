@@ -2,7 +2,7 @@
 
 ## Baseline scripts (ORVEX 1.0, phase 01)
 
-Results and method: `docs/custom/PERFORMANCE-1.0.md`. Run with nothing else building on the PC.
+Results and method: `docs/history/PERFORMANCE-1.0.md`. Run with nothing else building on the PC.
 
 ```powershell
 # agent: isolated instance on port 18765, stops only what it started (about 25 min with the defaults)
