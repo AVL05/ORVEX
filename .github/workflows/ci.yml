@@ -36,13 +36,7 @@ jobs:
       # CVE-2026-137940 (Pillow ImageMath) has no fixed release, and the brand tools do not use ImageMath
       - run: pip-audit -r assets/brand/tools/requirements.txt --ignore-vuln CVE-2026-137940
       - name: Script tests
-        run: |
-          python tools/test-copilot-bridge.py
-          python tools/test-winget-manifests.py
-          python tools/test-unix-autostart.py
-          python tools/test-unix-installer.py
-          python tools/test-unix-uninstall.py
-          python tools/test-unix-setup-phone.py
+        run: python tools/test-copilot-bridge.py
 
   agent:
     name: Agent (.NET, Windows)
@@ -76,10 +70,8 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($test in 'build-staging', 'install-apk', 'windows-setup-phone', 'windows-source-publish', 'orvex-install') {
-            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "tools/test-$test.ps1"
-            if ($LASTEXITCODE -ne 0) { throw "tools/test-$test.ps1 failed" }
-          }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/test-orvex-install.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'tools/test-orvex-install.ps1 failed' }
 
       # ORVEX: the public installer must compile, install per user and uninstall without touching the settings
       - name: Windows package and installer

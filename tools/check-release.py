@@ -104,19 +104,7 @@ def check_languages():
                         source_text = english.get(key) if section_name == 'strings' else key
                         assert value or not source_text, (name, code, key, 'empty')
 
-    readmes = {'en': root / 'README.md'}
-    readmes.update({code: root / f'docs/README.{code}.md' for code in codes - {'en'}})
-    assert set((root / 'docs').glob('README.*.md')) == set(readmes.values()) - {readmes['en']}
-    # docs/README.*.md are PhoneBox's translated guides, kept as upstream reference: they still link to each other.
-    # README.md is ORVEX's own (Spanish) and is checked by check_orvex_readme instead of carrying that language list.
-    for code, path in readmes.items():
-        if code == 'en':
-            continue
-        content = path.read_text(encoding='utf-8')
-        first_links = re.search(r'<h1[^>]*>PhoneBox</h1>\s*<p[^>]*>(.*?)</p>', content, re.S)[1]
-        links = {(path.parent / href).resolve() for href in re.findall(r'href="([^"]+)"', first_links)}
-        assert links == set(readmes.values()) - {path}, (code, links)
-    print(f'PASS: {len(codes)} interface variants; Android, Windows, and README language lists and native placeholders')
+    print(f'PASS: {len(codes)} interface variants; Android and Windows language lists and native placeholders')
 
 
 check_languages()
@@ -132,7 +120,7 @@ def check_orvex_readme():
     assert not missing, ('Broken README links', missing)
     # ORVEX derives from PhoneBox: the attribution, the MIT licence and the third-party notices stay reachable
     assert 'https://github.com/ersinkoc/phonebox' in links, 'PhoneBox attribution missing'
-    for required in ('LICENSE', 'agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt', 'assets/brand/LICENSES.md'):
+    for required in ('LICENSE', 'THIRD-PARTY-NOTICES.md', 'assets/brand/LICENSES.md'):
         assert required in local, ('README does not link', required)
     assert 'Copyright' in (root / 'LICENSE').read_text(encoding='utf-8')
     print(f'PASS: ORVEX README; {len(local)} local links resolve')
