@@ -533,3 +533,11 @@ test('13B: a pending permission request shows its exact action, asks twice when 
   await page.evaluate(async () => { const m = await import('/panel/main.js'); m.applyWork({ ...m.D.work, approvals: null }); });
   await expect(page.locator('.ai-appr')).toBeHidden();
 });
+
+test('the page overview keeps its connection button reachable under the ORVEX header', async ({ page }) => {
+  await page.addInitScript(() => { window.Android = { connectionSettings: () => { window.connOpened = true; } }; });
+  await open(page);
+  await page.evaluate(() => window.onAndroidBack()); // Back on Home is how the tablet opens the overview
+  await page.locator('#ovConn').click({ timeout: 3000 }); // fails when the header covers it
+  expect(await page.evaluate(() => window.connOpened)).toBe(true);
+});

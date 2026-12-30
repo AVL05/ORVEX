@@ -54,6 +54,8 @@ body.jarvis #dots.pagebar .dot.on::after { content: ""; position: absolute; bott
 body.jarvis #dots.pagebar .dot:not(.on):active { background: var(--elevated); }
 body.jarvis #dots.pagebar .dot.aim, body.jarvis #dots.pagebar .dot:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent); }
 /* the dock floats over the page; the header takes its strip at the top */
+/* the ORVEX header is fixed above the page overview: start the overview below it, or its buttons cannot be touched */
+body.jarvis #overview { top: var(--jv-top); }
 body.jarvis.pagebar-docked:not(.pagebar-left):not(.pagebar-right) #pager { margin-top: var(--jv-top); height: calc(100vh - var(--jv-top)); }
 body.jarvis.pagebar-docked:not(.pagebar-left):not(.pagebar-right) .page { height: calc(100vh - var(--jv-top)); padding-bottom: 78px; }
 
