@@ -1,5 +1,5 @@
 // Screenshots of the built-in dashboard at the tablet's CSS size (1280 x 800 at 1.5x = 1920 x 1200), one per section:
-//   node tools/ui-tests/jarvis-shots.js <outDir> [baseUrl]   (the web demo must be served; demo data, nothing real)
+//   node tools/ui-tests/jarvis-shots.js <outDir> [baseUrl] [language]   (the web demo must be served; demo data, nothing real)
 const { chromium } = require('@playwright/test');
 const path = require('path');
 (async () => {
@@ -8,7 +8,10 @@ const path = require('path');
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 })).newPage();
   await page.goto(base + '/panel/?dashboard=jarvis');
-  await page.evaluate(() => localStorage.setItem('pb-dashboard', 'jarvis'));
+  await page.evaluate((lang) => {
+    localStorage.setItem('pb-dashboard', 'jarvis');
+    if (lang) localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display: { language: lang } }));
+  }, process.argv[4] || '');
   await page.reload();
   await page.waitForSelector('#dots .dot');
   await page.waitForTimeout(40000); // the charts draw the last minute: let the demo fill them

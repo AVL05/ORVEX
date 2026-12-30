@@ -1,6 +1,6 @@
 # Instalación de ORVEX
 
-Guía de instalación, actualización y retirada. ORVEX **no publica todavía ninguna release**: los artefactos se construyen desde el código.
+Guía de instalación, actualización y retirada de ORVEX 1.0.0.
 
 ## Requisitos
 
@@ -37,6 +37,10 @@ powershell -ExecutionPolicy Bypass -File .\Install-Orvex.ps1 -Autostart
 
 Wi-Fi opcional: dos reglas de firewall (perfil Privado, solo subred local) con `tools\orvex-wireless-firewall.ps1`, desde PowerShell elevado. Ver [WIRELESS.md](WIRELESS.md).
 
+### Instalador (.exe)
+
+`ORVEX-<versión>-win-x64-setup.exe` instala en la misma carpeta que el script, por usuario y sin administrador. Se desinstala desde «Aplicaciones instaladas» y conserva la configuración. Para compilarlo hace falta Inno Setup 6: añadir `-Installer` a `make-orvex-package.ps1`. La CI lo compila, instala y desinstala en cada cambio.
+
 ## Android
 
 | Variante | Firma | Permisos opcionales | Uso |
@@ -63,7 +67,19 @@ adb install -r app\build\outputs\apk\debug\app-debug.apk
 
 ### Firma de release
 
-La clave es del propietario y no se guarda en el repositorio. Definir en `%USERPROFILE%\.gradle\gradle.properties` las propiedades `PHONEBOX_STORE_FILE`, `PHONEBOX_STORE_PASSWORD`, `PHONEBOX_KEY_ALIAS` y `PHONEBOX_KEY_PASSWORD`, y ejecutar `.\gradlew assembleRelease`. Cambiar de la firma debug a la de release exige reinstalar la app en la tablet.
+La clave es del propietario y no se guarda en el repositorio. Una vez, para crearla (haz copia de seguridad del `.jks` y de la contraseña):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\new-android-release-key.ps1
+```
+
+Para compilar el APK firmado y comprobar su firma:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build-android-release.ps1 -OutDir $env:USERPROFILE\ORVEX-release
+```
+
+Pasar de la firma debug a la de release exige desinstalar la app de la tablet: se pierden el emparejamiento y la disposición.
 
 ## Lista de comprobación antes de una release
 

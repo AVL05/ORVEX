@@ -1,49 +1,71 @@
 # ORVEX
 
-**Your desktop. Under control.**
+**Your desktop. Under control.** Convierte una tablet Android antigua en el panel de tu PC con Windows.
 
-ORVEX es un panel personal de escritorio para tablets Android. Permite supervisar un ordenador Windows y controlar funciones concretas desde una segunda pantalla, con conectividad local. El piloto utiliza un enlace USB.
+![Inicio de ORVEX con datos de demostración](docs/custom/screenshots/1.0/1-home.png)
 
-ORVEX no es un asistente de inteligencia artificial ni integra modelos de lenguaje propios. El seguimiento de Claude Code y Codex muestra sesiones y avisos en modo de solo lectura.
+ORVEX muestra en una segunda pantalla el estado del equipo, las sesiones de Claude Code y Codex, el juego en curso, el audio y OBS. La conexión es exclusivamente local: cable USB o, si lo activas, tu red Wi-Fi emparejada. Sin cuentas, sin servidores propios y sin telemetría.
 
-## Estado del proyecto
+*English: ORVEX turns an old Android tablet into a local-only control panel for a Windows PC: hardware, Claude Code and Codex sessions (read-only), gaming, audio and OBS. It is a hardened, rebranded fork of PhoneBox. The interface is translated; this documentation is in Spanish.*
 
-Piloto en desarrollo hacia la 1.0; todavía **no hay ninguna release publicada**. El panel real funciona en una SM-T580 con un PC Windows 11. La fase 10B es un prototipo de diseño con datos sintéticos.
+## Qué hace
 
-| Área | Estado |
+| Vista | Contenido |
 | --- | --- |
-| Sistema | Lecturas de hardware, consumo de recursos y estado del equipo. Las métricas dependen del hardware y de los recolectores disponibles. |
-| Agentes | Seguimiento de Claude Code y Codex en solo lectura. Las decisiones de permisos se toman en el PC. |
-| Gaming | Detección del juego y telemetría de FPS y tiempo de frame con PresentMon, cuando está configurado. |
-| Multimedia y audio | Lectura y controles acotados de reproducción, volumen general y sesiones de audio del PC. El selector de salida y el micrófono de la fase 10B son demostraciones. |
-| OBS Studio | Estado y controles autorizados de escena y mute de las entradas seleccionadas. |
-| Accesos rápidos | Lanzamiento de las aplicaciones autorizadas en el PC. |
-| Panel | Vistas de Inicio, Sistema, Agentes, Gaming y Multimedia en el piloto. El editor de widgets de 10B funciona con datos simulados. La personalización del panel real corresponde a la fase 11. |
-| Conectividad | USB y, opcionalmente, Wi-Fi local emparejado (desactivado por defecto). El indicador de Internet de 10B forma parte de la demostración. |
+| Inicio | Reloj, conexión, red, sesiones, reproducción y hardware |
+| Sistema | CPU, GPU, memoria, discos, temperaturas disponibles y procesos |
+| Agentes | Sesiones de Claude Code y Codex en solo lectura, con aviso cuando te necesitan |
+| Gaming | Juego detectado, FPS y tiempo de frame (con PresentMon) |
+| Multimedia | Reproducción, volumen y OBS, con controles que activas en el PC |
 
-## Catálogo heredado
+| ![Sistema](docs/custom/screenshots/1.0/2-system.png) | ![Agentes](docs/custom/screenshots/1.0/3-ai.png) |
+| --- | --- |
+| ![Gaming](docs/custom/screenshots/1.0/4-gaming.png) | ![Multimedia](docs/custom/screenshots/1.0/5-multimedia.png) |
 
-El editor de páginas heredado de PhoneBox incluye **155 widgets** y **31 templates** (plantillas). El panel ORVEX por defecto usa solo las vistas descritas arriba.
+Capturas de la versión web de demostración, con datos inventados.
 
-## Prototipo e identidad
+## Instalación
 
-Abre [el prototipo de la fase 10B](design/orvex/index.html) en Chrome o Edge. La referencia de diseño es una ventana de 1280 × 800. La [documentación del sistema de diseño](docs/custom/DESIGN-SYSTEM-ORVEX.md) detalla los estados simulados.
+Necesitas Windows 10 2004 o posterior (x64), una tablet con Android 5 o posterior y `adb` (Android platform-tools) en el PC.
 
-La identidad utiliza un monograma O + X y JetBrains Mono. El [paquete de marca](assets/brand/BRAND-GUIDELINES.md) incluye SVG editables, recursos Android y Windows y gráficos web y de documentación. La composición siguiente es la propuesta de marca para revisión visual.
+1. Descarga de [Releases](https://github.com/AVL05/ORVEX/releases) el instalador de Windows y el APK, y comprueba sus SHA-256.
+2. Ejecuta el instalador. No pide administrador ni toca el firewall. No está firmado, así que SmartScreen avisará.
+3. Activa la depuración USB en la tablet, conéctala y ejecuta `adb install ORVEX-1.0.0.apk`.
+4. Abre ORVEX en la tablet. En el PC, el icono de la bandeja abre la configuración.
 
-[![Vista previa de la marca ORVEX](assets/brand/social/orvex-readme-header.png)](assets/brand/previews/orvex-brand-preview.png)
+Actualización, vuelta atrás, Wi-Fi y compilación desde el código: [guía de instalación](docs/custom/INSTALL.md).
 
-## Continuar el desarrollo
+## Seguridad
 
-- [Instalación, actualización y vuelta atrás](docs/custom/INSTALL.md)
-- [Rendimiento medido](docs/custom/PERFORMANCE-1.0.md)
-- [Handoff](docs/custom/HANDOFF.md)
-- [Hoja de ruta](docs/custom/ROADMAP.md)
-- [Migración e integración gráfica](docs/custom/MIGRATION-ORVEX.md)
-- [Límites del piloto](docs/custom/SECURITY.md)
+El agente aplica un perfil restringido, activo por defecto: la tablet solo alcanza una lista cerrada de rutas, no puede ejecutar comandos y no decide permisos de Claude Code ni de Codex. Las aprobaciones remotas están desactivadas. Los límites se aplican en el agente, no ocultando botones. Detalle en [controles de seguridad](docs/custom/SECURITY.md); para informar de un problema, [SECURITY.md](SECURITY.md).
 
-Usa `develop` para trabajo nuevo. `main` queda reservada al canal estable. ORVEX aún carece de un canal de instalaciones o actualizaciones propio.
+## Límites conocidos
+
+- Probado físicamente solo en una Samsung SM-T580 con Windows 11. La [matriz de validación](docs/custom/VALIDATION-1.0.md) indica qué está comprobado y qué no.
+- El instalador de Windows no está firmado.
+- La auditoría de seguridad no tiene todavía una segunda revisión independiente.
+- Sin actualizaciones automáticas.
+
+## Arquitectura
+
+```text
+Tablet Android (WebView) ── USB (adb reverse, TLS) ─────────┐
+                         └─ Wi-Fi local (TLS, emparejado) ──┤
+                                                            ▼
+                              Agente Windows (.NET 10, Kestrel)
+                              ├─ administración solo local
+                              ├─ lista cerrada de rutas para la tablet
+                              └─ sistema, GPU, sesiones, audio, OBS
+```
+
+Kotlin en Android, C# en Windows y HTML, CSS y JavaScript sin framework en el panel. Cifras de rendimiento medidas en [PERFORMANCE-1.0.md](docs/custom/PERFORMANCE-1.0.md).
 
 ## Procedencia y licencia
 
-ORVEX deriva de [PhoneBox, de Ersin KOÇ](https://github.com/ersinkoc/phonebox). Conserva la [licencia MIT original](LICENSE) y los [avisos de terceros del agente](agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt). La tipografía y los demás recursos de marca se rigen por sus [avisos correspondientes](assets/brand/LICENSES.md).
+ORVEX deriva de [PhoneBox, de Ersin KOÇ](https://github.com/ersinkoc/phonebox): el agente, la app y el catálogo de widgets originales son suyos. Conserva la [licencia MIT original](LICENSE) y los [avisos de terceros](agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt). La marca y la tipografía tienen sus [avisos propios](assets/brand/LICENSES.md).
+
+Aportaciones de ORVEX: perfil de mínimo privilegio, transporte Wi-Fi emparejado, endurecimiento de la administración local, panel y marca propios, optimización medida, instalador y variante Android sin permisos opcionales.
+
+El código conserva un catálogo heredado de **155 widgets** y **31 templates** que el panel ORVEX no usa por defecto. Los `setup.ps1`, `setup.sh` y `docs/README.*.md` de la raíz son del proyecto original e instalan PhoneBox, no ORVEX.
+
+Desarrollo: trabajo nuevo en `develop`; `main` es el canal estable. [Hoja de ruta](docs/custom/ROADMAP.md) · [Historial de cambios](CHANGELOG.md)

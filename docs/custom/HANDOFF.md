@@ -1,5 +1,12 @@
 # Handoff de ORVEX
 
+## 1.0.0 · Preparación de la primera versión pública (2026-12-30)
+
+- Versión 1.0.0 (`versionCode` 69), nombre e icono ORVEX en interfaz y ejecutable, instalador `packaging/orvex/ORVEX.iss`, scripts de firma del APK, README público y capturas de demostración.
+- Corregido durante la validación: botón de conexión tapado por la cabecera, actividad reciente sin traducir o vacía y fila de sesión cortada.
+- Validado en la SM-T580: V03, V05 y V06 en «USB preferido» y «Wi-Fi preferido». Pendiente el resto de la matriz, incluido «Automático».
+- Falta para publicar (propietario): crear la clave Android, autorizar la promoción a `main` y la release.
+
 ## 1.0 · Fase 01: línea base y validación física (2026-12-29, en curso)
 
 - **Hecho:** candidato `91b779a` compilado (agente Release y APK `debug`, misma firma que la instalada) en `%USERPROFILE%\PhoneBox-pilot-artifacts\10-01-91b779a\`, con copia de la APK y el agente instalados. Candidato instalado por el propietario y verificado por hash; V01–V03 superadas. Línea base del agente y de la tablet por USB en [PERFORMANCE-1.0.md](PERFORMANCE-1.0.md) (**CONDITIONAL GO**).
@@ -263,7 +270,7 @@ Activación (si se aprueba, la hace el propietario): instalar agente y APK nuevo
 
 ## 04 · Instalación física de JARVIS (2026-12-09) — APP INSTALADA, AGENTE BLOQUEADO
 
-- **Hecho.** SM-T580 identificada (serial `5200401af4d2b465`, USB físico, `transport_id:1` en el servidor ADB de esta sesión; `-d get-serialno`, `-t 1 get-serialno/get-state` y PnP `USB\VID_04E8&PID_6860\5200401AF4D2B465` coinciden). Reverse de la tablet: vacío antes y después. APK anterior respaldado en `04-ddb8eb61\backup-installed\previous-installed-base.apk` (SHA-256 `ab4f2145…e218` = APK aprobado 02B5). Instalado `04-ddb8eb61\android\app-debug.apk` (`7208782090b3844b…ba6a`) con `adb -t 1 install -r`: `Success`, `firstInstallTime` intacto (datos conservados). App abierta en horizontal (1920×1200): riel JARVIS en español, «Sin PC» en rojo (sin agente).
+- **Hecho.** SM-T580 identificada (serial `<serial>`, USB físico, `transport_id:1` en el servidor ADB de esta sesión; `-d get-serialno`, `-t 1 get-serialno/get-state` y PnP `USB\VID_04E8&PID_6860\5200401AF4D2B465` coinciden). Reverse de la tablet: vacío antes y después. APK anterior respaldado en `04-ddb8eb61\backup-installed\previous-installed-base.apk` (SHA-256 `ab4f2145…e218` = APK aprobado 02B5). Instalado `04-ddb8eb61\android\app-debug.apk` (`7208782090b3844b…ba6a`) con `adb -t 1 install -r`: `Success`, `firstInstallTime` intacto (datos conservados). App abierta en horizontal (1920×1200): riel JARVIS en español, «Sin PC» en rojo (sin agente).
 - **Bloqueo: el agente 02B5 no identifica la tablet.** `AdbReverse` informa «no phone connected»: `PilotUsbTransport.IdentifyAsync` rechaza el dispositivo en la evidencia de Windows (`WindowsAdbInterfaces.Present()` devuelve lista vacía; reproducido con el test `LiveIdentificationOfTheConnectedTablet` y un diagnóstico temporal, ya retirado). ADB sí lista el dispositivo y las tres comprobaciones de adb pasan (`-d get-serialno`, `-t 1 get-serialno`, `get-state`). Causa: ahora la función ADB se enumera como un devnode hijo `USB\VID_04E8&PID_6860&ADB\6&1B5FF153&0&0000` (driver «SAMSUNG Android ADB Interface», clase `AndroidUsbDeviceClass`, WinUSB), y `WindowsAdbInterfaces` solo resuelve al padre los hijos `&MI_nn`; `ParseUsbInstanceId` rechaza `…&ADB\…`. Cambiar el servidor ADB (scrcpy 37.0.1 y platform-tools 37.0.3, con `ADB_LIBUSB=0`) tampoco hace que adb imprima el campo `usb:`. No se modificó ningún control de seguridad ni la arquitectura ADB.
 - **Arreglo propuesto (pendiente de autorización, es un cambio en la identificación USB):** tratar `&ADB` como hijo igual que `&MI_` en `WindowsAdbInterfaces.IsChild` (resolver al padre `USB\VID&PID\<serial>`, que sigue exigiéndose) + prueba unitaria; el resto de condiciones (serial único, `-d`, `-t`, estado `device`) no cambian. Requiere un exe nuevo del agente (el aprobado 02B5 no lo trae).
 - **Estado actual.** Servidor ADB en marcha: platform-tools 37.0.3 (PID 15548), arrancado por esta sesión (los servidores previos de esta sesión se pararon: eran propios). Agente parado (PID 5080, copia en `%LOCALAPPDATA%\PhoneBoxPilot\PhoneBoxAgent.exe`, hash aprobado `5ab4e10f…f194`, se lanza con `--config %LOCALAPPDATA%\PhoneBoxPilot\config.json`). Un primer arranque sin `--config` creó ficheros por defecto en `%APPDATA%\PhoneBox`: se retiraron (no existían antes). Sin reverse, sin cambios en la tablet salvo el APK y la apertura de la app.
@@ -425,7 +432,7 @@ Watchdog activado en piloto → 1 fallo; `norebind` quitado → 4 fallos; propie
 `AdbLifecycleTests` (18, servidor ADB falso por TCP) + `PilotUsbTransportTests` + PhoneMic: 90/90 dirigidas; los tests heredados del flujo por línea de comandos declaran ahora `Pilot = false`. Suite .NET completa (una vez): **5930/5930**. Python: `check-release`, `test-agent-stream`, `test-bridge-checks` OK. Frontend/Android sin cambios.
 
 ## Evidencia en la SM-T580 (solo lectura)
-Por el nuevo enlace: `serial=5200401af4d2b465 transport=3 fallback=True sdk=32 reverseRules=[] windows=04E8:6860`. Servidor ADB (PID 4748) y autorización intactos; ninguna regla creada.
+Por el nuevo enlace: `serial=<serial> transport=3 fallback=True sdk=32 reverseRules=[] windows=04E8:6860`. Servidor ADB (PID 4748) y autorización intactos; ninguna regla creada.
 
 ## Límites aceptados y riesgos residuales
 - `norebind` real de adbd no ejercitado en la tablet (restricción de la fase); formato de respuesta de `reverse:forward` tomado de la fuente de adbd y probado contra un servidor falso.
@@ -472,7 +479,7 @@ El agente exigía el campo `usb:` de `adb devices -l`. adb 37.0.1 con backend LI
 - `AdbReverse.cs`: la selección del piloto se reconstruye cada ronda (`_bound`); toda orden sobre una tableta pasa por `AdbOn`: debe estar verificada en la ronda, se dirige con `-t <transport_id>` (con `-s` solo si adb no imprime id y el campo `usb:` está presente) y, si modifica la tableta, va precedida de una identificación nueva completa. Se descarta la selección ante desconexión, reinicio del servidor, id distinto, pérdida de autorización o de evidencia USB. No se modifica ni se desconecta ningún otro dispositivo; no se reinicia ADB.
 
 ## Evidencia en la SM-T580 (solo lectura)
-Prueba en vivo (`PHONEBOX_LIVE_ADB`, solo `devices -l`, `-d get-serialno`, `-t get-serialno/get-state` y la lista de Windows): `serial=5200401af4d2b465 transport=3 fallback=True windows=04E8:6860`. El servidor ADB (PID 4748), el dispositivo y su autorización quedaron intactos; no se instaló, lanzó ni se creó reverse. Nota: el `transport_id` pasó de 2 a 3 entre dos consultas (reconexión) con el mismo servidor: confirma que el id no es estable y que la revalidación es necesaria.
+Prueba en vivo (`PHONEBOX_LIVE_ADB`, solo `devices -l`, `-d get-serialno`, `-t get-serialno/get-state` y la lista de Windows): `serial=<serial> transport=3 fallback=True windows=04E8:6860`. El servidor ADB (PID 4748), el dispositivo y su autorización quedaron intactos; no se instaló, lanzó ni se creó reverse. Nota: el `transport_id` pasó de 2 a 3 entre dos consultas (reconexión) con el mismo servidor: confirma que el id no es estable y que la revalidación es necesaria.
 
 ## Análisis de seguridad del respaldo
 - Autoridad: la clasificación USB es de adb (`-d`), no un heurístico de nombre; Windows aporta la presencia física y la correlación exacta por serial. Ninguna de las dos señales basta sola (serial, modelo, fabricante, autorización o presencia en Windows no aceptan por sí solos).
