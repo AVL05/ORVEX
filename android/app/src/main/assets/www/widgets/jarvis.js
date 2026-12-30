@@ -1,4 +1,4 @@
-import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, pilotPost, sessName, sessLabel, haptic } from '../main.js';
+import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, pilotPost, sessName, sessLabel, haptic, fmtHM } from '../main.js';
 import { W } from '../registry.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -77,7 +77,7 @@ W['jv-ai'] = {
 
     const detailRows = (s) => {
       const k = stateOf(s), now = agentClock();
-      const rows = [[T.state, stateText(k)], [T.started, s.startedAt ? new Date(s.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'],
+      const rows = [[T.state, stateText(k)], [T.started, s.startedAt ? fmtHM(new Date(s.startedAt)) : '—'],
         [T.length, s.startedAt ? dur(now - s.startedAt) : '—'], [T.last, s.since ? (now - s.since < 60_000 ? T.now : T.ago + ' ' + dur(now - s.since)) : '—']];
       if (s.status === 'busy' && s.turnStartedAt) rows.splice(1, 0, [T.turn, dur(now - s.turnStartedAt)]);
       // real title only when titles are on; "no title yet" is told apart from "titles hidden"
@@ -102,7 +102,7 @@ W['jv-ai'] = {
       const key = log.map((e) => e.at + e.kind + e.id).join('|');
       if (key === tlSig) return;
       tlSig = key;
-      const kids = log.length ? log.map((e) => h('div', 'ai-ev ' + e.kind, h('span', 'ai-ev-t', new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })),
+      const kids = log.length ? log.map((e) => h('div', 'ai-ev ' + e.kind, h('span', 'ai-ev-t', fmtHM(new Date(e.at))),
         h('span', 'ai-ev-d'), h('span', 'ai-ev-x', h('b', null, e.name || (e.tool === 'codex' ? T.codex : T.claude)), ' ' + (T.ev[e.kind] || e.kind)))) : [h('div', 'ai-empty', T.tlEmpty)];
       tl.replaceChildren(h('div', 'ai-tl-h', h('b', null, T.timeline), h('small', null, T.tlNote)), ...kids);
     };
@@ -182,7 +182,7 @@ const GM = {
     errT: 'Frame collector stopped', errD: 'It will be tried again shortly.', absentT: 'Gaming telemetry unavailable', absentD: 'This agent does not offer it. Update the agent.',
     session: 'Session', fps: 'FPS', avg: 'AVG FPS', low: '1% LOW', ft: 'FRAME TIME', unitMs: 'ms', win: 'avg over 60 s', p99: 'p99', now: 'now', hist: 'Frame time (ms) · last 90 s',
     worst: 'worst frame', mean: 'mean', cpu: 'CPU', gpu: 'GPU', ram: 'RAM', vram: 'VRAM', gputemp: 'GPU temp', cputemp: 'CPU temp', power: 'GPU power', clock: 'GPU clock',
-    na: 'N/A', cputempWhy: 'needs LibreHardwareMonitor', metric: 'Presented frames', states: { capturing: 'Capturing', waiting: 'Waiting', 'no-collector': 'Game detected', denied: 'No permission', error: 'Error', idle: 'Idle', unsupported: 'Unavailable', absent: 'Unavailable' } },
+    na: 'N/A', cputempWhy: 'needs LibreHardwareMonitor', metric: 'Presented frames', kAvg: 'average', kMax: 'worst', states: { capturing: 'Capturing', waiting: 'Waiting', 'no-collector': 'Game detected', denied: 'No permission', error: 'Error', idle: 'Idle', unsupported: 'Unavailable', absent: 'Unavailable' } },
   es: { title: 'Centro de juegos', idleT: 'Ningún juego en ejecución', idleD: 'Abre un juego a pantalla completa y aparecerá aquí con sus FPS y tiempos de frame.',
     nocolT: 'Telemetría de frames no instalada', nocolD: 'El juego se detecta, pero los FPS necesitan Intel PresentMon junto al agente (ver docs/custom/GAMING.md).',
     deniedT: 'PresentMon sin permisos', deniedD: 'Necesita administrador o el grupo «Usuarios del registro de rendimiento» para leer eventos de frames.',
@@ -190,7 +190,7 @@ const GM = {
     errT: 'Colector de frames detenido', errD: 'Se reintentará en unos segundos.', absentT: 'Telemetría de juego no disponible', absentD: 'Este agente no la ofrece. Actualiza el agente.',
     session: 'Sesión', fps: 'FPS', avg: 'FPS MEDIOS', low: '1% BAJO', ft: 'TIEMPO DE FRAME', unitMs: 'ms', win: 'media de 60 s', p99: 'p99', now: 'ahora', hist: 'Tiempo de frame (ms) · últimos 90 s',
     worst: 'peor frame', mean: 'media', cpu: 'CPU', gpu: 'GPU', ram: 'RAM', vram: 'VRAM', gputemp: 'Temp. GPU', cputemp: 'Temp. CPU', power: 'Potencia GPU', clock: 'Frecuencia GPU',
-    na: 'N/D', cputempWhy: 'requiere LibreHardwareMonitor', metric: 'Frames presentados', states: { capturing: 'Capturando', waiting: 'Esperando', 'no-collector': 'Juego detectado', denied: 'Sin permiso', error: 'Error', idle: 'Inactivo', unsupported: 'No disponible', absent: 'No disponible' } },
+    na: 'N/D', cputempWhy: 'requiere LibreHardwareMonitor', metric: 'Frames presentados', kAvg: 'media', kMax: 'máximo', states: { capturing: 'Capturando', waiting: 'Esperando', 'no-collector': 'Juego detectado', denied: 'Sin permiso', error: 'Error', idle: 'Inactivo', unsupported: 'No disponible', absent: 'No disponible' } },
 };
 
 W['jv-game'] = {
@@ -206,7 +206,7 @@ W['jv-game'] = {
     const cards = h('div', 'gm-cards', cFps.el, cAvg.el, cLow.el, cFt.el);
     const canvas = h('canvas');
     const yMax = h('span', 'gm-y');
-    const chartBox = h('div', 'gm-chart', h('div', 'gm-ct', h('b', null, T.hist), h('small', null, T.metric)), h('div', 'gm-cv', canvas, yMax),
+    const chartBox = h('div', 'gm-chart', h('div', 'gm-ct', h('b', null, T.hist), h('small', null, h('i', 'gm-k avg'), T.kAvg, h('i', 'gm-k max'), T.kMax, ' · ' + T.metric)), h('div', 'gm-cv', canvas, yMax),
       h('div', 'gm-x', h('span', null, '−90 s'), h('span', null, '−45 s'), h('span', null, T.now)));
     const empty = h('div', 'gm-empty'); empty.hidden = true;
     const res = (label) => { const v = h('b', null, '—'), bar = h('u'); return { el: h('div', 'gm-res', h('span', null, label), v, h('i', null, bar)), v, bar }; };

@@ -12,7 +12,7 @@ ORVEX muestra en una segunda pantalla el estado del equipo, las sesiones de Clau
 
 | Vista | Contenido |
 | --- | --- |
-| Inicio | Reloj, conexión, red, sesiones, reproducción y hardware |
+| Inicio | Reloj, conexión, red, sesiones, reproducción y hardware; temporizador y calendario propios de la tablet |
 | Sistema | CPU, GPU, memoria, discos, temperaturas disponibles y procesos |
 | Agentes | Sesiones de Claude Code y Codex en solo lectura, con aviso cuando te necesitan |
 | Gaming | Juego detectado, FPS y tiempo de frame (con PresentMon) |

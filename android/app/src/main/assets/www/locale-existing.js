@@ -5212,7 +5212,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Pause stack rotation": "Pausa la rotación de pila",
       "Pausing {player} in {n} min": "Pausing {player} in {n} min",
       "Ping": "Ping",
-      "Ping {ms} · loss {loss}%": "Ping {ms} · loss {loss} %",
+      "Ping {ms} · loss {loss}%": "Ping {ms} · pérdida {loss} %",
       "Playback position": "Posición de reproducción",
       "Playlists": "Listas de reproducción",
       "Power": "Poder",

@@ -1,8 +1,9 @@
 // ORVEX Home: a customizable grid of widgets that read the same real, read-only frames as the other sections (state, work) and
 // poll the media / audio / OBS / quick / gaming routes only while a widget that needs them is on screen. Nothing here is simulated:
 // a widget whose data does not exist shows an empty state. Layout is saved on this device only (localStorage), never synchronized.
-import { h, icon, D, agentClock, sessionLog, api, setText, pilotPost, bridge, store, transport, sessName, goPage } from '../main.js';
+import { h, icon, D, agentClock, sessionLog, api, setText, pilotPost, bridge, store, transport, sessName, goPage, fmtHM } from '../main.js';
 import { W } from '../registry.js';
+import { buildTimer, buildCalendar } from './jarvis-daily.js';
 
 export const HOME_KEY = 'orvex.home.v1';
 export const COLS = 12, ROWS = 6, GAP = 8;
@@ -45,6 +46,8 @@ export const DEFS = {
   obs: { icon: 'video', es: 'Estado de OBS', en: 'OBS status', sizes: [[3, 2], [4, 2]], min: [2, 1], max: [6, 3], needs: ['o'] },
   battery: { icon: 'battery', es: 'Batería de la tablet', en: 'Tablet battery', sizes: [[2, 1], [2, 2]], min: [2, 1], max: [3, 2] },
   gaming: { icon: 'gamepad-2', es: 'Resumen de gaming', en: 'Gaming summary', sizes: [[4, 2], [4, 3]], min: [3, 2], max: [6, 4], needs: ['g'] },
+  timer: { icon: 'timer', es: 'Temporizador', en: 'Timer', sizes: [[3, 2], [4, 2]], min: [3, 2], max: [6, 3] },
+  calendar: { icon: 'calendar', es: 'Calendario', en: 'Calendar', sizes: [[3, 4], [4, 4]], min: [3, 3], max: [5, 6] },
 };
 export const DEFAULT_LAYOUT = [
   { id: 'w1', type: 'clock', x: 0, y: 0, w: 3, h: 2 },
@@ -82,7 +85,7 @@ const lvl = (p) => (p >= 90 ? 'hot' : p >= 70 ? 'warm' : 'ok');
 const rate = (bps, es) => {
   if (bps == null) return '—';
   const u = ['B/s', 'KB/s', 'MB/s', 'GB/s']; let i = 0, v = bps; while (v >= 1000 && i < 3) { v /= 1000; i++; }
-  return v.toLocaleString(es ? 'es' : 'en', { maximumFractionDigits: v < 10 && i ? 1 : 0 }) + ' ' + u[i];
+  return v.toLocaleString('en', { maximumFractionDigits: v < 10 && i ? 1 : 0 }) + ' ' + u[i];
 };
 
 W['jv-home'] = {
@@ -141,10 +144,12 @@ W['jv-home'] = {
     // ---- widgets: build(body, w, h) returns a paint() that updates text in place ----
     const stat = (label, big, sub, bar) => { const v = h('b', 'hm-big'), s = h('span', 'hm-sub'), i = h('i'); const el = h('div', 'hm-stat', h('small', null, label), v, s, h('div', 'hm-meter', i)); el.querySelector('.hm-meter').hidden = !bar; return { el, set(t, st, p) { setText(v, t); setText(s, st || ''); if (bar) { i.style.width = Math.max(2, Math.min(100, p || 0)) + '%'; i.parentElement.dataset.l = lvl(p || 0); } } }; };
     const BUILD = {
+      timer: (body) => buildTimer(body),
+      calendar: (body) => buildCalendar(body),
       clock(body, w) {
         const t = h('b', 'hm-time'), d = h('span', 'hm-date'); t.style.fontSize = (w >= 4 ? 84 : w >= 3 ? 56 : 40) + 'px';
         body.append(h('div', 'hm-clockw', t, d));
-        return () => { const n = new Date(agentClock()); setText(t, n.toLocaleTimeString(es ? 'es' : 'en', { hour: '2-digit', minute: '2-digit' })); setText(d, n.toLocaleDateString(es ? 'es' : 'en', { weekday: 'long', day: 'numeric', month: 'long' })); };
+        return () => { const n = new Date(agentClock()); setText(t, fmtHM(n)); setText(d, n.toLocaleDateString(es ? 'es' : 'en', { weekday: 'long', day: 'numeric', month: 'long' })); };
       },
       conn(body) {
         const dot = h('i', 'hm-dot'), t = h('b'), s = h('small');
@@ -182,16 +187,16 @@ W['jv-home'] = {
           const nq = ss.filter((s) => s.status === 'waiting').length; attn.hidden = !nq; if (nq) setText(attn, '! ' + nq + ' ' + T.waiting + (D.work?.approvals ? '' : ' · ' + T.local));
           if (hh >= 5) {
             const lg = sessionLog.slice(-4).reverse(), rs = lg.map((e) => e.at + e.kind + e.id).join('|');
-            if (rs !== rsig) { rsig = rs; recent.replaceChildren(...(lg.length ? lg.map((e) => h('div', 'hm-ev', h('span', 'hm-ev-t', new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })), h('span', null, (e.name || (e.tool === 'codex' ? T.codex : T.claude)) + ' · ' + (T.ev[e.kind] || e.kind)))) : [h('div', 'hm-none', T.noRecent)])); }
+            if (rs !== rsig) { rsig = rs; recent.replaceChildren(...(lg.length ? lg.map((e) => h('div', 'hm-ev', h('span', 'hm-ev-t', fmtHM(new Date(e.at))), h('span', null, (e.name || (e.tool === 'codex' ? T.codex : T.claude)) + ' · ' + (T.ev[e.kind] || e.kind)))) : [h('div', 'hm-none', T.noRecent)])); }
           }
-          const sg = attn.hidden + ':' + apb.hidden + ':' + rsig + ':' + ss.map((s) => s.id + s.status + s.project + s.slot + (s.title || '')).join('|') + (D.work ? 1 : 0);
+          const sg = body.clientHeight + ':' + body.clientWidth + ':' + attn.hidden + ':' + apb.hidden + ':' + rsig + ':' + ss.map((s) => s.id + s.status + s.project + s.slot + (s.title || '')).join('|') + (D.work ? 1 : 0);
           if (sg !== sig) {
             sig = sg;
             list.replaceChildren(...(ss.length ? ss.slice(0, rows).map((s) => h('div', 'hm-sess ' + (s.status === 'waiting' ? 'waiting' : s.status === 'busy' ? 'busy' : 'idle'), h('span', 'hm-tool ' + s.tool, s.tool === 'claude' ? 'CC' : 'CX'), h('b', 'nw', sessName(s) || (s.tool === 'codex' ? T.codex : T.claude), s.title ? h('i', 'hm-ttl', s.title) : null),
               h('span', 'hm-st', s.status === 'waiting' ? T.waiting : s.status === 'busy' ? T.working : T.idle))) : [h('div', 'hm-none', D.work ? T.none : (es ? 'Esperando datos del PC…' : 'Waiting for data from the PC…'))]));
             // whatever sits below can leave less room than the row estimate: drop whole rows, never cut one
             const count = () => setText(more, ss.length > list.children.length ? T.more(ss.length - list.children.length) : '');
-            for (count(); list.children.length > 1 && list.scrollHeight > list.clientHeight + 1; count()) list.lastChild.remove();
+            for (count(); list.children.length && list.scrollHeight > list.clientHeight + 1; count()) list.lastChild.remove();
           }
         };
       },
@@ -234,7 +239,7 @@ W['jv-home'] = {
       obs(body) {
         const dot = h('i', 'hm-dot'), t = h('b'), s = h('small');
         body.append(h('div', 'hm-connw', h('div', 'hm-wh', icon('video'), h('b', null, T.obs)), h('div', 'hm-row', dot, t), s));
-        return () => { const o = data.o, ok = o?.state === 'connected'; dot.className = 'hm-dot ' + (ok ? 'ok' : 'off'); setText(t, ok ? (o.streaming ? 'LIVE' : o.recording ? 'REC' : (es ? 'Conectado' : 'Connected')) : T.obsOff); setText(s, ok && o.scene ? T.scene + ': ' + o.scene : ''); };
+        return () => { const o = data.o, ok = o?.state === 'connected'; dot.className = 'hm-dot ' + (ok ? 'ok' : 'off'); setText(t, ok ? (o.streaming ? (es ? 'En directo' : 'LIVE') : o.recording ? 'REC' : (es ? 'Conectado' : 'Connected')) : T.obsOff); setText(s, ok && o.scene ? T.scene + ': ' + o.scene : ''); };
       },
       battery(body) {
         const t = h('b', 'hm-big'), s = h('small');

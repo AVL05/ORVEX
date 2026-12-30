@@ -6,6 +6,8 @@ Primera versión pública de ORVEX, derivada de PhoneBox 0.10.14 (ver atribució
 
 ### ORVEX
 
+- Home: two everyday widgets that run entirely on the tablet, a countdown timer with a full-screen alarm and a month calendar.
+- Fixes: no widget cuts its content at any size, the Multimedia columns no longer overlap, the Gaming chart has a legend, and times and Spanish labels are consistent.
 - Identity: the interface, installer and executable now carry the ORVEX name and icon.
 - Fixes: the page overview is reachable again under the ORVEX header, Home names session changes in the panel language and never shows a cut session row.
 

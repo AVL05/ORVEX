@@ -574,3 +574,77 @@ test('Home: with no changes seen yet the recent activity says so', async ({ page
   await open(page); // the demo's first frame logs nothing, so the list starts empty
   await expect(page.locator('.jv-home .hm-recent .hm-none')).toBeVisible();
 });
+
+// ---- everyday widgets and "nothing is cut" ----
+const DAILY = [{ id: 't', type: 'timer', x: 0, y: 0, w: 3, h: 2 }, { id: 'c', type: 'calendar', x: 3, y: 0, w: 3, h: 3 }];
+const timerBtn = (page, name) => page.locator('.hm-timerw').getByRole('button', { name, exact: true });
+
+test('Timer: a preset starts the countdown, pause holds it and cancel clears it', async ({ page }) => {
+  await open(page, { layout: DAILY });
+  await section(page, 0);
+  const t = page.locator('.hm-timerw');
+  await timerBtn(page, '5 min').click();
+  await expect(t.locator('.hm-count')).toHaveText(/^0(5:00|4:5\d)$/);
+  await timerBtn(page, 'Pause').click();
+  const held = await t.locator('.hm-count').innerText();
+  await page.waitForTimeout(1500);
+  await expect(t.locator('.hm-count')).toHaveText(held);
+  await timerBtn(page, '+1 min').click();
+  await expect(t.locator('.hm-count')).toHaveText(/^0(6:00|5:5\d)$/);
+  await timerBtn(page, 'Cancel').click();
+  await expect(t).toHaveAttribute('data-state', 'idle');
+});
+
+test('Timer: it survives a reload and rings in every section until stopped', async ({ page }) => {
+  await open(page, { layout: DAILY });
+  await page.evaluate(() => localStorage.setItem('orvex.timer.v1', JSON.stringify({ end: Date.now() + 2500 })));
+  await page.reload();
+  await expect(page.locator('#dots .dot')).toHaveCount(5);
+  await section(page, 1);
+  const alarm = page.getByRole('alertdialog', { name: "Time's up" });
+  await expect(alarm).toBeVisible({ timeout: 8000 });
+  await alarm.getByRole('button', { name: 'Stop' }).click();
+  await expect(alarm).toHaveCount(0);
+});
+
+test('Calendar: shows this month with today marked, moves between months and returns', async ({ page }) => {
+  await open(page, { layout: DAILY });
+  await section(page, 0);
+  const c = page.locator('.hm-calw'), title = c.locator('.hm-mtitle');
+  const month = await title.innerText();
+  await expect(c.locator('.today')).toHaveText(String(await page.evaluate(() => new Date().getDate())));
+  await c.getByRole('button', { name: 'Next month' }).click();
+  await expect(title).not.toHaveText(month);
+  await expect(c.locator('.today')).toHaveCount(0);
+  await c.getByRole('button', { name: 'Back to today' }).click();
+  await expect(title).toHaveText(month);
+});
+
+// every widget at its smallest size: no text may stick out of its card (scrolling lists excepted)
+test('Home: no widget cuts its content at its smallest size, in Spanish', async ({ page }) => {
+  test.slow(); // one reload per widget
+  await open(page, { lang: 'es' });
+  const defs = await page.evaluate(async () => Object.entries((await import('/panel/widgets/jarvis-home.js')).DEFS).map(([type, d]) => ({ type, w: d.min[0], h: d.min[1] })));
+  for (const d of defs) {
+    await page.evaluate((w) => localStorage.setItem('orvex.home.v1', JSON.stringify([w])), { id: 'a', x: 0, y: 0, ...d });
+    await page.reload();
+    await section(page, 0);
+    await expect.poll(() => page.locator('.hm-w').evaluate((card) => {
+      const box = card.getBoundingClientRect(), out = [];
+      for (const e of card.querySelectorAll('*')) {
+        if (e.closest('svg, [hidden], .hm-qin') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        const r = e.getBoundingClientRect();
+        if (r.width && (r.bottom > box.bottom + 1 || r.right > box.right + 1 || r.top < box.top - 1)) out.push(e.textContent.trim());
+      }
+      return out;
+    }), { message: d.type }).toEqual([]);
+  }
+});
+
+test('Multimedia: a long output name stays inside its card and the player buttons keep their shape', async ({ page }) => {
+  const box = await mmPage(page, { media: MEDIA, audio: { ...AUDIO, output: { ...AUDIO.output, name: 'Speakers (Realtek High Definition Audio, High Fidelity Output)' } }, obs: OBS });
+  await expect(box.locator('.mm-out')).toContainText('Speakers');
+  const [out, card] = await Promise.all([box.locator('.mm-out').boundingBox(), box.locator('.mm-master').boundingBox()]);
+  expect(out.x + out.width).toBeLessThanOrEqual(card.x + card.width);
+  for (const b of await box.locator('.mm-ctl .mm-btn').all()) { const r = await b.boundingBox(); expect(Math.abs(r.width - r.height)).toBeLessThan(2); }
+});
