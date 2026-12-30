@@ -4,7 +4,7 @@ Borrador para revisar antes de publicar. Todas las cifras están medidas y docum
 
 ## Descripción corta
 
-Panel de escritorio en una tablet Android antigua para un PC con Windows 11: hardware en tiempo real, sesiones de Claude Code y Codex en solo lectura, gaming, audio y OBS, con conexión exclusivamente local.
+Panel de escritorio en una tablet Android antigua para un PC con Windows 11: hardware en tiempo real, sesiones de Claude Code y Codex con aprobaciones opcionales, gaming, audio, OBS y un deck de atajos, con conexión exclusivamente local.
 
 ## Base y aportaciones propias
 
@@ -14,8 +14,8 @@ Aportaciones de ORVEX:
 
 - Perfil piloto de mínimo privilegio aplicado en el agente (`RequestGate`), no en la interfaz, con pruebas negativas.
 - Transporte Wi-Fi emparejado con TLS y permisos por dispositivo.
-- Endurecimiento tras una auditoría independiente: administración local ligada al usuario de Windows, revocaciones que sobreviven a fallos de disco, registro de auditoría y lista de operaciones aprobables vacía mientras no se puedan verificar.
-- Panel propio (Inicio, Sistema, Agentes, Gaming, Multimedia), marca y sistema de diseño.
+- Endurecimiento tras una auditoría independiente: administración local ligada al usuario de Windows, revocaciones que sobreviven a fallos de disco, registro de auditoría y aprobaciones de Claude Code desactivadas por defecto, con el comando mostrado entero antes de decidir.
+- Panel propio (Inicio, Sistema, Agentes, Gaming, Multimedia, Deck), marca y sistema de diseño.
 - Optimización con medición pareada, instalador verificable y variante Android sin permisos opcionales.
 
 ## Arquitectura
@@ -55,7 +55,7 @@ Con datos de demostración: [Inicio](screenshots/1.0/1-home.png), [Sistema](scre
 1. **No reescribir.** Medir primero mostró que el coste estaba en trabajo repetido, no en el lenguaje.
 2. **No cachear la configuración.** La cifra del primer perfil no se sostuvo al instrumentar, y la caché habría retrasado revocaciones.
 3. **Una optimización que empeoró.** Conservar los nodos activó una transición CSS y subió la CPU; la medición en dispositivo lo detectó.
-4. **Aprobaciones remotas apagadas.** Sin una forma fiable de verificar la operación, la opción segura es no ofrecerla.
+4. **Aprobaciones remotas apagadas por defecto.** Activarlas es una decisión expresa en el PC: solo «una vez» o «rechazar», y solo si el comando se puede mostrar entero.
 
 ## Guion de vídeo (90 s)
 

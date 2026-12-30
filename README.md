@@ -29,9 +29,9 @@ Capturas de la versión web de demostración, con datos inventados.
 
 Necesitas Windows 10 2004 o posterior (x64), una tablet con Android 5 o posterior y `adb` (Android platform-tools) en el PC.
 
-1. Descarga de [Releases](https://github.com/AVL05/ORVEX/releases) el instalador de Windows y el APK, y comprueba sus SHA-256.
+1. Todavía no hay ninguna release publicada: compila el paquete de Windows y el APK desde el código, como indica la [guía de instalación](docs/custom/INSTALL.md).
 2. Ejecuta el instalador. No pide administrador ni toca el firewall. No está firmado, así que SmartScreen avisará.
-3. Activa la depuración USB en la tablet, conéctala y ejecuta `adb install ORVEX-1.0.0.apk`.
+3. Activa la depuración USB en la tablet, conéctala y ejecuta `adb install` con el APK compilado.
 4. Abre ORVEX en la tablet. En el PC, el icono de la bandeja abre la configuración.
 
 Actualización, vuelta atrás, Wi-Fi y compilación desde el código: [guía de instalación](docs/custom/INSTALL.md).
@@ -44,6 +44,7 @@ El agente aplica un perfil restringido, activo por defecto: la tablet solo alcan
 
 - Probado físicamente solo en una Samsung SM-T580 con Windows 11. La [matriz de validación](docs/custom/VALIDATION-1.0.md) indica qué está comprobado y qué no.
 - El instalador de Windows no está firmado.
+- El Deck y las aprobaciones de Claude Code tienen pruebas automáticas, pero aún no se han validado de extremo a extremo en uso real.
 - La auditoría de seguridad no tiene todavía una segunda revisión independiente.
 - Sin actualizaciones automáticas.
 
