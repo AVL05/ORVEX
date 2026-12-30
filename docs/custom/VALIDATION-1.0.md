@@ -4,6 +4,13 @@ Candidato: `91b779a`. Artefactos y hashes: `%USERPROFILE%\PhoneBox-pilot-artifac
 
 Estados: ✅ superada · ❌ fallida · ⏳ pendiente · ⛔ bloqueada.
 
+## Candidato en curso (2026-12-30)
+
+- Agente `bddcfeb9…` (paquete `10-02c`), instalado y con rollback probado por el propietario.
+- APK `18a80938…` (`10-03`, desde `428daa3`): variante mínima, firma debug, 4 permisos normales.
+- V03 por USB: `adb reverse` `tcp:8765→tcp:52397` en la SM-T580 esperada, 4 conexiones de `adb` al puerto USB del agente y 0 al puerto Wi-Fi tras 2 minutos; sin errores en el log.
+- Defectos hallados y corregidos al preparar V06: la cabecera tapaba el botón de conexión y la actividad reciente salía sin traducir.
+
 ## Instalar y revertir
 
 Los ejecuta el propietario, como usuario estándar. Antes: icono ORVEX/JARVIS › **Salir**, tablet por USB, desbloqueada.
@@ -20,10 +27,10 @@ Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` a
 |---|---|---|---|---|
 | V01 | Instalación y primer arranque | Instalar; abrir la app | Panel visible, sin errores; una sola instancia del agente | ✅ 2026-12-29 |
 | V02 | Permisos | `adb shell dumpsys package net.oxog.phonebox.deskpanel` | `RECORD_AUDIO` y `READ_CONTACTS` sin conceder | ✅ 2026-12-29 |
-| V03 | Conexión USB | Cable conectado, agente en marcha | «En línea» en ≤ 15 s; `adb reverse --list` con una sola regla `tcp:8765` | ✅ 2026-12-29 (tiempo de conexión sin cronometrar) |
+| V03 | Conexión USB | Cable conectado, agente en marcha | «En línea» en ≤ 15 s; `adb reverse --list` con una sola regla `tcp:8765` | ✅ 2026-12-29; repetida el 2026-12-30 con «USB preferido» (ruta verificada desde el PC) |
 | V04 | Emparejamiento Wi-Fi | `/jarvis` › Conexión inalámbrica › emparejar; comparar huella | Exige aprobación en el PC; permisos de escritura desmarcados | ⏳ |
 | V05 | Wi-Fi segura | Quitar el cable | Sigue «En línea» por Wi-Fi | ⏳ |
-| V06 | Conmutación | Poner y quitar el cable con «Automático», «Wi-Fi preferido» y «USB preferido» | Cambia de ruta sin oscilar ni duplicar datos | ⏳ |
+| V06 | Conmutación | Poner y quitar el cable con «Automático», «Wi-Fi preferido» y «USB preferido» | Cambia de ruta sin oscilar ni duplicar datos | ⏳ parcial 2026-12-30: el cambio a «USB preferido» conmuta; faltan quitar el cable y el resto de modos |
 | V07 | Reconexión automática | Cerrar y abrir el agente; apagar y encender el Wi-Fi de la tablet | Vuelve sola sin tocar la tablet | ⏳ |
 | V08 | Suspensión y reanudación | Suspender el PC 5 min; aparte, apagar la pantalla de la tablet 30 min | Reconecta sola; sin procesos duplicados | ⏳ |
 | V09 | Revocación | Revocar la tablet en `/jarvis` con el panel abierto por Wi-Fi | Pierde acceso al instante («autenticación necesaria»); volver a emparejar | ⏳ |
