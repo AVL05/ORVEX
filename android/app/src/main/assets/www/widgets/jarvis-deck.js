@@ -6,11 +6,11 @@ import { W } from '../registry.js';
 
 const TXT = {
   en: { title: 'Deck', loading: 'Waiting for data from the PC…', off: 'The deck is off', offD: 'Turn it on in ORVEX settings on the PC.',
-    absent: 'Deck unavailable', absentD: 'The PC agent does not offer it. Update the agent.', denied: 'This tablet has no permission', deniedD: 'Give it the «Deck» permission in ORVEX settings on the PC.',
+    absent: 'Deck unavailable', absentD: 'The PC agent does not offer it. Update the agent.', denied: 'This tablet has no permission', deniedD: 'Give it the «Deck» permission in ORVEX settings on the PC. If that option is not there, update the PC agent.',
     front: (n) => `Bring ${n} to the front on the PC to use these buttons.`, global: 'Work whatever is in front.', discord: 'Assign these combinations once in Discord › Keybinds: Ctrl+Alt+Shift+F9, F10 and F11.',
     sent: 'Sent', notFront: 'That app is no longer in front', fail: 'The PC did not accept it' },
   es: { title: 'Deck', loading: 'Esperando datos del PC…', off: 'El Deck está desactivado', offD: 'Actívalo en los ajustes de ORVEX del PC.',
-    absent: 'Deck no disponible', absentD: 'El agente del PC no lo ofrece. Actualiza el agente.', denied: 'Esta tablet no tiene permiso', deniedD: 'Dale el permiso «Deck» en los ajustes de ORVEX del PC.',
+    absent: 'Deck no disponible', absentD: 'El agente del PC no lo ofrece. Actualiza el agente.', denied: 'Esta tablet no tiene permiso', deniedD: 'Dale el permiso «Deck» en los ajustes de ORVEX del PC. Si no aparece esa opción, actualiza el agente del PC.',
     front: (n) => `Pon ${n} delante en el PC para usar estos botones.`, global: 'Funcionan con cualquier aplicación delante.', discord: 'Asigna estas combinaciones una vez en Discord › Atajos de teclado: Ctrl+Alt+Mayús+F9, F10 y F11.',
     sent: 'Enviado', notFront: 'Esa aplicación ya no está delante', fail: 'El PC no lo ha aceptado' },
 };
