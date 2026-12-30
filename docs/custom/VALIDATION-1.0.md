@@ -12,7 +12,12 @@ Estados: ✅ superada · ❌ fallida · ⏳ pendiente · ⛔ bloqueada.
 - Defectos hallados y corregidos al preparar V06: la cabecera tapaba el botón de conexión y la actividad reciente salía sin traducir.
 - V05 y V06 («USB preferido»), muestreo cada 2 s en el PC: cable fuera hacia las 10:58:02, conexiones Wi-Fi activas a las 10:58:09; cable dentro a las 10:58:25, conexiones USB a las 10:58:32. En pantalla, el propietario vio el cambio casi al instante al quitar y unos 2 s al poner, sin «Sin PC». Sin errores en el log. Las conexiones Wi-Fi antiguas se cierran en los minutos siguientes.
 - V06 («Wi-Fi preferido»): conexiones al puerto Wi-Fi desde las 11:01:33 y tarjeta en «Wi-Fi». El historial del servicio Wi-Fi de la tablet no registra ningún apagado ni reconexión entre las 10:06 y las 11:02, así que no hay tiempos medidos del respaldo ni de la recuperación. Repetir ese paso.
-- Defecto abierto: en Inicio, la última fila de «Agentes» sale cortada cuando las cuatro entradas de actividad reciente ocupan dos líneas.
+- V06 («Wi-Fi preferido»), repetición 3B:
+  - Observación del propietario: sin Wi-Fi la tarjeta pasó rápido a «USB» y al encenderlo volvió rápido a «Wi-Fi», sin tocar el transporte.
+  - Evidencia de la tablet (historial del servicio Wi-Fi): interruptor a las 11:05:18-19, radio parada a las 11:05:20, habilitada a las 11:05:25 y con IP a las 11:05:32. El Wi-Fi estuvo unos 5 s apagado y unos 12 s sin red.
+  - Evidencia del PC: 4 conexiones al puerto Wi-Fi a las 11:06, ya recuperado. No hay registro del paso a USB: el agente no anota peticiones y no había muestreo en marcha.
+  - No cubierto: una caída prolongada del Wi-Fi.
+- Defecto corregido: en Inicio, la última fila de «Agentes» salía cortada cuando la actividad reciente ocupaba dos líneas por entrada. Pendiente de comprobar en la tablet.
 
 ## Instalar y revertir
 
@@ -33,7 +38,7 @@ Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` a
 | V03 | Conexión USB | Cable conectado, agente en marcha | «En línea» en ≤ 15 s; `adb reverse --list` con una sola regla `tcp:8765` | ✅ 2026-12-29; repetida el 2026-12-30 con «USB preferido» (ruta verificada desde el PC) |
 | V04 | Emparejamiento Wi-Fi | `/jarvis` › Conexión inalámbrica › emparejar; comparar huella | Exige aprobación en el PC; permisos de escritura desmarcados | ⏳ |
 | V05 | Wi-Fi segura | Quitar el cable | Sigue «En línea» por Wi-Fi | ✅ 2026-12-30 (con «USB preferido»; unos 20 s sin cable, no es una prueba prolongada) |
-| V06 | Conmutación | Poner y quitar el cable con «Automático», «Wi-Fi preferido» y «USB preferido» | Cambia de ruta sin oscilar ni duplicar datos | ⏳ parcial 2026-12-30: «USB preferido» superado; «Wi-Fi preferido» conecta por Wi-Fi; su respaldo a USB sin Wi-Fi y la recuperación, observados por el propietario pero sin confirmar en registros; «Automático» pendiente |
+| V06 | Conmutación | Poner y quitar el cable con «Automático», «Wi-Fi preferido» y «USB preferido» | Cambia de ruta sin oscilar ni duplicar datos | ⏳ parcial 2026-12-30: «USB preferido» y «Wi-Fi preferido» superados; «Automático» pendiente |
 | V07 | Reconexión automática | Cerrar y abrir el agente; apagar y encender el Wi-Fi de la tablet | Vuelve sola sin tocar la tablet | ⏳ |
 | V08 | Suspensión y reanudación | Suspender el PC 5 min; aparte, apagar la pantalla de la tablet 30 min | Reconecta sola; sin procesos duplicados | ⏳ |
 | V09 | Revocación | Revocar la tablet en `/jarvis` con el panel abierto por Wi-Fi | Pierde acceso al instante («autenticación necesaria»); volver a emparejar | ⏳ |
