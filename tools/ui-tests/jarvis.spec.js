@@ -551,3 +551,21 @@ test('Home: recent activity names each change in the panel language', async ({ p
   await expect(recent).toContainText('empezó a trabajar');
   await expect(recent).not.toContainText(/· (busy|idle|started)/);
 });
+
+test('Home: a long recent activity hides whole session rows instead of cutting one, and counts them', async ({ page }) => {
+  await open(page, { lang: 'es' });
+  await quiet(page);
+  const long = 'Una sesión con un nombre tan largo que su cambio de estado necesita dos líneas';
+  const list = Array.from({ length: 7 }, (_, i) => ({ tool: 'claude', status: 'idle', project: 'ORVEX', title: long + ' ' + i }));
+  await feed(page, frame(list));
+  await feed(page, frame(list.map((s, i) => ({ ...s, status: i < 4 ? 'busy' : 'idle' }))));
+  const home = page.locator('.jv-home');
+  await expect(home.locator('.hm-recent .hm-ev')).toHaveCount(4);
+  const fit = () => home.evaluate((el) => {
+    const box = el.querySelector('.hm-aglist').getBoundingClientRect(), rows = [...el.querySelectorAll('.hm-sess')];
+    return { rows: rows.length, cut: rows.filter((r) => r.getBoundingClientRect().bottom > box.bottom + 1).length, more: el.querySelector('.hm-more').textContent };
+  });
+  await expect.poll(async () => (await fit()).cut).toBe(0);
+  const { rows, more } = await fit();
+  expect(more).toContain('+' + (7 - rows) + ' ');
+});

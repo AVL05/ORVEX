@@ -180,16 +180,18 @@ W['jv-home'] = {
           const ss = (D.work?.sessions || []).filter((s) => s.tool === 'claude' || s.tool === 'codex').sort((a, b) => (b.status === 'waiting') - (a.status === 'waiting') || (b.status === 'busy') - (a.status === 'busy'));
           const np = D.work?.approvals?.pending?.length || 0; apb.hidden = !np; if (np) setText(apb, '⚑ ' + T.apPending(np));
           const nq = ss.filter((s) => s.status === 'waiting').length; attn.hidden = !nq; if (nq) setText(attn, '! ' + nq + ' ' + T.waiting + (D.work?.approvals ? '' : ' · ' + T.local));
-          const sg = ss.map((s) => s.id + s.status + s.project + s.slot + (s.title || '')).join('|') + (D.work ? 1 : 0);
+          if (hh >= 5) {
+            const lg = sessionLog.slice(-4).reverse(), rs = lg.map((e) => e.at + e.kind + e.id).join('|');
+            if (rs !== rsig) { rsig = rs; recent.replaceChildren(...(lg.length ? lg.map((e) => h('div', 'hm-ev', h('span', 'hm-ev-t', new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })), h('span', null, (e.name || (e.tool === 'codex' ? T.codex : T.claude)) + ' · ' + (T.ev[e.kind] || e.kind)))) : [h('div', 'hm-none', T.noRecent)])); }
+          }
+          const sg = attn.hidden + ':' + apb.hidden + ':' + rsig + ':' + ss.map((s) => s.id + s.status + s.project + s.slot + (s.title || '')).join('|') + (D.work ? 1 : 0);
           if (sg !== sig) {
             sig = sg;
             list.replaceChildren(...(ss.length ? ss.slice(0, rows).map((s) => h('div', 'hm-sess ' + (s.status === 'waiting' ? 'waiting' : s.status === 'busy' ? 'busy' : 'idle'), h('span', 'hm-tool ' + s.tool, s.tool === 'claude' ? 'CC' : 'CX'), h('b', 'nw', sessName(s) || (s.tool === 'codex' ? T.codex : T.claude), s.title ? h('i', 'hm-ttl', s.title) : null),
               h('span', 'hm-st', s.status === 'waiting' ? T.waiting : s.status === 'busy' ? T.working : T.idle))) : [h('div', 'hm-none', D.work ? T.none : (es ? 'Esperando datos del PC…' : 'Waiting for data from the PC…'))]));
-            setText(more, ss.length > rows ? T.more(ss.length - rows) : '');
-          }
-          if (hh >= 5) {
-            const lg = sessionLog.slice(-4).reverse(), rs = lg.map((e) => e.at + e.kind + e.id).join('|');
-            if (rs !== rsig) { rsig = rs; recent.replaceChildren(...(lg.length ? lg.map((e) => h('div', 'hm-ev', h('span', 'hm-ev-t', new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })), h('span', null, (e.name || (e.tool === 'codex' ? T.codex : T.claude)) + ' · ' + (T.ev[e.kind] || e.kind)))) : [h('div', 'hm-none', T.noRecent)])); }
+            // whatever sits below can leave less room than the row estimate: drop whole rows, never cut one
+            const count = () => setText(more, ss.length > list.children.length ? T.more(ss.length - list.children.length) : '');
+            for (count(); list.children.length > 1 && list.scrollHeight > list.clientHeight + 1; count()) list.lastChild.remove();
           }
         };
       },
