@@ -323,9 +323,9 @@ test('an index row carries no icon box, and the open entry stays in the column',
 });
 
 test('the column follows the header when the header grows', async ({ page }) => {
-  // above 800 px the header still sticks and its buttons wrap onto a second line at 820: a fixed offset would leave the
+  // above 800 px the header still sticks and its buttons wrap onto a second line at 801: a fixed offset would leave the
   // filter under it
-  await page.setViewportSize({ width: 820, height: 700 });
+  await page.setViewportSize({ width: 801, height: 700 });
   await page.goto('/settings/#s/layout'); // the list's own scroll is not part of this: the column is at its top
   await expect.poll(() => page.evaluate(() => document.getElementById('hdr').offsetHeight)).toBeGreaterThan(61);
   const header = await page.evaluate(() => document.getElementById('hdr').offsetHeight);

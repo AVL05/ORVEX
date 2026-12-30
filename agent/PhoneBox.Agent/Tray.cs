@@ -272,7 +272,7 @@ public sealed class Tray : IHostedService
     {
         if (Autostart.Set(!Autostart.IsEnabled) is not { } error) return;
         var options = culture.TextInfo.IsRightToLeft ? MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading : 0;
-        MessageBox.Show(string.Format(culture, Text("autostartError", culture), error), "PhoneBox",
+        MessageBox.Show(string.Format(culture, Text("autostartError", culture), error), "ORVEX",
             MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, options);
     }
 }

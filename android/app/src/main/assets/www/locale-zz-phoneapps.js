@@ -1,4 +1,4 @@
-// PhoneBox interface translations for the Apps (this device) widget (#1201). See docs/DEVELOPMENT.md for the locale checks.
+// ORVEX interface translations for the Apps (this device) widget (#1201). See docs/DEVELOPMENT.md for the locale checks.
 // Merged deeply into the other packs: a plain top-level assign would replace whole language entries.
 function pbPhoneAppsMerge(prev, extra) {
   const next = { ...prev };
@@ -16,14 +16,14 @@ function pbPhoneAppsMerge(prev, extra) {
 window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocaleData || {}, {
   "en": {
     "strings": {
-      "phoneapps.needsApp": "Open this page in the PhoneBox app to see the device's apps",
-      "phoneapps.updateApp": "Update the PhoneBox app on this device to see its apps"
+      "phoneapps.needsApp": "Open this page in the ORVEX app to see the device's apps",
+      "phoneapps.updateApp": "Update the ORVEX app on this device to see its apps"
     }
   },
   "tr": {
     "strings": {
-      "phoneapps.needsApp": "Cihazın uygulamalarını görmek için bu sayfayı PhoneBox uygulamasında aç",
-      "phoneapps.updateApp": "Uygulamalarını görmek için bu cihazdaki PhoneBox uygulamasını güncelle"
+      "phoneapps.needsApp": "Cihazın uygulamalarını görmek için bu sayfayı ORVEX uygulamasında aç",
+      "phoneapps.updateApp": "Uygulamalarını görmek için bu cihazdaki ORVEX uygulamasını güncelle"
     },
     "catalog": {
       "Apps (this device)": "Uygulamalar (bu cihaz)",
@@ -46,8 +46,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "fr": {
     "strings": {
-      "phoneapps.needsApp": "Ouvrez cette page dans l’app PhoneBox pour voir les applications de l’appareil",
-      "phoneapps.updateApp": "Mettez à jour l’app PhoneBox sur cet appareil pour voir ses applications"
+      "phoneapps.needsApp": "Ouvrez cette page dans l’app ORVEX pour voir les applications de l’appareil",
+      "phoneapps.updateApp": "Mettez à jour l’app ORVEX sur cet appareil pour voir ses applications"
     },
     "catalog": {
       "Apps (this device)": "Applications (cet appareil)",
@@ -58,8 +58,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "es": {
     "strings": {
-      "phoneapps.needsApp": "Abre esta página en la app PhoneBox para ver las aplicaciones del dispositivo",
-      "phoneapps.updateApp": "Actualiza la app PhoneBox en este dispositivo para ver sus aplicaciones"
+      "phoneapps.needsApp": "Abre esta página en la app ORVEX para ver las aplicaciones del dispositivo",
+      "phoneapps.updateApp": "Actualiza la app ORVEX en este dispositivo para ver sus aplicaciones"
     },
     "catalog": {
       "Apps (this device)": "Aplicaciones (este dispositivo)",
@@ -70,8 +70,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "it": {
     "strings": {
-      "phoneapps.needsApp": "Apri questa pagina nell’app PhoneBox per vedere le app del dispositivo",
-      "phoneapps.updateApp": "Aggiorna l’app PhoneBox su questo dispositivo per vederne le app"
+      "phoneapps.needsApp": "Apri questa pagina nell’app ORVEX per vedere le app del dispositivo",
+      "phoneapps.updateApp": "Aggiorna l’app ORVEX su questo dispositivo per vederne le app"
     },
     "catalog": {
       "Apps (this device)": "App (questo dispositivo)",
@@ -82,8 +82,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "pt": {
     "strings": {
-      "phoneapps.needsApp": "Abra esta página na app PhoneBox para ver as aplicações do dispositivo",
-      "phoneapps.updateApp": "Atualize a app PhoneBox neste dispositivo para ver as suas aplicações"
+      "phoneapps.needsApp": "Abra esta página na app ORVEX para ver as aplicações do dispositivo",
+      "phoneapps.updateApp": "Atualize a app ORVEX neste dispositivo para ver as suas aplicações"
     },
     "catalog": {
       "Apps (this device)": "Aplicações (este dispositivo)",
@@ -94,8 +94,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "pt-BR": {
     "strings": {
-      "phoneapps.needsApp": "Abra esta página no app PhoneBox para ver os apps do dispositivo",
-      "phoneapps.updateApp": "Atualize o app PhoneBox neste dispositivo para ver os apps dele"
+      "phoneapps.needsApp": "Abra esta página no app ORVEX para ver os apps do dispositivo",
+      "phoneapps.updateApp": "Atualize o app ORVEX neste dispositivo para ver os apps dele"
     },
     "catalog": {
       "Apps (this device)": "Apps (este dispositivo)",
@@ -106,8 +106,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "ro": {
     "strings": {
-      "phoneapps.needsApp": "Deschide această pagină în aplicația PhoneBox ca să vezi aplicațiile dispozitivului",
-      "phoneapps.updateApp": "Actualizează aplicația PhoneBox de pe acest dispozitiv ca să-i vezi aplicațiile"
+      "phoneapps.needsApp": "Deschide această pagină în aplicația ORVEX ca să vezi aplicațiile dispozitivului",
+      "phoneapps.updateApp": "Actualizează aplicația ORVEX de pe acest dispozitiv ca să-i vezi aplicațiile"
     },
     "catalog": {
       "Apps (this device)": "Aplicații (acest dispozitiv)",
@@ -130,8 +130,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "pl": {
     "strings": {
-      "phoneapps.needsApp": "Otwórz tę stronę w aplikacji PhoneBox, aby zobaczyć aplikacje urządzenia",
-      "phoneapps.updateApp": "Zaktualizuj aplikację PhoneBox na tym urządzeniu, aby zobaczyć jego aplikacje"
+      "phoneapps.needsApp": "Otwórz tę stronę w aplikacji ORVEX, aby zobaczyć aplikacje urządzenia",
+      "phoneapps.updateApp": "Zaktualizuj aplikację ORVEX na tym urządzeniu, aby zobaczyć jego aplikacje"
     },
     "catalog": {
       "Apps (this device)": "Aplikacje (to urządzenie)",
@@ -142,8 +142,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "ru": {
     "strings": {
-      "phoneapps.needsApp": "Откройте эту страницу в приложении PhoneBox, чтобы увидеть приложения устройства",
-      "phoneapps.updateApp": "Обновите приложение PhoneBox на этом устройстве, чтобы увидеть его приложения"
+      "phoneapps.needsApp": "Откройте эту страницу в приложении ORVEX, чтобы увидеть приложения устройства",
+      "phoneapps.updateApp": "Обновите приложение ORVEX на этом устройстве, чтобы увидеть его приложения"
     },
     "catalog": {
       "Apps (this device)": "Приложения (это устройство)",
@@ -154,8 +154,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "el": {
     "strings": {
-      "phoneapps.needsApp": "Άνοιξε αυτή τη σελίδα στην εφαρμογή PhoneBox για να δεις τις εφαρμογές της συσκευής",
-      "phoneapps.updateApp": "Ενημέρωσε την εφαρμογή PhoneBox σε αυτή τη συσκευή για να δεις τις εφαρμογές της"
+      "phoneapps.needsApp": "Άνοιξε αυτή τη σελίδα στην εφαρμογή ORVEX για να δεις τις εφαρμογές της συσκευής",
+      "phoneapps.updateApp": "Ενημέρωσε την εφαρμογή ORVEX σε αυτή τη συσκευή για να δεις τις εφαρμογές της"
     },
     "catalog": {
       "Apps (this device)": "Εφαρμογές (αυτή η συσκευή)",
@@ -166,8 +166,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "vi": {
     "strings": {
-      "phoneapps.needsApp": "Mở trang này trong ứng dụng PhoneBox để xem các ứng dụng của thiết bị",
-      "phoneapps.updateApp": "Cập nhật ứng dụng PhoneBox trên thiết bị này để xem các ứng dụng của nó"
+      "phoneapps.needsApp": "Mở trang này trong ứng dụng ORVEX để xem các ứng dụng của thiết bị",
+      "phoneapps.updateApp": "Cập nhật ứng dụng ORVEX trên thiết bị này để xem các ứng dụng của nó"
     },
     "catalog": {
       "Apps (this device)": "Ứng dụng (thiết bị này)",
@@ -178,8 +178,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "zh": {
     "strings": {
-      "phoneapps.needsApp": "在 PhoneBox 应用中打开此页面，即可查看设备上的应用",
-      "phoneapps.updateApp": "在此设备上更新 PhoneBox 应用，即可查看其应用"
+      "phoneapps.needsApp": "在 ORVEX 应用中打开此页面，即可查看设备上的应用",
+      "phoneapps.updateApp": "在此设备上更新 ORVEX 应用，即可查看其应用"
     },
     "catalog": {
       "Apps (this device)": "应用（本设备）",
@@ -190,8 +190,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "ja": {
     "strings": {
-      "phoneapps.needsApp": "デバイスのアプリを表示するには、このページを PhoneBox アプリで開いてください",
-      "phoneapps.updateApp": "アプリを表示するには、このデバイスの PhoneBox アプリを更新してください"
+      "phoneapps.needsApp": "デバイスのアプリを表示するには、このページを ORVEX アプリで開いてください",
+      "phoneapps.updateApp": "アプリを表示するには、このデバイスの ORVEX アプリを更新してください"
     },
     "catalog": {
       "Apps (this device)": "アプリ（このデバイス）",
@@ -202,8 +202,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "ko": {
     "strings": {
-      "phoneapps.needsApp": "기기의 앱을 보려면 PhoneBox 앱에서 이 페이지를 여세요",
-      "phoneapps.updateApp": "앱을 보려면 이 기기의 PhoneBox 앱을 업데이트하세요"
+      "phoneapps.needsApp": "기기의 앱을 보려면 ORVEX 앱에서 이 페이지를 여세요",
+      "phoneapps.updateApp": "앱을 보려면 이 기기의 ORVEX 앱을 업데이트하세요"
     },
     "catalog": {
       "Apps (this device)": "앱 (이 기기)",
@@ -214,8 +214,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "id": {
     "strings": {
-      "phoneapps.needsApp": "Buka halaman ini di aplikasi PhoneBox untuk melihat aplikasi perangkat",
-      "phoneapps.updateApp": "Perbarui aplikasi PhoneBox di perangkat ini untuk melihat aplikasinya"
+      "phoneapps.needsApp": "Buka halaman ini di aplikasi ORVEX untuk melihat aplikasi perangkat",
+      "phoneapps.updateApp": "Perbarui aplikasi ORVEX di perangkat ini untuk melihat aplikasinya"
     },
     "catalog": {
       "Apps (this device)": "Aplikasi (perangkat ini)",
@@ -226,8 +226,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "th": {
     "strings": {
-      "phoneapps.needsApp": "เปิดหน้านี้ในแอป PhoneBox เพื่อดูแอปของอุปกรณ์",
-      "phoneapps.updateApp": "อัปเดตแอป PhoneBox บนอุปกรณ์นี้เพื่อดูแอปของอุปกรณ์"
+      "phoneapps.needsApp": "เปิดหน้านี้ในแอป ORVEX เพื่อดูแอปของอุปกรณ์",
+      "phoneapps.updateApp": "อัปเดตแอป ORVEX บนอุปกรณ์นี้เพื่อดูแอปของอุปกรณ์"
     },
     "catalog": {
       "Apps (this device)": "แอป (อุปกรณ์นี้)",
@@ -238,8 +238,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "uk": {
     "strings": {
-      "phoneapps.needsApp": "Відкрийте цю сторінку в застосунку PhoneBox, щоб побачити застосунки пристрою",
-      "phoneapps.updateApp": "Оновіть застосунок PhoneBox на цьому пристрої, щоб побачити його застосунки"
+      "phoneapps.needsApp": "Відкрийте цю сторінку в застосунку ORVEX, щоб побачити застосунки пристрою",
+      "phoneapps.updateApp": "Оновіть застосунок ORVEX на цьому пристрої, щоб побачити його застосунки"
     },
     "catalog": {
       "Apps (this device)": "Застосунки (цей пристрій)",
@@ -250,8 +250,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "hi": {
     "strings": {
-      "phoneapps.needsApp": "डिवाइस के ऐप देखने के लिए यह पेज PhoneBox ऐप में खोलें",
-      "phoneapps.updateApp": "इसके ऐप देखने के लिए इस डिवाइस पर PhoneBox ऐप अपडेट करें"
+      "phoneapps.needsApp": "डिवाइस के ऐप देखने के लिए यह पेज ORVEX ऐप में खोलें",
+      "phoneapps.updateApp": "इसके ऐप देखने के लिए इस डिवाइस पर ORVEX ऐप अपडेट करें"
     },
     "catalog": {
       "Apps (this device)": "ऐप (यह डिवाइस)",
@@ -262,8 +262,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "cs": {
     "strings": {
-      "phoneapps.needsApp": "Otevřete tuto stránku v aplikaci PhoneBox, abyste viděli aplikace zařízení",
-      "phoneapps.updateApp": "Aktualizujte aplikaci PhoneBox v tomto zařízení, abyste viděli jeho aplikace"
+      "phoneapps.needsApp": "Otevřete tuto stránku v aplikaci ORVEX, abyste viděli aplikace zařízení",
+      "phoneapps.updateApp": "Aktualizujte aplikaci ORVEX v tomto zařízení, abyste viděli jeho aplikace"
     },
     "catalog": {
       "Apps (this device)": "Aplikace (toto zařízení)",
@@ -274,8 +274,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "ar": {
     "strings": {
-      "phoneapps.needsApp": "افتح هذه الصفحة في تطبيق PhoneBox لرؤية تطبيقات الجهاز",
-      "phoneapps.updateApp": "حدّث تطبيق PhoneBox على هذا الجهاز لرؤية تطبيقاته"
+      "phoneapps.needsApp": "افتح هذه الصفحة في تطبيق ORVEX لرؤية تطبيقات الجهاز",
+      "phoneapps.updateApp": "حدّث تطبيق ORVEX على هذا الجهاز لرؤية تطبيقاته"
     },
     "catalog": {
       "Apps (this device)": "التطبيقات (هذا الجهاز)",
@@ -286,8 +286,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "zh-Hant": {
     "strings": {
-      "phoneapps.needsApp": "在 PhoneBox 應用程式中開啟此頁面，即可查看裝置上的應用程式",
-      "phoneapps.updateApp": "在此裝置上更新 PhoneBox 應用程式，即可查看它的應用程式"
+      "phoneapps.needsApp": "在 ORVEX 應用程式中開啟此頁面，即可查看裝置上的應用程式",
+      "phoneapps.updateApp": "在此裝置上更新 ORVEX 應用程式，即可查看它的應用程式"
     },
     "catalog": {
       "Apps (this device)": "應用程式（本裝置）",

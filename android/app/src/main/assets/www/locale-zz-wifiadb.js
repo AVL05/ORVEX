@@ -1,4 +1,4 @@
-// PhoneBox interface translations for Settings › Phone connection › Wi-Fi ADB (#1213). See docs/DEVELOPMENT.md for the locale checks.
+// ORVEX interface translations for Settings › Phone connection › Wi-Fi ADB (#1213). See docs/DEVELOPMENT.md for the locale checks.
 // Loads after locale-zz-night.js and uses its deep merge (check-release.py parses the literal below).
 window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData || {}, {
   "en": {

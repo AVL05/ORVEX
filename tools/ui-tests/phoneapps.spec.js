@@ -9,7 +9,7 @@ const APPS = [
   { id: 'org.example.calendar', name: 'Calendar' },
 ];
 
-// app: true for the PhoneBox app, 'old' for an app from before this widget (a bridge without its calls), false for a
+// app: true for the ORVEX app, 'old' for an app from before this widget (a bridge without its calls), false for a
 // browser. ready: false answers "null" (the phone is still reading the list) until window.__ready is set.
 async function openWidget(page, { app = true, apps = APPS, options = {}, display = {}, w = 6, h = 4, ready = true } = {}) {
   await page.clock.install({ time: NOW });
@@ -83,8 +83,8 @@ async function refresh(page) {
 }
 
 for (const { app, text } of [
-  { app: false, text: "Open this page in the PhoneBox app to see the device's apps" },
-  { app: 'old', text: 'Update the PhoneBox app on this device to see its apps' },
+  { app: false, text: "Open this page in the ORVEX app to see the device's apps" },
+  { app: 'old', text: 'Update the ORVEX app on this device to see its apps' },
 ]) {
   test(`without the bridge calls (${app === false ? 'a browser' : 'an older app'}) it shows a message without throwing`, async ({ page }) => {
     const errors = [];
@@ -100,7 +100,7 @@ for (const { app, text } of [
 
 test('the message is in the panel language', async ({ page }) => {
   const widget = await openWidget(page, { app: 'old', display: { language: 'tr' } });
-  await expect(widget.locator('.empty')).toHaveText('Uygulamalarını görmek için bu cihazdaki PhoneBox uygulamasını güncelle');
+  await expect(widget.locator('.empty')).toHaveText('Uygulamalarını görmek için bu cihazdaki ORVEX uygulamasını güncelle');
 });
 
 test('shows launchable apps with shared styling and same-origin icons; an app without an icon shows its initial', async ({ page }) => {
