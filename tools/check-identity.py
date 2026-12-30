@@ -13,7 +13,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OLD = re.compile(r"phone[\s_-]?box|oxog|ersinkoc", re.IGNORECASE)
+# the organisation is matched with its "net." prefix: four letters alone turn up by chance in compressed data
+OLD = re.compile(r"phone[\s_-]?box|net\.oxog|ersinkoc", re.IGNORECASE)
 
 # path or folder prefix -> what a matching line must look like
 ALLOWED = {
@@ -48,8 +49,10 @@ ALLOWED_IN = {"ORVEX.exe": IN_ARTIFACTS, "ORVEX.dll": IN_ARTIFACTS, "THIRD-PARTY
 
 
 def entries(name: str, data: bytes):
-    yield name, data
-    if data[:2] == b"PK":
+    """The files inside a built file. A zip's own bytes are compressed: only what it holds is read."""
+    if data[:2] != b"PK":
+        yield name, data
+    else:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             for info in archive.infolist():
                 yield from entries(f"{name}!{info.filename}", archive.read(info))
