@@ -1,6 +1,6 @@
 # MQTT
 
-PhoneBox can connect to an MQTT broker (Mosquitto, Home Assistant's add-on, Zigbee2MQTT, a cloud broker) from the
+ORVEX can connect to an MQTT broker (Mosquitto, Home Assistant's add-on, Zigbee2MQTT, a cloud broker) from the
 computer, put the values it receives into the panel's pushed values, show them on an **MQTT** widget and publish
 actions from it (issue #732): the agent holds the connection, reports its state and subscribes to the topics you list;
 the widget shows the state and those values, and its buttons, toggles and sliders publish the [actions](#actions) you
@@ -31,7 +31,7 @@ In **Settings › General › MQTT**, under **Subscriptions**, each row puts the
 | Field | What it does |
 |---|---|
 | Topic | The topic to subscribe to. `+` stands for one level (`home/+/temp`) and `#` for everything below (`sensors/#`, last level only). Shared subscriptions (`$share/…`) are not supported |
-| Key | The pushed value's key: 1 to 64 letters, digits, `.`, `_` or `-`, the same as a [webhook's](GUIDE.md#webhooks) |
+| Key | The pushed value's key: 1 to 64 letters, digits, `.`, `_` or `-`, the same as a webhook's |
 | JSON field | Optional. For a JSON message, the field to take, such as `temperature`, `sensor.temp` or `list.0` (a number picks an array item). Empty: the whole message |
 | Unit | Optional. Stored with a number or a text as `{"value": 21.5, "unit": "°C"}`, which the Pushed value widget shows next to the value |
 
@@ -65,7 +65,7 @@ with that key shows it, a rule can compare it ("a pushed value is above…", "ha
 
 | Setting | What it does |
 |---|---|
-| Client ID | The id the broker knows the agent by. Empty: `phonebox-` and eight characters derived from this computer's name. **Test** adds `-test`, so it never drops the real connection (a broker disconnects the older of two clients with the same id) |
+| Client ID | The id the broker knows the agent by. Empty: `orvex-` and eight characters derived from this computer's name. **Test** adds `-test`, so it never drops the real connection (a broker disconnects the older of two clients with the same id) |
 | Keep-alive | How often the agent pings the broker when it is quiet (5 to 600 seconds, default 60) |
 | Clean session | The broker forgets this client's state when it disconnects (on by default) |
 | Last will topic and message | What the broker publishes if the agent disappears without saying goodbye. An empty topic means no last will. The topic has no wildcards |

@@ -119,7 +119,7 @@ test('Advanced JSON has LTR editing, scroll and unchanged Arabic string values',
   await expect(page.locator('#jsonErr')).toHaveText('صيغة JSON غير صالحة.');
   const download = page.waitForEvent('download');
   await page.locator('#downloadJson').click();
-  expect((await download).suggestedFilename()).toMatch(/^phonebox-settings.*\.json$/);
+  expect((await download).suggestedFilename()).toMatch(/^orvex-settings.*\.json$/);
   cfg.weather.city = 'مدينة تجريبية';
   const chooser = page.waitForEvent('filechooser');
   await page.locator('#uploadJson').click();

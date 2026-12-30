@@ -9,13 +9,13 @@ ORVEX es un panel personal para monitorizar y controlar funciones acotadas de Wi
 - **08**. Operación diaria con bandeja, gestión local, inicio con Windows y reconexión USB.
 - **09**. Controles rápidos de Inicio, OBS y accesos a aplicaciones, autorizados desde el PC. Última referencia funcional del piloto. Ver [Controles rápidos](QUICK-CONTROLS.md).
 - **10B**. Prototipo ORVEX con editor de widgets, refinamiento visual, navegación y estados simulados. Ver [Sistema de diseño](DESIGN-SYSTEM-ORVEX.md).
-- **Migración**. Base local independiente, historial filtrado, identidad gráfica preparada y automatizaciones heredadas archivadas. Ver [Migración e integración](MIGRATION-ORVEX.md).
+- **Migración**. Base local independiente, historial filtrado, identidad gráfica preparada y automatizaciones heredadas archivadas. Ver [Migración e integración](../history/MIGRATION-ORVEX.md).
 
 ## Estado a 2026-12-29
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
-| 00 (limpieza) | Consolidación del repositorio y sincronización de `develop` | Hecha. Ver [HANDOFF.md](HANDOFF.md) |
+| 00 (limpieza) | Consolidación del repositorio y sincronización de `develop` | Hecha. Ver [HANDOFF.md](../history/HANDOFF.md) |
 | 00B (endurecimiento y CI) | Validaciones, pruebas estables, auditoría de 13B.2 y dependencias, GitHub Actions | Hecha. Revisión independiente y validación física pendientes |
 | 11 | Interfaz ORVEX en producción y flujo de agentes | Hecha; validación física parcial |
 | 12 | Conectividad inalámbrica segura y reconexión | Implementada y activada; validación física incompleta. Ver [WIRELESS.md](WIRELESS.md) |
@@ -33,7 +33,7 @@ Cada una requiere su propia autorización; no se adelantan.
 5. **Optimización del WebView Android**.
 6. **Consolidación de las funciones principales** (audio, macros declarativas, alertas, OBS).
 7. **Instalador Windows y APK firmada**, con la migración reversible de identificadores internos.
-8. **Distribución**: la CI ya valida `develop` y los PR a `main`; faltan releases firmadas y adaptar los manifests WinGet, que aún apuntan a PhoneBox.
+8. **Distribución**: la CI ya valida `develop` y los PR a `main`; faltan releases firmadas y adaptar los manifests WinGet, que aún apuntan a ORVEX.
 9. **Validación de ORVEX 1.0** y promoción de `develop` a `main`.
 10. **Incorporación al portfolio**.
 
@@ -41,4 +41,4 @@ Decisiones que se mantienen: C#/.NET 10 con ASP.NET Core y Kestrel en el agente;
 
 ## Fase 11 · Interfaz ORVEX en producción
 
-La interfaz aprobada del prototipo 10B es el panel por defecto: dock inferior, cabecera con la marca, Inicio personalizable (rejilla 12 × 6, persistente en la tablet), Sistema, Agentes, Gaming y Multimedia con datos reales, notificaciones compactas con No molestar y reloj mínimo sin conexión. Conserva USB, autenticación y los límites de permisos. Lo que el prototipo simulaba y no tiene implementación autorizada (aprobaciones, micrófono, seek, cambio de dispositivo de audio, vista previa de OBS, ajustes de pantalla de la tablet) queda fuera. Ver [HANDOFF.md](HANDOFF.md).
+La interfaz aprobada del prototipo 10B es el panel por defecto: dock inferior, cabecera con la marca, Inicio personalizable (rejilla 12 × 6, persistente en la tablet), Sistema, Agentes, Gaming y Multimedia con datos reales, notificaciones compactas con No molestar y reloj mínimo sin conexión. Conserva USB, autenticación y los límites de permisos. Lo que el prototipo simulaba y no tiene implementación autorizada (aprobaciones, micrófono, seek, cambio de dispositivo de audio, vista previa de OBS, ajustes de pantalla de la tablet) queda fuera. Ver [HANDOFF.md](../history/HANDOFF.md).

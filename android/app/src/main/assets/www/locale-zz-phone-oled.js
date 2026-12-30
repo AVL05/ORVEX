@@ -1,6 +1,6 @@
 // ORVEX interface translations for per-device screen protection overrides (Settings › Phones). See docs/DEVELOPMENT.md for the locale checks.
 // Loads after locale-zz-night.js and uses its deep merge (check-release.py parses the literal below).
-window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(pbNightMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "s.oled.perDeviceHint": "Each device can override these (Settings › Phones).",

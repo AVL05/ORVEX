@@ -13,7 +13,7 @@ cannot start, pause, stop or change a print.
 ## Set it up
 
 1. Find the OctoPrint server's IP address: in your router, or in the address bar when OctoPrint is open in your browser.
-2. In OctoPrint, open **Settings › Application Keys**, enter an application name such as `PhoneBox` and press
+2. In OctoPrint, open **Settings › Application Keys**, enter an application name such as `ORVEX` and press
    **Generate**. Copy the key. (The user's own API key under **Settings › API** works as well.)
 3. In **Settings › General › OctoPrint printers**, press **Add a printer** and enter a **Name** (what the phone shows),
    the **IP address** and the **API key**. The **Port** is 80 on OctoPi and 5000 for an OctoPrint installed by hand.
@@ -38,7 +38,7 @@ printer, removes it when you save.
 Two things to know about the key:
 - The agent talks to OctoPrint over plain HTTP, so the key crosses the local network unencrypted, as it does from
   OctoPrint's own web page when that is opened over `http://`.
-- An OctoPrint key allows control as well as reading: whoever has it can start, pause or cancel a print. PhoneBox only
+- An OctoPrint key allows control as well as reading: whoever has it can start, pause or cancel a print. ORVEX only
   reads with it, and it stays on this computer for that reason. An application key can be revoked on its own in
   OctoPrint › Settings › Application Keys.
 

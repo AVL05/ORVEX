@@ -25,7 +25,7 @@ const posted = (page) => page.evaluate(() => window.__posted.map((u) => new URL(
 
 test('a question with choices is answered with a tap, without the terminal line', async ({ page }) => {
   await open(page);
-  await page.evaluate((c) => window.PhoneBoxDemo.ask(c), CHOICES_CARD);
+  await page.evaluate((c) => window.OrvexDemo.ask(c), CHOICES_CARD);
   const card = page.locator('#approval');
   await expect(card).toBeVisible();
   await expect(card.locator('#apTime')).toHaveText('');
@@ -39,7 +39,7 @@ test('a question with choices is answered with a tap, without the terminal line'
 
 test('with typed answers on, a typed answer is sent as an answer', async ({ page }) => {
   await open(page);
-  await page.evaluate((c) => window.PhoneBoxDemo.ask(c), { ...CHOICES_CARD, custom: true });
+  await page.evaluate((c) => window.OrvexDemo.ask(c), { ...CHOICES_CARD, custom: true });
   const card = page.locator('#approval');
   await expect(card.locator('#apTime')).toHaveText('');
   await card.locator('#apCustomText').fill('deny');
@@ -51,7 +51,7 @@ test('with typed answers on, a typed answer is sent as an answer', async ({ page
 
 test('a question without choices still points to the terminal', async ({ page }) => {
   await open(page);
-  await page.evaluate((c) => window.PhoneBoxDemo.ask(c), { kind: 'question', tool: 'Claude has a question',
+  await page.evaluate((c) => window.OrvexDemo.ask(c), { kind: 'question', tool: 'Claude has a question',
     detail: 'A?\n\nB?', project: 'shop' });
   const card = page.locator('#approval');
   await expect(card).toBeVisible();

@@ -52,8 +52,8 @@ export const API = '/agent/api';
 const DEVICE = (() => {
   try { const d = new URLSearchParams(location.search).get('device') || ''; return /^[A-Za-z0-9]{1,32}$/.test(d) ? d : ''; } catch (_) { return ''; }
 })();
-export const PANEL_HEADERS = { 'X-PhoneBox-Panel': '1', ...(DEVICE ? { 'X-PhoneBox-Device': DEVICE, 'X-PhoneBox-Model': 'Browser' } : {}) };
-export const I18n = window.PhoneBoxI18n;
+export const PANEL_HEADERS = { 'X-Orvex-Panel': '1', ...(DEVICE ? { 'X-Orvex-Device': DEVICE, 'X-Orvex-Model': 'Browser' } : {}) };
+export const I18n = window.OrvexI18n;
 export const t = (key, vars) => (I18n ? I18n.t(key, vars) : key);
 /** A panel literal translated by its English text (i18n.js PANEL); English when the language has no entry. */
 export const tp = (text) => (I18n && I18n.tp ? I18n.tp(text) : text);
@@ -86,7 +86,7 @@ const BRIDGE = ['battery', 'buzz', 'haptic', 'is24Hour', 'pcs', 'connectionSetti
   'setPinned', 'setVolumeKeys', 'setStandby', 'setLanguage', 'transport', 'sensors', 'version', 'canListen', 'listen', 'stopListening', 'cancelListening', 'trackpad', 'canWake', 'wakePc', 'openBridge', 'phoneMedia', 'phoneMediaArt', 'phoneMediaControl', 'phoneAudio', 'phoneVolume', 'phoneMute', 'openGitHubPullRequest', 'nextAlarm', 'openAlarms', 'setTorch',
   'phoneApps', 'launchApp', 'updateApp', 'pilotMedia'];
 export const bridge = typeof Android === 'undefined' ? null : Object.fromEntries(BRIDGE.filter((m) => typeof Android[m] === 'function')
-  .map((m) => [m, (...args) => Android[m](window.__phoneboxKey || '', ...args)]));
+  .map((m) => [m, (...args) => Android[m](window.__orvexKey || '', ...args)]));
 // Live preview inside the agent's layout editor: the layout comes from the editor (unsaved), not from the agent.
 export const PREVIEW = new URLSearchParams(location.search).has('preview') && window.parent !== window;
 
@@ -236,8 +236,8 @@ export async function api(path, method = 'GET', timeout = 2500) {
   const deadline = new Promise((_, fail) => setTimeout(() => fail(new Error('timeout')), timeout));
   try {
     const work = (async () => {
-      // the app's bridge waits as long as this call does (X-PhoneBox-Timeout), not its own 4 s (#720)
-      const r = await fetch(API + path, { method, signal: ctl.signal, cache: 'no-store', headers: { ...PANEL_HEADERS, 'X-PhoneBox-Timeout': String(timeout) } });
+      // the app's bridge waits as long as this call does (X-Orvex-Timeout), not its own 4 s (#720)
+      const r = await fetch(API + path, { method, signal: ctl.signal, cache: 'no-store', headers: { ...PANEL_HEADERS, 'X-Orvex-Timeout': String(timeout) } });
       if (held && gen === backoffGen) {
         if (r.status === 403) {
           const n = refusedTimes.get(held) || 0;
@@ -311,10 +311,10 @@ export const playSound = (schedule) => {
  */
 export const chime = (volume, tone = false) => {
   const name = tone === true ? 'rising' : tone === false ? 'beeps' : tone;
-  playSound((ctx, lead) => PhoneBoxTones.play(ctx, name, volume, lead));
+  playSound((ctx, lead) => OrvexTones.play(ctx, name, volume, lead));
 };
 /** The tone chosen in Settings › Display for a sound ('finish', 'approval' or 'notify'), or the one it always had (#1210). */
-export const soundTone = (sound) => PhoneBoxTones.pick(cfg.display?.[sound + 'Tone'], sound);
+export const soundTone = (sound) => OrvexTones.pick(cfg.display?.[sound + 'Tone'], sound);
 
 const customSounds = new Map();
 const playBuffer = (buf, volume) => {
@@ -2404,7 +2404,7 @@ export function buildLayout() {
   photoBg.clear();
   pages.forEach((p, pi) => {
     const grid = h('div', 'grid');
-    const pageAppearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance);
+    const pageAppearance = OrvexAppearance.resolve(cfg.display?.appearance, p.appearance);
     const layout = pageLayout(p, viewport, designed);
     if (portrait) {
       grid.style.gridTemplateColumns = `repeat(${layout.cols}, minmax(0, 1fr))`;
@@ -2417,13 +2417,13 @@ export function buildLayout() {
       const at = layout.at(w);
       if (!at) continue;
       const box = h('div', `w w-${w.type}${def.bare ? ' bare' : ' card'}`);
-      const appearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance, w.appearance);
+      const appearance = OrvexAppearance.resolve(cfg.display?.appearance, p.appearance, w.appearance);
       box.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${at.h} / span ${at.w}`;
       grid.appendChild(box);
       const ctx = { page: p, w, o: w.options || {}, box, appearance, at, reflow: () => reflowPage(pi) };
       let inst;
       try { inst = def.create(box, ctx) || {}; } catch (e) { box.replaceChildren(h('div', 'empty', `${w.type}: ${e.message}`)); inst = {}; }
-      PhoneBoxAppearance.widget(box, appearance, w.appearance);
+      OrvexAppearance.widget(box, appearance, w.appearance);
       if (appearance.style === 'glass') glass = true;
       mounted.push({ pi, def: inst.needs ? { ...def, needs: inst.needs, always: inst.always ?? def.always } : def, inst, ctx, dirty: true });
     }
@@ -2449,7 +2449,7 @@ export function buildLayout() {
       // the tick drives the slideshow: fetch the list, then a new picture every minute on this page only
       photoBg.set(p.id, { id: p.id, layer: imgs, front: 0, inflight: null, order: [], pos: 0, listAt: 0, nextAt: 0, every: 60_000, urls: new Set(), alive: true });
     }
-    PhoneBoxAppearance.page(sec, grid, pageAppearance);
+    OrvexAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;
     pager.appendChild(sec);
   });
@@ -2823,7 +2823,7 @@ export let snapTimer = 0;
 // natively while its pointer and touch events stay inside the widget's frame, so the panel's own listeners never see it.
 let goingTo = null; // { page, until }
 /** A touch inside a Custom HTML widget's frame (#1015), which the panel's own listeners never see. Like the frame's
- *  phonebox.goto(), it only restarts the idle timer, so a widget's page can do no more with it than it already could. */
+ *  orvex.goto(), it only restarts the idle timer, so a widget's page can do no more with it than it already could. */
 export function noteFrameTouch() { lastTouch = Date.now(); }
 /** The width of one page: the pager's, which a docked side page bar makes narrower than the window. */
 const pageWidth = () => pager.clientWidth || window.innerWidth;
@@ -4311,7 +4311,7 @@ export function applyState(s, replayGen = null) {
     }
   }
   emit('state');
-  window.dispatchEvent(new CustomEvent('phonebox-state', { detail: s }));
+  window.dispatchEvent(new CustomEvent('orvex-state', { detail: s }));
   return fresh || replayGen === evGen;
 }
 
@@ -4327,7 +4327,7 @@ window.onAgentStream = (event, data) => {
   try { d = JSON.parse(data); } catch (_) { return; }
   if (event === 'state') { applyState(d); for (const e of evPre || []) evOffer(e); evPre = null; }
   else if (event === 'work') applyWork(d);
-  else if (event === 'spectrum') window.dispatchEvent(new CustomEvent('phonebox-spectrum', { detail: d }));
+  else if (event === 'spectrum') window.dispatchEvent(new CustomEvent('orvex-spectrum', { detail: d }));
   else if (event === 'event') { if (evPre) { evPre.push(d); if (evPre.length > 100) evPre.shift(); } else evOffer(d); }
 };
 export const streaming = () => streamOn && Date.now() - lastStateAt < 3000;
@@ -4450,7 +4450,7 @@ poll();
 if (PREVIEW) {
   let weatherKey = '';
   window.addEventListener('message', (e) => {
-    if (e.origin !== location.origin || e.data?.type !== 'phonebox-preview') return;
+    if (e.origin !== location.origin || e.data?.type !== 'orvex-preview') return;
     const c = e.data.config || {};
     // no night screen and no idle return in the preview
     cfg = { ...DEFAULT_CFG, ...c, night: { ...(c.night || {}), enabled: false }, display: { ...(c.display || {}), idleReturnSec: 0 } };
@@ -4464,7 +4464,7 @@ if (PREVIEW) {
     const i = sel && shown(sel) ? list.slice(0, e.data.page).filter(shown).length : -1;
     if (i >= 0 && i !== curPage) goPage(i, true);
   });
-  window.parent.postMessage({ type: 'phonebox-preview-ready' }, location.origin);
+  window.parent.postMessage({ type: 'orvex-preview-ready' }, location.origin);
 }
 
 // ---------------------------------------------------------------- battery report (the agent's charge guard)

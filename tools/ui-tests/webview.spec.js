@@ -72,7 +72,7 @@ test('the iOS shell shows no Android WebView notice, even without container quer
   try {
     const iosPage = await ctx.newPage();
     await iosPage.addInitScript(() => {
-      window.__phoneboxIOS = true; // set by the iOS shell at document start
+      window.__orvexIOS = true; // set by the iOS shell at document start
       const orig = window.CSS && window.CSS.supports ? window.CSS.supports.bind(window.CSS) : () => false;
       window.CSS.supports = (prop, val) => (String(prop).includes('cqw') || String(val).includes('cqw')) ? false : orig(prop, val);
     });

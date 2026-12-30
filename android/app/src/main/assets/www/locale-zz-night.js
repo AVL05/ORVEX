@@ -14,7 +14,7 @@ function pbNightMerge(prev, extra) {
   }
   return next;
 }
-window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(pbNightMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "s.r.onlyWhileNight": "Only while it lasts (then the night screen turns off)"

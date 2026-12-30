@@ -119,7 +119,7 @@ test('turning session sharing off removes the light without a page reload', asyn
 // holds the light to it. The prompt goes in through the demo's own store and then through the real list request the
 // panel polls: a page.route stub would never fire, because the demo answers every same-origin path itself.
 const askApproval = async (page, sample) => page.evaluate(async (s) => {
-  window.PhoneBoxDemo.ask(s);
+  window.OrvexDemo.ask(s);
   await (await import('/panel/main.js')).loadApprovals();
 }, sample);
 

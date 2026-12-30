@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 // The night screen's flashlight (#369), with a fake shell: `flash` says whether the phone has a flash it can light.
 async function openNight(page, { torch = 'flash', torchMin = 5, flash = true } = {}) {
   await page.addInitScript((hasFlash) => {
-    window.__phoneboxKey = 'k';
+    window.__orvexKey = 'k';
     window.__torch = [];
     window.__brightness = [];
     window.Android = {

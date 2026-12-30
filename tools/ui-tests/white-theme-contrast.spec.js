@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const templates = require('../../agent/PhoneBox.Agent/templates.json');
+const templates = require('../../agent/ORVEX.Agent/templates.json');
 
 // Every template page in the white theme: text has to stand out from the surface it is drawn on. 3:1 is the WCAG
 // minimum for large text and for controls; most text here is small, but a light colour that slipped through (a fixed
@@ -147,7 +147,7 @@ test('the GitHub stars widget keeps its text readable on the white theme', async
   await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
     night: { enabled: false }, shortcuts: [], display: { theme: 'white' },
     pages: [{ id: 'p', title: 'P', widgets: [{ id: 'gs', type: 'github-stars', x: 0, y: 0, w: 6, h: 6,
-      options: { repos: ['ersinkoc/phonebox', 'someone/missing-repo', 'someone/brand-new'] } }] }],
+      options: { repos: ['AVL05/ORVEX', 'someone/missing-repo', 'someone/brand-new'] } }] }],
   })));
   await page.goto('/panel/');
   await expect(page.locator('body')).toHaveAttribute('data-theme', 'white');

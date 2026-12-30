@@ -1,8 +1,8 @@
-# Renders the PhoneBox icon (same design as the Android launcher icon) as a multi-size .ico.
-# Usage: pwsh tools/make-icon.ps1  ->  agent/PhoneBox.Agent/phonebox.ico
+# Renders the ORVEX icon (same design as the Android launcher icon) as a multi-size .ico.
+# Usage: pwsh tools/make-icon.ps1  ->  agent/ORVEX.Agent/orvex.ico
 Add-Type -AssemblyName System.Drawing
-$outDir = Join-Path $PSScriptRoot '..\agent\PhoneBox.Agent'
-$out = Join-Path (Resolve-Path -LiteralPath $outDir).Path 'phonebox.ico'
+$outDir = Join-Path $PSScriptRoot '..\agent\ORVEX.Agent'
+$out = Join-Path (Resolve-Path -LiteralPath $outDir).Path 'orvex.ico'
 
 function New-RoundRect([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
     $p = New-Object System.Drawing.Drawing2D.GraphicsPath

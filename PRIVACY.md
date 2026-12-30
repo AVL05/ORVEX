@@ -24,8 +24,8 @@ Con Wi-Fi activado, el PC guarda las tablets emparejadas (nombre, permisos y un 
 
 ## Integraciones opcionales
 
-El código conserva integraciones heredadas (calendarios, cotizaciones, Steam, Spotify, Slack, Discord, Home Assistant, impresoras y otras). Cada una se conecta a su propio servicio cuando la configuras o la usas. Sus destinos y datos están detallados en la [política del proyecto original](upstream/PRIVACY-phonebox.md); lo relativo a sus descargas y actualizaciones no se aplica a ORVEX.
+El código conserva integraciones heredadas (calendarios, cotizaciones, Steam, Spotify, Slack, Discord, Home Assistant, impresoras y otras). Cada una se conecta a su propio servicio cuando la configuras o la usas. Ninguna está activa por defecto y cada una envía datos solo al servicio que indica su guía en `docs/`.
 
 ## Qué se guarda en tu PC
 
-La configuración, las claves de emparejamiento y los registros, en las carpetas `PhoneBox` y `PhoneBoxPilot` de tu perfil. La desinstalación los conserva; bórralos a mano si no los quieres.
+La configuración, las claves de emparejamiento y los registros, en `%APPDATA%\ORVEX` y `%LOCALAPPDATA%\ORVEX`. La desinstalación los conserva; bórralos a mano si no los quieres.

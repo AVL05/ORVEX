@@ -27,15 +27,15 @@ Descomprimir `ORVEX-<versión>-win-x64.zip` y, desde esa carpeta:
 powershell -ExecutionPolicy Bypass -File .\Install-Orvex.ps1 -Autostart
 ```
 
-- Instala en `%LOCALAPPDATA%\PhoneBoxPilot` (la carpeta del piloto) y crea el acceso directo **ORVEX** en el menú Inicio.
+- Instala en `%LOCALAPPDATA%\ORVEX` (la carpeta del piloto) y crea el acceso directo **ORVEX** en el menú Inicio.
 - Comprueba cada fichero contra `SHA256SUMS.txt` antes de escribir.
 - Si el agente está en ejecución desde esa carpeta, se detiene sin cambiar nada: ciérralo desde la bandeja.
 - **Actualizar**: repetir con el paquete nuevo. La configuración y las claves no se sobrescriben.
 - **Volver atrás**: `.\Install-Orvex.ps1 -Rollback`.
 - **Desinstalar**: `.\Install-Orvex.ps1 -Uninstall`. Conserva configuración, claves y registros; bórralos a mano si no los quieres.
-- El autoactualizador heredado de PhoneBox está desactivado en el perfil piloto.
+- El autoactualizador heredado de ORVEX está desactivado en el perfil piloto.
 - `-Rollback` restaura solo el agente, no `config.json`. Guarda la carpeta del paquete: el script no se copia a la instalación.
-- Antes de actualizar, copia la configuración: `Copy-Item "$env:LOCALAPPDATA\PhoneBoxPilot\config.json" "$env:USERPROFILE\config.orvex.bak.json"`.
+- Antes de actualizar, copia la configuración: `Copy-Item "$env:LOCALAPPDATA\ORVEX\config.json" "$env:USERPROFILE\config.orvex.bak.json"`.
 
 Wi-Fi opcional: dos reglas de firewall (perfil Privado, solo subred local) con `tools\orvex-wireless-firewall.ps1`, desde PowerShell elevado. Ver [WIRELESS.md](WIRELESS.md).
 
@@ -43,7 +43,7 @@ Wi-Fi opcional: dos reglas de firewall (perfil Privado, solo subred local) con `
 
 `ORVEX-<versión>-win-x64-setup.exe` instala en la misma carpeta que el script, por usuario y sin administrador. Se desinstala desde «Aplicaciones instaladas» y conserva la configuración. Para compilarlo hace falta Inno Setup 6: añadir `-Installer` a `make-orvex-package.ps1`. La CI lo compila, instala y desinstala en cada cambio.
 
-El instalador **no guarda** el agente anterior. Para poder volver atrás, copia antes `PhoneBoxAgent.exe` o conserva el instalador de la versión previa.
+El instalador **no guarda** el agente anterior. Para poder volver atrás, copia antes `ORVEX.exe` o conserva el instalador de la versión previa.
 
 ## Android
 

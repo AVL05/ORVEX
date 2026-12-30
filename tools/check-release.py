@@ -1,15 +1,15 @@
 """Validate the source metadata and catalog shipped in every release."""
 import json,re,pathlib,xml.etree.ElementTree as ET
 root=pathlib.Path(__file__).resolve().parents[1]
-version=ET.parse(root/'agent/PhoneBox.Agent/PhoneBox.Agent.csproj').find('.//Version').text
+version=ET.parse(root/'agent/ORVEX.Agent/ORVEX.Agent.csproj').find('.//Version').text
 assert re.fullmatch(r'\d+\.\d+\.\d+',version),version
 gradle=(root/'android/app/build.gradle.kts').read_text()
 assert re.search(r'versionName = "'+re.escape(version)+'"',gradle),'Android version differs'
 assert int(re.search(r'versionCode = (\d+)',gradle)[1])>0
 changelog=(root/'CHANGELOG.md').read_text(encoding='utf-8')
 assert re.search(r'^## '+re.escape(version)+r' — \d{4}-\d{2}-\d{2}$',changelog,re.M),'Missing dated release notes'
-widgets=json.loads((root/'agent/PhoneBox.Agent/widgets.json').read_text(encoding='utf-8'))
-templates=json.loads((root/'agent/PhoneBox.Agent/templates.json').read_text(encoding='utf-8'))
+widgets=json.loads((root/'agent/ORVEX.Agent/widgets.json').read_text(encoding='utf-8'))
+templates=json.loads((root/'agent/ORVEX.Agent/templates.json').read_text(encoding='utf-8'))
 types={w['type'] for w in widgets}
 assert len(types)==len(widgets),'Duplicate widget types'
 assert len({t['id'] for t in templates})==len(templates),'Duplicate templates'
@@ -23,7 +23,7 @@ sys.dont_write_bytecode=True
 spec=importlib.util.spec_from_file_location('pages_build',root/'tools/pages/build.py');build=importlib.util.module_from_spec(spec);spec.loader.exec_module(build)
 site=build.landing_html()
 assert f'**{len(widgets)} widgets**' in readme and f'**{len(templates)} templates**' in readme,'README catalog counts differ'
-assert f'{len(widgets)} widgets, {len(templates)} templates' in site and f'PhoneBox {version}' in site,'Demo catalog counts or version differ'
+assert f'{len(widgets)} widgets, {len(templates)} templates' in site and f'ORVEX {version}' in site,'Demo catalog counts or version differ'
 # the landing page takes its numbers from the sources; a number typed by hand would go stale
 assert not re.search(r'\d+ (widgets|templates)',(root/'tools/pages/index.html').read_text(encoding='utf-8')),'Hard-coded catalog count in the landing page'
 demo=(root/'tools/pages/demo.js').read_text(encoding='utf-8')
@@ -35,7 +35,7 @@ print(f'PASS: {version}; Android metadata; {len(widgets)} widgets; {len(template
 def check_languages():
     www = root / 'android/app/src/main/assets/www'
     res = root / 'android/app/src/main/res'
-    agent = root / 'agent/PhoneBox.Agent'
+    agent = root / 'agent/ORVEX.Agent'
     source = (www / 'i18n.js').read_text(encoding='utf-8')
     codes = set(re.findall(r"\{ code: '([\w-]+)'", source))
     assert 'en' in codes
@@ -45,7 +45,7 @@ def check_languages():
     culture = {code: 'zh-Hans' if code == 'zh' else code for code in codes}
     android_config = ET.parse(res / 'xml/locales_config.xml').getroot()
     assert {n.attrib['{http://schemas.android.com/apk/res/android}name'] for n in android_config} == set(culture.values())
-    csproj = (agent / 'PhoneBox.Agent.csproj').read_text(encoding='utf-8')
+    csproj = (agent / 'ORVEX.Agent.csproj').read_text(encoding='utf-8')
     windows_codes = re.findall(r'<SatelliteResourceLanguages>(.*?)</SatelliteResourceLanguages>', csproj)[-1]
     assert set(windows_codes.split(';')) == set(culture.values())
 
@@ -118,11 +118,12 @@ def check_orvex_readme():
     local = [link for link in links if '://' not in link]
     missing = [link for link in local if not (root / link).exists()]
     assert not missing, ('Broken README links', missing)
-    # ORVEX derives from PhoneBox: the attribution, the MIT licence and the third-party notices stay reachable
-    assert 'https://github.com/ersinkoc/phonebox' in links, 'PhoneBox attribution missing'
+    # derived from another MIT project: the attribution, the licence and the third-party notices stay reachable
+    assert 'https://github.com/ersinkoc/phonebox' in links, 'Upstream attribution missing'
     for required in ('LICENSE', 'THIRD-PARTY-NOTICES.md', 'assets/brand/LICENSES.md'):
         assert required in local, ('README does not link', required)
-    assert 'Copyright' in (root / 'LICENSE').read_text(encoding='utf-8')
+    licence = (root / 'LICENSE').read_text(encoding='utf-8')
+    assert 'Ersin KOÇ' in licence and 'AVL05' in licence, 'Copyright lines missing'
     print(f'PASS: ORVEX README; {len(local)} local links resolve')
 
 

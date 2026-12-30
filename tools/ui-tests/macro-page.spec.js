@@ -25,7 +25,7 @@ async function stepUntil(page, fn, max) {
   for (let t = 0; t < max; t += 250) { if (await fn()) return; await page.clock.fastForward(250); }
   expect(await fn()).toBe(true);
 }
-const emit = (page, data) => page.evaluate((d) => window.PhoneBoxDemo.emit('goto', d), data);
+const emit = (page, data) => page.evaluate((d) => window.OrvexDemo.emit('goto', d), data);
 // a tap on the page, like the tap on a shortcut key that runs the macro
 const touch = async (page) => {
   await page.locator('.w-note').first().dispatchEvent('pointerdown', { button: 0, pointerType: 'touch', pointerId: 7, clientX: 40, clientY: 40 });

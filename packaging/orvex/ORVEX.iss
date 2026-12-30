@@ -20,7 +20,7 @@ AppVerName=ORVEX {#AppVersion}
 AppPublisher=AVL05
 AppPublisherURL=https://github.com/AVL05/ORVEX
 AppSupportURL=https://github.com/AVL05/ORVEX/issues
-DefaultDirName={localappdata}\PhoneBoxPilot
+DefaultDirName={localappdata}\ORVEX
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -30,7 +30,7 @@ OutputDir={#OutDir}
 OutputBaseFilename=ORVEX-{#AppVersion}-win-x64-setup
 LicenseFile={#StageDir}\LICENSE
 SetupIconFile=..\..\assets\brand\windows\installer\orvex-installer.ico
-UninstallDisplayIcon={app}\PhoneBoxAgent.exe
+UninstallDisplayIcon={app}\ORVEX.exe
 UninstallDisplayName=ORVEX
 Compression=lzma2
 SolidCompression=yes
@@ -54,23 +54,23 @@ en.Running=Close ORVEX (tray icon > Quit) before continuing.
 Name: "autostart"; Description: "{cm:Autostart}"; Flags: unchecked
 
 [Files]
-Source: "{#StageDir}\PhoneBoxAgent.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#StageDir}\ORVEX.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\config.default.json"; DestDir: "{app}"; DestName: "config.json"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [Icons]
-Name: "{userprograms}\ORVEX"; Filename: "{app}\PhoneBoxAgent.exe"; Parameters: "--config ""{app}\config.json"""; WorkingDir: "{app}"
+Name: "{userprograms}\ORVEX"; Filename: "{app}\ORVEX.exe"; Parameters: "--config ""{app}\config.json"""; WorkingDir: "{app}"
 ; an autostart made by the agent's tray menu is not doubled
-Name: "{userstartup}\ORVEX"; Filename: "{app}\PhoneBoxAgent.exe"; Parameters: "--config ""{app}\config.json"""; WorkingDir: "{app}"; Tasks: autostart; Check: NoTrayAutostart
+Name: "{userstartup}\ORVEX"; Filename: "{app}\ORVEX.exe"; Parameters: "--config ""{app}\config.json"""; WorkingDir: "{app}"; Tasks: autostart; Check: NoTrayAutostart
 
 [Run]
-Filename: "{app}\PhoneBoxAgent.exe"; Parameters: "--config ""{app}\config.json"""; WorkingDir: "{app}"; Description: "ORVEX"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\ORVEX.exe"; Parameters: "--config ""{app}\config.json"""; WorkingDir: "{app}"; Description: "ORVEX"; Flags: postinstall nowait skipifsilent
 
 [Code]
 function NoTrayAutostart: Boolean;
 begin
-  Result := not FileExists(ExpandConstant('{userstartup}\PhoneBox.lnk'));
+  Result := not FileExists(ExpandConstant('{userstartup}\ORVEX.lnk'));
 end;
 
 // a running agent holds its own file: opening it for writing is the test
@@ -80,7 +80,7 @@ var
   Stream: TFileStream;
 begin
   Result := False;
-  Exe := ExpandConstant('{app}\PhoneBoxAgent.exe');
+  Exe := ExpandConstant('{app}\ORVEX.exe');
   if not FileExists(Exe) then exit;
   try
     Stream := TFileStream.Create(Exe, fmOpenReadWrite or fmShareExclusive);

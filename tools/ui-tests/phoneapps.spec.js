@@ -20,7 +20,7 @@ async function openWidget(page, { app = true, apps = APPS, options = {}, display
     const headers = await request.allHeaders();
     requests.push({ url: request.url(), headers });
     // Match the native handler's panel-only access rather than accepting plain image requests.
-    if (request.method() !== 'GET' || headers['x-phonebox-panel'] !== '1') {
+    if (request.method() !== 'GET' || headers['x-orvex-panel'] !== '1') {
       await route.fulfill({ status: 403, body: '' });
       return;
     }
@@ -62,7 +62,7 @@ async function openWidget(page, { app = true, apps = APPS, options = {}, display
 async function expectIcon(page, tile, path) {
   const url = new URL(path, page.url()).href;
   await expect.poll(() => ICON_REQUESTS.get(page).some((request) =>
-    request.url === url && request.headers['x-phonebox-panel'] === '1')).toBe(true);
+    request.url === url && request.headers['x-orvex-panel'] === '1')).toBe(true);
   const image = tile.locator('img');
   await expect(image).toHaveAttribute('src', /^blob:/);
   await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
@@ -113,7 +113,7 @@ test('shows launchable apps with shared styling and same-origin icons; an app wi
   await expect(widget.locator('[title="Calendar"] .ap-letter')).toHaveText('C');
   expect(ICON_REQUESTS.get(page).some((request) => request.url.includes('org.example.calendar'))).toBe(false);
   expect(ICON_REQUESTS.get(page).every((request) =>
-    new URL(request.url).origin === new URL(page.url()).origin && request.headers['x-phonebox-panel'] === '1')).toBe(true);
+    new URL(request.url).origin === new URL(page.url()).origin && request.headers['x-orvex-panel'] === '1')).toBe(true);
   await saveScreenshot(page, 'phoneapps-list.png');
 });
 

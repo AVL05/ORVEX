@@ -177,7 +177,7 @@ test('a finish toast with no file names, and every other toast, stays untappable
 test('the "more files" line is translated in every language', async ({ page }) => {
   await load(page);
   const missing = await page.evaluate(async () => {
-    const I18n = window.PhoneBoxI18n;
+    const I18n = window.OrvexI18n;
     const bad = [];
     for (const { code } of I18n.LANGUAGES) {
       if (code === 'en') continue;

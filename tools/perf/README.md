@@ -6,7 +6,7 @@ Results and method: `docs/custom/PERFORMANCE-1.0.md`. Run with nothing else buil
 
 ```powershell
 # agent: isolated instance on port 18765, stops only what it started (about 25 min with the defaults)
-powershell -ExecutionPolicy Bypass -File tools\perf\Measure-Agent.ps1 -AgentExe <published PhoneBoxAgent.exe> -OutDir <dir> -IgnoreSerial <tablet serial>
+powershell -ExecutionPolicy Bypass -File tools\perf\Measure-Agent.ps1 -AgentExe <published ORVEX.exe> -OutDir <dir> -IgnoreSerial <tablet serial>
 # optional attribution: dotnet tool install dotnet-counters --tool-path <dir>  (same for dotnet-trace), then add -DiagnosticsDir <dir>
 # tablet: panel connected and screen on
 powershell -ExecutionPolicy Bypass -File tools\perf\Measure-Tablet.ps1 -OutDir <dir> -Label usb -ColdStarts 5 -TraceSec 10
@@ -21,7 +21,7 @@ Chrome DevTools protocol. Nothing here changes the page, the app, the agent or a
 shared ADB server is a temporary `forward` that you remove afterwards.
 
 ```powershell
-$pid_ = adb -t <transport_id> shell pidof net.oxog.phonebox.deskpanel
+$pid_ = adb -t <transport_id> shell pidof io.github.avl05.orvex
 adb -t <transport_id> forward tcp:39222 localabstract:webview_devtools_remote_$pid_
 node tools/perf/tablet-metrics.mjs 12 10000   # layouts, style recalcs, task/script time and DOM nodes per 10 s
 node tools/perf/tablet-network.mjs 30         # requests and their status codes (paths only, no bodies)

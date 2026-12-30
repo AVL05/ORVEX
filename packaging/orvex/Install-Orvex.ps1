@@ -4,7 +4,7 @@
 .DESCRIPTION
   Run from the unpacked ORVEX package. Every file is checked against SHA256SUMS.txt before anything is written.
   Settings, keys and logs in the install folder are never overwritten or removed. The previous agent is kept as
-  PhoneBoxAgent.previous.exe: -Rollback puts it back.
+  ORVEX.previous.exe: -Rollback puts it back.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\Install-Orvex.ps1 -Autostart
 .EXAMPLE
@@ -14,21 +14,21 @@ param(
     [switch]$Autostart,
     [switch]$Uninstall,
     [switch]$Rollback,
-    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'PhoneBoxPilot'),
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'ORVEX'),
     [string]$ProgramsDir = [Environment]::GetFolderPath('Programs'),
     [string]$StartupDir = [Environment]::GetFolderPath('Startup')
 )
 $ErrorActionPreference = 'Stop'
-$exeName = 'PhoneBoxAgent.exe'
+$exeName = 'ORVEX.exe'
 $exe = Join-Path $InstallDir $exeName
-$previous = Join-Path $InstallDir 'PhoneBoxAgent.previous.exe'
+$previous = Join-Path $InstallDir 'ORVEX.previous.exe'
 $notices = Join-Path $InstallDir 'THIRD-PARTY-NOTICES.txt'
 $license = Join-Path $InstallDir 'LICENSE'
 $menu = Join-Path $ProgramsDir 'ORVEX.lnk'
 $startup = Join-Path $StartupDir 'ORVEX.lnk'
 
 # an agent running from the install folder holds the file; it is the owner's process, so it is never stopped from here
-$running = Get-Process PhoneBoxAgent -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }
+$running = Get-Process ORVEX -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }
 if ($running) { throw "ORVEX está en ejecución desde $InstallDir. Ciérralo (bandeja > Salir) y vuelve a ejecutar este script." }
 
 function New-Shortcut([string]$path) {
@@ -41,7 +41,7 @@ function New-Shortcut([string]$path) {
 }
 
 # the autostart the agent's own tray menu makes: it counts as one when it starts this install
-$trayStartup = Join-Path $StartupDir 'PhoneBox.lnk'
+$trayStartup = Join-Path $StartupDir 'ORVEX.lnk'
 $trayStartsThis = (Test-Path -LiteralPath $trayStartup) -and (New-Object -ComObject WScript.Shell).CreateShortcut($trayStartup).TargetPath -eq $exe
 
 if ($Uninstall) {

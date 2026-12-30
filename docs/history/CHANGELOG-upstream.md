@@ -20,7 +20,7 @@ Versiones anteriores a ORVEX. Se conservan como referencia de procedencia.
   answer goes back to Copilot CLI. A decline, a timeout (120 seconds by default), an unreachable agent or an answer the
   script cannot read all deny; arguments are redacted before they leave the script. The script reaches the agent over
   the loopback or, from WSL2 with NAT, over the Wi-Fi port with the webhook key, which can register and read a request
-  but never decide it. See [docs/COPILOT-CLI.md](docs/COPILOT-CLI.md).
+  but never decide it. See docs/COPILOT-CLI.md.
 - **WorkBuddy sessions**: a chat is found even when WorkBuddy writes no status file for it. WorkBuddy 5.12 runs its
   daemon inside the desktop app instead of starting the CLI that maintains `~/.workbuddy/sessions`, so that folder can
   be days old while chats are being answered, and the phone showed no WorkBuddy row at all — with the task progress
@@ -713,7 +713,7 @@ open. Add it from the page editor's catalog.
   empty (#730, [WellyngtonSantos](https://github.com/WellyngtonSantos)).
 - Docs: running the agent in a container on a QNAP NAS (Container Station), for a panel that stays on without a
   computer: a compose file, the settings through an SSH tunnel, Wi-Fi pairing and QuFirewall, and what mounting the
-  Docker socket means ([docs/QNAP.md](docs/QNAP.md)) (#718, [odin-21](https://github.com/odin-21)).
+  Docker socket means (docs/QNAP.md) (#718, [odin-21](https://github.com/odin-21)).
 - Checklist: two rows with the same text are ticked on their own; a list ticked before this update keeps meaning the
   same rows. Changing the list's text during a day can move today's ticks to the rows now in those places (#765,
   [ryoaonetsuki](https://github.com/ryoaonetsuki)).
@@ -1008,7 +1008,7 @@ open. Add it from the page editor's catalog.
   as a Home Assistant user; the token stays on the computer and only lists the dashboards and views to pick from in the
   widget's settings, with what Home Assistant needs. The widget hides Home Assistant's header and sidebar with
   kiosk-mode. While the server does not answer, the widget says so and tries again. See
-  [docs/HOME-ASSISTANT.md](docs/HOME-ASSISTANT.md) (#620, [dancho12](https://github.com/dancho12)).
+  docs/HOME-ASSISTANT.md (#620, [dancho12](https://github.com/dancho12)).
 - Android: the notice for a WebView too old to run the panel names the version in use, such as `(version 37)`. On
   Android 5 and 6 a phone maker's own WebView can stay in use although Google's is installed from Google Play, and the
   version shows which one the panel got (#689).
@@ -1157,7 +1157,7 @@ open. Add it from the page editor's catalog.
 - Linux on GNOME Wayland (Ubuntu's default session): shortcuts that type text or press keys work with `ydotool`
   installed; GNOME takes neither `wtype` nor `xdotool`. A key press or typing that fails now says so instead of
   reporting success, and `xdotool` is used on Wayland only when neither of the others is installed, since there it
-  exits without an error having typed nothing. Setup is in [docs/SETUP.md](docs/SETUP.md) (#544,
+  exits without an error having typed nothing. Setup is in docs/SETUP.md (#544,
   [denis-nd](https://github.com/denis-nd)).
 - Settings › General › **Sleep the phone with the Lock shortcut**, off by default: running the built-in Lock shortcut
   also turns the connected phone's screen off over USB (#520, #521, [sanjai4334](https://github.com/sanjai4334)).
@@ -1507,7 +1507,7 @@ shortcut macros, long-press and cycling keys, and the trackpad, On air and camer
   game, and a short feed of friends coming online, starting a game or going offline. They need a Steam Web API key,
   which stays on the computer: the agent asks Steam, about once a minute and only while one of the widgets is on an
   enabled page, and the phone never contacts Steam. The activity feed lives in memory only. See
-  [docs/STEAM.md](docs/STEAM.md) (#244, [Sawaid-hub](https://github.com/Sawaid-hub)).
+  docs/STEAM.md (#244, [Sawaid-hub](https://github.com/Sawaid-hub)).
 - Pomodoro: an optional sound when a step ends, off by default and silent on the night screen, at a share of the
   phone's media volume (#305, [abdulah-x](https://github.com/abdulah-x)).
 - Trackpad on macOS: the widget now moves the pointer, clicks and scrolls on a Mac, and three- and four-finger swipes,
@@ -1527,7 +1527,7 @@ shortcut macros, long-press and cycling keys, and the trackpad, On air and camer
   titles, and OpenCode inside WSL. WSL is looked at only for distributions that are already running, at most once a
   minute, so a stopped distribution is never started. The service's password stays on the computer (#319,
   [Haruki1707](https://github.com/Haruki1707)).
-- Copilot CLI status on the panel: a guide and a small bridge script ([docs/COPILOT-CLI.md](docs/COPILOT-CLI.md))
+- Copilot CLI status on the panel: a guide and a small bridge script (docs/COPILOT-CLI.md)
   send whether a GitHub Copilot CLI session is working, has finished its turn or needs attention through the webhook
   API, also from WSL2. Only the state is sent, never prompts, paths or output (#331, #317,
   [quasimagia](https://github.com/quasimagia)).
@@ -2016,7 +2016,7 @@ some 40 fixes from an outside review: calendars, pushed values, settings, setup 
 **Panel**
 - **Discord** widget: the voice channel you are in, mute, deafen, leave and join, the voice channels of your servers
   and your Discord notifications. It talks to the Discord app on the computer, needs your own Discord application
-  (see [docs/DISCORD.md](docs/DISCORD.md)), is off by default, and the controls and notifications are each a widget
+  (see docs/DISCORD.md), is off by default, and the controls and notifications are each a widget
   option (#112, [bhuwan1321](https://github.com/bhuwan1321)).
 - The panel works on phones whose system WebView is stuck on Chromium 83 (it stayed black), and the permission prompt
   shows there too. An approval that arrives while the live stream reconnects is no longer lost, an answer that
@@ -2128,7 +2128,7 @@ Most of the fixes come from an evidence-led audit. Each one was reproduced on th
 - By default PhoneBox follows the language of the phone (panel) or the browser (settings).
 - To choose a language yourself: Settings › General › Display › Language (`display.language`).
 - The README is restructured around a short quick start, with translations in `docs/README.<language>.md`.
-- New guides: [setup](docs/SETUP.md), [user guide](docs/GUIDE.md), [development](docs/DEVELOPMENT.md).
+- New guides: setup, user guide, development.
 
 **Agent**
 - **Updates:**
@@ -2243,7 +2243,7 @@ after Anthropic rate-limits it, Open on phone works over Wi-Fi, and there is a c
   thanks to d4rk-lucif3r).
 
 **Docs**
-- [CONTRIBUTING.md](CONTRIBUTING.md), pull request and issue templates, and review rules for the automated reviewer:
+- CONTRIBUTING.md, pull request and issue templates, and review rules for the automated reviewer:
   scope, the security model, privacy and the tests to run.
 
 ## 0.9.6 — 2026-11-15
@@ -2272,7 +2272,7 @@ that keeps up under heavy load on macOS (thanks to d4rk-lucif3r).
   connected", and "· USB" over the cable (#60).
 
 **Docs**
-- A privacy policy ([PRIVACY.md](PRIVACY.md)) lists every connection the agent and the app make and how to turn each
+- A privacy policy (PRIVACY.md) lists every connection the agent and the app make and how to turn each
   one off; the README no longer says that nothing else leaves the machine.
 - Code signing policy in the README and on the demo site, linked under every release: the Windows agent is to be
   signed through SignPath Foundation (application pending, #56).

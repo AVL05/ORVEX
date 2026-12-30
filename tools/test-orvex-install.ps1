@@ -11,17 +11,17 @@ New-Item -ItemType Directory -Force -Path $pkg | Out-Null
 Copy-Item (Join-Path $repo 'packaging\orvex\Install-Orvex.ps1') $pkg
 
 function Write-Package([string]$agent) {
-    Set-Content -LiteralPath (Join-Path $pkg 'PhoneBoxAgent.exe') -Value $agent -NoNewline
+    Set-Content -LiteralPath (Join-Path $pkg 'ORVEX.exe') -Value $agent -NoNewline
     Set-Content -LiteralPath (Join-Path $pkg 'THIRD-PARTY-NOTICES.txt') -Value 'notices'
     Set-Content -LiteralPath (Join-Path $pkg 'LICENSE') -Value 'license'
     Set-Content -LiteralPath (Join-Path $pkg 'config.default.json') -Value '{}'
-    $sums = 'PhoneBoxAgent.exe', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'config.default.json' |
+    $sums = 'ORVEX.exe', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'config.default.json' |
         ForEach-Object { '{0} *{1}' -f (Get-FileHash -LiteralPath (Join-Path $pkg $_) -Algorithm SHA256).Hash.ToLower(), $_ }
     Set-Content -LiteralPath (Join-Path $pkg 'SHA256SUMS.txt') -Value $sums
 }
 function Assert([bool]$ok, [string]$what) { if (-not $ok) { throw "FALLO: $what" }; Write-Host "ok: $what" }
 $install = Join-Path $pkg 'Install-Orvex.ps1'
-$exe = Join-Path $target.InstallDir 'PhoneBoxAgent.exe'
+$exe = Join-Path $target.InstallDir 'ORVEX.exe'
 $startupLink = Join-Path $target.StartupDir 'ORVEX.lnk'
 
 try {
@@ -39,9 +39,9 @@ try {
     Assert (Test-Path $startupLink) 'autostart creates the shortcut'
     Assert ((Get-Content $config -Raw).Trim() -eq 'mine') 'update keeps the settings'
     & $install @target -Autostart
-    Assert ((Get-Content (Join-Path $target.InstallDir 'PhoneBoxAgent.previous.exe') -Raw) -eq 'v1') 'reinstalling the same version keeps the one to go back to'
+    Assert ((Get-Content (Join-Path $target.InstallDir 'ORVEX.previous.exe') -Raw) -eq 'v1') 'reinstalling the same version keeps the one to go back to'
 
-    Set-Content -LiteralPath (Join-Path $pkg 'PhoneBoxAgent.exe') -Value 'tampered' -NoNewline
+    Set-Content -LiteralPath (Join-Path $pkg 'ORVEX.exe') -Value 'tampered' -NoNewline
     $refused = $false
     try { & $install @target } catch { $refused = $true }
     Assert ($refused -and (Get-Content $exe -Raw) -eq 'v2') 'a file that does not match its sum is refused and nothing changes'
@@ -51,7 +51,7 @@ try {
 
     # an autostart made by the tray menu for this install is not doubled, and goes with the program
     Remove-Item -LiteralPath $startupLink -Force
-    $trayLink = Join-Path $target.StartupDir 'PhoneBox.lnk'
+    $trayLink = Join-Path $target.StartupDir 'ORVEX.lnk'
     $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($trayLink); $lnk.TargetPath = $exe; $lnk.Save()
     Write-Package 'v3'
     & $install @target -Autostart

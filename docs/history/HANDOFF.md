@@ -18,7 +18,7 @@
 ## 1.0 · Fase 01: línea base y validación física (2026-12-29, en curso)
 
 - **Hecho:** candidato `91b779a` compilado (agente Release y APK `debug`, misma firma que la instalada) en `%USERPROFILE%\PhoneBox-pilot-artifacts\10-01-91b779a\`, con copia de la APK y el agente instalados. Candidato instalado por el propietario y verificado por hash; V01–V03 superadas. Línea base del agente y de la tablet por USB en [PERFORMANCE-1.0.md](PERFORMANCE-1.0.md) (**CONDITIONAL GO**).
-- **Pendiente:** resto de [VALIDATION-1.0.md](VALIDATION-1.0.md), Wi-Fi, widgets, 8 h, energía y juego. El candidato queda instalado; reversión con `Install-Candidate.ps1 -Rollback`.
+- **Pendiente:** resto de [VALIDATION-1.0.md](../custom/VALIDATION-1.0.md), Wi-Fi, widgets, 8 h, energía y juego. El candidato queda instalado; reversión con `Install-Candidate.ps1 -Rollback`.
 - Aprobaciones remotas desactivadas; auditoría independiente de Codex pendiente.
 
 ## Fase 00B · Endurecimiento técnico y CI (2026-12-29)
@@ -26,7 +26,7 @@
 - **Validaciones reparadas:** `check-release.py` (identidad ORVEX), comprobaciones Kotlin (`test-agent-stream.py`, `test-bridge-checks.py`); los scripts Unix se omiten en Windows y se ejecutan en la CI de Linux.
 - **Warnings:** el agente compila sin avisos. Quedan avisos de analizadores en el proyecto de pruebas.
 - **Pruebas intermitentes:** eran carreras en las propias pruebas (nivel aleatorio de la demo, cola de valores, selector de idioma antes de cargar) y colisiones de puertos en los fixtures de Kestrel.
-- **13B.2:** auditoría interna y tres correcciones en [SECURITY.md](SECURITY.md). Las aprobaciones siguen desactivadas.
+- **13B.2:** auditoría interna y tres correcciones en [SECURITY.md](../custom/SECURITY.md). Las aprobaciones siguen desactivadas.
 - **ADB:** el agente solo arranca un servidor si Windows ve un dispositivo ADB; nunca reinicia ni mata uno existente.
 - **CI:** `.github/workflows/ci.yml` en `develop` y en PR a `main`. No publica ni firma nada.
 - **Pendiente:** revisión independiente de Codex, validación física en la tablet y variante Android sin permisos opcionales.
@@ -127,7 +127,7 @@ Activación (si se aprueba, la hace el propietario): instalar agente y APK nuevo
 - **Sin validar físicamente:** aspecto y tacto en la tablet, rendimiento del WebView, iconos reales en lanzador y bandeja.
 
 ## 12 · Conectividad inalámbrica segura — revisión (2026-12-09) — sin cambios de código; activación física pendiente de tu autorización
-- **Decisión:** la implementación inalámbrica previa (ver la sección siguiente y [WIRELESS.md](WIRELESS.md)) cubre los requisitos de la fase: emparejamiento con QR/enlace, un solo uso, 3 min y aprobación en el PC; huella TLS fijada; token por dispositivo (DPAPI en Windows, Keystore en Android); revocación desde `/jarvis`; reconexión con backoff y mDNS para cambios de IP; política Automático/Wi-Fi/USB sin streams duplicados; indicador real («En línea · Wi-Fi/USB», de `transport()`); administración solo en 127.0.0.1:8765; sin ADB inalámbrico, UPnP ni ejecución de comandos; rutas sin ampliar; desactivado por defecto. No se encontraron carencias que justifiquen cambiar `RequestGate`/`Lan`/`Program`; modificar código sin validación física añadiría riesgo sin evidencia.
+- **Decisión:** la implementación inalámbrica previa (ver la sección siguiente y [WIRELESS.md](../custom/WIRELESS.md)) cubre los requisitos de la fase: emparejamiento con QR/enlace, un solo uso, 3 min y aprobación en el PC; huella TLS fijada; token por dispositivo (DPAPI en Windows, Keystore en Android); revocación desde `/jarvis`; reconexión con backoff y mDNS para cambios de IP; política Automático/Wi-Fi/USB sin streams duplicados; indicador real («En línea · Wi-Fi/USB», de `transport()`); administración solo en 127.0.0.1:8765; sin ADB inalámbrico, UPnP ni ejecución de comandos; rutas sin ampliar; desactivado por defecto. No se encontraron carencias que justifiquen cambiar `RequestGate`/`Lan`/`Program`; modificar código sin validación física añadiría riesgo sin evidencia.
 - **Verificado ahora:** `WirelessTests` 59/59 (TLS real: sin token, revocado, ruta fuera de lista, Origin, admin local inaccesible, repetición, un stream por dispositivo); listeners actuales solo en 127.0.0.1 (8765, 52397), sin 8766/8767; un único servidor ADB (5037). Agente 11B y APK 11D ya contienen el código: **no hay artefactos nuevos**.
 - **Estado:** NO-GO definitivo hasta probar Wi-Fi en la tablet física. Requiere tu autorización para: activar el interruptor y reiniciar el agente (abre el listener 8767), reglas de firewall (PowerShell elevado) y emparejar.
 - **Procedimiento (tú):** (1) `http://127.0.0.1:8765/jarvis` › Conexión inalámbrica: elegir el adaptador de casa, activar, reiniciar agente. (2) PowerShell elevado: `tools\orvex-wireless-firewall.ps1 -Action Add -ProgramPath "$env:LOCALAPPDATA\PhoneBoxPilot\PhoneBoxAgent.exe"`. (3) Iniciar emparejamiento; en la tablet pegar el enlace o abrir el QR; aprobar en el PC. (4) Comprobar «Wi-Fi» en Inicio, desenchufar USB, reiniciar agente y reabrir la app; revocar y confirmar 401. **Rollback:** desactivar el interruptor y reiniciar; `-Action Remove`; borrar el dispositivo en `/jarvis`.
@@ -135,7 +135,7 @@ Activación (si se aprueba, la hace el propietario): instalar agente y APK nuevo
 - **Defecto hallado y corregido:** el widget «Conexión» de Inicio (fase 11) tenía «USB» fijo; ahora usa `transport()` (APK `12-<hash>`; la cabecera ya era correcta). Pendiente tras instalarla: reinicio del agente y reapertura de la app, cambio de IP, revocación y 401.
 
 ## Inalámbrico (antes «11», ahora fase 12 de la hoja de ruta) (2026-12-09) — instalada, validación Wi-Fi física pendiente de tu autorización
-- **Qué es:** listener inalámbrico dedicado, opcional y **desactivado por defecto**; el USB no cambia. Arquitectura, amenazas, protocolo, firewall, solución de problemas y reversión en [WIRELESS.md](WIRELESS.md). El perfil piloto sigue activo y la API Wi-Fi heredada (8766) cerrada.
+- **Qué es:** listener inalámbrico dedicado, opcional y **desactivado por defecto**; el USB no cambia. Arquitectura, amenazas, protocolo, firewall, solución de problemas y reversión en [WIRELESS.md](../custom/WIRELESS.md). El perfil piloto sigue activo y la API Wi-Fi heredada (8766) cerrada.
 - **Commits (develop, locales, sin push):** `1bb702e` agente, `46f65cd` Android, `bee2535` documentación (este apunte va en un commit posterior de solo documentación). Candidato construido desde `bee2535` (código idéntico).
 - **Artefactos** (`%USERPROFILE%\ORVEX-artifacts\11-bee2535\`): `agent\PhoneBoxAgent.exe` SHA-256 `8E4E1818…F5F` (win-x64, autocontenido, sin firmar) y `apk\app-debug.apk` SHA-256 `70A9D4F3…C5DF` (firma de depuración local, mismo paquete y firma que la 09). Hashes completos en `SHA256SUMS.txt`.
 - **Instalado:** agente 11 en `%LOCALAPPDATA%\PhoneBoxPilot\PhoneBoxAgent.exe` (reiniciado en el sitio; el túnel USB estable reutilizó la regla 8765→52397) y APK 11 con `adb install -r`. Reversión: `PhoneBoxAgent.09C-febd4ce7.exe.bak` (SHA-256 `A509D197…6BDE`), `config.json.bak-pre11`, y la APK anterior en `rollback\app-09C-installed.apk` (SHA-256 `30383AA0…F60B`, idéntica a la 09C).
@@ -210,7 +210,7 @@ Activación (si se aprueba, la hace el propietario): instalar agente y APK nuevo
 ## 07 · Centro multimedia de JARVIS (2026-12-09)
 - **Commit** `139f0319` (local, sin push). APK `07-139f0319` (SHA-256 6FD691BA…2C929), agente `07A-139f0319` (PhoneBoxAgent.exe SHA-256 F8A30DC9…2DEA), ambos en `%USERPROFILE%\PhoneBox-pilot-artifacts\`. Gradle test+lint OK. Instalados con el procedimiento del piloto (agente parado por PID tras comprobar su ruta, reverse viejo 8765→53777 retirado tras verificar el destino, agente nuevo con reverse 8765→52397, listeners solo loopback, 8766 cerrado). Reversión: `PhoneBoxAgent.06A-682b1a4f.exe.bak` en `%LOCALAPPDATA%\PhoneBoxPilot` y el APK `06-682b1a4f`.
 - **Tarea 1 (Juegos)**: el 1 % bajo válido <10 FPS muestra un decimal; `null` = «—», el cero real se ve como «0.0»; el retorno automático a Inicio queda suspendido mientras Juegos informa de una captura/espera con juego (`gamingBusy`, 8 s de frescura) y se restablece solo al terminar; la navegación manual no se toca.
-- **Multimedia**: GSMTC (`MediaMonitor`) + Core Audio (`ControlDeck`) + obs-websocket 5 (`ObsMonitor`, solo lectura), servidos por DTO explícitos `/api/media`, `/api/media/art`, `/api/audio`, `/api/obs`. Detalle, límites y seguridad en [MULTIMEDIA.md](MULTIMEDIA.md).
+- **Multimedia**: GSMTC (`MediaMonitor`) + Core Audio (`ControlDeck`) + obs-websocket 5 (`ObsMonitor`, solo lectura), servidos por DTO explícitos `/api/media`, `/api/media/art`, `/api/audio`, `/api/obs`. Detalle, límites y seguridad en [MULTIMEDIA.md](../custom/MULTIMEDIA.md).
 - **Controles**: seis operaciones, **desactivadas por defecto**; se activan solo en el `config.json` del PC (`"pilotControls": {"mediaControls": true}`). Program.cs, RequestGate y Lan sin cambios; `PilotProfile.PhoneAllowed` abre exactamente 3 POST y 4 GET más. Una llamada nueva del puente Android (`pilotMedia`) transporta las escrituras porque el WebView no puede enviar cuerpos por el proxy.
 - **Pruebas**: 52 en `PilotMediaTests` (límites de permisos, validación, ids opacos, throttle, rutas/métodos) más PilotProfile/Wiring/Gaming; Playwright jarvis.spec Multimedia+Juegos 8/8.
 - **Verificación real**: Multimedia con Spotify (carátula, título, estado), salida «Altavoces (JBL Go 3)», mezclador (Cities2, Spotify, System sounds) y OBS «no activado». Captura: `screenshots/jarvis/5-media-tablet.png`. Con controles desactivados la tablet los muestra deshabilitados con aviso.
@@ -731,7 +731,7 @@ Causa no investigada; Node 24 vs 22 y carga de la máquina son sospechosos. Mant
 
 ## ORVEX · Road to 1.0 — sesión autónoma (2026-12-29)
 
-**Hecho:** fase 00C (correcciones de la auditoría), 02A y 02B (rendimiento), variante Android de mínimo privilegio, paquete Windows ORVEX y documentación ([INSTALL.md](INSTALL.md), [PERFORMANCE-1.0.md](PERFORMANCE-1.0.md), [PORTFOLIO.md](PORTFOLIO.md), trazabilidad en [SECURITY.md](SECURITY.md)).
+**Hecho:** fase 00C (correcciones de la auditoría), 02A y 02B (rendimiento), variante Android de mínimo privilegio, paquete Windows ORVEX y documentación ([INSTALL.md](../custom/INSTALL.md), [PERFORMANCE-1.0.md](PERFORMANCE-1.0.md), [PORTFOLIO.md](PORTFOLIO.md), trazabilidad en [SECURITY.md](../custom/SECURITY.md)).
 
 **Candidatos (fuera del repo, en `%USERPROFILE%\PhoneBox-pilot-artifacts\`):**
 
@@ -743,6 +743,6 @@ Causa no investigada; Node 24 vs 22 y carga de la máquina son sospechosos. Mant
 
 Informe final y veredictos: [REPORT-1.0.md](REPORT-1.0.md).
 
-**Pendiente del propietario:** instalar el agente nuevo, revisión independiente de Codex, matriz física de [VALIDATION-1.0.md](VALIDATION-1.0.md), clave de firma Android, decisión sobre Inno Setup y firma de código.
+**Pendiente del propietario:** instalar el agente nuevo, revisión independiente de Codex, matriz física de [VALIDATION-1.0.md](../custom/VALIDATION-1.0.md), clave de firma Android, decisión sobre Inno Setup y firma de código.
 
 **Sin comprobar:** `/jarvis` en tu navegador con el agente nuevo instalado (verificado con `curl` en una instancia aislada), transporte USB de la tablet (usa Wi-Fi en «Automático»), gaming con un juego, OBS, sesiones prolongadas y energía.

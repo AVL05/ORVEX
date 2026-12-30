@@ -17,7 +17,7 @@ test('the usage switch sits with the WorkBuddy options, off by default and trans
   await expect(label).toHaveText('Show token and credit totals in the session details (today, this month, busiest models)');
   // every language carries its own label, never the English one
   const { langs, missing } = await page.evaluate(() => {
-    const I = window.PhoneBoxI18n;
+    const I = window.OrvexI18n;
     const en = I.STRINGS.en['s.workbuddy.showUsage'];
     const langs = Object.keys(I.STRINGS).length;
     const missing = Object.entries(I.STRINGS).filter(([lang, s]) => lang !== 'en' && (!s['s.workbuddy.showUsage'] || s['s.workbuddy.showUsage'] === en)).map(([lang]) => lang);

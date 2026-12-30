@@ -28,12 +28,6 @@ android/.kotlin/
 # Build output
 dist/
 
-# iOS / Xcode: the project is generated from ios/PhoneBox/project.yml by XcodeGen
-ios/PhoneBox/PhoneBox.xcodeproj/
-ios/PhoneBox/Support/Info.plist
-ios/PhoneBox/build/
-DerivedData/
-
 # Local tooling / personal data
 .temp_files/
 .playwright-mcp/
@@ -67,7 +61,7 @@ tools/ui-tests/test-results/
 !/assets/brand/tools/requirements.txt
 !/design/orvex/assets/fonts/OFL-LICENSE.txt
 !/design/orvex/assets/LUCIDE-LICENSE.txt
-!/agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt
+!/agent/ORVEX.Agent/THIRD-PARTY-NOTICES.txt
 !/android/app/src/androidTest/assets/tls-test-cert.pem
 !/android/app/src/androidTest/assets/tls-test-key.pem
 !/android/app/src/main/assets/www/fonts/OFL-*.txt

@@ -1,6 +1,6 @@
 // ORVEX interface translations for the app's own update over the paired link (#1274). See docs/DEVELOPMENT.md for the locale checks.
 // Loads after locale-zz-night.js and uses its deep merge, for the same reason (check-release.py parses the literal below).
-window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(pbNightMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "status.updateTap": "⬆ {version}: tap to update",
@@ -197,7 +197,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "strings": {
       "status.updateTap": "⬆ {version}: 탭하여 업데이트",
       "appUpdate.downloading": "⬆ 컴퓨터에서 업데이트를 받는 중…",
-      "appUpdate.permission": "PhoneBox의 앱 설치를 허용한 뒤 업데이트를 다시 탭하세요",
+      "appUpdate.permission": "ORVEX의 앱 설치를 허용한 뒤 업데이트를 다시 탭하세요",
       "appUpdate.none": "컴퓨터에 보낼 새 앱이 없습니다",
       "appUpdate.failed": "앱을 업데이트하지 못했습니다. 다시 시도하거나 USB를 연결해 업데이트하세요",
       "appUpdate.confirm": "⬆ 화면에서 설치를 확인하세요",

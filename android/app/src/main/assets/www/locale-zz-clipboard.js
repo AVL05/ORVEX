@@ -14,7 +14,7 @@ function pbClipboardMerge(prev, extra) {
   }
   return next;
 }
-window.PhoneBoxLocaleData = Object.assign(pbClipboardMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(pbClipboardMerge(window.OrvexLocaleData || {}, {
   "tr": {
     "catalog": {
       "Clipboard history": "Pano geçmişi",

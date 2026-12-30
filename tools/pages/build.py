@@ -5,13 +5,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WWW = ROOT / 'android' / 'app' / 'src' / 'main' / 'assets' / 'www'
-AGENT = ROOT / 'agent' / 'PhoneBox.Agent'
+AGENT = ROOT / 'agent' / 'ORVEX.Agent'
 PAGES = Path(__file__).resolve().parent
 
 
 def version():
     """The agent's version: the demo reports it as the installed one, and the landing page shows it."""
-    return re.search(r'<Version>([^<]+)</Version>', (AGENT / 'PhoneBox.Agent.csproj').read_text(encoding='utf-8'))[1]
+    return re.search(r'<Version>([^<]+)</Version>', (AGENT / 'ORVEX.Agent.csproj').read_text(encoding='utf-8'))[1]
 
 
 def demo_tag(panel=False, relay=False):
@@ -53,16 +53,13 @@ def build(out):
     shutil.copy(PAGES / 'demo.js', out / 'demo.js')
     (out / 'index.html').write_text(landing_html(), encoding='utf-8')
     for name in ('widgets.json', 'templates.json'): shutil.copy(AGENT / name, out / name)
-    shutil.copy(AGENT / 'phonebox.ico', out / 'favicon.ico')
+    shutil.copy(AGENT / 'orvex.ico', out / 'favicon.ico')
     shutil.copytree(WWW, out / 'panel', dirs_exist_ok=True, ignore=shutil.ignore_patterns('index.html'))
     (out / 'panel' / 'index.html').write_text(panel_html(), encoding='utf-8')
     # the demo keeps the designed pages (the tests and the public demo); ?dashboard=jarvis opens the built-in dashboard
     flags = out / 'panel' / 'build-flags.js'
     flags.write_text(flags.read_text(encoding='utf-8').replace("DASHBOARD = 'jarvis'", "DASHBOARD = 'custom'"), encoding='utf-8')
     (out / 'settings' / 'index.html').write_text(settings_html(), encoding='utf-8')
-    # the target of the pairing QR code (Settings › Wi-Fi › Pair a phone over Wi-Fi): hands the link to the app
-    (out / 'pair').mkdir()
-    shutil.copy(PAGES / 'pair.html', out / 'pair' / 'index.html')
     print(f'web demo written to {out}')
 
 

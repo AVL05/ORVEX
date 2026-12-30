@@ -38,7 +38,7 @@
     <string name="bridge_media_switch">Show the phone’s music in Now playing</string>
     <string name="bridge_media_help">The song playing on this phone appears in the Now playing widget when the computer plays nothing, and the widget’s buttons control it. It never leaves the phone. Needs notification access.</string>
     <string name="bridge_access_missing">Notification access is not allowed yet. ORVEX needs it to see your notifications.</string>
-    <string name="bridge_access_idle">Notification access is allowed, but Android has not started the listener yet. Open this screen again, or check PhoneBox\'s battery setting.</string>
+    <string name="bridge_access_idle">Notification access is allowed, but Android has not started the listener yet. Open this screen again, or check ORVEX\'s battery setting.</string>
     <string name="bridge_access_granted">Notification access is allowed.</string>
     <string name="bridge_access_button">Allow notification access</string>
     <string name="bridge_restricted_help">If the switch is greyed out (Android 13 and later): open App info, tap ⋮ at the top right, choose Allow restricted settings, then come back and try again.</string>

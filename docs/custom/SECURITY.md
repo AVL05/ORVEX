@@ -22,10 +22,10 @@ Reglas normativas en `AGENTS.md`. Hallazgos de origen: auditoría Fase 00 (S01�
 - Android: tablet con build `userdebug` y parche de seguridad 2025-03-05 (ver `HARDWARE.md`); tratarla como dispositivo de menor confianza.
 
 ## Estado Fase 02B
-Perfil piloto implementado en `agent/PhoneBox.Agent/PilotProfile.cs`; detalle, pruebas y riesgos restantes en `HANDOFF.md`. Verificación de listeners reales: `tools/pilot-listeners-check.ps1`.
+Perfil piloto implementado en `agent/ORVEX.Agent/PilotProfile.cs`; detalle, pruebas y riesgos restantes en `HANDOFF.md`. Verificación de listeners reales: `tools/pilot-listeners-check.ps1`.
 
 ## Estado Fase 02B.1
-F02‑01..07 remediados (matriz en `HANDOFF.md`). Procedimiento operativo y reversión: `PILOT-PROCEDURE.md`. Los DTO USB están en `agent/PhoneBox.Agent/PilotApi.cs`: cualquier campo nuevo exige añadirlo ahí a propósito y ampliar los centinelas de `PilotApiWiringTests`.
+F02‑01..07 remediados (matriz en `HANDOFF.md`). Procedimiento operativo y reversión: `PILOT-PROCEDURE.md`. Los DTO USB están en `agent/ORVEX.Agent/PilotApi.cs`: cualquier campo nuevo exige añadirlo ahí a propósito y ampliar los centinelas de `PilotApiWiringTests`.
 
 ## Estado Fase 02B.3 — identificación USB física en Windows
 `adb` 37 con backend LIBADBUSB no imprime `usb:` en `adb devices -l`. Mecanismo primario sin cambios (campo `usb:`). Respaldo, solo en Windows con servidor ADB local y solo si falta ese campo; exige **todo**: fila `device` con `transport_id` y serial único; `adb -d get-serialno` (selector de transporte USB propio de adb: no selecciona emuladores, TCP ni mDNS y falla si hay varios USB) devuelve ese serial; `adb -t <id> get-serialno`/`get-state` coinciden; y `CM_Get_Device_Interface_List` (solo dispositivos presentes, clase de interfaz ADB) lista exactamente un dispositivo USB con ese serial en su ID de instancia (`USB\VID_xxxx&PID_xxxx\<serial>`; las interfaces `&MI_` se resuelven a su padre). Sin VID/PID/modelo/fabricante fijados. Cualquier fallo o ambigüedad → rechazado. Todas las órdenes del piloto a la tablet pasan por `AdbReverse.AdbOn`: solo tabletas verificadas en la ronda, dirigidas con `-t <id>`, y las que modifican el teléfono van precedidas de una identificación nueva (desconexión, reinicio del servidor, id cambiado, autorización o evidencia USB perdidas ⇒ se rechaza y se descarta la selección). Límites: un USB virtual que Windows presente como dispositivo USB real (p. ej. USB/IP) cumpliría la evidencia; con dos dispositivos USB conectados `-d` falla y el respaldo no acepta ninguno; `PhoneMic` queda desactivado en el piloto (02B.4).
@@ -60,7 +60,7 @@ Detalle completo en [WIRELESS.md](WIRELESS.md). El perfil piloto no se desactiva
 - Lo que sí se verifica, con el sistema operativo y no con lo que dice el mensaje: (1) el emisor es *este mismo ejecutable* del agente (ruta de imagen del cliente de la tubería = la del servidor, y a la inversa); (2) ese proceso desciende, por una cadena de procesos de tiempos de inicio coherentes (sin reutilización de PID), del proceso del producto; (3) la sesión indicada existe, está activa (trabajando/esperando) y corresponde a ese proceso. Límite residual: el ejecutable del agente reside en una ruta que el usuario puede escribir; quien lo sustituya ya es el usuario.
 
 ### Canal del gancho
-- Ya no hay endpoint HTTP, `curl.exe`, proxy ni PATH: el gancho es `"<ruta>\PhoneBoxAgent.exe" --orvex-hook permission`, que habla con el agente por una **tubería con nombre de usuario actual** (`orvex-hook-v1-<hash usuario+ruta>`, `CurrentUserOnly`, primera instancia exclusiva: si el nombre está ocupado, no hay canal). El cliente reduce el evento a los campos necesarios (los demás, incluidas transcripciones, se descartan y nunca se reenvían ni se escriben en logs, ficheros temporales o historial), y sin agente, sin respuesta o ante cualquier anomalía no imprime nada: el aviso original del producto sigue disponible.
+- Ya no hay endpoint HTTP, `curl.exe`, proxy ni PATH: el gancho es `"<ruta>\ORVEX.exe" --orvex-hook permission`, que habla con el agente por una **tubería con nombre de usuario actual** (`orvex-hook-v1-<hash usuario+ruta>`, `CurrentUserOnly`, primera instancia exclusiva: si el nombre está ocupado, no hay canal). El cliente reduce el evento a los campos necesarios (los demás, incluidas transcripciones, se descartan y nunca se reenvían ni se escriben en logs, ficheros temporales o historial), y sin agente, sin respuesta o ante cualquier anomalía no imprime nada: el aviso original del producto sigue disponible.
 - Una conexión = una invocación del gancho: su cierre cancela **esa** solicitud y ninguna otra (dos órdenes idénticas e independientes son dos invocaciones). Los ganchos HTTP del upstream no alimentan la tablet.
 - **Claude Code:** la sesión se liga al PID del propio proceso de la sesión (ancestro verificado). El `PermissionRequest` oficial no trae `tool_use_id`, de modo que no se puede ligar al uso de herramienta concreto: la invocación es el proceso del gancho. **Codex:** el proceso debe ser `codex.exe` del paquete de la Tienda (`Program Files\WindowsApps\OpenAI.Codex_*`, no escribible por el usuario) y el `session_id` debe ser exactamente el hilo de una sesión activa (sin coincidencias parciales); Codex no da PID por hilo, así que ahí la sesión se liga por id exacto, no por proceso. Un Codex CLI fuera del paquete queda informativo.
 
@@ -124,7 +124,7 @@ Las alertas de Dependabot sobre Pillow se evalúan contra la rama por defecto, `
 
 ### Permisos Android
 
-El manifiesto es el heredado de PhoneBox. Que un permiso esté declarado no significa que esté concedido.
+El manifiesto es el heredado de ORVEX. Que un permiso esté declarado no significa que esté concedido.
 
 | Permiso | Uso | ¿Necesario en el piloto? |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ Las aprobaciones remotas **siguen desactivadas** y la auditoría **no se da por 
 
 ## D-14 · Deck, salida de audio y aprobación de comandos (2026-12-30)
 
-Sustituye, solo cuando el propietario lo activa, a «no hay aprobación remota» y «la tablet no provoca pulsaciones». Decisión en [DECISIONS.md](DECISIONS.md) (14). **Sin revisión independiente.**
+Sustituye, solo cuando el propietario lo activa, a «no hay aprobación remota» y «la tablet no provoca pulsaciones». Decisión en [DECISIONS.md](../history/DECISIONS.md) (14). **Sin revisión independiente.**
 
 | Capacidad | Límite aplicado en el agente |
 | --- | --- |
@@ -213,5 +213,5 @@ Revisión del agente principal sobre `c294d29`. **No sustituye a la revisión in
 
 - El WebView admite HTTP sin cifrar para el widget heredado Custom HTML (`network_security_config.xml`). La conexión con el agente no depende de ello.
 - La APK `debug` permite depurar el WebView por `adb`. Para uso diario, la APK `release` firmada.
-- `TrustedUpdateRepos` apunta a `AVL05/phonebox`, que no existe: la autoactualización queda inerte.
+- `TrustedUpdateRepos` apunta a `AVL05/ORVEX`, que no existe: la autoactualización queda inerte.
 - Dependabot: `pillow` (CVE-2026-137940, sin versión corregida) en las herramientas de marca; no se distribuye.

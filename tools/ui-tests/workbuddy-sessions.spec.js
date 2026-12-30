@@ -59,7 +59,7 @@ test('the finished and unknown counts are translated', async ({ page }) => {
 test('every language translates the finished and unknown counts, Romanian from both of its dictionaries', async ({ page }) => {
   await load(page);
   const result = await page.evaluate(async () => {
-    const I18n = window.PhoneBoxI18n;
+    const I18n = window.OrvexI18n;
     const { tp } = await import('/panel/main.js');
     const missing = [];
     const ro = {};

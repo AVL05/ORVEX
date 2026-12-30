@@ -7,7 +7,7 @@ in a command line or in the repository. Run it yourself in a normal (non-adminis
 It asks for the password with hidden input, makes a copy of config.json first (config.json.bak-obs-password), changes only
 obs.password, checks that the file is still valid JSON (and restores the copy if not). The agent re-reads the file by itself.
 #>
-param([string]$ConfigPath = "$env:LOCALAPPDATA\PhoneBoxPilot\config.json")
+param([string]$ConfigPath = "$env:LOCALAPPDATA\ORVEX\config.json")
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path $ConfigPath)) { throw "No config at $ConfigPath" }
 $secure = Read-Host 'OBS WebSocket password (hidden)' -AsSecureString

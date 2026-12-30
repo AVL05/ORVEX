@@ -1,5 +1,5 @@
 // ORVEX interface translations. See docs/DEVELOPMENT.md for the locale checks.
-window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(window.OrvexLocaleData || {}, {
   "th": {
     "strings": {
       "s.ap.widgetSettingsTab": "การตั้งค่า",
@@ -1056,7 +1056,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.macroHint": "keys:... กดปุ่ม, ข้อความ:... พิมพ์, wait:300 รอ (มิลลิวินาที), shortcut:id เรียกใช้ทางลัดอื่น if:running:spotify... else... endif เรียกใช้งานขั้นตอนระหว่างนั้นได้เฉพาะเมื่อเงื่อนไขถูกต้อง (running:program, muted, on:shortcut-id, push:key;! in front turns it around). clipboard:... วางข้อความลงในคลิปบอร์ด, paste:... ปักข้อความผ่านมัน และนำสิ่งที่ถูกคัดลอกกลับมา {clipboard} ในข้อความ คลิปบอร์ดเผยให้เห็นว่าการกระทำนี้จะเปลี่ยนแปลงไปจากที่อยู่ในคลิปบอรด page:id สลับโทรศัพท์ไปยังหน้าหนึ่ง (id, หมายเลข, next หรือ prev)",
       "s.k.textHint": "{clipboard} จะถูกแทนที่ด้วยข้อความในคลิปบอร์ด (ตัวอักษร 10,000 ตัวแรก)",
       "s.k.clipboardWarn": "ข้อความที่พิมพ์จะถูกส่งผ่านเครื่องมือพิมพ์ของระบบ ดังนั้นบน Mac หรือ Linux รหัสผ่านที่คัดลอกจะปรากฏในรายการโปรแกรมเมื่อมีการพิมพ์มัน การพิมพ์ {clipboard} ในเทอร์มินัล จะทำการทำงานสิ่งที่ได้คัดลอกไว้ที่นั่น ปักหมุด: เก็บข้อความออกจากประวัติคลิปบอร์ด Windows และคลิปบอรี่บนคลื่นและหลังจากนั้นก็วางข้อความที่คัดลอบกลับมา (ภาพหรือแฟ้มที่คัดล๊อคไม่ได้ถูกเก็บไว้: คลิปบอร์ดเกินไป) ใน Mac Universal Clipboard อาจยังคงปรับแต่งให้เข้ากับอุปกรณ์อื่นๆของคุณ",
-      "s.k.macosPermission": "MacOS ถามครั้งเดียวเพื่ออนุญาต PhoneBoxAgent ในระบบตั้งค่า › ความเป็นส่วนตัวและความปลอดภัย › การเข้าถึง",
+      "s.k.macosPermission": "MacOS ถามครั้งเดียวเพื่ออนุญาต ORVEX ในระบบตั้งค่า › ความเป็นส่วนตัวและความปลอดภัย › การเข้าถึง",
       "s.k.linuxNeedsXdotool": "ต้องการ xdotool (X11) หรือ wtype หรือ ydotool (Wayland; KDE Plasma/GNOME ต้องใช้ ydotool)",
       "s.k.stateKey": "สถานะจากค่าที่ส่งเข้าไป (เลือกได้)",
       "s.k.offArgs": "อาร์กิวเมนต์ที่จะปิดการใช้งาน",
@@ -1098,7 +1098,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.adv.phoneApp": "แอพมือถือ",
       "s.adv.upToDate": "(ปรับปรุงใหม่)",
       "s.adv.needsUsb": "(ต้องการ USB)",
-      "s.adv.notInstalledCopy": "ไม่ใช่สำเนาที่ติดตั้งไว้, ปรับปรุงตัวมันเองจาก% LOCALAPPDATA%\\ PhoneBox\\ app",
+      "s.adv.notInstalledCopy": "ไม่ใช่สำเนาที่ติดตั้งไว้, ปรับปรุงตัวมันเองจาก% LOCALAPPDATA%\\ ORVEX\\ app",
       "s.adv.notSeenYet": "ยังไม่เห็น",
       "s.adv.log": "ปูมบันทึก",
       "s.kiosk.pin": "ติดตั้งพาเนล: ใช้หน้าแรกและรายการล่าสุดอยู่บนมัน (Android จะถามครั้งเดียว; กดปุ่ม กลับ และมุมมองรวมกันเพื่อยกเลิกการติดตั้ง)",
@@ -1549,7 +1549,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Grok": "สีเหลือง",
       "Mistral Vibe": "Mistral Vibe",
       "Guided breathing; tap to start or stop.": "หายใจตามคำแนะนำ คลิกเพื่อเริ่มหรือหยุด",
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML (ใช้กับ <style> และ <script>; phonebox. on ('state', fn) รับข้อมูล)",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML (ใช้กับ <style> และ <script>; orvex. on ('state', fn) รับข้อมูล)",
       "Hacker News": "ข่าวแฮกเกอร์",
       "Haptic feedback": "ข้อมูลย้อนกลับแบบสัมผัส",
       "Haptics": "ระบบสัมผัส",
@@ -1955,7 +1955,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "World clocks, forecast and calendar.": "นาฬิกาโลก, การคาดการณ์ และปฏิทิน",
       "Your automation rules: which ones hold right now, and a button to pause them all for an hour.": "กฎอัตโนมัติของคุณ อะไรที่คงอยู่ตอนนี้ และปุ่มที่จะหยุดมันทั้งหมดในชั่วโมง",
       "Your next calendar event, big, with a countdown; during an event, how much of it is left.": "เหตุการณ์ในปฏิทินครั้งต่อไปของคุณ, ขนาดใหญ่, มีเวลานับถอยหลัง; ในระหว่างเหตุการณ์, จำนวนที่เหลือของมัน",
-      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.phonebox.": "ฮาร์ดแวร์ HTML, CSS และ JavaScript ในซันบ็อกซ์ ที่ใช้ข้อมูลจากพีซีผ่าน window.phonebox",
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.orvex.": "ฮาร์ดแวร์ HTML, CSS และ JavaScript ในซันบ็อกซ์ ที่ใช้ข้อมูลจากพีซีผ่าน window.orvex",
       "Your own quotes, one per line ('text — author'); empty = built-in": "คำอ้างอิงของตัวคุณเอง, หนึ่งในแต่ละบรรทัด ('ข้อความ - ผู้เขียน'); ว่าง=ติดตั้งไว้",
       "Your rules and what they push: on-air sign, webhook values and the notification inbox.": "กฎของคุณและสิ่งที่พวกเขาผลักดัน บนสัญญาณอินเทอร์เน็ต, webhook ค่า และกล่องการแจ้งเตือน",
       "a GitHub review is requested": "ขอให้ตรวจสอบ GitHub",

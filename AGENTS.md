@@ -3,10 +3,10 @@
 Fuente única de reglas para Claude Code (implementación) y Codex (revisión independiente y validación de seguridad).
 
 ## Contexto
-- Repositorio: AVL05/ORVEX, con historial Git independiente. PhoneBox es la base tecnológica. Ver la guía de migración en docs/custom/MIGRATION-ORVEX.md.
-- Licencia MIT original y avisos de terceros se conservan. No eliminar `LICENSE` ni `THIRD-PARTY-NOTICES.txt`.
+- Repositorio: AVL05/ORVEX, con historial Git independiente. Deriva de PhoneBox (MIT); identidad y migración en docs/custom/IDENTITY.md.
+- Licencia MIT original y avisos de terceros se conservan. No eliminar `LICENSE`, `THIRD-PARTY-NOTICES.md` ni `THIRD-PARTY-NOTICES.txt`.
 - Objetivo: panel personal en Galaxy Tab A SM-T580 (LineageOS 19.1) para un PC Windows 11.
-- Documentación upstream: `docs/DEVELOPMENT.md`, `docs/RELEASING.md`, `SECURITY.md`. No duplicarla; ver `docs/custom/`.
+- Desarrollo: `docs/DEVELOPMENT.md`, `SECURITY.md`; detalle en `docs/custom/`.
 
 ## Ramas
 - `main`: canal estable. Promociona desde `develop` solo con autorización explícita y una base aprobada.
@@ -54,4 +54,4 @@ Máximo tres, modelo Sonnet, **nunca se invocan automáticamente**: `windows-eng
 Grep antes de leer ficheros grandes; leer solo la documentación necesaria; no releer ficheros sin cambios; limitar la salida de herramientas; agrupar cambios; no pedir aprobación para decisiones rutinarias; parar al cumplir los criterios de aceptación. Nunca sacrificar corrección ni seguridad por ahorrar uso.
 
 ## Comandos oficiales (no ejecutados sin aprobación)
-Ver `docs/DEVELOPMENT.md`: `dotnet test agent/PhoneBox.Agent.Tests`, `cd android && ./gradlew lintDebug assembleDebug testDebugUnitTest`, `python tools/check-release.py`, `cd tools/ui-tests && npm ci && npx playwright test`.
+Ver `docs/DEVELOPMENT.md`: `dotnet test agent/ORVEX.Agent.Tests`, `cd android && ./gradlew lintDebug assembleDebug testDebugUnitTest`, `python tools/check-release.py`, `cd tools/ui-tests && npm ci && npx playwright test`.

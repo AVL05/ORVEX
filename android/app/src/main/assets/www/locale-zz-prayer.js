@@ -13,7 +13,7 @@ function pbPrayerMerge(prev, extra) {
   }
   return next;
 }
-window.PhoneBoxLocaleData = Object.assign(pbPrayerMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(pbPrayerMerge(window.OrvexLocaleData || {}, {
   "tr": {
     "panel": {
       "Prayer times": "Namaz vakitleri",

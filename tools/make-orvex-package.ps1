@@ -10,8 +10,8 @@
 param([Parameter(Mandatory)][string]$OutDir, [switch]$Installer)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
-$project = Join-Path $repo 'agent\PhoneBox.Agent'
-$version = ([xml](Get-Content (Join-Path $project 'PhoneBox.Agent.csproj') -Raw)).SelectSingleNode('//Version').InnerText
+$project = Join-Path $repo 'agent\ORVEX.Agent'
+$version = ([xml](Get-Content (Join-Path $project 'ORVEX.Agent.csproj') -Raw)).SelectSingleNode('//Version').InnerText
 $stage = Join-Path $OutDir 'stage'
 $publish = Join-Path $OutDir 'publish'
 foreach ($dir in $stage, $publish) {
@@ -21,7 +21,7 @@ foreach ($dir in $stage, $publish) {
 dotnet publish $project -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -p:PublishSingleFile=true -p:ContinuousIntegrationBuild=true -o $publish
 if ($LASTEXITCODE) { throw "dotnet publish falló ($LASTEXITCODE)" }
 
-Copy-Item (Join-Path $publish 'PhoneBoxAgent.exe'), (Join-Path $publish 'THIRD-PARTY-NOTICES.txt') $stage
+Copy-Item (Join-Path $publish 'ORVEX.exe'), (Join-Path $publish 'THIRD-PARTY-NOTICES.txt') $stage
 Copy-Item (Join-Path $repo 'LICENSE'), (Join-Path $repo 'packaging\orvex\Install-Orvex.ps1'), (Join-Path $project 'config.default.json') $stage
 $sums = Get-ChildItem -LiteralPath $stage -File | Sort-Object Name |
     ForEach-Object { '{0} *{1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }

@@ -141,7 +141,7 @@ test('the agent checks the option of the widget named in the request, not of any
   });
   await page.reload();
   const launch = (widget) => page.evaluate(async (widget) => {
-    const res = await fetch('/agent/api/steam/launch?id=900020' + (widget ? '&widget=' + encodeURIComponent(widget) : ''), { method: 'POST', headers: { 'X-PhoneBox-Panel': '1' } });
+    const res = await fetch('/agent/api/steam/launch?id=900020' + (widget ? '&widget=' + encodeURIComponent(widget) : ''), { method: 'POST', headers: { 'X-Orvex-Panel': '1' } });
     return { status: res.status, code: (await res.json()).code };
   }, widget);
   expect(await launch('test/off')).toEqual({ status: 400, code: 'off' });
@@ -304,7 +304,7 @@ test('starting the games found outside Steam is an option of its own, on top of 
   // the agent (here the demo) checks the asking widget's own option for an "x:" id too
   const launch = (id) => page.evaluate(async (id) => {
     const res = await fetch('/agent/api/steam/launch?id=' + encodeURIComponent(id) + '&widget=' + encodeURIComponent('test/lib'),
-      { method: 'POST', headers: { 'X-PhoneBox-Panel': '1' } });
+      { method: 'POST', headers: { 'X-Orvex-Panel': '1' } });
     return { status: res.status, code: (await res.json()).code };
   }, id);
   expect(await launch('x:1b2c3d4e5f607182')).toEqual({ status: 400, code: 'othersoff' });

@@ -136,9 +136,9 @@ test('a locale that has no translation for the new strings keeps the English one
   // every shipped locale is complete, so drop the two keys at runtime and re-render: the fallback itself is what this
   // checks, not a half-translated dictionary that the completeness specs would reject
   await page.evaluate(() => {
-    delete window.PhoneBoxI18n.STRINGS.de['s.area.device'];
-    delete window.PhoneBoxI18n.STRINGS.de['s.idx.filter'];
-    window.PhoneBoxI18n.applyDom();
+    delete window.OrvexI18n.STRINGS.de['s.area.device'];
+    delete window.OrvexI18n.STRINGS.de['s.idx.filter'];
+    window.OrvexI18n.applyDom();
     buildIndex();
   });
   await expect(page.locator('#nav .idx-title').nth(3)).toHaveText('Device');

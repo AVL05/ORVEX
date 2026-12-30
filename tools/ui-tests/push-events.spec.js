@@ -30,7 +30,7 @@ test('a break in the pushed-value version chain refetches the list', async ({ pa
   await instrumentPushGets(page);
   await page.evaluate(async () => {
     const main = await import('/panel/main.js');
-    window.PhoneBoxDemo.emit('push', { baseVersion: main.pushVersion + 5, version: main.pushVersion + 6, key: 'lost', item: { data: 1, at: Date.now(), expiresAt: null } });
+    window.OrvexDemo.emit('push', { baseVersion: main.pushVersion + 5, version: main.pushVersion + 6, key: 'lost', item: { data: 1, at: Date.now(), expiresAt: null } });
   });
   await expect.poll(async () => page.evaluate(() => window.__pushGets)).toBeGreaterThan(0);
   await expect.poll(async () => page.evaluate(async () => (await import('/panel/main.js')).D.push.lost)).toBeUndefined();

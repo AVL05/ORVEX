@@ -144,7 +144,7 @@ test('the night screen keeps the chime silent', async ({ page }) => {
 
 // A permission prompt can chime too (#497): two beeps, so it sounds different from the finish tune, once per prompt,
 // at the finish sound's volume.
-const ask = (page) => page.evaluate(() => window.PhoneBoxDemo.ask());
+const ask = (page) => page.evaluate(() => window.OrvexDemo.ask());
 
 test('a permission prompt plays two beeps once when approvalSound is enabled', async ({ page }) => {
   await load(page, { approvalSound: true, finishSoundVolume: 50 });
@@ -177,7 +177,7 @@ test('a permission prompt that wakes the night screen stays silent', async ({ pa
 });
 
 // A notification can chime too (#1126): the option, or the notification's own "sound", which wins over the option.
-const notify = (page, extra = {}) => page.evaluate((x) => window.PhoneBoxDemo.emit('notify', { title: 'Deploy', text: 'live', ...x }), extra);
+const notify = (page, extra = {}) => page.evaluate((x) => window.OrvexDemo.emit('notify', { title: 'Deploy', text: 'live', ...x }), extra);
 
 for (const [name, display, extra, beeps] of [
   ['stays silent by default', {}, {}, 0],
@@ -277,7 +277,7 @@ test('Settings: a tone can be chosen and played only while its sound is on, and 
   await expect(tone('notify').locator('option')).toHaveText(['Two beeps', 'Rising', 'Falling', 'Ding-dong', 'Soft bell']);
   // the three selects offer exactly the tones tones.js can play
   const offered = await page.evaluate(() => ['finish', 'approval', 'notify'].map((s) => [...document.querySelectorAll(`#${s}Tone option`)].map((o) => o.value)));
-  const names = await page.evaluate(() => [...PhoneBoxTones.names]);
+  const names = await page.evaluate(() => [...OrvexTones.names]);
   expect(offered).toEqual([names, names, names]);
 
   await playBtn('notify').click();

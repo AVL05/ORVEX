@@ -1,6 +1,6 @@
 # Validación física (ORVEX 1.0, fase 01)
 
-Candidato: `91b779a`. Artefactos y hashes: `%USERPROFILE%\PhoneBox-pilot-artifacts\10-01-91b779a\`. Las aprobaciones remotas permanecen **desactivadas** durante toda la validación (auditoría de Codex pendiente).
+Candidato: `91b779a`. Artefactos y hashes: `%USERPROFILE%\ORVEX-pilot-artifacts\10-01-91b779a\`. Las aprobaciones remotas permanecen **desactivadas** durante toda la validación (auditoría de Codex pendiente).
 
 Estados: ✅ superada · ❌ fallida · ⏳ pendiente · ⛔ bloqueada.
 
@@ -24,7 +24,7 @@ Estados: ✅ superada · ❌ fallida · ⏳ pendiente · ⛔ bloqueada.
 Los ejecuta el propietario, como usuario estándar. Antes: icono ORVEX/JARVIS › **Salir**, tablet por USB, desbloqueada.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\perf\Install-Candidate.ps1 -ArtifactDir "$env:USERPROFILE\PhoneBox-pilot-artifacts\10-01-91b779a"
+powershell -ExecutionPolicy Bypass -File tools\perf\Install-Candidate.ps1 -ArtifactDir "$env:USERPROFILE\ORVEX-pilot-artifacts\10-01-91b779a"
 ```
 
 Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` anteriores. El script verifica los hashes, exige una SM-T580, no sobrescribe un agente sin copia verificada y se niega si las aprobaciones remotas están activadas. No toca reglas `adb reverse`, firewall ni inicio automático.
@@ -34,7 +34,7 @@ Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` a
 | ID | Prueba | Pasos | Resultado esperado | Estado |
 |---|---|---|---|---|
 | V01 | Instalación y primer arranque | Instalar; abrir la app | Panel visible, sin errores; una sola instancia del agente | ✅ 2026-12-29 |
-| V02 | Permisos | `adb shell dumpsys package net.oxog.phonebox.deskpanel` | `RECORD_AUDIO` y `READ_CONTACTS` sin conceder | ✅ 2026-12-29 |
+| V02 | Permisos | `adb shell dumpsys package io.github.avl05.orvex` | `RECORD_AUDIO` y `READ_CONTACTS` sin conceder | ✅ 2026-12-29 |
 | V03 | Conexión USB | Cable conectado, agente en marcha | «En línea» en ≤ 15 s; `adb reverse --list` con una sola regla `tcp:8765` | ✅ 2026-12-29; repetida el 2026-12-30 con «USB preferido» (ruta verificada desde el PC) |
 | V04 | Emparejamiento Wi-Fi | `/jarvis` › Conexión inalámbrica › emparejar; comparar huella | Exige aprobación en el PC; permisos de escritura desmarcados | ⏳ |
 | V05 | Wi-Fi segura | Quitar el cable | Sigue «En línea» por Wi-Fi | ✅ 2026-12-30 (con «USB preferido»; unos 20 s sin cable, no es una prueba prolongada) |
@@ -59,19 +59,19 @@ Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` a
 | V24 | APK `release` firmada | Instalar desde cero y emparejar | Cuatro permisos normales; panel operativo | ⛔ sin clave de firma |
 | V25 | Instalador y vuelta atrás | Actualizar el agente y ejecutar `-Rollback` en el PC | Vuelve la versión anterior con la configuración intacta | ⏳ |
 
-V09 y V10 modifican estado de emparejamiento: hacerlos al final. Las negativas de autorización (rutas prohibidas, tokens, repetición de peticiones) están cubiertas por `agent/PhoneBox.Agent.Tests` y por [PILOT-PROCEDURE.md](PILOT-PROCEDURE.md) §6.
+V09 y V10 modifican estado de emparejamiento: hacerlos al final. Las negativas de autorización (rutas prohibidas, tokens, repetición de peticiones) están cubiertas por `agent/ORVEX.Agent.Tests` y por [PILOT-PROCEDURE.md](../history/PILOT-PROCEDURE.md) §6.
 
 ## Mediciones en la tablet
 
 Con el panel conectado y visible; no usar la tablet durante la medición.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\perf\Measure-Tablet.ps1 -OutDir "$env:USERPROFILE\PhoneBox-pilot-artifacts\10-01-91b779a\logs\tablet-usb" -Label usb -ColdStarts 5 -TraceSec 10
+powershell -ExecutionPolicy Bypass -File tools\perf\Measure-Tablet.ps1 -OutDir "$env:USERPROFILE\ORVEX-pilot-artifacts\10-01-91b779a\logs\tablet-usb" -Label usb -ColdStarts 5 -TraceSec 10
 ```
 
 Repetir con `-Label wifi` (sin cable de datos requiere ADB, así que se mide con el cable puesto y «Wi-Fi preferido»), `-Label few-widgets` y `-Label many-widgets`. Sesión prolongada: `-Label soak -Reps 30 -WindowSec 60`.
 
-**Energía:** con USB la tablet carga y la corriente no es significativa. Medir aparte: `adb shell dumpsys batterystats --reset`, desenchufar, 60 min con el panel por Wi-Fi, reconectar y guardar `adb shell dumpsys batterystats net.oxog.phonebox.deskpanel` junto con el nivel inicial y final.
+**Energía:** con USB la tablet carga y la corriente no es significativa. Medir aparte: `adb shell dumpsys batterystats --reset`, desenchufar, 60 min con el panel por Wi-Fi, reconectar y guardar `adb shell dumpsys batterystats io.github.avl05.orvex` junto con el nivel inicial y final.
 
 **Impacto en juegos:** mismo escenario reproducible (benchmark integrado), 3 pasadas sin agente y 3 con agente y tablet conectada, FPS medio, 1 % low y frametimes con PresentMon.
 

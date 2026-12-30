@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AGENT = ROOT / 'agent/PhoneBox.Agent'
+AGENT = ROOT / 'agent/ORVEX.Agent'
 ANDROID = ROOT / 'android/app/src/main'
 SOURCE = ANDROID / 'assets/www/i18n.js'
 
@@ -31,7 +31,7 @@ def main():
     csharp_codes = ', '.join(f'"{code}"' for code in ['auto', *languages])
     replace(AGENT / 'Config.cs', r'Languages = \[[^\]]+\];', f'Languages = [{csharp_codes}];')
     cultures = ['zh-Hans' if code == 'zh' else code for code in languages]
-    replace(AGENT / 'PhoneBox.Agent.csproj',
+    replace(AGENT / 'ORVEX.Agent.csproj',
             r'(<UseWindowsForms>true</UseWindowsForms>\n    )<SatelliteResourceLanguages>.*?</SatelliteResourceLanguages>',
             lambda match: match[1] + f'<SatelliteResourceLanguages>{";".join(cultures)}</SatelliteResourceLanguages>')
 

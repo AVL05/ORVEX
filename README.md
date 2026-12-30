@@ -6,7 +6,7 @@
 
 ORVEX muestra en una segunda pantalla el estado del equipo, las sesiones de Claude Code y Codex, el juego en curso, el audio y OBS. La conexión es exclusivamente local: cable USB o, si lo activas, tu red Wi-Fi emparejada. Sin cuentas, sin servidores propios y sin telemetría.
 
-*English: ORVEX turns an old Android tablet into a local-only control panel for a Windows PC: hardware, Claude Code and Codex sessions (read-only), gaming, audio and OBS. It is a hardened, rebranded fork of PhoneBox. The interface is translated; this documentation is in Spanish.*
+*English: ORVEX turns an old Android tablet into a local-only control panel for a Windows PC: hardware, Claude Code and Codex sessions (read-only), gaming, audio and OBS. The interface is translated; this documentation is in Spanish.*
 
 ## Qué hace
 
@@ -60,14 +60,12 @@ Tablet Android (WebView) ── USB (adb reverse, TLS) ────────�
                               └─ sistema, GPU, sesiones, audio, OBS
 ```
 
-Kotlin en Android, C# en Windows y HTML, CSS y JavaScript sin framework en el panel. Cifras de rendimiento medidas en [PERFORMANCE-1.0.md](docs/custom/PERFORMANCE-1.0.md).
+Kotlin en Android, C# en Windows y HTML, CSS y JavaScript sin framework en el panel. Cifras de rendimiento medidas en [PERFORMANCE-1.0.md](docs/history/PERFORMANCE-1.0.md).
 
 ## Procedencia y licencia
 
-ORVEX deriva de [PhoneBox, de Ersin KOÇ](https://github.com/ersinkoc/phonebox): el agente, la app y el catálogo de widgets originales son suyos. Conserva la [licencia MIT original](LICENSE) y los [avisos de terceros](agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt). La marca y la tipografía tienen sus [avisos propios](assets/brand/LICENSES.md).
+ORVEX deriva de [PhoneBox, de Ersin KOÇ](https://github.com/ersinkoc/phonebox): el agente, la app, el panel y el catálogo de widgets parten de su trabajo. Se distribuye bajo la [licencia MIT](LICENSE), que conserva su copyright; ver también los [avisos de terceros](THIRD-PARTY-NOTICES.md) y las [licencias de marca](assets/brand/LICENSES.md).
 
-Aportaciones de ORVEX: perfil de mínimo privilegio, transporte Wi-Fi emparejado, endurecimiento de la administración local, panel y marca propios, optimización medida, instalador y variante Android sin permisos opcionales.
-
-El código conserva un catálogo heredado de **155 widgets** y **31 templates** que el panel ORVEX no usa por defecto. Los instaladores y guías del proyecto original están en [upstream/](upstream/README.md) y en `docs/README.*.md`: instalan y describen PhoneBox, no ORVEX.
+Aportaciones de ORVEX: perfil de mínimo privilegio, transporte Wi-Fi emparejado, endurecimiento de la administración local, panel y marca propios, optimización medida, instalador y variante Android sin permisos opcionales. El agente conserva un catálogo de **155 widgets** y **31 templates** que el panel ORVEX no usa por defecto.
 
 Desarrollo: trabajo nuevo en `develop`; `main` es el canal estable. [Hoja de ruta](docs/custom/ROADMAP.md) · [Historial de cambios](CHANGELOG.md) · [Privacidad](PRIVACY.md) · [Contribuir](CONTRIBUTING.md)

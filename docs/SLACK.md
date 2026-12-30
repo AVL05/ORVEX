@@ -4,13 +4,13 @@ The **Slack** widget shows how many unread mentions and direct messages you have
 who wrote, in which conversation and when. With **Show message text** on, it also shows one line of the text. It is
 read-only: it cannot reply or mark anything as read.
 
-The PhoneBox agent on your computer asks Slack, with a token from a Slack app that you create yourself. The token stays
+The ORVEX agent on your computer asks Slack, with a token from a Slack app that you create yourself. The token stays
 on the computer. The phone never contacts Slack and never gets the token.
 
 ## Why your own Slack app
 
-PhoneBox has no shared Slack app and no server of its own. You create a small app in your own workspace once (about five
-minutes, free), and paste its user token into PhoneBox:
+ORVEX has no shared Slack app and no server of its own. You create a small app in your own workspace once (about five
+minutes, free), and paste its user token into ORVEX:
 
 - Nobody but you and Slack sees the token or your messages.
 - An app that you build for your own workspace is an internal app. Slack's stricter rate limits for apps distributed to
@@ -18,7 +18,7 @@ minutes, free), and paste its user token into PhoneBox:
 - The manifest below asks only for read scopes.
 
 The token is as sensitive as your Slack account. The `search:read` scope lets it read every message that you can see in
-Slack, in every channel and conversation. Keep it only in PhoneBox, and revoke it in Slack when you stop using the
+Slack, in every channel and conversation. Keep it only in ORVEX, and revoke it in Slack when you stop using the
 widget.
 
 Some workspaces let only an admin approve new apps. Then Slack asks an admin to approve it before you can install it.
@@ -31,8 +31,8 @@ Some workspaces let only an admin approve new apps. Then Slack asks an admin to 
 
    ```yaml
    display_information:
-     name: PhoneBox Slack widget
-     description: Unread mentions and direct messages on my PhoneBox panel (read-only).
+     name: ORVEX Slack widget
+     description: Unread mentions and direct messages on my ORVEX panel (read-only).
    oauth_config:
      scopes:
        user:
@@ -59,9 +59,9 @@ Some workspaces let only an admin approve new apps. Then Slack asks an admin to 
 When the token has scopes that are not in this manifest, the **Slack** card in the settings shows a warning with their
 names. The widget does not need them. Create a new app from the manifest, paste its token, and remove the old app.
 
-## 2. Enter it in PhoneBox
+## 2. Enter it in ORVEX
 
-1. Open the PhoneBox settings page, choose **General** and find the **Slack** card.
+1. Open the ORVEX settings page, choose **General** and find the **Slack** card.
 2. Turn on **Connect Slack**.
 3. Paste the token in **User OAuth Token**, then click **Save**.
 

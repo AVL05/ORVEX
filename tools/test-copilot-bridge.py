@@ -1,4 +1,4 @@
-"""Checks of docs/copilot-cli-bridge.py approve (Copilot CLI Remote Approval) against a fake PhoneBox agent.
+"""Checks of docs/copilot-cli-bridge.py approve (Copilot CLI Remote Approval) against a fake ORVEX agent.
 
 Uses only the Python standard library: python3 tools/test-copilot-bridge.py
 """
@@ -90,8 +90,8 @@ class ApproveTests(unittest.TestCase):
         FakeAgent.answers = {}
 
     def run_bridge(self, event, port=None, **env):
-        settings = {k: v for k, v in os.environ.items() if not k.startswith("PHONEBOX_")}
-        settings.update(PHONEBOX_URL=f"http://127.0.0.1:{port or self.port}", PHONEBOX_APPROVAL_POLL_INTERVAL="0.2")
+        settings = {k: v for k, v in os.environ.items() if not k.startswith("ORVEX_")}
+        settings.update(ORVEX_URL=f"http://127.0.0.1:{port or self.port}", ORVEX_APPROVAL_POLL_INTERVAL="0.2")
         settings.update(env)
         raw = event if isinstance(event, str) else json.dumps(event)
         return subprocess.run([sys.executable, str(BRIDGE), "approve"], input=raw, capture_output=True, text=True,
@@ -110,7 +110,7 @@ class ApproveTests(unittest.TestCase):
     def test_decline_denies(self):
         FakeAgent.answers["s-ok"] = "denied"
         self.assertEqual(self.out(self.run_bridge(EVENT)),
-                         {"behavior": "deny", "message": "Request rejected from PhoneBox", "interrupt": False})
+                         {"behavior": "deny", "message": "Request rejected from ORVEX", "interrupt": False})
 
     def test_expired_denies_with_the_timeout_message(self):
         FakeAgent.answers["s-ok"] = "expired"
@@ -123,7 +123,7 @@ class ApproveTests(unittest.TestCase):
         self.assertIsNone(self.out(self.run_bridge(EVENT)))
 
     def test_mode_off_does_nothing(self):
-        result = self.run_bridge(EVENT, PHONEBOX_APPROVAL_MODE="off")
+        result = self.run_bridge(EVENT, ORVEX_APPROVAL_MODE="off")
         self.assertIsNone(self.out(result))
         self.assertEqual(FakeAgent.log, [])
 
@@ -137,13 +137,13 @@ class ApproveTests(unittest.TestCase):
         FakeAgent.answers["s-ok"] = "reject"
         self.assertEqual(self.out(self.run_bridge(EVENT))["behavior"], "deny")
 
-    def test_phonebox_unavailable_denies(self):
+    def test_orvex_unavailable_denies(self):
         free = ThreadingHTTPServer(("127.0.0.1", 0), FakeAgent)
         port = free.server_address[1]
         free.server_close()
         self.assertEqual(self.out(self.run_bridge(EVENT, port=port))["behavior"], "deny")
 
-    def test_invalid_hook_input_denies_without_calling_phonebox(self):
+    def test_invalid_hook_input_denies_without_calling_orvex(self):
         for raw in ("not json", "[1]", json.dumps({"sessionId": "x"})):
             with self.subTest(raw=raw):
                 self.assertEqual(self.out(self.run_bridge(raw))["behavior"], "deny")
@@ -152,7 +152,7 @@ class ApproveTests(unittest.TestCase):
     def test_request_holds_only_the_redacted_essentials(self):
         FakeAgent.answers["s-ok"] = "approved"
         event = dict(EVENT, prompt="my secret prompt", env={"TOKEN": "abc"}, transcriptPath="/x")
-        self.run_bridge(event, PHONEBOX_APPROVAL_PUSH="false")
+        self.run_bridge(event, ORVEX_APPROVAL_PUSH="false")
         body = next(c[2] for c in FakeAgent.log if c[0] == "POST")
         self.assertEqual(set(body), {"request_id", "source", "session_id", "tool_name", "tool_args", "cwd",
                                      "created_at", "expires_at", "timeout_sec", "status"})
@@ -187,9 +187,9 @@ class ApproveTests(unittest.TestCase):
 
     def test_the_deadline_denies_and_withdraws_the_request(self):
         # a phone that never answers: the bridge stops on its own deadline
-        values = {"PHONEBOX_APPROVAL_TIMEOUT": 1, "PHONEBOX_APPROVAL_POLL_INTERVAL": 0.2}
-        env = {k: v for k, v in os.environ.items() if not k.startswith("PHONEBOX_")}
-        env["PHONEBOX_URL"] = f"http://127.0.0.1:{self.port}"
+        values = {"ORVEX_APPROVAL_TIMEOUT": 1, "ORVEX_APPROVAL_POLL_INTERVAL": 0.2}
+        env = {k: v for k, v in os.environ.items() if not k.startswith("ORVEX_")}
+        env["ORVEX_URL"] = f"http://127.0.0.1:{self.port}"
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.object(bridge, "number", lambda name, default, low, high: values[name]), \
                 mock.patch.object(sys, "stdin", mock.Mock(isatty=lambda: False, buffer=mock.Mock(read=lambda n: json.dumps(EVENT).encode()))):
@@ -249,9 +249,9 @@ class RedactionTests(unittest.TestCase):
         self.assertLessEqual(len(req["tool_args"]["file_text"]), bridge.MAX_CONTENT + 1)
 
     def test_a_custom_pattern_is_applied_and_a_broken_one_is_refused(self):
-        with mock.patch.dict(os.environ, {"PHONEBOX_APPROVAL_REDACT": r"customer-\d+"}):
+        with mock.patch.dict(os.environ, {"ORVEX_APPROVAL_REDACT": r"customer-\d+"}):
             self.assertEqual(bridge.make_redactor()("deploy customer-42"), "deploy [redacted]")
-        with mock.patch.dict(os.environ, {"PHONEBOX_APPROVAL_REDACT": "("}):
+        with mock.patch.dict(os.environ, {"ORVEX_APPROVAL_REDACT": "("}):
             with self.assertRaises(bridge.BridgeError):
                 bridge.make_redactor()
 

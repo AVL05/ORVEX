@@ -4,7 +4,7 @@ p=argparse.ArgumentParser();p.add_argument('executable');p.add_argument('--versi
 exe=pathlib.Path(args.executable).resolve()
 if os.name!='nt':exe.chmod(exe.stat().st_mode|0o111)
 base=f'http://127.0.0.1:{args.port}'
-with tempfile.TemporaryDirectory(prefix='phonebox-smoke-') as work:
+with tempfile.TemporaryDirectory(prefix='orvex-smoke-') as work:
  config=pathlib.Path(work)/'config.json'
  # one shortcut with no program icon of its own (builtin:), for the uploaded-picture checks below
  config.write_text(json.dumps({'deviceSerial':'__smoke_no_device__','updates':{'auto':False},'claude':{'phoneApprovals':False},'pages':[{'template':'home'}],'rules':[],'shortcuts':[{'id':'smoke-art','label':'Art','cmd':'builtin:lock'}],'steam':{'enabled':False,'apiKey':'smoke-steam-key'},'lan':{'enabled':False,'token':'smoke-lan-key','webhookToken':'smoke-webhook-key'},'homeAssistant':{'token':'smoke-ha-token'},'discord':{'enabled':False,'clientSecret':'smoke-discord-secret'},'mqtt':{'enabled':False,'host':'broker.invalid','username':'smoke-mqtt-user','password':'smoke-mqtt-password','subscriptions':[{'topic':'smoke/secret-topic/+','key':'smoke-key'}],'actions':[{'id':'smoke-door','kind':'button','topic':'smoke/secret-action','payload':'smoke-secret-payload'}]}}))

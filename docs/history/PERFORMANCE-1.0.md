@@ -1,8 +1,8 @@
 # Línea base de rendimiento ORVEX 1.0 (fase 01)
 
-**Veredicto: CONDITIONAL GO.** Hay línea base del agente (sin tablet y con tablet) y de la tablet, sin bloqueos. **Corrección (Fase 02):** las medidas rotuladas «USB» se tomaron con el cable conectado, pero en modo «Automático» la app prefiere Wi-Fi; el transporte real de la fase 01 no se verificó. Quedan sin medir Wi-Fi, energía, sesiones prolongadas, otras configuraciones de widgets y juegos, y la matriz física está casi entera pendiente ([VALIDATION-1.0.md](VALIDATION-1.0.md)).
+**Veredicto: CONDITIONAL GO.** Hay línea base del agente (sin tablet y con tablet) y de la tablet, sin bloqueos. **Corrección (Fase 02):** las medidas rotuladas «USB» se tomaron con el cable conectado, pero en modo «Automático» la app prefiere Wi-Fi; el transporte real de la fase 01 no se verificó. Quedan sin medir Wi-Fi, energía, sesiones prolongadas, otras configuraciones de widgets y juegos, y la matriz física está casi entera pendiente ([VALIDATION-1.0.md](../custom/VALIDATION-1.0.md)).
 
-Candidato `91b779a` (CI en verde). Agente publicado como en producción (Release, autocontenido, un fichero). Datos brutos en [benchmarks/1.0-phase01/](benchmarks/1.0-phase01/). No se cambió código del producto.
+Candidato `91b779a` (CI en verde). Agente publicado como en producción (Release, autocontenido, un fichero). Datos brutos en [benchmarks/1.0-phase01/](../custom/benchmarks/1.0-phase01). No se cambió código del producto.
 
 ## Condiciones
 

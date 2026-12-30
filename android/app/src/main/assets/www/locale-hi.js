@@ -1,5 +1,5 @@
 // ORVEX interface translations. See docs/DEVELOPMENT.md for the locale checks.
-window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(window.OrvexLocaleData || {}, {
   "hi": {
     "strings": {
       "s.ap.widgetSettingsTab": "सेटिंग्स",
@@ -1056,7 +1056,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.macroHint": "keys:... कुंजियाँ दबाता है, पाठ:… टाइप करता है, प्रतीक्षा करें:300 प्रतीक्षा (मिलीसेकेंड), shortcut:id एक और shortcut चलाता है. if:running:spotify … else … endif बीच में कदम चलाता है केवल जब स्थिति रखती है (running:program, muted, on:shortcut-id, push:key; ! in front turns it around). क्लिपबोर्ड:… क्लिपबोर्ड पर पाठ डालता है, चिपकाता है:… इसका पाठ चिपकाता है और जो नक़ल किया गया था उसे वापस रखता है. {clipboard} पाठ, क्लिपबोर्ड या चिपकाने के चरण में क्लिपबोर्ड से बदल दिया जाता है. page:id फ़ोन को किसी पेज पर ले जाता है (id, नंबर, next या prev)।",
       "s.k.textHint": "{clipboard} को क्लिपबोर्ड पर पाठ (प्रथम १०,००० अक्षर) द्वारा प्रतिस्थापित किया जाता है।",
       "s.k.clipboardWarn": "टाइप किया गया पाठ तंत्र के टाइपिंग औजार से गुजरता है, इसलिए मैक या लिनक्स पर एक नक़ल कूटशब्द प्रक्रिया सूची में दिखाया जा सकता है जब यह टाइप किया जाता है. {clipboard} को टर्मिनल में टाइप करने से जो भी वहाँ नक़ल किया गया था चला जाता है. चिपकाएं: अपने पाठ को Windows क्लिपबोर्ड इतिहास और क्लाउड क्लिपबोर्ड से बाहर रखता है और बाद में उस पाठ को वापस रखता है जिसे नक़ल किया था (एक नक़ल की गई छवि या फ़ाइल नहीं रखे जाते हैं: क्लिपबोर्ड खाली छोड़ दिया जाता है); मैक पर, यूनिवर्सल क्लिपबोर्ड इसे अभी भी आपके अन्य उपकरणों के साथ सिंक्रोनाइज कर सकता है.",
-      "s.k.macosPermission": "मैकओएस एक बार सिस्टम सेटिंग्स › गोपनीयता और सुरक्षा › पहुँच योग्यता में PhoneBoxAgent को अनुमति देने के लिए पूछता है।",
+      "s.k.macosPermission": "मैकओएस एक बार सिस्टम सेटिंग्स › गोपनीयता और सुरक्षा › पहुँच योग्यता में ORVEX को अनुमति देने के लिए पूछता है।",
       "s.k.linuxNeedsXdotool": "xdotool (X11), या wtype या ydotool (वेलैंड; KDE Plasma/GNOME के लिए ydotool) की आवश्यकता होती है.",
       "s.k.stateKey": "पुश किए मान से स्थिति (वैकल्पिक)",
       "s.k.offArgs": "बन्द करने के लिए आर्गुमेंट",
@@ -1549,7 +1549,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Grok": "पीला",
       "Mistral Vibe": "Mistral Vibe",
       "Guided breathing; tap to start or stop.": "इसका प्रयोग शुरू करने या रोकने के लिए किया जाता है।",
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML (<style> और <script> के साथ; phonebox.on('state', fn) डाटा प्राप्त करता है)",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML (<style> और <script> के साथ; orvex.on('state', fn) डाटा प्राप्त करता है)",
       "Hacker News": "हैकर समाचारName",
       "Haptic feedback": "हाप्टिक फ़ीडबैक",
       "Haptics": "हाप्टिक",
@@ -1955,7 +1955,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "World clocks, forecast and calendar.": "विश्व के इतिहास, भूगोल और संस्कृति का अध्ययन।",
       "Your automation rules: which ones hold right now, and a button to pause them all for an hour.": "आपके स्वचालित नियम: जो अभी भी हैं, और एक घंटे के लिए उन्हें सभी को ठहराने के लिए बटन.",
       "Your next calendar event, big, with a countdown; during an event, how much of it is left.": "आपकी अगली पंचांग घटना, बड़ी, गिनती के साथ; एक घटना के दौरान, कितना शेष है.",
-      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.phonebox.": "एक सेंडबॉक्स में आपका अपना HTML, CSS और JavaScript, window.phonebox के माध्यम से पीसी के डेटा के साथ खिलाया जाता है।",
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.orvex.": "एक सेंडबॉक्स में आपका अपना HTML, CSS और JavaScript, window.orvex के माध्यम से पीसी के डेटा के साथ खिलाया जाता है।",
       "Your own quotes, one per line ('text — author'); empty = built-in": "अपने स्वयं के उद्धरण, प्रति पंक्ति एक ('पाठ - लेखक'); खाली = अंतर्निर्मित",
       "Your rules and what they push: on-air sign, webhook values and the notification inbox.": "आपके नियम और वे क्या भेजते हैं: ऑन-एयर संकेत, webhook मान और सूचना इनबॉक्स।",
       "a GitHub review is requested": "एक GitHub समीक्षा निवेदित है",

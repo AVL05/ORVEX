@@ -5,7 +5,7 @@ ni administrador, ni Electron.
 
 ## Arranque y parada
 
-- **Arrancar**: ejecuta `PhoneBoxAgent.exe --config %LOCALAPPDATA%\PhoneBoxPilot\config.json` (o activa el inicio con Windows, más abajo).
+- **Arrancar**: ejecuta `ORVEX.exe --config %LOCALAPPDATA%\ORVEX\config.json` (o activa el inicio con Windows, más abajo).
   Aparece el icono **ORVEX** junto al reloj. Solo puede haber una instancia (mutex); un segundo arranque abre la página local.
 - **Parar**: icono ORVEX › **Salir de ORVEX**. La regla USB de la tablet no se borra (se reutiliza al volver a arrancar).
 - **Reiniciar**: Salir y volver a arrancar. La tablet recupera la conexión sola (ver «Puerto USB estable»).
@@ -40,11 +40,11 @@ desactivar) · **PresentMon** (instalado o no) · **OBS** (activar, URL y contra
 Icono › **Iniciar con Windows** (o el botón en `/jarvis`). Crea un atajo en `shell:startup` con el mismo `--config` con el que corre el agente,
 minimizado. Sin servicio, sin administrador, sin tareas programadas. Para quitarlo, el mismo interruptor. No se activa nunca solo.
 
-Estado actual: **activado** (atajo `PhoneBox.lnk` en `shell:startup`). Primera comprobación pendiente en el próximo reinicio normal: icono ORVEX en la bandeja, tablet «En línea», una sola instancia.
+Estado actual: **activado** (atajo `ORVEX.lnk` en `shell:startup`). Primera comprobación pendiente en el próximo reinicio normal: icono ORVEX en la bandeja, tablet «En línea», una sola instancia.
 
 ## Puerto USB estable y recuperación del reverse
 
-El túnel USB escucha en un puerto de loopback que el agente **guarda** en `%LOCALAPPDATA%\PhoneBoxPilot\usb-port.txt`. Al reiniciar el agente usa el
+El túnel USB escucha en un puerto de loopback que el agente **guarda** en `%LOCALAPPDATA%\ORVEX\usb-port.txt`. Al reiniciar el agente usa el
 mismo puerto, así que la regla `tcp:8765 → tcp:<puerto>` que ya existe en la tablet sigue siendo válida: el agente la **adopta** sin crear, reemplazar
 ni borrar nada. Solo se adopta una regla **idéntica** a la suya; una regla con otro destino sigue siendo ajena y no se toca (decisión 02B.5 intacta).
 
@@ -78,7 +78,7 @@ El inicio automático del servidor se desactiva con `"startAdbServer": false`. E
 ## Tablet (Android 12L)
 
 Lo que ya soporta la app, sin root ni permisos nuevos:
-- **Recuperar el panel tras reiniciar la app**: el panel se reconstruye al abrir la app (PhoneBox/JARVIS) y se reconecta solo al túnel cuando el agente responde.
+- **Recuperar el panel tras reiniciar la app**: el panel se reconstruye al abrir la app (ORVEX/JARVIS) y se reconecta solo al túnel cuando el agente responde.
 - **Pantalla encendida**: `FLAG_KEEP_SCREEN_ON` mientras el agente está vivo (modo de reposo de la app); apagado de pantalla/atenuación configurables en la app.
 - **Brillo e inactividad**: ajustes de la app (brillo, modo nocturno, volver a Inicio tras inactividad). Volver a Inicio **no** interrumpe Juegos mientras hay captura.
 - **Tras reiniciar la tablet**: Android 12 impide abrir actividades desde segundo plano. La forma admitida es fijar JARVIS como **app de inicio** (Ajustes de la app
@@ -104,7 +104,7 @@ Se aplican sin reiniciar el agente (la configuración se relee sola). Detalles d
 ## Conexión inalámbrica (Fase 11)
 Opcional y desactivada por defecto; el USB sigue igual. Guía completa, firewall, solución de problemas y reversión: [WIRELESS.md](WIRELESS.md).
 1. `/jarvis › Conexión inalámbrica`: elegir el adaptador de casa, activar y **reiniciar el agente** (también desde la bandeja: «Conexión inalámbrica y dispositivos…»).
-2. Reglas de firewall (PowerShell elevado, solo con tu autorización): `tools\orvex-wireless-firewall.ps1 -Action Add -ProgramPath "%LOCALAPPDATA%\PhoneBoxPilot\PhoneBoxAgent.exe"`; quitarlas con `-Action Remove`.
+2. Reglas de firewall (PowerShell elevado, solo con tu autorización): `tools\orvex-wireless-firewall.ps1 -Action Add -ProgramPath "%LOCALAPPDATA%\ORVEX\ORVEX.exe"`; quitarlas con `-Action Remove`.
 3. Emparejar: «Iniciar emparejamiento» → QR/enlace → tablet (*Conexión de ORVEX*, botón Wi-Fi del resumen de páginas) → aprobar en el PC.
 4. Permisos de escritura por dispositivo y revocación en la misma sección. Diagnóstico inalámbrico en el cuadro de diagnóstico de `/jarvis`.
 5. Reversión: restaurar la copia `.bak` del agente y de `config.json`; o simplemente desactivar la conexión inalámbrica.

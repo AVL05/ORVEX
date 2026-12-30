@@ -14,7 +14,7 @@ function pbSpectrumSourceMerge(prev, extra) {
   }
   return next;
 }
-window.PhoneBoxLocaleData = Object.assign(pbSpectrumSourceMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(pbSpectrumSourceMerge(window.OrvexLocaleData || {}, {
   "tr": {
     "catalog": {
       "Sound": "Ses",

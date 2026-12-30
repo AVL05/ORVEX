@@ -1,5 +1,5 @@
 // ORVEX interface translations. See docs/DEVELOPMENT.md for the locale checks.
-window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(window.OrvexLocaleData || {}, {
   "uk": {
     "strings": {
       "s.ap.widgetSettingsTab": "Налаштування",
@@ -1056,7 +1056,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.macroHint": "keys:... натискати клавіші, text:... вводити текст, wait:300 чекати (мілісекунди), shortcut:id виконувати інше скорочення. if:running:spotify … else… endif виконує проміжні кроки лише у випадку виконання умови (running:program, muted, on:shortcut-id, push:key;! in front перевертає його). buffer:... помістити текст до буфера обміну даними, paste:... вставити текст через буфер і повернути копіюване. {clipboard} у кроці з текстом, кишенею або вставленням замінюється на те, що знаходиться у кишені. page:id перемикає телефон на сторінку (id, номер, next або prev).",
       "s.k.textHint": "{clipboard} буде замінено текстом з буфера обміну даними (перші 10, 000 символів).",
       "s.k.clipboardWarn": "Текст, який ви вводите, переходить через системний інструмент для введення тексту, отже на Mac або Linux копій пароля можна побачити у списку процесів під час його введення. Введіть {clipboard} у термінал і програма виконає всі дії, які було скопійовано до цього місця. paste: не зберігає текст у історії кишені Windows та хмарній кишені, а потім повертає текст, який було скопійовано (копіювання зображення або файлів не буде збережено: кишеню залишать порожньою); на Mac Universal Clipboard може синхронізувати текст з іншими вашими пристроями.",
-      "s.k.macosPermission": "macOS запитує один раз, щоб дозволити PhoneBoxAgent в системних параметрах › Конфіденційність і безпека › Доступність.",
+      "s.k.macosPermission": "macOS запитує один раз, щоб дозволити ORVEX в системних параметрах › Конфіденційність і безпека › Доступність.",
       "s.k.linuxNeedsXdotool": "Потрібно xdotool (X11) або wtype чи ydotool (Wayland; для KDE Plasma/GNOME потрібен ydotool).",
       "s.k.stateKey": "Стан з переданого значення (необов’ язковий)",
       "s.k.offArgs": "Аргументи для вимикання",
@@ -1098,7 +1098,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.adv.phoneApp": "Програма телефону",
       "s.adv.upToDate": "(оновлено)",
       "s.adv.needsUsb": "(потрібно USB)",
-      "s.adv.notInstalledCopy": "не є встановленою копією, оновлюється тільки з% LOCALAPPDATA%\\ PhoneBox\\ app",
+      "s.adv.notInstalledCopy": "не є встановленою копією, оновлюється тільки з% LOCALAPPDATA%\\ ORVEX\\ app",
       "s.adv.notSeenYet": "ще не побачено",
       "s.adv.log": "Журнал",
       "s.kiosk.pin": "Прикріпити панель: Домашня та Недавні залишаються на ній (Android запитує один раз; натисніть і утримуйте кнопки Назад та Огляд, щоб розкрутити)",
@@ -1549,7 +1549,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Grok": "Жовтий",
       "Mistral Vibe": "Mistral Vibe",
       "Guided breathing; tap to start or stop.": "Дихання з керуванням; натисніть, щоб почати або зупинити.",
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML (з <style> і <script>; phonebox. on( 'state', fn) отримує дані)",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML (з <style> і <script>; orvex. on( 'state', fn) отримує дані)",
       "Hacker News": "Новини про хакерівName",
       "Haptic feedback": "Зворотна зв' язок",
       "Haptics": "Хаптики",
@@ -1955,7 +1955,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "World clocks, forecast and calendar.": "Світові годинники, прогноз і календар.",
       "Your automation rules: which ones hold right now, and a button to pause them all for an hour.": "Ваші правила автоматизації: які з них виконуються зараз, і кнопка для припинення їх виконання на годину.",
       "Your next calendar event, big, with a countdown; during an event, how much of it is left.": "Ваша наступна подія календаря, велика, з відліком назад; під час події, скільки часу залишилося до її завершення.",
-      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.phonebox.": "Ваша власна HTML, CSS і JavaScript у пісочниці, що надходить з даними комп’ ютера через window. phonebox.",
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.orvex.": "Ваша власна HTML, CSS і JavaScript у пісочниці, що надходить з даними комп’ ютера через window. orvex.",
       "Your own quotes, one per line ('text — author'); empty = built-in": "Ваші власні цитати, по одній на рядок (« текст — автор »); порожні = вбудовані",
       "Your rules and what they push: on-air sign, webhook values and the notification inbox.": "Ваші правила і те, що вони надсилають: підпис на ефірі, значення webhook і скринька вхідних повідомлень.",
       "a GitHub review is requested": "запитується перегляд GitHub",

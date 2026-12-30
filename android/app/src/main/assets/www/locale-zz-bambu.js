@@ -13,7 +13,7 @@ function pbBambuMerge(prev, extra) {
   }
   return next;
 }
-window.PhoneBoxLocaleData = Object.assign(pbBambuMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(pbBambuMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "s.bambu.title": "Bambu Lab printers",

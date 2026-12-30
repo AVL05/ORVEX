@@ -6,4 +6,4 @@ Todo lo que permite actuar desde la tablet está desactivado por defecto y se ac
 
 Si encuentras un problema, comunícalo en privado al mantenedor del proyecto e incluye la revisión afectada, el entorno y el impacto. Excluye tokens, claves de emparejado, configuraciones reales y contenido privado de sesiones.
 
-Consulta los [controles de seguridad](docs/custom/SECURITY.md). La política del [proyecto original PhoneBox](https://github.com/ersinkoc/phonebox) corresponde al upstream.
+Consulta los [controles de seguridad](docs/custom/SECURITY.md).

@@ -23,7 +23,7 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $fixtureDir = Join-Path $OutDir 'fixture'
 New-Item -ItemType Directory -Force -Path $fixtureDir | Out-Null
 $config = Join-Path $fixtureDir 'config.json'
-$text = Get-Content (Join-Path $repo 'agent\PhoneBox.Agent\config.default.json') -Raw -Encoding UTF8
+$text = Get-Content (Join-Path $repo 'agent\ORVEX.Agent\config.default.json') -Raw -Encoding UTF8
 $ignored = if ($IgnoreSerial) { '"' + $IgnoreSerial + '"' } else { '' }
 $text = $text -replace '"ignoredDeviceSerials"\s*:\s*\[\s*\]', ('"ignoredDeviceSerials": [' + $ignored + '], "pilotControls": { "startAdbServer": false }')
 [IO.File]::WriteAllText($config, $text, (New-Object Text.UTF8Encoding $false))

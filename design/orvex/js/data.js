@@ -47,7 +47,7 @@
     if (!S.agentsActive) return [];
     const p = S.pending ? 'await' : 'work';
     return [
-      { id: 's1', ag: 'claude', proj: 'phonebox', title: 'Refactor de la adopción de reverse USB y limpieza de reglas antiguas', st: p, dur: 2532, act: S.pending ? 'Espera permiso para ejecutar un comando' : 'Ejecutando tests de PilotUsbTransport', start: '14:52' },
+      { id: 's1', ag: 'claude', proj: 'orvex', title: 'Refactor de la adopción de reverse USB y limpieza de reglas antiguas', st: p, dur: 2532, act: S.pending ? 'Espera permiso para ejecutar un comando' : 'Ejecutando tests de PilotUsbTransport', start: '14:52' },
       { id: 's2', ag: 'claude', proj: 'dotfiles', title: 'Migrar la configuración de Neovim a Lua', st: 'work', dur: 1180, act: 'Editando lua/plugins/lsp.lua', start: '15:14' },
       { id: 's3', ag: 'codex', proj: 'api-gateway', title: 'Límite de peticiones por cliente con ventana deslizante', st: 'idle', dur: 4210, act: 'Sin actividad desde hace 6 min', start: '13:47' },
       { id: 's4', ag: 'codex', proj: 'docs-site', title: 'Revisar enlaces rotos de la documentación', st: 'done', dur: 905, act: 'Turno completado: 14 enlaces corregidos', start: '15:02' },
@@ -57,7 +57,7 @@
   }
   const STATUS = { work: ['Trabajando', 'run'], idle: ['Inactiva', 'off'], await: ['Esperando permiso', 'warn'], done: ['Completada', 'ok'], stop: ['Interrumpida', 'stop'], disc: ['Desconectada', 'off'] };
   const AGENT = { claude: 'Claude Code', codex: 'Codex' };
-  const REQUEST = { s1: { op: 'Ejecutar comando de shell', cmd: 'dotnet test agent/PhoneBox.Agent.Tests --filter "FullyQualifiedName~PilotUsbTransport"', scope: 'Solo esta solicitud · directorio del proyecto phonebox', since: 'hace 48 s' } };
+  const REQUEST = { s1: { op: 'Ejecutar comando de shell', cmd: 'dotnet test agent/ORVEX.Agent.Tests --filter "FullyQualifiedName~PilotUsbTransport"', scope: 'Solo esta solicitud · directorio del proyecto orvex', since: 'hace 48 s' } };
 
   const fmtDur = (s) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`; };
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

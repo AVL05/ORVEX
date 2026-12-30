@@ -10,7 +10,7 @@
   Remove deletes exactly those two rules by name. Show prints them (no administrator needed).
 .EXAMPLE
   powershell -File tools\orvex-wireless-firewall.ps1 -Action Show
-  powershell -File tools\orvex-wireless-firewall.ps1 -Action Add -ProgramPath "C:\Users\me\AppData\Local\ORVEX\PhoneBoxAgent.exe"
+  powershell -File tools\orvex-wireless-firewall.ps1 -Action Add -ProgramPath "C:\Users\me\AppData\Local\ORVEX\ORVEX.exe"
   powershell -File tools\orvex-wireless-firewall.ps1 -Action Remove
 #>
 param(
@@ -39,7 +39,7 @@ if ($Action -eq 'Remove') {
 }
 
 if ($ProgramPath) { $ProgramPath = [Environment]::ExpandEnvironmentVariables($ProgramPath) }
-if (-not $ProgramPath -or -not (Test-Path -LiteralPath $ProgramPath -PathType Leaf)) { throw '-ProgramPath must be the full path of the installed PhoneBoxAgent.exe.' }
+if (-not $ProgramPath -or -not (Test-Path -LiteralPath $ProgramPath -PathType Leaf)) { throw '-ProgramPath must be the full path of the installed ORVEX.exe.' }
 foreach ($n in $names) { if (Get-NetFirewallRule -DisplayName $n -ErrorAction SilentlyContinue) { throw "A rule named '$n' already exists. Run -Action Remove first." } }
 New-NetFirewallRule -DisplayName 'ORVEX Wireless' -Direction Inbound -Action Allow -Protocol TCP -LocalPort $Port -Program $ProgramPath -Profile Private -RemoteAddress LocalSubnet | Out-Null
 New-NetFirewallRule -DisplayName 'ORVEX Wireless mDNS' -Direction Inbound -Action Allow -Protocol UDP -LocalPort 5353 -Program $ProgramPath -Profile Private -RemoteAddress LocalSubnet | Out-Null

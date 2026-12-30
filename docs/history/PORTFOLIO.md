@@ -45,10 +45,10 @@ No presentar como logrados los objetivos aspiracionales: ninguno de consumo se a
 
 Reales, de la SM-T580:
 
-- [Gaming](screenshots/1.0/gaming.png)
-- [Multimedia](screenshots/1.0/multimedia.png)
+- [Gaming](../custom/screenshots/1.0/gaming.png)
+- [Multimedia](../custom/screenshots/1.0/multimedia.png)
 
-Con datos de demostración: [Inicio](screenshots/1.0/1-home.png), [Sistema](screenshots/1.0/2-system.png), [Agentes](screenshots/1.0/3-ai.png), [Gaming](screenshots/1.0/4-gaming.png) y [Multimedia](screenshots/1.0/5-multimedia.png).
+Con datos de demostración: [Inicio](../custom/screenshots/1.0/1-home.png), [Sistema](../custom/screenshots/1.0/2-system.png), [Agentes](../custom/screenshots/1.0/3-ai.png), [Gaming](../custom/screenshots/1.0/4-gaming.png) y [Multimedia](../custom/screenshots/1.0/5-multimedia.png).
 
 ## Decisiones que contar
 

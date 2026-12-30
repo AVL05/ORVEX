@@ -35,7 +35,7 @@ El paquete de `assets/brand/` se conserva byte a byte. La [lámina](../../assets
 
 ## Automatización y primer push
 
-Los workflows de compilación, iOS, artefactos, instalación programada, Pages, firma y publicación se conservan como referencia en [docs/upstream/workflows](../upstream/workflows). Dependabot está archivado junto a ellos. Los instaladores, scripts y manifiestos heredados aún apuntan a PhoneBox. El actualizador del agente queda desactivado bajo el perfil piloto. Fuera de ese perfil conserva la lista heredada, que solo admite `AVL05/phonebox`. El actualizador Android continúa sujeto al canal del agente y al perfil existente. El cambio a un feed ORVEX será una decisión de distribución posterior.
+Los workflows de compilación, iOS, artefactos, instalación programada, Pages, firma y publicación se conservan como referencia en docs/upstream/workflows. Dependabot está archivado junto a ellos. Los instaladores, scripts y manifiestos heredados aún apuntan a PhoneBox. El actualizador del agente queda desactivado bajo el perfil piloto. Fuera de ese perfil conserva la lista heredada, que solo admite `AVL05/phonebox`. El actualizador Android continúa sujeto al canal del agente y al perfil existente. El cambio a un feed ORVEX será una decisión de distribución posterior.
 
 El remoto ORVEX era público y estaba vacío al iniciar la migración. Tras autorización explícita, comprobar que sigue vacío y revisar el contenido destinado a publicación. Propuesta inicial desde el clon nuevo, sin transferir etiquetas:
 

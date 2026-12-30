@@ -26,7 +26,7 @@
 
 ## Seguridad
 
-Matriz de trazabilidad (H1, H2, M1, M2, M3, visual, auditoría y credenciales) con correcciones, pruebas y riesgo residual: [SECURITY.md](SECURITY.md), «Fase 00C».
+Matriz de trazabilidad (H1, H2, M1, M2, M3, visual, auditoría y credenciales) con correcciones, pruebas y riesgo residual: [SECURITY.md](../custom/SECURITY.md), «Fase 00C».
 
 Riesgos residuales principales: un proceso hostil del mismo usuario de Windows no está cubierto; los hooks no se han re-verificado contra las versiones instaladas; el comportamiento heredado de `orvex://pair` sin re-verificar; el agente en ejecución (`676df914…`, de `91b779a`) **no contiene las correcciones**, aunque tiene las aprobaciones remotas desactivadas.
 
@@ -77,7 +77,7 @@ Vuelta atrás: el mismo comando con `-Rollback`.
 
 1. Instalar el agente nuevo y comprobar `/jarvis` y la tablet.
 2. Encargar a Codex la revisión de `91b779a..develop`.
-3. Ejecutar la matriz de [VALIDATION-1.0.md](VALIDATION-1.0.md), incluido el transporte USB con «USB preferido».
+3. Ejecutar la matriz de [VALIDATION-1.0.md](../custom/VALIDATION-1.0.md), incluido el transporte USB con «USB preferido».
 4. Crear y respaldar la clave de firma Android.
 5. Decidir sobre Inno Setup y firma de código en Windows.
 6. Revisar el material de portfolio y preparar capturas con proyectos de demostración.

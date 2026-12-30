@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-GitHub Copilot CLI -> PhoneBox: shows whether a Copilot CLI session is working, has finished its turn or needs your
+GitHub Copilot CLI -> ORVEX: shows whether a Copilot CLI session is working, has finished its turn or needs your
 attention, through the webhook API. Copilot CLI runs it from its hooks; see docs/COPILOT-CLI.md.
 
     copilot-cli-bridge.py working|finished|attention [--notify] [--check]
@@ -9,31 +9,31 @@ attention, through the webhook API. Copilot CLI runs it from its hooks; see docs
     --notify   also show a notification on the phone
     --check    for trying it by hand: report what happened and exit 1 on failure (hooks stay silent and exit 0)
 
-working, finished and attention send only the state to PhoneBox, which shows how long ago it arrived. Their hook input
+working, finished and attention send only the state to ORVEX, which shows how long ago it arrived. Their hook input
 on stdin (prompt, folder, session) is read and thrown away, never parsed.
 
 approve is Copilot CLI's permissionRequest hook (Remote Approval): it sends the tool and its redacted arguments to
-PhoneBox, waits for Approve or Decline on the phone and prints Copilot CLI's decision as one JSON object. Anything that
-is not a verified approval (a decline, the deadline, PhoneBox out of reach, an answer it cannot read) prints deny; it
-never waits past the deadline. When PhoneBox says it has no phone to ask (or Ask on the phone is off), it prints nothing
+ORVEX, waits for Approve or Decline on the phone and prints Copilot CLI's decision as one JSON object. Anything that
+is not a verified approval (a decline, the deadline, ORVEX out of reach, an answer it cannot read) prints deny; it
+never waits past the deadline. When ORVEX says it has no phone to ask (or Ask on the phone is off), it prints nothing
 and Copilot CLI asks in its own prompt. Prompts, transcripts, environment variables and tool output are never sent.
 
 Only the Python standard library is used.
 
 Settings (environment variables):
-    PHONEBOX_URL                http://127.0.0.1:8765 (default; Windows, macOS, Linux, WSL2 with mirrored networking)
+    ORVEX_URL                http://127.0.0.1:8765 (default; Windows, macOS, Linux, WSL2 with mirrored networking)
                                 or https://<windows-host>:8766 (WSL2 with NAT networking, through the Wi-Fi port)
-    PHONEBOX_WEBHOOK_KEY        the webhook key, needed for https only ...
-    PHONEBOX_WEBHOOK_KEY_FILE   ... or a file holding it (default ~/.config/phonebox/webhook-key)
-    PHONEBOX_CERT_SHA256        the SHA-256 fingerprint of the agent's certificate, needed for https
-    PHONEBOX_PUSH_KEY           the key of the pushed value (default copilot)
+    ORVEX_WEBHOOK_KEY        the webhook key, needed for https only ...
+    ORVEX_WEBHOOK_KEY_FILE   ... or a file holding it (default ~/.config/orvex/webhook-key)
+    ORVEX_CERT_SHA256        the SHA-256 fingerprint of the agent's certificate, needed for https
+    ORVEX_PUSH_KEY           the key of the pushed value (default copilot)
 
 Settings of approve:
-    PHONEBOX_APPROVAL_MODE          all (default: every permission request goes to the phone) or off (print nothing)
-    PHONEBOX_APPROVAL_TIMEOUT       seconds to wait for the phone, 10-300 (default 120)
-    PHONEBOX_APPROVAL_POLL_INTERVAL seconds between two checks, 0.2-10 (default 1)
-    PHONEBOX_APPROVAL_PUSH          true (default) also shows a notification on the phone
-    PHONEBOX_APPROVAL_REDACT        a regular expression; whatever it matches in the command or paths is hidden too
+    ORVEX_APPROVAL_MODE          all (default: every permission request goes to the phone) or off (print nothing)
+    ORVEX_APPROVAL_TIMEOUT       seconds to wait for the phone, 10-300 (default 120)
+    ORVEX_APPROVAL_POLL_INTERVAL seconds between two checks, 0.2-10 (default 1)
+    ORVEX_APPROVAL_PUSH          true (default) also shows a notification on the phone
+    ORVEX_APPROVAL_REDACT        a regular expression; whatever it matches in the command or paths is hidden too
 """
 import hashlib, hmac, http.client, ipaddress, json, os, re, signal, ssl, sys, time, uuid
 from datetime import datetime, timedelta, timezone
@@ -60,25 +60,25 @@ def setting(name, default=""):
 
 
 def webhook_key():
-    key = setting("PHONEBOX_WEBHOOK_KEY")
+    key = setting("ORVEX_WEBHOOK_KEY")
     if key:
         return key
     config = Path(setting("XDG_CONFIG_HOME", str(Path.home() / ".config")))
-    path = Path(setting("PHONEBOX_WEBHOOK_KEY_FILE", str(config / "phonebox" / "webhook-key"))).expanduser()
+    path = Path(setting("ORVEX_WEBHOOK_KEY_FILE", str(config / "orvex" / "webhook-key"))).expanduser()
     try:
         key = path.read_text(encoding="utf-8").strip()
     except OSError:
         key = ""
     if not key:
-        raise BridgeError(f"https needs the webhook key: set PHONEBOX_WEBHOOK_KEY or put it in {path}")
+        raise BridgeError(f"https needs the webhook key: set ORVEX_WEBHOOK_KEY or put it in {path}")
     return key
 
 
 def target():
-    url = urlsplit(setting("PHONEBOX_URL", "http://127.0.0.1:8765"))
+    url = urlsplit(setting("ORVEX_URL", "http://127.0.0.1:8765"))
     host = url.hostname or ""
     if url.scheme not in ("http", "https") or not host or url.path not in ("", "/") or url.query or url.username:
-        raise BridgeError("PHONEBOX_URL must look like http://127.0.0.1:8765 or https://<windows-host>:8766")
+        raise BridgeError("ORVEX_URL must look like http://127.0.0.1:8765 or https://<windows-host>:8766")
     port = url.port or (443 if url.scheme == "https" else 80)
     if url.scheme == "http":
         # Plain HTTP only reaches the agent on this machine, which needs no key; the key never travels unencrypted.
@@ -89,9 +89,9 @@ def target():
         if not loopback:
             raise BridgeError("other machines are reached over https (port 8766); http is for 127.0.0.1 only")
         return host, port, None, None
-    pin = re.sub(r"[\s:]", "", setting("PHONEBOX_CERT_SHA256")).lower()
+    pin = re.sub(r"[\s:]", "", setting("ORVEX_CERT_SHA256")).lower()
     if not re.fullmatch(r"[0-9a-f]{64}", pin):
-        raise BridgeError("https needs PHONEBOX_CERT_SHA256: the fingerprint from http://127.0.0.1:8765/api/lan on the PC")
+        raise BridgeError("https needs ORVEX_CERT_SHA256: the fingerprint from http://127.0.0.1:8765/api/lan on the PC")
     return host, port, pin, webhook_key()
 
 
@@ -112,7 +112,7 @@ def send(dest, method, path, body=None, timeout=TIMEOUT):
         der = conn.sock.getpeercert(binary_form=True) or b""
         if not hmac.compare_digest(hashlib.sha256(der).hexdigest(), pin):
             conn.close()
-            raise BridgeError(f"the certificate of {host}:{port} does not match PHONEBOX_CERT_SHA256; nothing was sent")
+            raise BridgeError(f"the certificate of {host}:{port} does not match ORVEX_CERT_SHA256; nothing was sent")
         headers["Authorization"] = "Bearer " + key
     else:
         conn = http.client.HTTPConnection(host, port, timeout=timeout)
@@ -141,7 +141,7 @@ def post(dest, path, body):
 APPROVAL_PATH = "/api/hooks/copilot/permission"
 DEFAULT_APPROVAL_TIMEOUT = 120
 MAX_POLL_FAILURES = 3
-TIMEOUT_MESSAGE = "Approval timed out. Automatically rejected by PhoneBox."
+TIMEOUT_MESSAGE = "Approval timed out. Automatically rejected by ORVEX."
 # What is kept of each tool's arguments: only what the decision needs. Any other tool keeps its arguments, redacted.
 KEEP = {
     "bash": ("command", "description", "requestSandboxBypass"),
@@ -184,12 +184,12 @@ def number(name, default, low, high):
 
 
 def make_redactor():
-    extra = setting("PHONEBOX_APPROVAL_REDACT")
+    extra = setting("ORVEX_APPROVAL_REDACT")
     try:
         extra = re.compile(extra) if extra else None
     except re.error as e:
         # a redaction that cannot be applied must not turn into sending the text as it is
-        raise BridgeError(f"PHONEBOX_APPROVAL_REDACT is not a valid regular expression: {e}")
+        raise BridgeError(f"ORVEX_APPROVAL_REDACT is not a valid regular expression: {e}")
     home = str(Path.home())
 
     def redact(text, limit=MAX_TEXT):
@@ -274,7 +274,7 @@ def build_request(event, redact, timeout):
 def verdict(allow, message=None):
     if allow:
         return {"behavior": "allow"}
-    return {"behavior": "deny", "message": message or "Request rejected from PhoneBox", "interrupt": False}
+    return {"behavior": "deny", "message": message or "Request rejected from ORVEX", "interrupt": False}
 
 
 def summary(req):
@@ -295,11 +295,11 @@ def wait_for_decision(dest, req, deadline, interval):
     path = f"{APPROVAL_PATH}/{rid}?session={quote(req['session_id'], safe='')}"
     status, body = call(dest, "POST", APPROVAL_PATH, req, deadline)
     if status != 200:
-        raise BridgeError(f"PhoneBox did not accept the request (HTTP {status})")
+        raise BridgeError(f"ORVEX did not accept the request (HTTP {status})")
     failures = 0
     while True:
         if not isinstance(body, dict) or body.get("request_id") != rid:
-            raise BridgeError("PhoneBox answered something other than this request")
+            raise BridgeError("ORVEX answered something other than this request")
         state = body.get("status")
         # an approval needs both fields to agree; anything unclear below is a denial
         if state == "approved" and body.get("decision") == "approved":
@@ -314,7 +314,7 @@ def wait_for_decision(dest, req, deadline, interval):
         if state == "skipped":
             return None
         if state != "pending":
-            raise BridgeError(f"PhoneBox answered an unknown status: {state!r}")
+            raise BridgeError(f"ORVEX answered an unknown status: {state!r}")
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise Expired()
@@ -324,14 +324,14 @@ def wait_for_decision(dest, req, deadline, interval):
         except (OSError, http.client.HTTPException, BridgeError):
             failures += 1
             if failures >= MAX_POLL_FAILURES:
-                raise BridgeError("lost the connection to PhoneBox")
+                raise BridgeError("lost the connection to ORVEX")
             body = {"request_id": rid, "status": "pending"}
             continue
         failures = 0
         if status == 404:
-            raise BridgeError("PhoneBox no longer knows this request")
+            raise BridgeError("ORVEX no longer knows this request")
         if status != 200:
-            raise BridgeError(f"PhoneBox answered HTTP {status}")
+            raise BridgeError(f"ORVEX answered HTTP {status}")
 
 
 def cancel(dest, req):
@@ -347,7 +347,7 @@ def approve():
     req = dest = None
     answered = False
     try:
-        if setting("PHONEBOX_APPROVAL_MODE", "all").lower() == "off":
+        if setting("ORVEX_APPROVAL_MODE", "all").lower() == "off":
             answered = True
             return None
         for name in ("SIGTERM", "SIGHUP"):
@@ -358,12 +358,12 @@ def approve():
             event = json.loads(raw.decode("utf-8-sig"))
         except ValueError:
             raise BridgeError("the hook input is not valid JSON")
-        timeout = number("PHONEBOX_APPROVAL_TIMEOUT", DEFAULT_APPROVAL_TIMEOUT, 10, 300)
-        interval = number("PHONEBOX_APPROVAL_POLL_INTERVAL", 1, 0.2, 10)
+        timeout = number("ORVEX_APPROVAL_TIMEOUT", DEFAULT_APPROVAL_TIMEOUT, 10, 300)
+        interval = number("ORVEX_APPROVAL_POLL_INTERVAL", 1, 0.2, 10)
         deadline = time.monotonic() + timeout
         req = build_request(event, make_redactor(), timeout)
         dest = target()
-        if setting("PHONEBOX_APPROVAL_PUSH", "true").lower() not in ("0", "false", "no", "off"):
+        if setting("ORVEX_APPROVAL_PUSH", "true").lower() not in ("0", "false", "no", "off"):
             try:
                 post(dest, "/api/notify", {"title": TITLE + " – Approval required", "level": "warn",
                                            "text": "Copilot is requesting permission to execute:\n" + summary(req)})
@@ -375,11 +375,11 @@ def approve():
     except Expired:
         return verdict(False, TIMEOUT_MESSAGE)
     except Terminated:
-        return verdict(False, "Approval was interrupted. Automatically rejected by PhoneBox.")
+        return verdict(False, "Approval was interrupted. Automatically rejected by ORVEX.")
     except Exception as e:
         # anything that is not a verified approval is a denial, never an allow
         print(f"copilot-cli-bridge: {e}", file=sys.stderr)
-        return verdict(False, "PhoneBox could not verify an approval: the request was rejected.")
+        return verdict(False, "ORVEX could not verify an approval: the request was rejected.")
     finally:
         # a request nobody answered (deadline, interrupt, error) leaves the phone now instead of at its expiry
         if req is not None and dest is not None and not answered:
@@ -402,9 +402,9 @@ def main(argv):
             sys.stdin.buffer.read()
         if len(args) != 1 or args[0] not in STATES:
             raise BridgeError("usage: copilot-cli-bridge.py working|finished|attention [--notify] [--check] | approve")
-        push_key = setting("PHONEBOX_PUSH_KEY", "copilot")
+        push_key = setting("ORVEX_PUSH_KEY", "copilot")
         if not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", push_key):
-            raise BridgeError("PHONEBOX_PUSH_KEY may only use letters, digits, '.', '_' and '-' (up to 64)")
+            raise BridgeError("ORVEX_PUSH_KEY may only use letters, digits, '.', '_' and '-' (up to 64)")
         value, level = STATES[args[0]]
         dest = target()
         state = {"title": TITLE, "value": value, "level": level}
@@ -414,7 +414,7 @@ def main(argv):
         if notify:
             post(dest, "/api/notify", {"title": TITLE, "text": value, "level": level})
     except (BridgeError, OSError, ValueError, http.client.HTTPException) as e:
-        # A hook must never get in the way of Copilot CLI: when PhoneBox is not running, the hook just does nothing.
+        # A hook must never get in the way of Copilot CLI: when ORVEX is not running, the hook just does nothing.
         if check:
             print(f"copilot-cli-bridge: {e}", file=sys.stderr)
             return 1

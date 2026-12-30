@@ -14,7 +14,7 @@ function pbGhNotesMerge(prev, extra) {
   }
   return next;
 }
-window.PhoneBoxLocaleData = Object.assign(pbGhNotesMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(pbGhNotesMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "w.gh.notifications": "Notifications",

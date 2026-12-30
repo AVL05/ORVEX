@@ -39,7 +39,7 @@ for (const side of ['left', 'right']) {
   for (const [width, height] of [[800, 400], [360, 640]]) {
     test(`${side}: Allow and Deny are stacked beside the request at ${width}x${height}`, async ({ page }) => {
       await show(page, { controlsSide: side }, { width, height });
-      await page.evaluate(() => window.PhoneBoxDemo.ask({ tool: 'Run a command', detail: 'git status', description: '', project: 'demo' }));
+      await page.evaluate(() => window.OrvexDemo.ask({ tool: 'Run a command', detail: 'git status', description: '', project: 'demo' }));
       const prompt = page.locator('#approval');
       await expect(prompt).toBeVisible();
       const allow = await prompt.getByRole('button', { name: 'Allow' }).boundingBox();
@@ -59,7 +59,7 @@ for (const side of ['left', 'right']) {
 test('on a very short screen the prompt keeps its buttons in a row along the bottom, inside the screen', async ({ page }) => {
   await show(page, { controlsSide: 'right' }, { width: 640, height: 260 });
   // a fixed low-risk prompt: a random sample may be high-risk, whose Allow wants a second tap
-  await page.evaluate(() => window.PhoneBoxDemo.ask({ tool: 'Run a command', detail: 'git status', description: '', project: 'demo' }));
+  await page.evaluate(() => window.OrvexDemo.ask({ tool: 'Run a command', detail: 'git status', description: '', project: 'demo' }));
   const prompt = page.locator('#approval');
   await expect(prompt).toBeVisible();
   const allow = await prompt.getByRole('button', { name: 'Allow' }).boundingBox();

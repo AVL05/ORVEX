@@ -92,7 +92,7 @@ for (const { name, selector } of [
 
     await page.evaluate((selector) => {
       if (selector === '#approval') {
-        window.PhoneBoxDemo.ask({ tool: 'Run command', detail: 'Demo approval' });
+        window.OrvexDemo.ask({ tool: 'Run command', detail: 'Demo approval' });
       } else {
         const backdrop = document.createElement('div');
         backdrop.className = 'session-backdrop';

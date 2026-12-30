@@ -42,7 +42,7 @@ removes it when you save.
 Two things to know about the key:
 - Moonraker's API is plain HTTP, so the key crosses the local network unencrypted, as it does from Mainsail or Fluidd.
 - A Moonraker key allows control as well as reading: whoever has it can send G-code, start, pause or cancel a print.
-  PhoneBox only reads with it, and it stays on this computer for that reason.
+  ORVEX only reads with it, and it stays on this computer for that reason.
 
 ## What the widget shows
 
