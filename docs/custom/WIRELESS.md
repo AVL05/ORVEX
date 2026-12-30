@@ -37,7 +37,7 @@ Fuera de alcance: un atacante con control del PC del usuario o de la tablet desb
 ## Protocolo de emparejamiento
 
 1. El propietario activa la conexión inalámbrica en `/jarvis › Conexión inalámbrica`, elige **adaptadores permitidos** y reinicia el agente (el listener solo existe tras reiniciar).
-2. Pulsa **Iniciar emparejamiento**. El PC muestra un QR y el enlace `orvex://pair?v=1&pc=ORVEX&fp=<huella>&port=<puerto>&h=<IPv4,…>&c=<código>` y la comprobación de huella `AB12 CD34`.
+2. Pulsa **Iniciar emparejamiento**. El PC muestra un QR y el enlace `io.github.avl05.orvex://pair?v=1&pc=ORVEX&fp=<huella>&port=<puerto>&h=<IPv4,…>&c=<código>` y la comprobación de huella `AB12 CD34`.
 3. En la tablet: escanear el QR con la app de cámara del sistema (abre el enlace) **o** pegarlo en *Conexión de ORVEX › Emparejar un equipo nuevo*. Sin permiso de cámara. La app muestra la comprobación de huella para comparar.
 4. La app conecta con el certificado fijado por la huella del enlace y envía `POST /api/pair/claim {code}`. El agente valida el código (tiempo constante, un solo uso) y **espera la decisión del propietario** (hasta 60 s).
 5. El PC muestra «“<modelo>” (<IP>) solicita emparejarse»; el propietario marca permisos de escritura opcionales (ninguno por defecto) y pulsa **Aprobar**.

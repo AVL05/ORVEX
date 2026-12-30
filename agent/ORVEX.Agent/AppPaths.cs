@@ -29,6 +29,9 @@ public static class AppPaths
     public static readonly string ConfigPath = Path.Combine(ConfigDir, "config.json");
     public static readonly string LogPath = Path.Combine(LocalDir, "agent.log");
 
+    /// <summary>Records that an earlier install was carried over; delete it to import that install again (<see cref="LegacyMigration"/>).</summary>
+    internal static readonly string MigrationMarkerPath = Path.Combine(LocalDir, "migrated-from-previous.txt");
+
     /// <summary>Where install scripts put the agent; self-update only works for this copy.</summary>
     public static readonly string InstallDir = Path.Combine(LocalDir, "app");
 

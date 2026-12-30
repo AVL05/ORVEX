@@ -23,7 +23,7 @@
     <string name="wl_forget_confirm">Forget %1$s? This tablet will stop connecting to it over Wi-Fi until it is paired again.</string>
     <string name="wl_pair_title">Pair a new computer</string>
     <string name="wl_pair_hint">On the computer: ORVEX settings › Wireless connection › Start pairing. Scan its QR code with the camera app, or paste the link here. Check that the code shown here matches the one on the computer.</string>
-    <string name="wl_pair_paste_hint">orvex://pair?…</string>
+    <string name="wl_pair_paste_hint">io.github.avl05.orvex://pair?…</string>
     <string name="wl_pair_button">Pair</string>
     <string name="wl_pair_invalid">That is not an ORVEX pairing link.</string>
     <string name="wl_discover_button">Find ORVEX computers</string>

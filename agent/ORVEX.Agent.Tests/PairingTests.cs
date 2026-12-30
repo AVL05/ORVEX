@@ -63,7 +63,7 @@ public sealed class PairingTests
     {
         var link = PairingCodes.Link("Desk PC & co", "ab12", 8766, ["192.168.1.10", "100.64.0.7"], "CODE_x-1");
         var uri = new Uri(link);
-        Assert.Equal("orvex", uri.Scheme);
+        Assert.Equal("io.github.avl05.orvex", uri.Scheme); // the package id: the previous app answers to the short name
         Assert.Equal("pair", uri.Host);
         Assert.Equal("?v=1&pc=Desk%20PC%20%26%20co&fp=ab12&port=8766&h=192.168.1.10,100.64.0.7&c=CODE_x-1", uri.Query);
     }

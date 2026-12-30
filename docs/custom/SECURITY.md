@@ -165,7 +165,7 @@ Las aprobaciones remotas **siguen desactivadas** y la auditoría **no se da por 
 - El código correspondiente queda inerte con `BuildConfig.MINIMAL`. El límite es el manifiesto: sin declaración, Android no concede el permiso.
 - Componentes exportados restantes: `MainActivity` (lanzador y enlaces de emparejado), `HomeAlias` (desactivado por defecto), `PanelTile` (protegido por `BIND_QUICK_SETTINGS_TILE`) y `UsbKeyProvider` (protegido por `DUMP`).
 - `release` ya no se firma con la clave debug: sin clave propia queda sin firmar.
-- Revisado el 2026-12-30: un enlace `orvex://pair` de otra app siempre pide confirmación (`MainActivity.askToPair`) y solo admite direcciones locales. Riesgo residual: el nombre del PC del cuadro lo pone el enlace; hay que comprobar el código con el del PC.
+- Revisado el 2026-12-30: un enlace `io.github.avl05.orvex://pair` (el esquema es el package ID, para que la app anterior no reciba el código) de otra app siempre pide confirmación (`MainActivity.askToPair`) y solo admite direcciones locales. Riesgo residual: el nombre del PC del cuadro lo pone el enlace; hay que comprobar el código con el del PC.
 
 ## D-14 · Deck, salida de audio y aprobación de comandos (2026-12-30)
 

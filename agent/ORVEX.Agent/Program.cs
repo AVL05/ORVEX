@@ -43,17 +43,16 @@ if (!firstInstance)
 
 // an agent still running under the previous name would take the same ports and devices: only one of the two may run. The
 // settings, keys and pairings it left are carried over here, before anything is read or a default config is written.
-using var legacy = OperatingSystem.IsWindows() && (Port == 8765 || !args.Contains("--config")) ? new Mutex(false, LegacyMigration.LegacyMutexName) : null;
-var legacyFree = legacy is null;
-try { legacyFree = legacy?.WaitOne(0) ?? true; }
-catch (AbandonedMutexException) { legacyFree = true; }
+var (legacy, legacyFree) = OperatingSystem.IsWindows() && (Port == 8765 || !args.Contains("--config"))
+    ? LegacyMigration.Hold(LegacyMigration.LegacyMutexName, waitMs) : ((Mutex?)null, true);
 if (OperatingSystem.IsWindows() && !args.Contains("--config"))
 {
-    var migration = LegacyMigration.Run(LegacyMigration.Locations.Current(), AppPaths.ConfigDir, Path.GetDirectoryName(Environment.ProcessPath), () => !legacyFree);
+    var migration = LegacyMigration.Run(LegacyMigration.Locations.Current(), AppPaths.ConfigDir, AppPaths.MigrationMarkerPath, () => !legacyFree);
     if (migration.Outcome != LegacyMigration.Outcome.NothingToDo) LegacyMigration.Record(migration, AppPaths.LogPath);
     if (migration.Outcome == LegacyMigration.Outcome.Blocked) { Tray.ShowStartProblem(migration.Message); Environment.ExitCode = 1; return; }
 }
-if (!legacyFree) { Tray.ShowStartProblem("Ya hay un agente anterior en ejecución. Ciérralo desde la bandeja y vuelve a abrir ORVEX."); Environment.ExitCode = 1; return; }
+// on another port (a second profile) it is this agent's sibling that holds it, not an old one
+if (!legacyFree && Port == 8765) { Tray.ShowStartProblem("Ya hay un agente anterior en ejecución. Ciérralo desde la bandeja y vuelve a abrir ORVEX."); Environment.ExitCode = 1; return; }
 
 // #1030: started without a terminal (launchd, systemd, ORVEX.app), the agent leads a process group no terminal
 // owns. A tree kill can leave a stopped child in it, and the kernel then sends SIGHUP to the whole group.
@@ -1737,6 +1736,9 @@ catch (Exception) when (hostFailure.Failures.Count > 0) { }
 // Restart requested from the settings page (e.g. Wi-Fi turned on): hand over to a fresh instance.
 single.ReleaseMutex();
 single.Dispose();
+// the next instance must find both free: this one may outlive its start
+if (legacyFree) legacy?.ReleaseMutex();
+legacy?.Dispose();
 var restartUnderServiceManager = false;
 if (AppRestart.Requested && (AppRestart.Executable ?? Environment.ProcessPath) is { } exe)
 {

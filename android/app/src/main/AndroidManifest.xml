@@ -67,12 +67,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- ORVEX pairing link (Phase 11): orvex://pair?... from the QR code on the computer, opened with the stock camera app -->
+            <!-- ORVEX pairing link (Phase 11): io.github.avl05.orvex://pair?... from the QR code on the computer, opened with the stock camera app -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="orvex" android:host="pair" />
+                <data android:scheme="io.github.avl05.orvex" android:host="pair" />
             </intent-filter>
         </activity>
 

@@ -211,7 +211,7 @@ internal sealed class WirelessLink : IDisposable
         if (Fingerprint is null || Port is null) return null;
         var hosts = WirelessNet.PairingHosts(Settings.Get().Interfaces, _adapters());
         if (hosts.Count == 0) return null;
-        return "orvex://pair?v=1&pc=" + Uri.EscapeDataString("ORVEX") + "&fp=" + Fingerprint + "&port=" + Port
+        return "io.github.avl05.orvex://pair?v=1&pc=" + Uri.EscapeDataString("ORVEX") + "&fp=" + Fingerprint + "&port=" + Port
             + "&h=" + string.Join(",", hosts.Select(Uri.EscapeDataString)) + "&c=" + code;
     }
 }

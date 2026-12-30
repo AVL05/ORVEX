@@ -943,16 +943,16 @@ class AgentLink(private val context: Context) {
             }
 
             /**
-             * Reads orvex://pair?v=1&... (the QR code on the computer's screen).
+             * Reads io.github.avl05.orvex://pair?v=1&... (the QR code on the computer's screen).
              * Anything malformed returns null.
              */
-            /** A link pasted as text (the camera-less way to pair): the same parser, `orvex://pair?...` or the https form. */
+            /** A link pasted as text (the camera-less way to pair): the same parser, `io.github.avl05.orvex://pair?...`. */
             fun parseText(text: String?): PairLink? = text?.trim()?.takeIf { it.length in 20..1024 && !it.contains(' ') && !it.contains('\n') }?.let { parse(Uri.parse(it)) }
 
             fun parse(uri: Uri?): PairLink? {
                 if (uri == null) return null
                 val raw = when {
-                    uri.scheme == "orvex" && uri.host == "pair" -> uri.encodedQuery
+                    uri.scheme == "io.github.avl05.orvex" && uri.host == "pair" -> uri.encodedQuery
                     else -> null
                 } ?: return null
                 val q = raw.split('&').mapNotNull { part ->

@@ -5,9 +5,11 @@ namespace ORVEX.Agent;
 
 /// <summary>
 /// The one place that knows the names ORVEX had before (docs/custom/IDENTITY.md): it carries the settings, keys and pairings of an
-/// earlier install into <c>%APPDATA%\ORVEX</c>, once. It copies, verifies and renames into place; the originals are never changed or
-/// deleted, a configuration that already exists is never touched, and anything it cannot copy whole stops it. Only file names are
-/// reported, never contents. Windows only: no other platform ever had a distributed ORVEX.
+/// earlier install into <c>%APPDATA%\ORVEX</c>, once. It copies a fixed list of data files, flushes and verifies each, and renames
+/// the folder into place; the originals are never changed or deleted, a configuration that already exists is never touched, and
+/// anything it cannot copy whole stops it. A marker outside the settings folder records that it happened, so that emptying that
+/// folder never brings old keys or revoked tablets back. No program is copied. Windows only: no other platform had a
+/// distributed ORVEX.
 /// </summary>
 internal static class LegacyMigration
 {
@@ -26,33 +28,60 @@ internal static class LegacyMigration
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PhoneBox"));
     }
 
-    // programs, installer files and logs stay where they are: this moves what the user made, not what was installed
-    private static readonly string[] SkippedExtensions = [".exe", ".dll", ".pdb", ".ps1", ".lnk", ".log", ".old", ".tmp"];
-    private static readonly string[] SkippedNames = ["LICENSE", "THIRD-PARTY-NOTICES.txt", "SHA256SUMS.txt", "unins000.dat", "unins000.msg"];
-    private static readonly string[] SkippedFolders = ["app", "downloads", "tools"];
-    private static readonly string PresentMon = Path.Combine("tools", "PresentMon", "PresentMon.exe");
+    // what the agent keeps beside its configuration: anything else in those folders is a program, a log or not ours
+    private static readonly string[] DataFiles =
+    [
+        "config.json", "config.json.bak", "config.json.spotify.json", "usb-port.txt", "lan-cert.pfx", "wireless-cert.pfx",
+        "wireless.json", "wireless-devices.dat", "wireless-devices.dat.restricting", "approvals-audit.jsonl",
+        "approvals-audit.jsonl.1", "data.json", "discord-token.json", "github-stars.json", "standby-originals.json",
+        "equalizer.json", "equalizer.conf", "claude-hook-wsl.json", "cursor-hook-wsl.json",
+        "wallpaper.jpg", "wallpaper.png", "wallpaper.webp",
+    ];
+    private static readonly string[] DataFolders = ["icons", "sounds", "page-pictures"];
 
     private static Report Nothing => new(Outcome.NothingToDo, "", []);
     private static Report Stop(string why) => new(Outcome.Blocked, why, []);
 
-    /// <param name="target">The new settings folder. Migration happens only while it has no <c>config.json</c>.</param>
-    /// <param name="programDir">Where this program runs from: the optional PresentMon next to the old agent is copied there.</param>
-    /// <param name="legacyRunning">Asked only when there is something to migrate: a running old agent may be writing what is copied.</param>
-    internal static Report Run(Locations from, string target, string? programDir, Func<bool> legacyRunning)
+    /// <summary>Takes a named mutex and says whether it is ours; the previous owner may still be on its way out.</summary>
+    internal static (Mutex Mutex, bool Owned) Hold(string name, int waitMs)
     {
+        var mutex = new Mutex(false, name);
+        try { return (mutex, mutex.WaitOne(waitMs)); }
+        catch (AbandonedMutexException) { return (mutex, true); }
+    }
+
+    /// <param name="target">The new settings folder. Migration happens only while it has no <c>config.json</c>.</param>
+    /// <param name="marker">Outside <paramref name="target"/>: once it exists nothing is imported again.</param>
+    /// <param name="legacyRunning">Asked only when there is something to migrate: a running old agent may be writing what is copied.</param>
+    internal static Report Run(Locations from, string target, string marker, Func<bool> legacyRunning)
+    {
+        var current = "";
         try
         {
-            if (File.Exists(Path.Combine(target, "config.json"))) return Nothing;
+            if (File.Exists(marker)) return Nothing;
             var source = new[] { from.PilotDir, from.SettingsDir }.FirstOrDefault(d => File.Exists(Path.Combine(d, "config.json")));
+            if (File.Exists(Path.Combine(target, "config.json")))
+            {
+                // also what completes a migration cut between the rename and the marker
+                if (source is not null) Mark(marker);
+                return Nothing;
+            }
             if (source is null) return Nothing;
             if (legacyRunning()) return Stop("Cierra el agente anterior (icono de la bandeja > Salir) y vuelve a abrir ORVEX.");
+            // a link could point anywhere, roots included: nothing is read or written through one
+            if (IsLink(from.PilotDir) || IsLink(from.SettingsDir) || IsLink(target))
+                return Stop("Una de las carpetas de configuración es un enlace. Revísalo a mano: no se migra a través de enlaces.");
             if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any())
                 return Stop($"{target} ya contiene ficheros pero no config.json. Revísalo a mano: no se mezcla ni se sobrescribe.");
 
             var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); // relative path -> original
             foreach (var (relative, full) in Data(source)) files[relative] = full;
             var data = Path.Combine(from.SettingsDir, "data.json"); // pushed values were kept there whatever folder held the config
-            if (!files.ContainsKey("data.json") && File.Exists(data)) files["data.json"] = data;
+            if (!files.ContainsKey("data.json") && File.Exists(data))
+            {
+                if (IsLink(data)) throw new InvalidDataException("data.json es un enlace");
+                files["data.json"] = data;
+            }
 
             // our own unfinished attempt: nothing reads it, so it is safe to start over
             var staging = target.TrimEnd(Path.DirectorySeparatorChar) + ".migrating";
@@ -60,41 +89,59 @@ internal static class LegacyMigration
             Directory.CreateDirectory(staging);
             try
             {
-                foreach (var (relative, original) in files) Copy(original, Path.Combine(staging, relative));
+                foreach (var (relative, original) in files)
+                {
+                    current = relative;
+                    Copy(original, Path.Combine(staging, relative));
+                }
+                current = "";
                 if (Directory.Exists(target)) Directory.Delete(target);
                 Directory.Move(staging, target);
             }
             finally { if (Directory.Exists(staging)) Directory.Delete(staging, true); }
+            Mark(marker);
 
             var names = files.Keys.Order(StringComparer.OrdinalIgnoreCase).ToList();
-            var presentMon = Path.Combine(from.PilotDir, PresentMon);
-            if (programDir is not null && File.Exists(presentMon) && !File.Exists(Path.Combine(programDir, PresentMon)))
-                Copy(presentMon, Path.Combine(programDir, PresentMon));
-            return new(Outcome.Migrated, $"Migrados {names.Count} ficheros desde {source}. El origen se conserva sin cambios.", names);
+            return new(Outcome.Migrated, $"Migrados {names.Count} ficheros desde la instalación anterior. El origen se conserva sin cambios.", names);
         }
+        // the system's own message carries full paths, the user's name among them: only the file and the kind of error are kept
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            return Stop("No se pudo migrar la instalación anterior: " + e.Message);
+            var why = e is InvalidDataException ? e.Message : e.GetType().Name;
+            return Stop($"No se pudo migrar la instalación anterior ({(current == "" ? why : current + ": " + why)}).");
         }
+    }
+
+    private static bool IsLink(string path)
+    {
+        var info = new FileInfo(path);
+        return (int)info.Attributes != -1 && info.Attributes.HasFlag(FileAttributes.ReparsePoint);
+    }
+
+    private static void Mark(string marker)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
+        File.WriteAllText(marker, DateTimeOffset.Now.ToString("O"));
     }
 
     private static IEnumerable<(string Relative, string Full)> Data(string root)
     {
-        var pending = new Stack<string>([root]);
+        foreach (var name in DataFiles)
+        {
+            var path = Path.Combine(root, name);
+            if (IsLink(path)) throw new InvalidDataException($"{name} es un enlace");
+            if (File.Exists(path)) yield return (name, path);
+        }
+        var pending = new Stack<string>(DataFolders.Select(f => Path.Combine(root, f)).Where(Directory.Exists));
         while (pending.Count > 0)
         {
             var dir = pending.Pop();
+            if (IsLink(dir)) throw new InvalidDataException($"{Path.GetFileName(dir)} es un enlace");
             foreach (var entry in new DirectoryInfo(dir).EnumerateFileSystemInfos())
             {
-                // a link could point anywhere: it is not copied and not followed
                 if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) throw new InvalidDataException($"{entry.Name} es un enlace");
-                if (entry is DirectoryInfo)
-                {
-                    if (!(dir == root && SkippedFolders.Contains(entry.Name, StringComparer.OrdinalIgnoreCase))) pending.Push(entry.FullName);
-                }
-                else if (!SkippedExtensions.Contains(entry.Extension, StringComparer.OrdinalIgnoreCase)
-                         && !SkippedNames.Contains(entry.Name, StringComparer.OrdinalIgnoreCase))
-                    yield return (Path.GetRelativePath(root, entry.FullName), entry.FullName);
+                if (entry is DirectoryInfo) pending.Push(entry.FullName);
+                else yield return (Path.GetRelativePath(root, entry.FullName), entry.FullName);
             }
         }
     }
@@ -102,8 +149,13 @@ internal static class LegacyMigration
     private static void Copy(string from, string to)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(to)!);
-        File.Copy(from, to, overwrite: false);
-        if (!Hash(from).AsSpan().SequenceEqual(Hash(to))) throw new InvalidDataException($"la copia de {Path.GetFileName(from)} no coincide");
+        using (var input = File.OpenRead(from))
+        using (var output = new FileStream(to, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            input.CopyTo(output);
+            output.Flush(flushToDisk: true); // the rename must never publish a file that a power cut can still empty
+        }
+        if (!Hash(from).AsSpan().SequenceEqual(Hash(to))) throw new InvalidDataException("la copia no coincide");
     }
 
     private static byte[] Hash(string path)

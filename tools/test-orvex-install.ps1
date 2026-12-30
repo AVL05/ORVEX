@@ -56,6 +56,14 @@ try {
     & $install @target
     Assert ((Test-Path $startupLink) -and -not (Test-Path $legacyLink)) 'the previous autostart is replaced, not doubled'
 
+    # the pilot's own case: the earlier installer's ORVEX.lnk, starting the previous agent with its --config
+    $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($startupLink); $lnk.TargetPath = Join-Path $root 'old\PhoneBoxAgent.exe'
+    $lnk.Arguments = '--config "C:\old\config.json"'; $lnk.Save()
+    & $install @target
+    $now = (New-Object -ComObject WScript.Shell).CreateShortcut($startupLink)
+    Assert ($now.TargetPath -eq $exe -and -not $now.Arguments) 'an autostart of the previous agent is repointed, without its --config'
+    Assert (-not (Get-ChildItem $target.InstallDir -Filter '*.new')) 'no half-copied file is left'
+
     Write-Package 'v4'
     $running = $target.Clone(); $running.LegacyProcess = (Get-Process -Id $PID).ProcessName
     $refused = $false

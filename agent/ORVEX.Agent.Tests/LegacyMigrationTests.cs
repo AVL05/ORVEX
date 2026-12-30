@@ -8,7 +8,7 @@ public sealed class LegacyMigrationTests : IDisposable
     private string Pilot => Path.Combine(_root, "local", "old-pilot");
     private string Settings => Path.Combine(_root, "roaming", "old");
     private string Target => Path.Combine(_root, "roaming", "ORVEX");
-    private string Program => Path.Combine(_root, "local", "ORVEX");
+    private string Marker => Path.Combine(_root, "local", "ORVEX", "migrated.txt");
 
     public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
 
@@ -20,7 +20,7 @@ public sealed class LegacyMigrationTests : IDisposable
     }
 
     private LegacyMigration.Report Run(bool running = false) =>
-        LegacyMigration.Run(new(Pilot, Settings), Target, Program, () => running);
+        LegacyMigration.Run(new(Pilot, Settings), Target, Marker, () => running);
 
     private Dictionary<string, string> Snapshot(string dir) =>
         Directory.GetFiles(dir, "*", SearchOption.AllDirectories).ToDictionary(f => Path.GetRelativePath(dir, f), File.ReadAllText);
@@ -30,7 +30,9 @@ public sealed class LegacyMigrationTests : IDisposable
         foreach (var name in new[] { "config.json", "usb-port.txt", "lan-cert.pfx", "wireless.json", "wireless-devices.dat", "wireless-cert.pfx", "approvals-audit.jsonl" })
             Put(Pilot, name, "content of " + name);
         Put(Pilot, Path.Combine("icons", "a.png"), "icon");
-        foreach (var name in new[] { "Agent.exe", "Agent.previous.exe", "LICENSE", "unins000.dat", "agent.log" }) Put(Pilot, name, "program");
+        foreach (var name in new[] { "Agent.exe", "Agent.previous.exe", "Agent.20260101.exe.bak", "LICENSE", "unins000.dat", "agent.log",
+                     Path.Combine("rollback", "app.apk"), Path.Combine("app", "x.json") })
+            Put(Pilot, name, "program");
         Put(Pilot, Path.Combine("tools", "PresentMon", "PresentMon.exe"), "collector");
         Put(Settings, "data.json", "pushed");
     }
@@ -47,10 +49,103 @@ public sealed class LegacyMigrationTests : IDisposable
             "wireless-cert.pfx", "wireless-devices.dat", "wireless.json"], copied.Keys.Order(StringComparer.OrdinalIgnoreCase));
         Assert.Equal("content of wireless-devices.dat", copied["wireless-devices.dat"]);
         Assert.Equal(before, Snapshot(Pilot));
-        Assert.Equal("collector", File.ReadAllText(Path.Combine(Program, "tools", "PresentMon", "PresentMon.exe")));
         Assert.False(Directory.Exists(Target + ".migrating"));
         Assert.DoesNotContain("content of", report.Message); // names only, never contents
         Assert.Equal(LegacyMigration.Outcome.NothingToDo, Run().Outcome); // once
+    }
+
+    [Fact]
+    public void EmptyingTheNewFolderNeverBringsOldPairingsBack()
+    {
+        PilotInstall();
+        Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
+        Directory.Delete(Target, true); // the owner resets ORVEX, revoked tablets included
+        Assert.Equal(LegacyMigration.Outcome.NothingToDo, Run().Outcome);
+        Assert.False(Directory.Exists(Target));
+    }
+
+    [Fact]
+    public void AMigrationCutBeforeItsMarkerIsStillCountedAsDone()
+    {
+        PilotInstall();
+        Run();
+        File.Delete(Marker);
+        Assert.Equal(LegacyMigration.Outcome.NothingToDo, Run().Outcome);
+        Assert.True(File.Exists(Marker));
+    }
+
+    [Fact]
+    public void ALeftoverStagingFolderIsStartedOver()
+    {
+        PilotInstall();
+        Put(Target + ".migrating", "lan-cert.pfx", "half");
+        Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
+        Assert.Equal("content of lan-cert.pfx", File.ReadAllText(Path.Combine(Target, "lan-cert.pfx")));
+    }
+
+    [Fact]
+    public void AReadOnlyOriginalDoesNotBlockLaterStarts()
+    {
+        PilotInstall();
+        var file = Path.Combine(Pilot, "usb-port.txt");
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+        try
+        {
+            Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
+            Assert.False(File.GetAttributes(Path.Combine(Target, "usb-port.txt")).HasFlag(FileAttributes.ReadOnly));
+        }
+        finally { File.SetAttributes(file, FileAttributes.Normal); }
+    }
+
+    [Theory]
+    [InlineData("source")]
+    [InlineData("folder")]
+    [InlineData("target")]
+    public void NothingIsReadOrWrittenThroughALink(string where)
+    {
+        if (!OperatingSystem.IsWindows()) return; // junctions: what an unprivileged Windows user can create
+        var outside = Path.Combine(_root, "outside");
+        Put(outside, "config.json", "elsewhere");
+        string link;
+        if (where == "source") link = Pilot;
+        else
+        {
+            PilotInstall();
+            link = where == "target" ? Target : Path.Combine(Pilot, "sounds");
+            if (where == "target") { Directory.Delete(outside, true); Directory.CreateDirectory(outside); }
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+        using (var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{outside}\"") { CreateNoWindow = true })!)
+            mklink.WaitForExit();
+        Assert.True(Directory.Exists(link));
+        try
+        {
+            Assert.Equal(LegacyMigration.Outcome.Blocked, Run().Outcome);
+            Assert.False(File.Exists(Path.Combine(Target, "config.json")));
+            Assert.False(File.Exists(Marker));
+        }
+        finally { Directory.Delete(link); }
+    }
+
+    [Fact]
+    public void TheOldAgentsLockIsOnlyOursOnceItIsReleased()
+    {
+        var name = "orvex-test-" + Guid.NewGuid().ToString("N");
+        using var held = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var owner = new Thread(() =>
+        {
+            var (mutex, _) = LegacyMigration.Hold(name, 0);
+            held.Set(); release.Wait(); mutex.ReleaseMutex(); mutex.Dispose();
+        });
+        owner.Start(); held.Wait();
+        var (busy, owned) = LegacyMigration.Hold(name, 0);
+        Assert.False(owned);
+        busy.Dispose();
+        release.Set();
+        var (next, ownedNow) = LegacyMigration.Hold(name, 5000); // a restart waits for the instance that is leaving
+        Assert.True(ownedNow);
+        next.ReleaseMutex(); next.Dispose(); owner.Join();
     }
 
     [Fact]

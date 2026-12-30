@@ -77,10 +77,10 @@ public sealed class PairingCodes
     }
 
     /// <summary>
-    /// The link in the QR code: the app's own <c>orvex://</c> scheme, so no web server is ever involved.
+    /// The link in the QR code: the app's own <c>io.github.avl05.orvex://</c> scheme, so no web server is ever involved.
     /// </summary>
     public static string Link(string pc, string fingerprint, int port, IEnumerable<string> hosts, string code) =>
-        "orvex://pair?v=1"
+        "io.github.avl05.orvex://pair?v=1"
         + "&pc=" + Uri.EscapeDataString(pc)
         + "&fp=" + fingerprint
         + "&port=" + port

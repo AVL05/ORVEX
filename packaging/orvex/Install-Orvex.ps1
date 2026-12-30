@@ -32,6 +32,14 @@ $startup = Join-Path $StartupDir 'ORVEX.lnk'
 $running = Get-Process ORVEX -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }
 if ($running) { throw "ORVEX está en ejecución desde $InstallDir. Ciérralo (bandeja > Salir) y vuelve a ejecutar este script." }
 
+# whole or not at all: an interrupted copy must never leave a cut program in place, or become the one to roll back to
+function Install-File([string]$from, [string]$to) {
+    $new = "$to.new"
+    Copy-Item -LiteralPath $from -Destination $new -Force
+    if (Test-Path -LiteralPath $to) { [IO.File]::Replace($new, $to, [NullString]::Value) }
+    else { Move-Item -LiteralPath $new -Destination $to }
+}
+
 function Get-Target([string]$path) { if (Test-Path -LiteralPath $path) { (New-Object -ComObject WScript.Shell).CreateShortcut($path).TargetPath } }
 
 function New-Shortcut([string]$path) {
@@ -55,7 +63,7 @@ if ($Uninstall) {
 
 if ($Rollback) {
     if (-not (Test-Path -LiteralPath $previous)) { throw "No hay una versión anterior en $InstallDir." }
-    Copy-Item -LiteralPath $previous -Destination $exe -Force
+    Install-File $previous $exe
     Write-Host 'Restaurada la versión anterior del agente.'
     return
 }
@@ -79,10 +87,10 @@ foreach ($name in $exeName, 'THIRD-PARTY-NOTICES.txt', 'LICENSE') {
 New-Item -ItemType Directory -Force -Path $InstallDir, $ProgramsDir | Out-Null
 # reinstalling the version already there must not replace the one a rollback would restore
 if ((Test-Path -LiteralPath $exe) -and (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLower() -ne $listed[$exeName]) {
-    Copy-Item -LiteralPath $exe -Destination $previous -Force
+    Install-File $exe $previous
 }
 foreach ($name in $exeName, 'THIRD-PARTY-NOTICES.txt', 'LICENSE') {
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $InstallDir $name) -Force
+    Install-File (Join-Path $PSScriptRoot $name) (Join-Path $InstallDir $name)
 }
 New-Shortcut $menu
 # an autostart chosen before stays, also one that started the previous agent: that one is replaced, never left beside ours
