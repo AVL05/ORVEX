@@ -87,6 +87,14 @@ try {
     Assert (-not (Test-Path (Join-Path $settings 'icons\a.png'))) 'emptying the settings does not import the previous install again'
     Stop-Agents
 
+    # the uninstaller refuses while the program file is held (its test for a running agent): a killed process lets go late
+    try {
+        Wait-Until { try { [IO.File]::Open($exe, 'Open', 'ReadWrite', 'None').Close(); $true } catch { $script:held = $_.Exception.Message; $false } } 'the program file to be free'
+    } catch {
+        Write-Host $script:held
+        Get-CimInstance Win32_Process | Where-Object { "$($_.ExecutablePath) $($_.CommandLine)" -like "*$app*" } | Format-List ProcessId, ParentProcessId, Name, CommandLine
+        throw
+    }
     $log = Join-Path ([IO.Path]::GetTempPath()) 'orvex-uninstall.log'
     $p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/LOG=$log" -PassThru -Wait
     # the uninstaller hands over to a copy of itself and returns: wait for what it removes, not for a fixed time
