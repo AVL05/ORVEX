@@ -15,7 +15,7 @@ const L = {
     volume: 'Volume', mute: 'Mute', unmute: 'Unmute', play: 'Play', pause: 'Pause', prev: 'Previous', next: 'Next', quick: 'Quick actions',
     quickEmpty: 'No quick actions are enabled on the PC.', opening: 'Opening', running: 'is already open', tooFast: 'Wait a moment', unavailable: 'Not available', failed: 'Could not open',
     obs: 'OBS', obsOff: 'OBS not connected', scene: 'Scene', net: 'Network', down: 'Down', up: 'Up', battery: 'Tablet battery', charging: 'charging', gaming: 'Gaming',
-    noGame: 'No game running', noFrames: 'No frame data', fps: 'FPS', low: '1% low', ms: 'ms', avg: 'avg', recent: 'Recent activity', noRecent: 'Nothing new since this tablet connected.',
+    noGame: 'No game running', noFrames: 'No frame data', fps: 'FPS', low: '1% low', ms: 'ms', avg: 'avg', ev: { started: 'appeared', busy: 'started working', waiting: 'needs you', idle: 'went idle', completed: 'completed a turn', aborted: 'was interrupted', ended: 'ended', approval: 'needs your approval', 'sent-allow': 'approval sent', 'sent-deny': 'rejection sent', unconfirmed: 'decision not confirmed', expired: 'request expired', cancelled: 'request cancelled', delegated: 'left to the PC' }, recent: 'Recent activity', noRecent: 'Nothing new since this tablet connected.',
     hardware: 'Hardware', unavail: 'Not available', placed: 'Layout saved', invalid: 'That position is not valid' },
   es: { edit: 'Editar Inicio', add: 'Añadir widget', reset: 'Restaurar', cancel: 'Cancelar', save: 'Guardar', remove: 'Quitar', resize: 'Redimensionar', catalog: 'Catálogo de widgets', close: 'Cerrar',
     apPending: (n) => n + (n === 1 ? ' aprobación pendiente' : ' aprobaciones pendientes'), noRoom: 'No hay hueco para ese widget', hint: 'Arrastra para mover, la esquina para redimensionar', online: 'En línea', offline: 'Esperando al PC', link: 'Enlace local, no Internet', usb: 'USB', wifi: 'Wi-Fi',
@@ -24,7 +24,7 @@ const L = {
     volume: 'Volumen', mute: 'Silenciar', unmute: 'Activar sonido', play: 'Reproducir', pause: 'Pausar', prev: 'Anterior', next: 'Siguiente', quick: 'Acciones rápidas',
     quickEmpty: 'No hay acciones rápidas activadas en el PC.', opening: 'Abriendo', running: 'ya está abierta', tooFast: 'Espera un momento', unavailable: 'No disponible', failed: 'No se pudo abrir',
     obs: 'OBS', obsOff: 'OBS sin conexión', scene: 'Escena', net: 'Red', down: 'Bajada', up: 'Subida', battery: 'Batería de la tablet', charging: 'cargando', gaming: 'Gaming',
-    noGame: 'Ningún juego en ejecución', noFrames: 'Sin datos de frames', fps: 'FPS', low: '1 % bajo', ms: 'ms', avg: 'medios', recent: 'Actividad reciente', noRecent: 'Sin novedades desde que se conectó la tablet.',
+    noGame: 'Ningún juego en ejecución', noFrames: 'Sin datos de frames', fps: 'FPS', low: '1 % bajo', ms: 'ms', avg: 'medios', ev: { started: 'apareció', busy: 'empezó a trabajar', waiting: 'te necesita', idle: 'pasó a inactiva', completed: 'completó un turno', aborted: 'fue interrumpida', ended: 'terminó', approval: 'necesita tu aprobación', 'sent-allow': 'aprobación enviada', 'sent-deny': 'rechazo enviado', unconfirmed: 'decisión sin confirmar', expired: 'la solicitud caducó', cancelled: 'solicitud cancelada', delegated: 'se deja al PC' }, recent: 'Actividad reciente', noRecent: 'Sin novedades desde que se conectó la tablet.',
     hardware: 'Hardware', unavail: 'No disponible', placed: 'Diseño guardado', invalid: 'Esa posición no es válida' },
 };
 
@@ -189,7 +189,7 @@ W['jv-home'] = {
           }
           if (hh >= 5) {
             const lg = sessionLog.slice(-4).reverse(), rs = lg.map((e) => e.at + e.kind + e.id).join('|');
-            if (rs !== rsig) { rsig = rs; recent.replaceChildren(...(lg.length ? lg.map((e) => h('div', 'hm-ev', h('span', 'hm-ev-t', new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })), h('span', null, (e.name || (e.tool === 'codex' ? T.codex : T.claude)) + ' · ' + e.kind))) : [h('div', 'hm-none', T.noRecent)])); }
+            if (rs !== rsig) { rsig = rs; recent.replaceChildren(...(lg.length ? lg.map((e) => h('div', 'hm-ev', h('span', 'hm-ev-t', new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })), h('span', null, (e.name || (e.tool === 'codex' ? T.codex : T.claude)) + ' · ' + (T.ev[e.kind] || e.kind)))) : [h('div', 'hm-none', T.noRecent)])); }
           }
         };
       },

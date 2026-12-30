@@ -541,3 +541,13 @@ test('the page overview keeps its connection button reachable under the ORVEX he
   await page.locator('#ovConn').click({ timeout: 3000 }); // fails when the header covers it
   expect(await page.evaluate(() => window.connOpened)).toBe(true);
 });
+
+test('Home: recent activity names each change in the panel language', async ({ page }) => {
+  await open(page, { lang: 'es' });
+  await quiet(page);
+  await feed(page, frame([{ tool: 'claude', status: 'idle' }]));
+  await feed(page, frame([{ tool: 'claude', status: 'busy' }]));
+  const recent = page.locator('.jv-home .hm-recent');
+  await expect(recent).toContainText('empezó a trabajar');
+  await expect(recent).not.toContainText(/· (busy|idle|started)/);
+});
