@@ -1,8 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 2026-12-30
+
+Primera versión pública de ORVEX, derivada de PhoneBox 0.10.14 (ver atribución en el README).
 
 ### ORVEX
+
+- Identity: the interface, installer and executable now carry the ORVEX name and icon.
+- Fixes: the page overview is reachable again under the ORVEX header, Home names session changes in the panel language and never shows a cut session row.
 
 - Security: local administration on the agent now requires the same Windows user; remote approvals offer no operation and stay off; device revocations survive storage failures.
 - Performance: the agent caches the counted network adapters and queries processes without exceptions; the panel keeps hardware widget nodes between updates.
