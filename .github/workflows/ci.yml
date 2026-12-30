@@ -31,6 +31,7 @@ jobs:
           cache-dependency-path: assets/brand/tools/requirements.txt
       - run: python tools/check-secrets.py
       - run: python tools/check-release.py
+      - run: python tools/check-identity.py
       - run: pip install -r assets/brand/tools/requirements.txt pip-audit==2.10.1
       - run: python assets/brand/tools/verify.py
       # CVE-2026-137940 (Pillow ImageMath) has no fixed release, and the brand tools do not use ImageMath
