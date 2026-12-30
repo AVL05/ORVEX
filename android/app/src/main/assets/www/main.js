@@ -1550,7 +1550,7 @@ export function paceInfo(l) {
 // ---------------------------------------------------------------- sessions & GitHub
 export const S_ORDER = { waiting: 0, failed: 1, busy: 2, shell: 3, completed: 4, stopped: 4, idle: 5, unknown: 6 };
 export const prevStatus = new Map();
-// What the panel itself saw change in the sessions list since it connected (memory only, newest last). JARVIS' AI page
+// What the panel itself saw change in the sessions list since it connected (memory only, newest last). The AI page
 // draws it as a timeline: only observed transitions, never a guess about what happened while the panel was away.
 export const sessionLog = [];
 // Phase 13A: s.project is the real folder name and s.title the real chat title only when the owner turned them on at the PC;

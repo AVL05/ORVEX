@@ -1,0 +1,106 @@
+using Xunit;
+using ORVEX.Agent;
+
+/// <summary>Carrying an earlier install into the ORVEX folders. Synthetic files only, in a temporary folder.</summary>
+public sealed class LegacyMigrationTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-migration-" + Guid.NewGuid().ToString("N"));
+    private string Pilot => Path.Combine(_root, "local", "old-pilot");
+    private string Settings => Path.Combine(_root, "roaming", "old");
+    private string Target => Path.Combine(_root, "roaming", "ORVEX");
+    private string Program => Path.Combine(_root, "local", "ORVEX");
+
+    public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+
+    private static void Put(string dir, string name, string text)
+    {
+        var path = Path.Combine(dir, name);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
+    }
+
+    private LegacyMigration.Report Run(bool running = false) =>
+        LegacyMigration.Run(new(Pilot, Settings), Target, Program, () => running);
+
+    private Dictionary<string, string> Snapshot(string dir) =>
+        Directory.GetFiles(dir, "*", SearchOption.AllDirectories).ToDictionary(f => Path.GetRelativePath(dir, f), File.ReadAllText);
+
+    private void PilotInstall()
+    {
+        foreach (var name in new[] { "config.json", "usb-port.txt", "lan-cert.pfx", "wireless.json", "wireless-devices.dat", "wireless-cert.pfx", "approvals-audit.jsonl" })
+            Put(Pilot, name, "content of " + name);
+        Put(Pilot, Path.Combine("icons", "a.png"), "icon");
+        foreach (var name in new[] { "Agent.exe", "Agent.previous.exe", "LICENSE", "unins000.dat", "agent.log" }) Put(Pilot, name, "program");
+        Put(Pilot, Path.Combine("tools", "PresentMon", "PresentMon.exe"), "collector");
+        Put(Settings, "data.json", "pushed");
+    }
+
+    [Fact]
+    public void SettingsKeysAndPairingsAreCopiedAndTheOriginalsStay()
+    {
+        PilotInstall();
+        var before = Snapshot(Pilot);
+        var report = Run();
+        Assert.Equal(LegacyMigration.Outcome.Migrated, report.Outcome);
+        var copied = Snapshot(Target);
+        Assert.Equal(["approvals-audit.jsonl", "config.json", "data.json", Path.Combine("icons", "a.png"), "lan-cert.pfx", "usb-port.txt",
+            "wireless-cert.pfx", "wireless-devices.dat", "wireless.json"], copied.Keys.Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Equal("content of wireless-devices.dat", copied["wireless-devices.dat"]);
+        Assert.Equal(before, Snapshot(Pilot));
+        Assert.Equal("collector", File.ReadAllText(Path.Combine(Program, "tools", "PresentMon", "PresentMon.exe")));
+        Assert.False(Directory.Exists(Target + ".migrating"));
+        Assert.DoesNotContain("content of", report.Message); // names only, never contents
+        Assert.Equal(LegacyMigration.Outcome.NothingToDo, Run().Outcome); // once
+    }
+
+    [Fact]
+    public void AnExistingConfigurationIsNeverOverwritten()
+    {
+        PilotInstall();
+        Put(Target, "config.json", "new");
+        Assert.Equal(LegacyMigration.Outcome.NothingToDo, Run().Outcome);
+        Assert.Equal("new", File.ReadAllText(Path.Combine(Target, "config.json")));
+        Assert.False(File.Exists(Path.Combine(Target, "wireless-devices.dat")));
+    }
+
+    [Fact]
+    public void ARunningOldAgentStopsItWithoutCreatingAnything()
+    {
+        PilotInstall();
+        Assert.Equal(LegacyMigration.Outcome.Blocked, Run(running: true).Outcome);
+        Assert.False(Directory.Exists(Target));
+    }
+
+    [Fact]
+    public void AFolderWithOtherFilesIsNotMergedInto()
+    {
+        PilotInstall();
+        Put(Target, "usb-port.txt", "someone's");
+        Assert.Equal(LegacyMigration.Outcome.Blocked, Run().Outcome);
+        Assert.Equal(["usb-port.txt"], Snapshot(Target).Keys);
+    }
+
+    [Fact]
+    public void AFileThatCannotBeReadStopsItAndLeavesNoHalfConfiguration()
+    {
+        PilotInstall();
+        using (new FileStream(Path.Combine(Pilot, "wireless-devices.dat"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            if (!OperatingSystem.IsWindows()) return; // exclusive sharing is a Windows rule
+            Assert.Equal(LegacyMigration.Outcome.Blocked, Run().Outcome);
+        }
+        Assert.False(Directory.Exists(Target));
+        Assert.False(Directory.Exists(Target + ".migrating"));
+        Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
+    }
+
+    [Fact]
+    public void TheOlderSettingsFolderIsUsedWhenThereIsNoPilotAndAFreshPcHasNothingToDo()
+    {
+        Assert.Equal(LegacyMigration.Outcome.NothingToDo, Run(running: true).Outcome);
+        Assert.False(Directory.Exists(Target));
+        Put(Settings, "config.json", "older");
+        Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
+        Assert.Equal("older", File.ReadAllText(Path.Combine(Target, "config.json")));
+    }
+}

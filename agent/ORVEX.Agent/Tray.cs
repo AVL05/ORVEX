@@ -62,6 +62,13 @@ public sealed class Tray : IHostedService
         MessageBox.Show(text, "ORVEX", MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, options);
     }
 
+    /// <summary>Says why the agent stops before it has read any configuration: an earlier install is in the way (LegacyMigration).</summary>
+    public static void ShowStartProblem(string text)
+    {
+        Application.EnableVisualStyles();
+        MessageBox.Show(text, "ORVEX", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
     private static string Text(string key, CultureInfo culture) =>
         Strings.GetString(key, culture) ?? throw new MissingManifestResourceException(key);
 
@@ -149,7 +156,7 @@ public sealed class Tray : IHostedService
         _icon.Dispose();
     }
 
-    // ---- the pilot's JARVIS menu: what a person needs day to day, nothing the tablet can reach ----
+    // ---- the pilot's ORVEX menu: what a person needs day to day, nothing the tablet can reach ----
 
     private static bool Spanish(CultureInfo c) => c.TwoLetterISOLanguageName == "es";
 
@@ -157,7 +164,7 @@ public sealed class Tray : IHostedService
         ? (Spanish(c) ? "Tablet: sin conexión" : "Tablet: not connected")
         : (Spanish(c) ? "Tablet: conectada por USB" : "Tablet: connected over USB");
 
-    /// <summary>A small teal ring with a J, drawn once: the JARVIS identity without shipping another icon file.</summary>
+    /// <summary>A small teal ring with an O, drawn once: the fallback identity without shipping another icon file.</summary>
     private static Icon JarvisIcon()
     {
         using var bmp = new Bitmap(32, 32);
@@ -171,8 +178,8 @@ public sealed class Tray : IHostedService
             g.FillEllipse(back, 1, 1, 29, 29); g.DrawEllipse(ring, 2, 2, 27, 27);
             using var font = new Font("Segoe UI", 14f, FontStyle.Bold, GraphicsUnit.Pixel);
             using var text = new SolidBrush(Color.FromArgb(240, 253, 250));
-            var size = g.MeasureString("J", font);
-            g.DrawString("J", font, text, (32 - size.Width) / 2f + 0.5f, (32 - size.Height) / 2f);
+            var size = g.MeasureString("O", font);
+            g.DrawString("O", font, text, (32 - size.Width) / 2f + 0.5f, (32 - size.Height) / 2f);
         }
         var handle = bmp.GetHicon();
         try { return (Icon)Icon.FromHandle(handle).Clone(); } finally { DestroyIcon(handle); }
@@ -252,9 +259,9 @@ public sealed class Tray : IHostedService
     {
         var c = UiCulture();
         var text = Spanish(c)
-            ? "ORVEX nunca borra reglas de la tablet por su cuenta.\n\nCon el puerto USB estable, una regla de un reinicio anterior se reutiliza sola. Si otro programa ocupaba ese puerto, ORVEX eligió otro y la regla vieja queda sin uso: la tablet muestra «sin conexión».\n\nSolución guiada (solo si estás seguro de que no hay otra herramienta usando ADB):\n1. Cierra ORVEX desde este menú.\n2. Abre /jarvis#diagnostics y anota el id de la tablet.\n3. Ejecuta: adb -t <id> reverse --list  (debe mostrar tcp:8765 tcp:<puerto viejo>).\n4. Ejecuta: adb -t <id> reverse --remove tcp:8765  (nunca --remove-all ni kill-server).\n5. Abre JARVIS de nuevo.\n\nMás detalle en docs/custom/OPERATIONS.md."
+            ? "ORVEX nunca borra reglas de la tablet por su cuenta.\n\nCon el puerto USB estable, una regla de un reinicio anterior se reutiliza sola. Si otro programa ocupaba ese puerto, ORVEX eligió otro y la regla vieja queda sin uso: la tablet muestra «sin conexión».\n\nSolución guiada (solo si estás seguro de que no hay otra herramienta usando ADB):\n1. Cierra ORVEX desde este menú.\n2. Abre /jarvis#diagnostics y anota el id de la tablet.\n3. Ejecuta: adb -t <id> reverse --list  (debe mostrar tcp:8765 tcp:<puerto viejo>).\n4. Ejecuta: adb -t <id> reverse --remove tcp:8765  (nunca --remove-all ni kill-server).\n5. Abre ORVEX de nuevo.\n\nMás detalle en docs/custom/OPERATIONS.md."
             : "ORVEX never deletes tablet rules on its own.\n\nWith the stable USB port a rule from an earlier run is reused automatically. If another program held that port, ORVEX chose a new one and the old rule is unused: the tablet shows 'offline'.\n\nGuided fix (only when nothing else is using ADB):\n1. Quit ORVEX from this menu.\n2. Open /jarvis#diagnostics and note the tablet id.\n3. Run: adb -t <id> reverse --list  (it must show tcp:8765 tcp:<old port>).\n4. Run: adb -t <id> reverse --remove tcp:8765  (never --remove-all or kill-server).\n5. Start ORVEX again.\n\nSee docs/custom/OPERATIONS.md.";
-        MessageBox.Show(text, "JARVIS", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show(text, "ORVEX", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private static void OpenUrl(string url)

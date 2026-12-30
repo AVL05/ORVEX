@@ -29,4 +29,4 @@ $new = $text.Substring(0, $m.Index) + $m.Groups[1].Value + $inner + $m.Groups[3]
 [IO.File]::WriteAllText($ConfigPath, $new, (New-Object Text.UTF8Encoding $false))
 try { $null = [IO.File]::ReadAllText($ConfigPath) | ConvertFrom-Json } catch { Copy-Item $backup $ConfigPath -Force; throw 'The result was not valid JSON; the original was restored.' }
 $plain = $null; $json = $null
-'Done. The agent picks it up on its own; JARVIS will show OBS within a few seconds.'
+'Done. The agent picks it up on its own; ORVEX will show OBS within a few seconds.'

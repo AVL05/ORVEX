@@ -34,7 +34,7 @@ internal static class Autostart
             lnk.Arguments = ShortcutArguments(Environment.GetCommandLineArgs().Skip(1).ToList());
             lnk.WorkingDirectory = Path.GetDirectoryName(exe);
             lnk.WindowStyle = 7; // minimized: nothing flashes at login
-            lnk.Description = PilotProfile.Active ? "JARVIS agent" : "ORVEX agent";
+            lnk.Description = "ORVEX agent";
             lnk.Save();
             return null;
         }

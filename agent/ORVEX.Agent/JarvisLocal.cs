@@ -52,7 +52,7 @@ internal static class JarvisLocal
         var obsState = !c.Obs.Enabled ? "disabled" : o.Connected ? "connected" : o.Error is { } e && e.Contains("password", StringComparison.OrdinalIgnoreCase) ? "auth" : "disconnected";
         return new
         {
-            product = "JARVIS", version = AppPaths.Version, pilot = PilotProfile.Active,
+            product = "ORVEX", version = AppPaths.Version, pilot = PilotProfile.Active,
             startup = new { enabled = Autostart.IsEnabled },
             usb = new { connected = adb.Connected, devices = adb.Connected ? adb.Devices.Split(", ").Length : 0, tunnelPort = usb.Port, stablePort = usb.StablePort, detail = adb.LastState },
             adb = new { startServer = c.PilotControls.StartAdbServer, trustedAdbFound = AdbServerStarter.TrustedAdb(c.PilotControls.AdbPath, androidHome: Environment.GetEnvironmentVariable("ANDROID_HOME")) is not null },

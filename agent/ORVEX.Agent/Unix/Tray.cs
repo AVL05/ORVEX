@@ -18,6 +18,9 @@ public sealed class Tray(ILogger<Tray> log, AgentEndpoint endpoint) : IHostedSer
 
     public Task StopAsync(CancellationToken ct) => Task.CompletedTask;
 
+    /// <summary>Only Windows carries an earlier install over (LegacyMigration): stderr is enough here.</summary>
+    public static void ShowStartProblem(string text) => Console.Error.WriteLine(text);
+
     /// <summary>Says why the agent stops before it starts (#710): on stderr, and as a notification where there is a desktop.</summary>
     public static void ShowPortProblem(ConfigStore config, int port, string? program, bool reserved)
     {
