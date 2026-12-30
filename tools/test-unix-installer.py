@@ -14,7 +14,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--bash', default='/bin/bash')
 args = parser.parse_args()
 INSTALLER = pathlib.Path(__file__).resolve().parents[1] / 'scripts/install.sh'
-SETUP = INSTALLER.parents[1] / 'setup.sh'
+SETUP = INSTALLER.parents[1] / 'upstream' / 'setup.sh'
 
 
 @unittest.skipIf(sys.platform == "win32", "needs a POSIX shell (/bin/bash): runs on Linux and macOS")

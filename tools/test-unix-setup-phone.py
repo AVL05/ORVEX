@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-SETUP = Path(__file__).resolve().parents[1] / 'setup.sh'
+SETUP = Path(__file__).resolve().parents[1] / 'upstream' / 'setup.sh'
 
 
 @unittest.skipIf(sys.platform == "win32", "needs a POSIX shell (/bin/bash): runs on Linux and macOS")

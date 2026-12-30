@@ -66,6 +66,6 @@ ORVEX deriva de [PhoneBox, de Ersin KOÇ](https://github.com/ersinkoc/phonebox):
 
 Aportaciones de ORVEX: perfil de mínimo privilegio, transporte Wi-Fi emparejado, endurecimiento de la administración local, panel y marca propios, optimización medida, instalador y variante Android sin permisos opcionales.
 
-El código conserva un catálogo heredado de **155 widgets** y **31 templates** que el panel ORVEX no usa por defecto. Los `setup.ps1`, `setup.sh` y `docs/README.*.md` de la raíz son del proyecto original e instalan PhoneBox, no ORVEX.
+El código conserva un catálogo heredado de **155 widgets** y **31 templates** que el panel ORVEX no usa por defecto. Los instaladores y guías del proyecto original están en [upstream/](upstream/README.md) y en `docs/README.*.md`: instalan y describen PhoneBox, no ORVEX.
 
-Desarrollo: trabajo nuevo en `develop`; `main` es el canal estable. [Hoja de ruta](docs/custom/ROADMAP.md) · [Historial de cambios](CHANGELOG.md)
+Desarrollo: trabajo nuevo en `develop`; `main` es el canal estable. [Hoja de ruta](docs/custom/ROADMAP.md) · [Historial de cambios](CHANGELOG.md) · [Privacidad](PRIVACY.md) · [Contribuir](CONTRIBUTING.md)

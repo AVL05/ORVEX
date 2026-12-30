@@ -1,5 +1,5 @@
-$ErrorActionPreference = 'Stop'
-$setup = Join-Path $PSScriptRoot '../setup.ps1'
+﻿$ErrorActionPreference = 'Stop'
+$setup = Join-Path $PSScriptRoot '../upstream/setup.ps1'
 $tokens = $null
 $errors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($setup, [ref]$tokens, [ref]$errors)

@@ -1,12 +1,4 @@
-# Privacidad de ORVEX
-
-ORVEX no tiene cuentas, servidores propios, telemetría ni informes de errores. Con la configuración por defecto, la tablet solo habla con tu PC (USB, o tu red local si activas el Wi-Fi), el agente hace ping a `1.1.1.1` para medir la latencia y no busca actualizaciones. Las integraciones que actives se conectan a sus propios servicios.
-
-El detalle siguiente es la política del proyecto original, PhoneBox, cuyo código ORVEX conserva. Lo relativo a descargas y actualizaciones desde sus releases no se aplica a ORVEX.
-
----
-
-## PhoneBox privacy policy
+# PhoneBox privacy policy
 
 PhoneBox has no accounts, no servers of its own, no telemetry, no analytics and no crash reporting. The project never
 receives any data from you. This page lists every place the agent (on your computer) and the Android app (on your
