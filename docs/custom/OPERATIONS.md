@@ -5,7 +5,7 @@ ni administrador, ni Electron.
 
 ## Arranque y parada
 
-- **Arrancar**: ejecuta `ORVEX.exe --config %LOCALAPPDATA%\ORVEX\config.json` (o activa el inicio con Windows, más abajo).
+- **Arrancar**: abre **ORVEX** desde el menú Inicio (o activa el inicio con Windows, más abajo).
   Aparece el icono **ORVEX** junto al reloj. Solo puede haber una instancia (mutex); un segundo arranque abre la página local.
 - **Parar**: icono ORVEX › **Salir de ORVEX**. La regla USB de la tablet no se borra (se reutiliza al volver a arrancar).
 - **Reiniciar**: Salir y volver a arrancar. La tablet recupera la conexión sola (ver «Puerto USB estable»).
@@ -37,14 +37,14 @@ desactivar) · **PresentMon** (instalado o no) · **OBS** (activar, URL y contra
 
 ## Inicio con Windows (activado el 2026-12-09 por el usuario)
 
-Icono › **Iniciar con Windows** (o el botón en `/jarvis`). Crea un atajo en `shell:startup` con el mismo `--config` con el que corre el agente,
+Icono › **Iniciar con Windows** (o el botón en `/jarvis`). Crea un atajo `ORVEX.lnk` en `shell:startup` con los mismos argumentos con los que corre el agente,
 minimizado. Sin servicio, sin administrador, sin tareas programadas. Para quitarlo, el mismo interruptor. No se activa nunca solo.
 
 Estado actual: **activado** (atajo `ORVEX.lnk` en `shell:startup`). Primera comprobación pendiente en el próximo reinicio normal: icono ORVEX en la bandeja, tablet «En línea», una sola instancia.
 
 ## Puerto USB estable y recuperación del reverse
 
-El túnel USB escucha en un puerto de loopback que el agente **guarda** en `%LOCALAPPDATA%\ORVEX\usb-port.txt`. Al reiniciar el agente usa el
+El túnel USB escucha en un puerto de loopback que el agente **guarda** en `%APPDATA%\ORVEX\usb-port.txt`. Al reiniciar el agente usa el
 mismo puerto, así que la regla `tcp:8765 → tcp:<puerto>` que ya existe en la tablet sigue siendo válida: el agente la **adopta** sin crear, reemplazar
 ni borrar nada. Solo se adopta una regla **idéntica** a la suya; una regla con otro destino sigue siendo ajena y no se toca (decisión 02B.5 intacta).
 

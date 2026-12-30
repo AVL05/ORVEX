@@ -37,6 +37,10 @@ La hace el agente al arrancar sin `--config`, una sola vez, si `%APPDATA%\ORVEX\
 - **Se detiene** (sin crear configuración) si el agente antiguo está en ejecución o si algo no se puede copiar o verificar.
 - **Rollback:** el origen queda intacto; basta con cerrar ORVEX y volver a abrir el agente antiguo.
 
+El agente nuevo ocupa además el mutex del anterior mientras corre, así que no pueden ejecutarse a la vez.
+
+Instaladores (`Install-Orvex.ps1` y `ORVEX-Setup.exe`): se detienen si el agente anterior está en ejecución, sustituyen su inicio automático por el de ORVEX (conservando la elección) y no tocan su carpeta. `ORVEX-Setup.exe` tiene un `AppId` nuevo: una instalación hecha con el instalador anterior sigue apareciendo en «Aplicaciones instaladas». Su desinstalador borra accesos directos llamados `ORVEX`, así que, si lo usas, hazlo **antes** de instalar la versión nueva o vuelve a ejecutar el instalador después.
+
 Manual tras migrar: repetir la regla de firewall con la ruta nueva y reinstalar el gancho de aprobaciones si estaba instalado.
 
 macOS y Linux no son plataformas distribuidas por ORVEX: su código se renombra, sin migración.

@@ -32,8 +32,8 @@ Cada una requiere su propia autorización; no se adelantan.
 4. **Optimización del agente Windows** (sin Native AOT del agente completo).
 5. **Optimización del WebView Android**.
 6. **Consolidación de las funciones principales** (audio, macros declarativas, alertas, OBS).
-7. **Instalador Windows y APK firmada**, con la migración reversible de identificadores internos.
-8. **Distribución**: la CI ya valida `develop` y los PR a `main`; faltan releases firmadas y adaptar los manifests WinGet, que aún apuntan a ORVEX.
+7. **Instalador Windows y APK firmada**. La [separación de identidad y la migración](IDENTITY.md) están implementadas; falta validarlas en el PC y la tablet.
+8. **Distribución**: la CI ya valida `develop` y los PR a `main`; faltan releases firmadas. No hay paquete WinGet.
 9. **Validación de ORVEX 1.0** y promoción de `develop` a `main`.
 10. **Incorporación al portfolio**.
 

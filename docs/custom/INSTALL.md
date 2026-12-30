@@ -27,21 +27,22 @@ Descomprimir `ORVEX-<versión>-win-x64.zip` y, desde esa carpeta:
 powershell -ExecutionPolicy Bypass -File .\Install-Orvex.ps1 -Autostart
 ```
 
-- Instala en `%LOCALAPPDATA%\ORVEX` (la carpeta del piloto) y crea el acceso directo **ORVEX** en el menú Inicio.
+- Instala el programa en `%LOCALAPPDATA%\ORVEX` y crea el acceso directo **ORVEX** en el menú Inicio. La configuración y las claves están en `%APPDATA%\ORVEX`; las crea el agente, no el instalador.
+- Si vienes de una instalación anterior, lee antes [Identidad y migración](IDENTITY.md): el agente copia la configuración en el primer arranque y el instalador sustituye su inicio automático.
 - Comprueba cada fichero contra `SHA256SUMS.txt` antes de escribir.
-- Si el agente está en ejecución desde esa carpeta, se detiene sin cambiar nada: ciérralo desde la bandeja.
+- Si ORVEX o el agente anterior están en ejecución, se detiene sin cambiar nada: ciérralos desde la bandeja.
 - **Actualizar**: repetir con el paquete nuevo. La configuración y las claves no se sobrescriben.
 - **Volver atrás**: `.\Install-Orvex.ps1 -Rollback`.
 - **Desinstalar**: `.\Install-Orvex.ps1 -Uninstall`. Conserva configuración, claves y registros; bórralos a mano si no los quieres.
-- El autoactualizador heredado de ORVEX está desactivado en el perfil piloto.
+- La actualización automática está desactivada en el perfil piloto.
 - `-Rollback` restaura solo el agente, no `config.json`. Guarda la carpeta del paquete: el script no se copia a la instalación.
-- Antes de actualizar, copia la configuración: `Copy-Item "$env:LOCALAPPDATA\ORVEX\config.json" "$env:USERPROFILE\config.orvex.bak.json"`.
+- Antes de actualizar, copia la configuración: `Copy-Item "$env:APPDATA\ORVEX\config.json" "$env:USERPROFILE\config.orvex.bak.json"`.
 
 Wi-Fi opcional: dos reglas de firewall (perfil Privado, solo subred local) con `tools\orvex-wireless-firewall.ps1`, desde PowerShell elevado. Ver [WIRELESS.md](WIRELESS.md).
 
 ### Instalador (.exe)
 
-`ORVEX-<versión>-win-x64-setup.exe` instala en la misma carpeta que el script, por usuario y sin administrador. Se desinstala desde «Aplicaciones instaladas» y conserva la configuración. Para compilarlo hace falta Inno Setup 6: añadir `-Installer` a `make-orvex-package.ps1`. La CI lo compila, instala y desinstala en cada cambio.
+`ORVEX-Setup.exe` instala en la misma carpeta que el script, por usuario y sin administrador. Se desinstala desde «Aplicaciones instaladas» y conserva la configuración. Para compilarlo hace falta Inno Setup 6: añadir `-Installer` a `make-orvex-package.ps1`. La CI lo compila, instala y desinstala en cada cambio.
 
 El instalador **no guarda** el agente anterior. Para poder volver atrás, copia antes `ORVEX.exe` o conserva el instalador de la versión previa.
 
