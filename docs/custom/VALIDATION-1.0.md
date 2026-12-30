@@ -52,6 +52,12 @@ Revertir (mismo comando con `-Rollback`): restaura APK, agente y `config.json` a
 | V17 | Notificaciones | Generar avisos de sesión y del sistema | Aparecen en el panel; sin permiso de escucha de notificaciones | ⏳ |
 | V18 | Reinicio del PC | Reiniciar Windows | El agente arranca solo (si el inicio automático está activo) y la tablet vuelve | ⏳ |
 | V19 | Reinicio de la tablet | Reiniciar; abrir la app si no es la de inicio | Reconecta sola | ⏳ |
+| V20 | Deck | Activar el Deck; pulsar en Photoshop, Premiere, VS Code, navegador, Discord y juego | Cada botón hace lo esperado; fuera de su aplicación no actúa | ⏳ |
+| V21 | Salida de audio | Con controles multimedia activos, cambiar de salida | Windows cambia a la salida elegida | ⏳ |
+| V22 | Avisos sonoros | Terminar una sesión de agente; calentar la GPU | Suena en la SM-T580 | ⏳ |
+| V23 | Aprobación de comandos | **Solo tras la revisión de Codex**: activar, instalar el gancho, aprobar y rechazar; apagar «comandos» con una orden esperando | Claude Code respeta la respuesta; al apagar, decide el PC | ⛔ |
+| V24 | APK `release` firmada | Instalar desde cero y emparejar | Cuatro permisos normales; panel operativo | ⛔ sin clave de firma |
+| V25 | Instalador y vuelta atrás | Actualizar el agente y ejecutar `-Rollback` en el PC | Vuelve la versión anterior con la configuración intacta | ⏳ |
 
 V09 y V10 modifican estado de emparejamiento: hacerlos al final. Las negativas de autorización (rutas prohibidas, tokens, repetición de peticiones) están cubiertas por `agent/PhoneBox.Agent.Tests` y por [PILOT-PROCEDURE.md](PILOT-PROCEDURE.md) §6.
 

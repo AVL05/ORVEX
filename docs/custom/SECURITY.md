@@ -165,7 +165,7 @@ Las aprobaciones remotas **siguen desactivadas** y la auditoría **no se da por 
 - El código correspondiente queda inerte con `BuildConfig.MINIMAL`. El límite es el manifiesto: sin declaración, Android no concede el permiso.
 - Componentes exportados restantes: `MainActivity` (lanzador y enlaces de emparejado), `HomeAlias` (desactivado por defecto), `PanelTile` (protegido por `BIND_QUICK_SETTINGS_TILE`) y `UsbKeyProvider` (protegido por `DUMP`).
 - `release` ya no se firma con la clave debug: sin clave propia queda sin firmar.
-- Pendiente de revisión: que un enlace `orvex://pair` de otra app no pueda emparejar sin confirmación (comportamiento heredado, no re-verificado aquí).
+- Revisado el 2026-12-30: un enlace `orvex://pair` de otra app siempre pide confirmación (`MainActivity.askToPair`) y solo admite direcciones locales. Riesgo residual: el nombre del PC del cuadro lo pone el enlace; hay que comprobar el código con el del PC.
 
 ## D-14 · Deck, salida de audio y aprobación de comandos (2026-12-30)
 
@@ -184,3 +184,34 @@ Sustituye, solo cuando el propietario lo activa, a «no hay aprobación remota»
 - El Deck escribe en la ventana activa. Entre la comprobación de primer plano y `SendInput` cabe un cambio de ventana. Los perfiles Discord y «Juego y Windows» son globales; incluyen «Escritorio» y «Vista de tareas».
 - Las combinaciones de Discord dependen de que se asignen en Discord; sin asignar, llegan a la aplicación activa.
 - Se consultan nombres de proceso de la ventana activa (no títulos ni rutas) y no salen del PC.
+
+## Fase 14 · Auditoría de cierre sin tablet (2026-12-30)
+
+Revisión del agente principal sobre `c294d29`. **No sustituye a la revisión independiente de Codex.**
+
+| Área | Evidencia | Resultado |
+| --- | --- | --- |
+| Autenticación y emparejamiento | Código de un solo uso, comparación en tiempo constante, aprobación en el PC; secreto guardado como hash con DPAPI | Sin hallazgos |
+| Transporte y TLS | USB y Wi-Fi con huella fijada; filtro de subred antes del handshake | Sin hallazgos; certificado incorrecto sin probar físicamente (V10) |
+| Revocación | Cierra streams y olvida la caché de repetición; escritura fallida no devuelve permisos | Sin hallazgos; V09 pendiente |
+| Acceso a rutas | Lista cerrada en `PilotProfile.PhoneAllowed`; lo no atendido no se enruta | Sin hallazgos |
+| Aprobaciones | Desactivadas por defecto (`RemoteApprovals`, `ApproveCommands`); la lista de operaciones sigue vacía | **Corregido:** apagar «comandos» no cancelaba la orden ya ofrecida |
+| Deck | Combinaciones compiladas; apagado por defecto | Sin hallazgos nuevos |
+| Permisos Android | El manifiesto `release` deja cuatro permisos normales | Sin hallazgos |
+| Secretos y logs | `check-secrets.py` limpio; secret scanning sin alertas; los registros de aprobación no llevan la orden | Sin hallazgos |
+
+**Análisis estático (CodeQL, 14 alertas abiertas en GitHub).** Valoración por lectura del código, pendiente de confirmar por la revisión independiente:
+
+| Alertas | Valoración |
+| --- | --- |
+| `user-controlled-bypass` en `RequestGate`, `WirelessLink`, `PilotApi` | La decisión depende de método, ruta y clave por diseño y falla cerrada |
+| `log-forging` en `RequestGate` y `AdbReverse` | Texto de cabeceras o de `adb`; riesgo bajo, sin efecto en autorización |
+| `cleartext-storage` en `AppPaths` | Ficheros privados del perfil. `wireless-cert.pfx` no lleva contraseña: un proceso del mismo usuario puede leerlo |
+| `xss-through-dom` en `settings.html`, `incomplete-url-substring` en `controls.js` y una prueba | Importación OPML local y trackpad bloqueado por el piloto |
+
+**Otros riesgos residuales**
+
+- El WebView admite HTTP sin cifrar para el widget heredado Custom HTML (`network_security_config.xml`). La conexión con el agente no depende de ello.
+- La APK `debug` permite depurar el WebView por `adb`. Para uso diario, la APK `release` firmada.
+- `TrustedUpdateRepos` apunta a `AVL05/phonebox`, que no existe: la autoactualización queda inerte.
+- Dependabot: `pillow` (CVE-2026-137940, sin versión corregida) en las herramientas de marca; no se distribuye.

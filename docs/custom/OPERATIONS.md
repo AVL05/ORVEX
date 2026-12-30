@@ -1,13 +1,13 @@
-# JARVIS: operación diaria
+# ORVEX: operación diaria
 
-Guía para usar JARVIS sin Claude Code, Codex ni comandos manuales. Todo corre como **usuario estándar**; no hay servicio de Windows,
+Guía para usar ORVEX sin Claude Code, Codex ni comandos manuales. Todo corre como **usuario estándar**; no hay servicio de Windows,
 ni administrador, ni Electron.
 
 ## Arranque y parada
 
 - **Arrancar**: ejecuta `PhoneBoxAgent.exe --config %LOCALAPPDATA%\PhoneBoxPilot\config.json` (o activa el inicio con Windows, más abajo).
-  Aparece el icono **JARVIS** (anillo turquesa con una J) junto al reloj. Solo puede haber una instancia (mutex); un segundo arranque abre la página local.
-- **Parar**: icono JARVIS › **Salir de JARVIS**. La regla USB de la tablet no se borra (se reutiliza al volver a arrancar).
+  Aparece el icono **ORVEX** junto al reloj. Solo puede haber una instancia (mutex); un segundo arranque abre la página local.
+- **Parar**: icono ORVEX › **Salir de ORVEX**. La regla USB de la tablet no se borra (se reutiliza al volver a arrancar).
 - **Reiniciar**: Salir y volver a arrancar. La tablet recupera la conexión sola (ver «Puerto USB estable»).
 
 ## Icono de la bandeja
@@ -15,16 +15,16 @@ ni administrador, ni Electron.
 | Entrada | Qué hace |
 |---|---|
 | Estado del agente / de la tablet | Informativo (la tablet figura conectada cuando hay una tablet USB verificada) |
-| Abrir configuración de JARVIS | `http://127.0.0.1:8765/jarvis` (también doble clic en el icono) |
+| Abrir configuración de ORVEX | `http://127.0.0.1:8765/jarvis` (también doble clic en el icono) |
 | Reconectar la tablet | Pide una nueva comprobación inmediata (no reinicia nada) |
 | Diagnóstico | Abre la sección de diagnóstico de la página local |
 | Ayuda: conexión USB atascada… | Explica el procedimiento guiado de recuperación (nada se borra solo) |
 | Editar config.json / Abrir el registro | Bloc de notas |
 | Iniciar con Windows | Activa o desactiva el atajo en tu carpeta Inicio |
-| Salir de JARVIS | Para el agente |
+| Salir de ORVEX | Para el agente |
 
-La página `/jarvis` solo existe en el puerto local (127.0.0.1:8765). El túnel USB sirve una lista cerrada de rutas de solo lectura más los
-seis controles multimedia: la tablet no puede alcanzar ninguna función de administración.
+La página `/jarvis` solo existe en el puerto local (127.0.0.1:8765). El túnel USB sirve una lista cerrada de rutas de lectura y de controles
+acotados (cada uno con su interruptor en el PC): la tablet no puede alcanzar ninguna función de administración.
 
 ## Configuración local (`/jarvis`)
 
@@ -40,7 +40,7 @@ desactivar) · **PresentMon** (instalado o no) · **OBS** (activar, URL y contra
 Icono › **Iniciar con Windows** (o el botón en `/jarvis`). Crea un atajo en `shell:startup` con el mismo `--config` con el que corre el agente,
 minimizado. Sin servicio, sin administrador, sin tareas programadas. Para quitarlo, el mismo interruptor. No se activa nunca solo.
 
-Estado actual: **activado** (atajo `PhoneBox.lnk` en `shell:startup`). Primera comprobación pendiente en el próximo reinicio normal: icono JARVIS en la bandeja, tablet «En línea», una sola instancia.
+Estado actual: **activado** (atajo `PhoneBox.lnk` en `shell:startup`). Primera comprobación pendiente en el próximo reinicio normal: icono ORVEX en la bandeja, tablet «En línea», una sola instancia.
 
 ## Puerto USB estable y recuperación del reverse
 
@@ -51,14 +51,14 @@ ni borrar nada. Solo se adopta una regla **idéntica** a la suya; una regla con 
 Cuándo puede quedar una regla huérfana: si otro programa ocupa el puerto guardado cuando arranca el agente, este elige otro puerto, lo guarda y la regla
 antigua queda sin uso (la tablet muestra «sin conexión»). Recuperación guiada, siempre manual y con el agente parado:
 
-1. Icono › Salir de JARVIS (nadie más debe estar usando ADB).
+1. Icono › Salir de ORVEX (nadie más debe estar usando ADB).
 2. `adb devices -l` y anota el `transport_id` de tu tablet (serial físico conocido, estado `device`).
 3. `adb -t <id> reverse --list`: debe mostrar `tcp:8765 tcp:<puerto-viejo>`; si muestra otro destino o varias reglas, no sigas.
 4. `adb -t <id> reverse --remove tcp:8765` (nunca `--remove-all`, nunca `adb kill-server`).
-5. Arranca JARVIS de nuevo.
+5. Arranca ORVEX de nuevo.
 
 Por qué es seguro reutilizar el puerto: quien ocupe ese puerto no puede leer nada, porque la tablet comprueba la huella TLS fijada del agente antes de enviar
-su clave. No es un borrado automático: no existe `compare-and-delete` en ADB y por eso JARVIS nunca borra.
+su clave. No es un borrado automático: no existe `compare-and-delete` en ADB y por eso ORVEX nunca borra.
 
 ## Ciclo de vida de la conexión
 

@@ -34,12 +34,16 @@ powershell -ExecutionPolicy Bypass -File .\Install-Orvex.ps1 -Autostart
 - **Volver atrás**: `.\Install-Orvex.ps1 -Rollback`.
 - **Desinstalar**: `.\Install-Orvex.ps1 -Uninstall`. Conserva configuración, claves y registros; bórralos a mano si no los quieres.
 - El autoactualizador heredado de PhoneBox está desactivado en el perfil piloto.
+- `-Rollback` restaura solo el agente, no `config.json`. Guarda la carpeta del paquete: el script no se copia a la instalación.
+- Antes de actualizar, copia la configuración: `Copy-Item "$env:LOCALAPPDATA\PhoneBoxPilot\config.json" "$env:USERPROFILE\config.orvex.bak.json"`.
 
 Wi-Fi opcional: dos reglas de firewall (perfil Privado, solo subred local) con `tools\orvex-wireless-firewall.ps1`, desde PowerShell elevado. Ver [WIRELESS.md](WIRELESS.md).
 
 ### Instalador (.exe)
 
 `ORVEX-<versión>-win-x64-setup.exe` instala en la misma carpeta que el script, por usuario y sin administrador. Se desinstala desde «Aplicaciones instaladas» y conserva la configuración. Para compilarlo hace falta Inno Setup 6: añadir `-Installer` a `make-orvex-package.ps1`. La CI lo compila, instala y desinstala en cada cambio.
+
+El instalador **no guarda** el agente anterior. Para poder volver atrás, copia antes `PhoneBoxAgent.exe` o conserva el instalador de la versión previa.
 
 ## Android
 
@@ -80,6 +84,36 @@ powershell -ExecutionPolicy Bypass -File tools\build-android-release.ps1 -OutDir
 ```
 
 Pasar de la firma debug a la de release exige desinstalar la app de la tablet: se pierden el emparejamiento y la disposición.
+
+## Actualizar y volver atrás en la tablet
+
+| Situación | Cómo volver |
+| --- | --- |
+| APK `debug` | `adb install -r -d <apk-anterior>`: conserva los datos |
+| APK `release` | Android no admite bajar de versión: desinstalar e instalar la anterior (se pierden emparejamiento y disposición) |
+
+Guarda siempre el APK instalado y su SHA-256 antes de actualizar.
+
+## Verificar los artefactos
+
+El ZIP de Windows lleva `SHA256SUMS.txt`, que `Install-Orvex.ps1` comprueba antes de escribir. Para un fichero descargado, compara con la suma publicada:
+
+```powershell
+(Get-FileHash .\ORVEX-1.0.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+```
+
+Para un APK firmado, comprueba además el certificado con `apksigner verify --print-certs`.
+
+## Recuperación
+
+| Síntoma | Qué hacer |
+| --- | --- |
+| El agente no arranca tras actualizar | `Install-Orvex.ps1 -Rollback` |
+| La configuración quedó mal | Con el agente cerrado, restaurar la copia de `config.json` |
+| La tablet muestra «sin conexión» por USB | [Puerto USB estable y recuperación](OPERATIONS.md) |
+| Problemas por Wi-Fi o hay que desactivarlo | [Conexión inalámbrica](WIRELESS.md) |
+| Tablet perdida o ajena | `/jarvis` › revocar el dispositivo y apagar Aprobaciones y Deck |
+| Quitar los ganchos de aprobación | `/jarvis` › aprobaciones › retirar el gancho |
 
 ## Lista de comprobación antes de una release
 
