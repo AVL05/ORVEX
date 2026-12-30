@@ -18,11 +18,13 @@ internal static class PilotProfile
     internal static bool FromEnvironment(string? value) => !string.Equals(value?.Trim(), "off", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Release repositories whose binaries this fork may install over itself. Upstream is deliberately not here: an upstream
-    /// release must never replace this fork's agent or app, pilot or not. Add the fork's own repository when its signed
-    /// releases exist. Not configurable (the config's <c>updates.repo</c> only selects among these).
+    /// Release repositories whose binaries the agent may install over itself. None is shipped: add ORVEX's own repository
+    /// when its signed releases exist. Not configurable (the config's <c>updates.repo</c> only selects among these).
     /// </summary>
-    public static ISet<string> TrustedUpdateRepos { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "AVL05/ORVEX" };
+    public static ISet<string> TrustedUpdateRepos { get; } = new HashSet<string>(ShippedUpdateRepos, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>What a build trusts before anything adds to it; apart so that a test can tell the two.</summary>
+    internal static string[] ShippedUpdateRepos => [];
 
     /// <summary>
     /// What the tablet may reach through the USB tunnel while the profile is on: <c>GET</c> only, exact paths

@@ -21,7 +21,7 @@ internal static class PilotTestDefaults
     internal static void Init()
     {
         PilotProfile.Active = false;
-        // upstream's update tests run against the upstream repository, which production code never trusts
+        // the update tests download from the default repository, which a shipped build does not trust yet
         PilotProfile.TrustedUpdateRepos.Add("AVL05/ORVEX");
     }
 }

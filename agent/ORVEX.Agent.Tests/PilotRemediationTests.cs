@@ -54,11 +54,11 @@ public sealed class PilotRemediationTests : IDisposable
         return svc;
     }
 
-    // ---------------- F02-01: upstream updates ----------------
+    // ---------------- F02-01: untrusted updates ----------------
 
     [Theory]
     [InlineData(true, "AVL05/ORVEX", "AVL05/ORVEX")]    // pilot on, even for a trusted fork repository
-    [InlineData(false, "AVL05/ORVEX", "AVL05/ORVEX")] // pilot off, upstream repository: never trusted
+    [InlineData(false, "someone-else/ORVEX", "AVL05/ORVEX")] // pilot off, another repository: never trusted
     [InlineData(false, "evil/orvex", "AVL05/ORVEX")]
     public async Task NoUpdateNetworkDownloadOrInstallHappensWhenUpdatesAreOff(bool pilot, string repo, string trusted)
     {
@@ -178,13 +178,7 @@ public sealed class PilotRemediationTests : IDisposable
     }
 
     [Fact]
-    public void UpstreamIsNotATrustedUpdateSourceInProduction()
-    {
-        // the module initializer adds upstream for upstream's own tests; the shipped default never has it
-        var shipped = new HashSet<string>(["AVL05/ORVEX"], StringComparer.OrdinalIgnoreCase);
-        Assert.DoesNotContain("AVL05/ORVEX", shipped);
-        Assert.Contains("AVL05/ORVEX", PilotProfile.TrustedUpdateRepos);
-    }
+    public void NoRepositoryIsATrustedUpdateSourceInAShippedBuild() => Assert.Empty(PilotProfile.ShippedUpdateRepos);
 
     // ---------------- F02-02: GitHub credential access ----------------
 
