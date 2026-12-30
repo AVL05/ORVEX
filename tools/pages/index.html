@@ -10,5 +10,9 @@
 <p>Demo of ORVEX {{version}} with made-up data: {{widgets}} widgets, {{templates}} templates.</p>
 <p><a href="panel/">Panel</a> · <a href="settings/">Settings</a></p>
 <iframe id="panel" src="panel/" title="ORVEX panel" width="780" height="360"></iframe>
+<p><button id="notify">Send a notification</button></p>
+<script>
+document.getElementById('notify').onclick = () => document.getElementById('panel').contentWindow.OrvexDemo?.emit('notify', { title: 'Build', text: 'main passed', level: 'ok' });
+</script>
 </body>
 </html>

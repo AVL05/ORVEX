@@ -87,9 +87,14 @@ try {
     Assert (-not (Test-Path (Join-Path $settings 'icons\a.png'))) 'emptying the settings does not import the previous install again'
     Stop-Agents
 
-    $p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru -Wait
-    Start-Sleep -Seconds 5
-    Assert (-not (Test-Path $exe) -and -not (Test-Path (Join-Path $startup 'ORVEX.lnk'))) 'uninstall removes the program and its autostart'
+    $log = Join-Path ([IO.Path]::GetTempPath()) 'orvex-uninstall.log'
+    $p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/LOG=$log" -PassThru -Wait
+    # the uninstaller hands over to a copy of itself and returns: wait for what it removes, not for a fixed time
+    try {
+        Wait-Until { -not (Test-Path $exe) } 'uninstall to remove the program'
+        Wait-Until { -not (Test-Path (Join-Path $startup 'ORVEX.lnk')) } 'uninstall to remove the autostart'
+    } catch { if (Test-Path $log) { Get-Content $log -Tail 60 }; throw }
+    Assert $true 'uninstall removes the program and its autostart'
     Assert ((Test-Path (Join-Path $settings 'config.json')) -and (Snapshot $old) -eq $before) 'uninstall keeps the settings and the previous install'
 } finally {
     Agents | ForEach-Object { Stop-Process -Id $_.Id -Force }
