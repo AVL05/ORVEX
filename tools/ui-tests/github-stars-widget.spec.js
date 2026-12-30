@@ -1,5 +1,5 @@
 // The GitHub stars widget: each listed repository's star count and its changes from /api/github-stars (the demo makes
-// the numbers up from the names: AVL05/ORVEX has 10,234 stars, a name with "missing" is not found and one with
+// the numbers up from the names: AVL05/ORVEX has 11,646 stars, a name with "missing" is not found and one with
 // "new" has no earlier count), rows that don't fit left out whole, and what it says without repositories.
 const { test, expect } = require('@playwright/test');
 
@@ -25,7 +25,7 @@ test('each repository gets its star count and the changes since yesterday and ov
   await expect(rows).toHaveCount(2);
   const first = rows.nth(0);
   await expect(first.locator('.gs-name')).toHaveText('AVL05/ORVEX');
-  await expect(first.locator('.gs-count')).toHaveText('★10,234');
+  await expect(first.locator('.gs-count')).toHaveText('★11,646');
   await expect(first.locator('.gs-chg').nth(0)).toHaveText(/^\+\d+ today$/);
   await expect(first.locator('.gs-chg').nth(1)).toHaveText(/^\+\d+ in 7 days$/);
   await expect(first.locator('.gs-chg.up')).toHaveCount(2);
@@ -47,7 +47,7 @@ test('without an earlier count there is no change, and a missing or mistyped rep
 
 test('the changes can be turned off, and without repositories the widget says how to add them', async ({ page }) => {
   await open(page, config(widget(['AVL05/ORVEX'], { w: 6, h: 6 }, { changes: false })));
-  await expect(page.locator('.w-github-stars .gs-count')).toHaveText('★10,234');
+  await expect(page.locator('.w-github-stars .gs-count')).toHaveText('★11,646');
   await expect(page.locator('.w-github-stars .gs-changes')).toHaveCount(0);
   await open(page, config(widget([])));
   await expect(page.locator('.w-github-stars .empty')).toHaveText("List repositories (owner/name) in the widget's options");
@@ -73,7 +73,7 @@ test('it speaks the panel language and formats the count for it', async ({ page 
   await open(page, config(widget(['AVL05/ORVEX']), { language: 'de' }));
   const row = page.locator('.w-github-stars .gs-row').first();
   await expect(page.locator('.w-github-stars .w-title')).toContainText('GitHub-Sterne');
-  await expect(row.locator('.gs-count')).toHaveText('★10.234');
+  await expect(row.locator('.gs-count')).toHaveText('★11.646');
   await expect(row.locator('.gs-chg').nth(0)).toHaveText(/^\+\d+ heute$/);
   await expect(row.locator('.gs-chg').nth(1)).toHaveText(/^\+\d+ in 7 Tagen$/);
 });
