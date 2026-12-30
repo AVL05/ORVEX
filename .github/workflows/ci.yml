@@ -81,6 +81,31 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "tools/test-$test.ps1 failed" }
           }
 
+      # ORVEX: the public installer must compile, install per user and uninstall without touching the settings
+      - name: Windows package and installer
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./tools/install-inno-setup.ps1
+          $out = Join-Path $env:RUNNER_TEMP 'orvex'
+          ./tools/make-orvex-package.ps1 -OutDir $out -Installer
+          $setup = (Get-ChildItem $out -Filter 'ORVEX-*-setup.exe').FullName
+          $app = Join-Path $env:LOCALAPPDATA 'PhoneBoxPilot'
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
+          if ($p.ExitCode) { throw "setup failed: $($p.ExitCode)" }
+          foreach ($f in 'PhoneBoxAgent.exe', 'config.json', 'unins000.exe') { if (-not (Test-Path (Join-Path $app $f))) { throw "missing $f" } }
+          $p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru -Wait
+          Start-Sleep -Seconds 5
+          if (Test-Path (Join-Path $app 'PhoneBoxAgent.exe')) { throw 'uninstall left the agent' }
+          if (-not (Test-Path (Join-Path $app 'config.json'))) { throw 'uninstall removed the settings' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orvex-windows
+          path: |
+            ${{ runner.temp }}/orvex/*.zip
+            ${{ runner.temp }}/orvex/*-setup.exe
+          retention-days: 30
+
   android:
     name: Android (lint, build, unit tests)
     runs-on: ubuntu-latest

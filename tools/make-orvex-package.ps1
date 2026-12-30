@@ -2,11 +2,12 @@
 .SYNOPSIS
   Builds the ORVEX Windows package: ORVEX-<version>-win-x64.zip with the agent, its install script and SHA256 sums.
 .DESCRIPTION
-  Needs the .NET SDK only. Unsigned: Windows SmartScreen will warn. Publishes nothing.
+  Needs the .NET SDK only; -Installer also builds ORVEX-<version>-win-x64-setup.exe and needs Inno Setup 6.
+  Unsigned: Windows SmartScreen will warn. Publishes nothing.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\make-orvex-package.ps1 -OutDir C:\temp\orvex
 #>
-param([Parameter(Mandatory)][string]$OutDir)
+param([Parameter(Mandatory)][string]$OutDir, [switch]$Installer)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $project = Join-Path $repo 'agent\PhoneBox.Agent'
@@ -30,3 +31,14 @@ $zip = Join-Path $OutDir "ORVEX-$version-win-x64.zip"
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
 '{0} *{1}' -f (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower(), (Split-Path $zip -Leaf)
 Write-Host $zip
+
+if ($Installer) {
+    $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") |
+        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $iscc) { throw 'Falta Inno Setup 6 (ISCC.exe).' }
+    $full = (Resolve-Path -LiteralPath $OutDir).Path
+    & $iscc /Qp "/DAppVersion=$version" "/DStageDir=$(Join-Path $full 'stage')" "/DOutDir=$full" (Join-Path $repo 'packaging\orvex\ORVEX.iss')
+    if ($LASTEXITCODE) { throw "ISCC falló ($LASTEXITCODE)" }
+    $setup = Join-Path $full "ORVEX-$version-win-x64-setup.exe"
+    '{0} *{1}' -f (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLower(), (Split-Path $setup -Leaf)
+}
