@@ -405,7 +405,7 @@ public sealed class WirelessEndToEndTests : IAsyncLifetime
         var usb = new UsbLink(_usbPort, "pin") { Pilot = true };
         usb.SetKey("serial1", "usb-key-0123456789abcdef0123456789abcdef");
         var gate = new RequestGate(_local, [$"http://127.0.0.1:{_local}"], usb, null, store, _ => false, NullLogger.Instance, pilot: true, wireless: _link);
-        var api = new PilotApi(new PilotSources(() => null, () => [], () => [], () => new AgentConfig(), () => "1", () => (0, 0)), gate, _usbPort, _link);
+        var api = new PilotApi(new PilotSources(() => null, () => [], () => [], () => new AgentConfig(), () => "1", () => (0, 0)) { Media = MediaSources }, gate, _usbPort, _link);
         app.UseRouting();
         app.Use(_link.InvokeAsync);
         app.Use(gate.InvokeAsync);
@@ -431,6 +431,10 @@ public sealed class WirelessEndToEndTests : IAsyncLifetime
         await app.StartAsync();
         return app;
     }
+
+    // every control switched on for the PC as a whole: what a device may use is then only its own permissions
+    private static PilotMediaSources MediaSources => new(() => null, () => null, _ => Task.FromResult(true), () => new DeckAudio(true, null, [new("D", "Speakers", "output", true, 40, false, 0, 2)], []),
+        (_, _, _) => true, (_, _, _) => true, () => new ObsSnapshot(true, null, false, 0, false, false, 0, "Game", ["Game"], true, "Mic"), () => true, () => true, ObsControlsEnabled: () => true);
 
     public async Task DisposeAsync()
     {
@@ -488,6 +492,32 @@ public sealed class WirelessEndToEndTests : IAsyncLifetime
         using var res = await _http.SendAsync(Get(Url("/api/state"), token));
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("\"pc\"", await res.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task ReadsOfferOnlyTheControlsTheDeviceMayUse()
+    {
+        async Task<bool> Offered(string path, string token)
+        {
+            using var res = await _http.SendAsync(Get(Url(path), token));
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            using var doc = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+            return doc.RootElement.GetProperty("controlsEnabled").GetBoolean();
+        }
+        async Task Expect(string token, bool media, bool obs)
+        {
+            Assert.Equal(media, await Offered("/api/media", token));
+            Assert.Equal(media, await Offered("/api/audio", token));
+            Assert.Equal(obs, await Offered("/api/obs", token));
+        }
+        var (id, token) = Pair();
+        await Expect(token, false, false);
+        Assert.True(_devices.SetPerms(id, WirelessPerm.Media));
+        await Expect(token, true, false);
+        Assert.True(_devices.SetPerms(id, WirelessPerm.Obs));
+        await Expect(token, false, true);
+        Assert.True(_devices.SetPerms(id, WirelessPerm.None)); // taken away: the next read already says so
+        await Expect(token, false, false);
     }
 
     [Fact]
