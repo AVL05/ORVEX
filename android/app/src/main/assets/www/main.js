@@ -390,6 +390,12 @@ export function setText(el, text) {
   if (el.textContent !== text) el.textContent = text;
 }
 
+/** A 0-100 slider's value and the filled part of its track, which style.css draws up to --p. */
+export function setRange(el, v) {
+  el.value = v;
+  el.style.setProperty('--p', v + '%');
+}
+
 /** Built-in English text (a default widget title) marked lang="en": the panel's <html lang> follows the chosen
  *  language, and text-transform: uppercase would otherwise apply that language's case rules to English words
  *  (in Turkish "Notifications" becomes "NOTİFİCATİONS"). Titles the user typed are left as they are. */

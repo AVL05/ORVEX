@@ -184,6 +184,26 @@ public sealed class WirelessUnitTests : IDisposable
         Assert.False(devices.Revoke(d.Id)); // nothing left to write
     }
 
+    [Theory]
+    [InlineData(@"C:\Users\a\AppData\Local\ORVEX\ORVEX.exe", true)]
+    [InlineData(@"c:\users\a\appdata\local\orvex\orvex.exe", true)]
+    [InlineData(@"C:\Users\a\AppData\Local\Previous\Agent.exe", false)] // left by the agent this one replaced
+    [InlineData(@"C:\Users\a\AppData\Local\ORVEX\ORVEX.exe.bak", false)]
+    [InlineData("Cualquiera", false)]
+    public void AFirewallRuleCountsOnlyWhenItIsForThisProgram(string program, bool ours)
+    {
+        var text = "\r\nNombre de regla:                      ORVEX Wireless\r\nPrograma:                             " + program + "\r\nAcción:  Permitir\r\n";
+        Assert.Equal(ours, WirelessApi.RuleIsFor(text, @"C:\Users\a\AppData\Local\ORVEX\ORVEX.exe"));
+    }
+
+    [Fact]
+    public void AFirewallRuleIsRecognisedWhateverTheConsoleDoesToAccents()
+    {
+        Assert.True(WirelessApi.RuleIsFor("ORVEX Wireless\r\nProgram:   C:\\Users\\Jos\uFFFD\\ORVEX.exe\r\n", "C:\\Users\\José\\ORVEX.exe"));
+        Assert.False(WirelessApi.RuleIsFor("No rules match the specified criteria.", @"C:\ORVEX.exe"));
+        Assert.False(WirelessApi.RuleIsFor("ORVEX Wireless", null));
+    }
+
     [Fact]
     public void DeviceListIsBoundedAndNamesAreClean()
     {

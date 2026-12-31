@@ -328,6 +328,21 @@ test('dragging a volume slider is throttled and ends with the last value', async
   expect(JSON.stringify(w)).not.toMatch(/exe|pid/i);
 });
 
+test('a volume slider is filled up to its value, when it arrives and while it is dragged', async ({ page }) => {
+  const box = await mmPage(page, { media: MEDIA, audio: AUDIO, obs: OBS });
+  const fill = (l) => l.evaluate((el) => el.style.getPropertyValue('--p'));
+  const master = box.locator('.mm-master input'), apps = box.locator('.mm-srow input');
+  await expect.poll(() => fill(master)).toBe('40%');
+  expect([await fill(apps.nth(0)), await fill(apps.nth(1))]).toEqual(['55%', '80%']);
+  await master.evaluate((el) => { el.value = 5; el.dispatchEvent(new Event('input')); });
+  expect(await fill(master)).toBe('5%');
+});
+
+test('Home: the volume slider is filled up to its value', async ({ page }) => {
+  const home = await homePage(page, { media: MEDIA, audio: AUDIO, obs: OBS_ON, quick: QUICK });
+  await expect.poll(() => home.locator('.hm-range').evaluate((el) => el.style.getPropertyValue('--p'))).toBe('40%');
+});
+
 test('with the controls off every control is disabled and the page says why', async ({ page }) => {
   const box = await mmPage(page, { media: { ...MEDIA, controlsEnabled: false }, audio: { ...AUDIO, controlsEnabled: false }, obs: OBS });
   await expect(box.locator('.mm-title')).toHaveText('Blue in Green');

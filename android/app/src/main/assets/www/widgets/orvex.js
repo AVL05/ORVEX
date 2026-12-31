@@ -1,4 +1,4 @@
-import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, pilotPost, sessName, sessLabel, haptic, fmtHM } from '../main.js';
+import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, setRange, pilotPost, sessName, sessLabel, haptic, fmtHM } from '../main.js';
 import { W } from '../registry.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -356,7 +356,7 @@ W['ox-media'] = {
     const slider = (el, setLabel, post, dragging) => {
       let timer = 0, sentAt = 0, pending = null;
       const flush = () => { timer = 0; if (pending == null) return; const v = pending; pending = null; sentAt = Date.now(); post(v); };
-      el.addEventListener('input', () => { const v = +el.value; setLabel(v); dragging(true); pending = v; if (!timer) timer = setTimeout(flush, Math.max(0, 120 - (Date.now() - sentAt))); });
+      el.addEventListener('input', () => { const v = +el.value; setRange(el, v); setLabel(v); dragging(true); pending = v; if (!timer) timer = setTimeout(flush, Math.max(0, 120 - (Date.now() - sentAt))); });
       el.addEventListener('change', () => { clearTimeout(timer); flush(); setTimeout(() => { dragging(false); poll('a', true); }, 400); });
     };
     slider(master, (v) => setText(masterV, v + '%'), (v) => send('/audio/master', { volume: v }), (d) => { masterDrag = d ? Date.now() : 0; });
@@ -396,7 +396,7 @@ W['ox-media'] = {
       mvEmpty.hidden = has; mvBody.hidden = !has;
       if (!has) return;
       setText(outName, a.output.name);
-      if (!masterDrag || Date.now() - masterDrag > 1500) { master.value = a.output.volume; setText(masterV, a.output.volume + '%'); masterDrag = 0; }
+      if (!masterDrag || Date.now() - masterDrag > 1500) { setRange(master, a.output.volume); setText(masterV, a.output.volume + '%'); masterDrag = 0; }
       master.disabled = !a.controlsEnabled; bMute.disabled = !a.controlsEnabled;
       bMute.classList.toggle('on', a.output.muted);
       const want = a.output.muted ? 'volume-x' : 'volume-2';
@@ -432,7 +432,7 @@ W['ox-media'] = {
         }
         r.el.classList.toggle('quiet', !s.active);
         setText(r.name, es && s.name === 'System sounds' ? 'Sonidos del sistema' : s.name);
-        if (!r.drag || Date.now() - r.drag > 1500) { r.range.value = s.volume; setText(r.pct, s.volume + '%'); r.drag = 0; }
+        if (!r.drag || Date.now() - r.drag > 1500) { setRange(r.range, s.volume); setText(r.pct, s.volume + '%'); r.drag = 0; }
         r.muted = s.muted; r.el.classList.toggle('muted', s.muted);
         const dis = !audio.controlsEnabled; r.range.disabled = dis; r.mute.disabled = dis;
         const want = s.muted ? 'volume-x' : 'volume-2'; if (r.mute.firstChild.dataset.icon !== want) r.mute.replaceChildren(icon(want));

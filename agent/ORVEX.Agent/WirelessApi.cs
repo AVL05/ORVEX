@@ -32,7 +32,19 @@ internal static class WirelessApi
     private static readonly Lock FirewallGate = new();
     private static (long At, bool? Found) _firewall;
 
-    /// <summary>Whether the ORVEX-specific inbound rule exists (<c>netsh ... show rule</c> needs no administrator). Null when it cannot be read.</summary>
+    /// <summary>
+    /// Whether what netsh printed is a rule for this program: one left by an agent in another folder lets nothing through to this one.
+    /// The labels are in the language of Windows and accents arrive in the console's code page, so only the path is read, and loosely there.
+    /// </summary>
+    internal static bool RuleIsFor(string netsh, string? exe)
+    {
+        if (string.IsNullOrEmpty(exe) || !netsh.Contains(FirewallRuleName, StringComparison.OrdinalIgnoreCase)) return false;
+        var path = string.Concat(exe.Select(c => c < 128 ? System.Text.RegularExpressions.Regex.Escape(c.ToString()) : ".{1,3}"));
+        return System.Text.RegularExpressions.Regex.IsMatch(netsh, @":\s+" + path + @"\s*$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Multiline);
+    }
+
+    /// <summary>Whether the ORVEX-specific inbound rule for this program exists (<c>netsh ... show rule</c> needs no administrator). Null when it cannot be read.</summary>
     internal static bool? FirewallRuleFound()
     {
         if (!OperatingSystem.IsWindows()) return null;
@@ -42,14 +54,14 @@ internal static class WirelessApi
             bool? found = null;
             try
             {
-                var psi = new ProcessStartInfo("netsh", ["advfirewall", "firewall", "show", "rule", $"name={FirewallRuleName}"])
+                var psi = new ProcessStartInfo("netsh", ["advfirewall", "firewall", "show", "rule", $"name={FirewallRuleName}", "verbose"])
                     { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
                 using var p = Process.Start(psi);
                 if (p is not null)
                 {
                     var text = p.StandardOutput.ReadToEnd();
                     if (!p.WaitForExit(4000)) { try { p.Kill(); } catch (InvalidOperationException) { } }
-                    else found = p.ExitCode == 0 && text.Contains(FirewallRuleName, StringComparison.OrdinalIgnoreCase);
+                    else found = p.ExitCode == 0 && RuleIsFor(text, Environment.ProcessPath);
                 }
             }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { }

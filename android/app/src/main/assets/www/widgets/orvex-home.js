@@ -1,7 +1,7 @@
 // ORVEX Home: a customizable grid of widgets that read the same real, read-only frames as the other sections (state, work) and
 // poll the media / audio / OBS / quick / gaming routes only while a widget that needs them is on screen. Nothing here is simulated:
 // a widget whose data does not exist shows an empty state. Layout is saved on this device only (localStorage), never synchronized.
-import { h, icon, D, agentClock, sessionLog, api, setText, pilotPost, bridge, store, transport, sessName, goPage, fmtHM } from '../main.js';
+import { h, icon, D, agentClock, sessionLog, api, setText, setRange, pilotPost, bridge, store, transport, sessName, goPage, fmtHM } from '../main.js';
 import { W } from '../registry.js';
 import { buildCalendar } from './orvex-daily.js';
 
@@ -224,12 +224,12 @@ W['ox-home'] = {
         body.append(h('div', 'hm-volw', h('div', 'hm-wh', icon('volume-2'), h('b', null, T.volume)), none, row));
         let drag = 0, timer = 0, sentAt = 0, pend = null;
         const flush = () => { timer = 0; if (pend == null) return; const x = pend; pend = null; sentAt = Date.now(); send('/audio/master', { volume: x }); };
-        r.addEventListener('input', () => { const x = +r.value; setText(v, x + '%'); drag = Date.now(); pend = x; if (!timer) timer = setTimeout(flush, Math.max(0, 120 - (Date.now() - sentAt))); });
+        r.addEventListener('input', () => { const x = +r.value; setRange(r, x); setText(v, x + '%'); drag = Date.now(); pend = x; if (!timer) timer = setTimeout(flush, Math.max(0, 120 - (Date.now() - sentAt))); });
         r.addEventListener('change', () => { clearTimeout(timer); flush(); setTimeout(() => { drag = 0; poll('a', true); }, 400); });
         mute.onclick = () => { const a = data.a; if (!a?.output) return; const to = !a.output.muted; a.output.muted = to; send('/audio/master', { muted: to }).then(() => poll('a', true)); };
         return () => {
           const a = data.a, ok = !!a?.available && !!a.output; none.hidden = ok; row.hidden = !ok; if (!ok) return;
-          if (!drag || Date.now() - drag > 1500) { r.value = a.output.volume; setText(v, a.output.volume + '%'); drag = 0; }
+          if (!drag || Date.now() - drag > 1500) { setRange(r, a.output.volume); setText(v, a.output.volume + '%'); drag = 0; }
           r.disabled = mute.disabled = !a.controlsEnabled; mute.setAttribute('aria-label', a.output.muted ? T.unmute : T.mute);
           const want = a.output.muted ? 'volume-x' : 'volume-2'; if (mute.firstChild.dataset.icon !== want) mute.replaceChildren(icon(want));
         };
