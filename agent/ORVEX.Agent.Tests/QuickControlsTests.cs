@@ -7,7 +7,7 @@ namespace ORVEX.Agent.Tests;
 
 public class QuickControlsTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-quick-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-quick-" + Guid.NewGuid().ToString("N"));
     private readonly List<string> _started = [];
     private long _t = 10_000;
     private PilotControlsConfig _cfg = new();
@@ -28,7 +28,7 @@ public class QuickControlsTests : IDisposable
     [InlineData("GET", "/api/obs/scene", false)] [InlineData("GET", "/api/quick/launch", false)] [InlineData("POST", "/api/quick", false)]
     [InlineData("POST", "/api/obs", false)] [InlineData("POST", "/api/obs/stream", false)] [InlineData("POST", "/api/obs/record", false)]
     [InlineData("POST", "/api/quick/launch/", false)] [InlineData("POST", "/api/quick/add", false)] [InlineData("POST", "/api/apps/open", false)]
-    [InlineData("POST", "/api/run", false)] [InlineData("POST", "/api/jarvis/shortcuts", false)] [InlineData("GET", "/api/jarvis/status", false)]
+    [InlineData("POST", "/api/run", false)] [InlineData("POST", "/api/orvex/shortcuts", false)] [InlineData("GET", "/api/orvex/status", false)]
     [InlineData("PUT", "/api/quick/launch", false)]
     public void TheTabletReachesOnlyTheNewReadAndWriteRoutesItIsGiven(string method, string path, bool allowed) =>
         Assert.Equal(allowed, PilotProfile.PhoneAllowed(method, new PathString(path)));

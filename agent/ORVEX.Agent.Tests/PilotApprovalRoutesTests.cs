@@ -17,7 +17,7 @@ public sealed class PilotApprovalRoutesTests : IAsyncLifetime
 {
     private const string UsbKey = "usb-key-0123456789abcdef0123456789abcdef";
     private const string SessionKey = "claude:" + PilotApprovalCoreTests.Sid;
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-aprv-" + Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-aprv-" + Guid.NewGuid().ToString("N"));
     private readonly AgentConfig _cfg = new();
     private readonly PilotApprovals _store = new();
     private WirelessDevices _devices = null!;

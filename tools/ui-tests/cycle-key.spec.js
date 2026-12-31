@@ -8,7 +8,7 @@ const SHORTCUTS = [
 ];
 
 async function open(page) {
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: SHORTCUTS,
     pages: [{ id: 'cycle-test', title: 'Keys', widgets: [{ id: 'b0', type: 'button', x: 0, y: 0, w: 4, h: 6, options: { id: 'vol' } }] }],
   }));
@@ -50,7 +50,7 @@ test("a cycle key shows the icon of the key that ran, and its own picture goes a
     if (id === 'vol' && q.get('upload') === 'true') return route.fulfill({ contentType: 'image/svg+xml', body: svg('#e11d48') });
     return route.fulfill({ status: 404, body: '' });
   });
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [],
     shortcuts: [
       { id: 'low', label: 'Low', icon: '🔈', color: '#6b7280', cmd: 'builtin:keys', iconRev: 1 },

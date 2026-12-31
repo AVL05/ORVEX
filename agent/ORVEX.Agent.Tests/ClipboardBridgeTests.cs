@@ -8,7 +8,7 @@ using Xunit;
 /// </summary>
 public sealed class ClipboardBridgeTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-bridge-clip-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-bridge-clip-" + Guid.NewGuid());
     private readonly string _config;
     private readonly ConfigStore _store;
     private readonly FakePasteboard _pb = new();

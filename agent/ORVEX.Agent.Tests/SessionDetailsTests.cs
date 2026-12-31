@@ -6,7 +6,7 @@ using Xunit;
 
 public sealed class SessionDetailsTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-sessions-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-sessions-" + Guid.NewGuid());
     private readonly SessionMonitor _monitor = new(NullLogger<SessionMonitor>.Instance);
     private string Rollout(int daysAgo = 0)
     {

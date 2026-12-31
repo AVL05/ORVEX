@@ -77,7 +77,7 @@ test('the iOS shell shows no Android WebView notice, even without container quer
       window.CSS.supports = (prop, val) => (String(prop).includes('cqw') || String(val).includes('cqw')) ? false : orig(prop, val);
     });
     await iosPage.goto('/panel/');
-    await iosPage.waitForFunction(() => window.__pbUp); // booted, so the notice had its chance to show
+    await iosPage.waitForFunction(() => window.__orvexUp); // booted, so the notice had its chance to show
     await expect(iosPage.locator('#webviewWarn')).toBeHidden();
   } finally {
     await ctx.close();

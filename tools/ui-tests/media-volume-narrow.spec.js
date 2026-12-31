@@ -14,10 +14,10 @@ async function open(page, { width, height, padding, mediaW = 6 }) {
   await page.setViewportSize({ width, height });
   await page.goto('/panel/');
   await page.evaluate(({ pages, padding }) => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
     const display = { ...(cfg.display || {}) };
     if (padding == null) delete display.appearance; else display.appearance = { padding };
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, display, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, display, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
   }, { pages: home(mediaW), padding });
   await page.reload();
   await expect(page.locator('.w-media .m-controls')).toBeVisible();

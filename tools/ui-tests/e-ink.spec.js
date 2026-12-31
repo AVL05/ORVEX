@@ -6,11 +6,11 @@ test('e-ink mode works with a dark theme, holds status dots steady and refreshes
   await expect(page.locator('#dots i')).not.toHaveCount(0);
   await page.clock.pauseAt(new Date('2026-01-01T12:01:00Z'));
   await page.evaluate(async () => {
-    const demo = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const demo = JSON.parse(localStorage.getItem('orvex-demo-config'));
     demo.display = { ...demo.display, theme: 'graphite', eInk: true };
     demo.night = { enabled: false };
     demo.pages = [{ id: 'stopwatch', widgets: [{ id: 'watch', type: 'stopwatch', x: 0, y: 0, w: 6, h: 6 }] }];
-    localStorage.setItem('pb-demo-config', JSON.stringify(demo));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(demo));
     const { loadConfig } = await import('/panel/main.js');
     await loadConfig();
 
@@ -47,7 +47,7 @@ test('e-ink mode works with a dark theme, holds status dots steady and refreshes
 test('a nonadjacent automatic page switch never blanks the e-ink panel', async ({ page }) => {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, shortcuts: [], rules: [],
       display: { eInk: true, minDwellSec: 0, touchGraceSec: 0 },
       pages: ['first', 'second', 'third'].map(id => ({

@@ -10,7 +10,7 @@ async function show(page, { options, size, discord = { screenShare: true, chat: 
   await page.goto('/panel/');
   await page.evaluate(({ pages, discord }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord, pages }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord, pages }));
   }, { pages: [{ id: 'dc', title: 'Discord', enabled: true, widgets: [widget(options, size)] }], discord });
   await page.reload();
 }
@@ -19,7 +19,7 @@ test('a widget without a saved layout keeps the list layout', async ({ page }) =
   await page.goto('/panel/');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [],
       pages: [{ id: 'dc', title: 'Discord', enabled: true, widgets: [{ id: 'd', type: 'discord', x: 0, y: 0, w: 6, h: 5, options: { control: true } }] }] }));
   });
   await page.reload();
@@ -90,7 +90,7 @@ test('outside a channel it offers the way back, keeping only the channel id on t
   await page.locator('.dcf-call.leave').click();
   await expect(page.locator('.dcf-empty')).toBeVisible();
   await expect(page.locator('.dcf-back')).toContainText('Game night');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pb-dc-last') || localStorage.getItem('dc-last') || 'null'))).toEqual({ id: 'c1' });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-dc-last') || localStorage.getItem('dc-last') || 'null'))).toEqual({ id: 'c1' });
   await page.locator('.dcf-back').click();
   await expect(page.locator('.dcf-name')).toHaveText('Game night');
 });
@@ -158,9 +158,9 @@ test('screen share switched off on the computer drops the shared app name at onc
   await expect(page.locator('.dcf-livebox')).toContainText('Space Racers');
   // Settings › General › Discord › screen share off, saved on the computer
   await page.evaluate(() => {
-    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
     c.discord = { ...c.discord, screenShare: false };
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
   });
   await expect(page.locator('.dcf-call.share')).toHaveCount(0, { timeout: 6000 });
   await expect(page.locator('.w-discord')).not.toContainText('Space Racers');

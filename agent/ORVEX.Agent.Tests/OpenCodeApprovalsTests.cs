@@ -82,12 +82,12 @@ public sealed class OpenCodeApprovalsTests : IDisposable
 
     private readonly Clock _clock = new();
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Directory.CreateTempSubdirectory("pb-opencode-approvals-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orvex-opencode-approvals-").FullName;
     private readonly PushStore _events;
     private readonly string _servicePath;
 
     /// <summary>A real project directory (Path.GetFileName works on it the same way on every OS).</summary>
-    private static string ProjDir { get; } = Path.Combine(Path.GetTempPath(), "pb-proj");
+    private static string ProjDir { get; } = Path.Combine(Path.GetTempPath(), "orvex-proj");
 
     private static string QueueOf(int count, string? save = null) => "{\"data\":[" + string.Join(",",
         Enumerable.Range(1, count).Select(i => "{\"id\":\"per_" + i + "\",\"sessionID\":\"ses_1\",\"action\":\"shell\","
@@ -159,7 +159,7 @@ public sealed class OpenCodeApprovalsTests : IDisposable
         var a = Assert.Single(store.Snapshot());
         Assert.Equal("per_1", a.Id);
         Assert.Equal("OpenCode", a.Source);
-        Assert.Equal("pb-proj", a.Project);
+        Assert.Equal("orvex-proj", a.Project);
         Assert.Equal(ProjDir, a.Cwd);
         Assert.Equal("ses_1", a.Session);
         Assert.Equal("Run a command", a.Tool);

@@ -42,7 +42,7 @@ if (!firstInstance)
 }
 
 // an agent still running under the previous name would take the same ports and devices: only one of the two may run. The
-// settings, keys and pairings it left are carried over here, before anything is read or a default config is written.
+// settings and keys it left are carried over here, before anything is read or a default config is written.
 var (legacy, legacyFree) = OperatingSystem.IsWindows() && (Port == 8765 || !args.Contains("--config"))
     ? LegacyMigration.Hold(LegacyMigration.LegacyMutexName, waitMs) : ((Mutex?)null, true);
 if (OperatingSystem.IsWindows() && !args.Contains("--config"))
@@ -1513,7 +1513,7 @@ app.MapGet("/api/art", (MediaMonitor media) =>
 
 // A Now playing or Synced lyrics widget on screen asks every few seconds: the agent reads the players every second
 // only while one does (on macOS each reading starts nowplaying-cli, #523)
-if (PilotProfile.Active) { JarvisLocal.Map(app); WirelessApi.Map(app); } // the pilot's local management page (loopback only)
+if (PilotProfile.Active) { OrvexLocal.Map(app); WirelessApi.Map(app); } // the pilot's local management page (loopback only)
 app.MapGet("/api/media", (MediaMonitor media, ControlDeck deck) => Results.Json(new { media = deck.EffectiveMedia(media.Snapshot()) }));
 app.MapPost("/api/media/{action}", async (string action, long? ms, MediaMonitor media, ControlDeck deck, CancellationToken ct) =>
 {

@@ -99,7 +99,7 @@ public sealed class Tray : IHostedService
         var autostart = new ToolStripMenuItem();
         autostart.Click += (_, _) => { ToggleAutostart(UiCulture()); autostart.Checked = File.Exists(AppPaths.StartupShortcut); };
 
-        if (PilotProfile.Active) { RunJarvis(host); return; }
+        if (PilotProfile.Active) { RunOrvex(host); return; }
         var menu = new ContextMenuStrip();
         menu.Items.Add(new ToolStripMenuItem($"ORVEX {AppPaths.Version}") { Enabled = false });
         menu.Items.Add(status);
@@ -160,12 +160,12 @@ public sealed class Tray : IHostedService
 
     private static bool Spanish(CultureInfo c) => c.TwoLetterISOLanguageName == "es";
 
-    private string JarvisTablet(CultureInfo c) => Via() is null
+    private string OrvexTablet(CultureInfo c) => Via() is null
         ? (Spanish(c) ? "Tablet: sin conexión" : "Tablet: not connected")
         : (Spanish(c) ? "Tablet: conectada por USB" : "Tablet: connected over USB");
 
     /// <summary>A small teal ring with an O, drawn once: the fallback identity without shipping another icon file.</summary>
-    private static Icon JarvisIcon()
+    private static Icon OrvexIcon()
     {
         using var bmp = new Bitmap(32, 32);
         using (var g = Graphics.FromImage(bmp))
@@ -197,23 +197,23 @@ public sealed class Tray : IHostedService
             if (s is not null) icon = new Icon(s, 16, 16);
         }
         catch { }
-        icon ??= JarvisIcon();
+        icon ??= OrvexIcon();
         if (connected) _onIcon = icon; else _offIcon = icon;
         return icon;
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool DestroyIcon(IntPtr handle);
 
-    private void RunJarvis(Control host)
+    private void RunOrvex(Control host)
     {
-        var jarvisUrl = SettingsUrl.TrimEnd('/') + "/jarvis";
+        var orvexUrl = SettingsUrl.TrimEnd('/') + "/orvex";
         var title = new ToolStripMenuItem($"ORVEX {AppPaths.Version}") { Enabled = false, Font = new Font(SystemFonts.MenuFont!, FontStyle.Bold) };
         var agent = new ToolStripMenuItem { Enabled = false };
         var tablet = new ToolStripMenuItem { Enabled = false };
-        var open = new ToolStripMenuItem("", null, (_, _) => OpenUrl(jarvisUrl)) { Font = new Font(SystemFonts.MenuFont!, FontStyle.Bold) };
+        var open = new ToolStripMenuItem("", null, (_, _) => OpenUrl(orvexUrl)) { Font = new Font(SystemFonts.MenuFont!, FontStyle.Bold) };
         var reconnect = new ToolStripMenuItem("", null, (_, _) => _adb.Nudge());
-        var diag = new ToolStripMenuItem("", null, (_, _) => OpenUrl(jarvisUrl + "#diagnostics"));
-        var wireless = new ToolStripMenuItem("", null, (_, _) => OpenUrl(jarvisUrl + "#wireless"));
+        var diag = new ToolStripMenuItem("", null, (_, _) => OpenUrl(orvexUrl + "#diagnostics"));
+        var wireless = new ToolStripMenuItem("", null, (_, _) => OpenUrl(orvexUrl + "#wireless"));
         var help = new ToolStripMenuItem("", null, (_, _) => UsbHelp());
         var editConfig = new ToolStripMenuItem("", null, (_, _) => Open("notepad.exe", AppPaths.ConfigPath));
         var openLog = new ToolStripMenuItem("", null, (_, _) => Open("notepad.exe", AppPaths.LogPath));
@@ -227,7 +227,7 @@ public sealed class Tray : IHostedService
         {
             var c = UiCulture(); var es = Spanish(c);
             agent.Text = es ? "Agente: en marcha" : "Agent: running";
-            tablet.Text = JarvisTablet(c);
+            tablet.Text = OrvexTablet(c);
             open.Text = es ? "Abrir configuración de ORVEX" : "Open ORVEX settings";
             reconnect.Text = es ? "Reconectar la tablet" : "Reconnect the tablet";
             wireless.Text = es ? "Conexión inalámbrica y dispositivos…" : "Wireless connection and devices…";
@@ -244,7 +244,7 @@ public sealed class Tray : IHostedService
         menu.Opening += (_, _) => Texts();
         _icon = new NotifyIcon { Icon = StateIcon(false), ContextMenuStrip = menu, Visible = true };
         Texts();
-        _icon.DoubleClick += (_, _) => OpenUrl(jarvisUrl);
+        _icon.DoubleClick += (_, _) => OpenUrl(orvexUrl);
         _adb.StateChanged += () => { try { host.BeginInvoke(Texts); } catch { } };
         using var tick = new System.Windows.Forms.Timer { Interval = 5000 };
         tick.Tick += (_, _) => Texts();
@@ -259,8 +259,8 @@ public sealed class Tray : IHostedService
     {
         var c = UiCulture();
         var text = Spanish(c)
-            ? "ORVEX nunca borra reglas de la tablet por su cuenta.\n\nCon el puerto USB estable, una regla de un reinicio anterior se reutiliza sola. Si otro programa ocupaba ese puerto, ORVEX eligió otro y la regla vieja queda sin uso: la tablet muestra «sin conexión».\n\nSolución guiada (solo si estás seguro de que no hay otra herramienta usando ADB):\n1. Cierra ORVEX desde este menú.\n2. Abre /jarvis#diagnostics y anota el id de la tablet.\n3. Ejecuta: adb -t <id> reverse --list  (debe mostrar tcp:8765 tcp:<puerto viejo>).\n4. Ejecuta: adb -t <id> reverse --remove tcp:8765  (nunca --remove-all ni kill-server).\n5. Abre ORVEX de nuevo.\n\nMás detalle en docs/custom/OPERATIONS.md."
-            : "ORVEX never deletes tablet rules on its own.\n\nWith the stable USB port a rule from an earlier run is reused automatically. If another program held that port, ORVEX chose a new one and the old rule is unused: the tablet shows 'offline'.\n\nGuided fix (only when nothing else is using ADB):\n1. Quit ORVEX from this menu.\n2. Open /jarvis#diagnostics and note the tablet id.\n3. Run: adb -t <id> reverse --list  (it must show tcp:8765 tcp:<old port>).\n4. Run: adb -t <id> reverse --remove tcp:8765  (never --remove-all or kill-server).\n5. Start ORVEX again.\n\nSee docs/custom/OPERATIONS.md.";
+            ? "ORVEX nunca borra reglas de la tablet por su cuenta.\n\nCon el puerto USB estable, una regla de un reinicio anterior se reutiliza sola. Si otro programa ocupaba ese puerto, ORVEX eligió otro y la regla vieja queda sin uso: la tablet muestra «sin conexión».\n\nSolución guiada (solo si estás seguro de que no hay otra herramienta usando ADB):\n1. Cierra ORVEX desde este menú.\n2. Abre /orvex#diagnostics y anota el id de la tablet.\n3. Ejecuta: adb -t <id> reverse --list  (debe mostrar tcp:8765 tcp:<puerto viejo>).\n4. Ejecuta: adb -t <id> reverse --remove tcp:8765  (nunca --remove-all ni kill-server).\n5. Abre ORVEX de nuevo.\n\nMás detalle en docs/custom/OPERATIONS.md."
+            : "ORVEX never deletes tablet rules on its own.\n\nWith the stable USB port a rule from an earlier run is reused automatically. If another program held that port, ORVEX chose a new one and the old rule is unused: the tablet shows 'offline'.\n\nGuided fix (only when nothing else is using ADB):\n1. Quit ORVEX from this menu.\n2. Open /orvex#diagnostics and note the tablet id.\n3. Run: adb -t <id> reverse --list  (it must show tcp:8765 tcp:<old port>).\n4. Run: adb -t <id> reverse --remove tcp:8765  (never --remove-all or kill-server).\n5. Start ORVEX again.\n\nSee docs/custom/OPERATIONS.md.";
         MessageBox.Show(text, "ORVEX", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 

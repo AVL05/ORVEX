@@ -1,17 +1,17 @@
 const { test, expect } = require('@playwright/test');
 
-// The built-in dashboard (jarvis.js): six sections behind a rail, made of widgets the pilot serves. Runs on the web demo
-// (made-up data) with ?dashboard=jarvis, at the tablet's CSS size (1280 x 800).
+// The built-in dashboard (orvex.js): six sections behind a rail, made of widgets the pilot serves. Runs on the web demo
+// (made-up data) with ?dashboard=orvex, at the tablet's CSS size (1280 x 800).
 test.use({ viewport: { width: 1280, height: 800 } });
 
 async function open(page, { lang = 'en', name, layout } = {}) {
-  await page.goto('/panel/?dashboard=jarvis');
+  await page.goto('/panel/?dashboard=orvex');
   await page.evaluate(([l, n, lay]) => {
     localStorage.clear();
     if (lay) localStorage.setItem('orvex.home.v1', JSON.stringify(lay));
-    localStorage.setItem('pb-dashboard', 'jarvis');
-    if (n) localStorage.setItem('pb-product-name', n);
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display: { language: l } }));
+    localStorage.setItem('orvex-dashboard', 'orvex');
+    if (n) localStorage.setItem('orvex-product-name', n);
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display: { language: l } }));
   }, [lang, name, layout]);
   await page.reload();
   await expect(page.locator('#dots .dot')).toHaveCount(6);
@@ -21,10 +21,10 @@ const section = async (page, i) => { if (i) await page.locator('#dots .dot').nth
 test('the rail names the six sections and opens each one', async ({ page }) => {
   await open(page);
   await expect(page.locator('#dots .dot-nm')).toHaveText(['Home', 'System', 'Agents', 'Gaming', 'Multimedia', 'Deck']);
-  await expect(page.locator('#jv-top .jv-logo')).toHaveAttribute('alt', 'ORVEX');
+  await expect(page.locator('#ox-top .ox-logo')).toHaveAttribute('alt', 'ORVEX');
   const ids = [];
   for (let i = 0; i < 6; i++) { await section(page, i); ids.push(await page.evaluate(() => document.querySelectorAll('.page')[[...document.querySelectorAll('#dots .dot')].findIndex((d) => d.classList.contains('on'))].dataset.id)); }
-  expect(ids).toEqual(['jv-home', 'jv-system', 'jv-ai', 'jv-gaming', 'jv-media', 'jv-deck']);
+  expect(ids).toEqual(['ox-home', 'ox-system', 'ox-ai', 'ox-gaming', 'ox-media', 'ox-deck']);
 });
 
 test('the dock speaks Spanish', async ({ page }) => {
@@ -54,7 +54,7 @@ test('touch targets are finger-sized and nothing overflows the screen, in every 
 test('Home: the approved default arrangement shows real data and no fake telemetry', async ({ page }) => {
   await open(page);
   await section(page, 0);
-  const home = page.locator('.jv-home');
+  const home = page.locator('.ox-home');
   await expect(home.locator('.hm-w')).toHaveCount(6);
   expect(await home.locator('.hm-w').evaluateAll((l) => l.map((e) => e.dataset.type))).toEqual(['clock', 'conn', 'net', 'agents', 'media', 'hardware']);
   await expect(home.locator('.hm-connw b')).toHaveText('Online · USB');
@@ -75,7 +75,7 @@ test('AI: Claude Code and Codex have their own sections with counters, states an
   await section(page, 2);
   await quiet(page);
   await feed(page, frame([{ tool: 'claude', status: 'busy', turnStartedAt: Date.now() - 90000 }, { tool: 'claude', status: 'idle' }, { tool: 'codex', status: 'idle', outcome: 'completed' }]));
-  const ai = page.locator('.jv-ai');
+  const ai = page.locator('.ox-ai');
   await expect(ai.locator('.ai-sec.claude .ai-counts')).toContainText('2 active');
   await expect(ai.locator('.ai-sec.claude .ai-counts')).toContainText('1 working');
   await expect(ai.locator('.ai-sec.codex .ai-row')).toHaveCount(1);
@@ -93,7 +93,7 @@ test('AI: empty states, no attention banner, and a timeline that starts empty', 
   await section(page, 2);
   await quiet(page);
   await feed(page, []);
-  const ai = page.locator('.jv-ai');
+  const ai = page.locator('.ox-ai');
   await expect(ai.locator('.ai-sec.claude .ai-empty')).toContainText('No Claude Code sessions');
   await expect(ai.locator('.ai-sec.codex .ai-empty')).toContainText('No Codex sessions');
   await expect(ai.locator('.ai-attn')).toBeHidden();
@@ -106,7 +106,7 @@ test('AI: a session that needs the user raises the banner (decision stays on the
   await quiet(page);
   await feed(page, frame([{ tool: 'claude', status: 'busy' }]));
   await feed(page, frame([{ tool: 'claude', status: 'waiting' }]));
-  const ai = page.locator('.jv-ai');
+  const ai = page.locator('.ox-ai');
   await expect(ai.locator('.ai-attn')).toBeVisible();
   await expect(ai.locator('.ai-attn')).toContainText('only made on the PC');
   expect(await ai.locator('.ai-attn button, .ai-detail button').count()).toBe(0); // nothing to approve or reject here
@@ -127,9 +127,9 @@ test('AI: Spanish labels', async ({ page }) => {
   await section(page, 2);
   await quiet(page);
   await feed(page, frame([{ tool: 'codex', status: 'busy' }]));
-  await expect(page.locator('.jv-ai')).toContainText('Agentes');
-  await expect(page.locator('.jv-ai .ai-sec.codex .ai-counts')).toContainText('1 trabajando');
-  await expect(page.locator('.jv-ai .ai-sec.claude .ai-empty')).toContainText('Sin sesiones de Claude Code');
+  await expect(page.locator('.ox-ai')).toContainText('Agentes');
+  await expect(page.locator('.ox-ai .ai-sec.codex .ai-counts')).toContainText('1 trabajando');
+  await expect(page.locator('.ox-ai .ai-sec.claude .ai-empty')).toContainText('Sin sesiones de Claude Code');
 });
 
 test('System shows real metrics', async ({ page }) => {
@@ -150,7 +150,7 @@ test('Gaming: big FPS, average, 1% low and frame time with the game and its sess
   await open(page);
   await gamingRoute(page, GAME);
   await section(page, 3);
-  const g = page.locator('.jv-game');
+  const g = page.locator('.ox-game');
   await expect(g.locator('.gm-name')).toHaveText('eldenring');
   await expect(g.locator('.gm-sess')).toContainText('Session 1:02');
   await expect(g.locator('.gm-card').nth(0).locator('b')).toHaveText('143');
@@ -168,7 +168,7 @@ test('Gaming: big FPS, average, 1% low and frame time with the game and its sess
 test('Gaming: no game, game without collector, no permission and an old agent each say so, with no numbers', async ({ page }) => {
   await open(page);
   await section(page, 3);
-  const g = page.locator('.jv-game');
+  const g = page.locator('.ox-game');
   const cases = [
     [{ state: 'idle', history: [] }, 'No game running', 'Idle'],
     [{ state: 'no-collector', game: 'hades', sessionStartedAt: Date.now() - 60000, history: [] }, 'Frame telemetry not installed', 'Game detected'],
@@ -190,7 +190,7 @@ test('Gaming: Spanish labels and an explicit "N/D" for a missing sensor', async 
   await open(page, { lang: 'es' });
   await gamingRoute(page, GAME);
   await section(page, 3);
-  const g = page.locator('.jv-game');
+  const g = page.locator('.ox-game');
   await expect(g.locator('.gm-card').first()).toContainText('FPS');
   await expect(g.locator('.gm-card').nth(1)).toContainText('FPS MEDIOS');
   await expect(g.locator('.gm-card').nth(2)).toContainText('1% BAJO');
@@ -212,7 +212,7 @@ const mmPage = async (page, v) => { await open(page); await mmSet(page, v); awai
 
 test('Gaming: a valid 1% low under 10 keeps one decimal, an unavailable one is a dash and a real zero is not hidden', async ({ page }) => {
   await open(page);
-  const low = (v) => page.locator('.jv-game .gm-card').nth(2).locator('b');
+  const low = (v) => page.locator('.ox-game .gm-card').nth(2).locator('b');
   await gamingRoute(page, { ...GAME, fps1Low: 4.26 });
   await section(page, 3);
   await expect(low()).toHaveText('4.3');
@@ -256,7 +256,7 @@ const OBS_ON = { ...OBS, controlsEnabled: true, studioMode: true, scenes: ['Game
 const QUICK = { enabled: true, home: { scenes: true, mics: true, masterMute: true },
   items: [{ id: 'q0123456789a', name: 'Visual Studio Code', available: true, hasIcon: false, home: true }, { id: 'q0123456789b', name: 'Steam', available: false, hasIcon: false, home: true }, { id: 'q0123456789c', name: 'Hidden', available: true, hasIcon: false, home: false }] };
 const FULL = [{ id: 'q', type: 'quick', x: 0, y: 0, w: 6, h: 3 }, { id: 'm', type: 'media', x: 6, y: 0, w: 6, h: 3 }, { id: 'v', type: 'volume', x: 0, y: 3, w: 4, h: 1 }, { id: 'o', type: 'obs', x: 4, y: 3, w: 4, h: 2 }];
-const homePage = async (page, v) => { await page.addInitScript((x) => { window.__pilotMedia = x; window.__pilotWrites = []; }, v); await open(page, { layout: FULL }); await section(page, 0); return page.locator('.jv-home'); };
+const homePage = async (page, v) => { await page.addInitScript((x) => { window.__pilotMedia = x; window.__pilotWrites = []; }, v); await open(page, { layout: FULL }); await section(page, 0); return page.locator('.ox-home'); };
 
 test('OBS: scenes and approved microphones are buttons that send explicit, minimal requests', async ({ page }) => {
   const box = await mmPage(page, { media: MEDIA, audio: AUDIO, obs: OBS_ON });
@@ -349,32 +349,32 @@ test('Multimedia has honest empty and disconnected states', async ({ page }) => 
 
 test('the connection indicator follows the link and recovers', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.jv-conn .jv-on')).toBeVisible();
+  await expect(page.locator('.ox-conn .ox-on')).toBeVisible();
   await page.evaluate(async () => { (await import('/panel/main.js')).setOnline(false); });
-  await expect(page.locator('.jv-conn .jv-off')).toBeVisible();
-  await expect(page.locator('.jv-conn .jv-on')).toBeHidden();
+  await expect(page.locator('.ox-conn .ox-off')).toBeVisible();
+  await expect(page.locator('.ox-conn .ox-on')).toBeHidden();
   await page.evaluate(async () => { (await import('/panel/main.js')).setOnline(true); });
-  await expect(page.locator('.jv-conn .jv-on')).toBeVisible();
+  await expect(page.locator('.ox-conn .ox-on')).toBeVisible();
 });
 
 test('without the flag the web demo keeps the designed pages', async ({ page }) => {
   await page.goto('/panel/');
-  await page.evaluate(() => localStorage.removeItem('pb-dashboard'));
+  await page.evaluate(() => localStorage.removeItem('orvex-dashboard'));
   await page.reload();
-  await expect(page.locator('#jv-top')).toHaveCount(0);
-  expect(await page.evaluate(() => document.body.classList.contains('jarvis'))).toBe(false);
+  await expect(page.locator('#ox-top')).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.classList.contains('orvex'))).toBe(false);
 });
 
 test('the built-in layout only asks for what the pilot serves', async ({ page }) => {
   const types = new Set();
-  await page.goto('/panel/?dashboard=jarvis');
+  await page.goto('/panel/?dashboard=orvex');
   const used = await page.evaluate(async () => {
-    const { jarvisPages } = await import('/panel/jarvis.js');
-    return jarvisPages(false).flatMap((p) => p.widgets.map((w) => w.type + ':' + JSON.stringify(w.options)));
+    const { orvexPages } = await import('/panel/orvex.js');
+    return orvexPages(false).flatMap((p) => p.widgets.map((w) => w.type + ':' + JSON.stringify(w.options)));
   });
   for (const u of used) types.add(u.split(':')[0]);
-  // the pilot's widget schemas (PilotWidgetOptions.cs); jv-media, jv-ai and jv-game are drawn by the panel itself and requests nothing
-  const allowed = new Set(['clock', 'analog', 'stat', 'gauge', 'chart', 'meters', 'gpu', 'topprocs', 'processes', 'sessions', 'label', 'jv-home', 'jv-media', 'jv-ai', 'jv-game', 'jv-deck']);
+  // the pilot's widget schemas (PilotWidgetOptions.cs); ox-media, ox-ai and ox-game are drawn by the panel itself and requests nothing
+  const allowed = new Set(['clock', 'analog', 'stat', 'gauge', 'chart', 'meters', 'gpu', 'topprocs', 'processes', 'sessions', 'label', 'ox-home', 'ox-media', 'ox-ai', 'ox-game', 'ox-deck']);
   expect([...types].filter((t) => !allowed.has(t))).toEqual([]);
 });
 
@@ -385,7 +385,7 @@ const noOverlap = (page) => page.evaluate(() => { const l = window.__orvexHome.l
 
 test('Home edit: add and remove widgets, cancel discards, save persists across a reload', async ({ page }) => {
   await open(page); await section(page, 0);
-  const home = page.locator('.jv-home');
+  const home = page.locator('.ox-home');
   await home.locator('.hm-tb', { hasText: 'Edit Home' }).click();
   await home.locator('.hm-w[data-type="conn"] .hm-rm').click();
   expect(await ids(page)).not.toContain('conn');
@@ -403,15 +403,15 @@ test('Home edit: add and remove widgets, cancel discards, save persists across a
   const t = await ids(page);
   expect(t).toContain('battery'); expect(t).not.toContain('conn'); expect(await noOverlap(page)).toBe(true);
   // restore the default, save, and the saved layout is the approved arrangement again
-  await page.locator('.jv-home .hm-tb', { hasText: 'Edit Home' }).click();
-  await page.locator('.jv-home .hm-tb', { hasText: 'Restore default' }).click();
-  await page.locator('.jv-home .hm-tb', { hasText: 'Save' }).click();
+  await page.locator('.ox-home .hm-tb', { hasText: 'Edit Home' }).click();
+  await page.locator('.ox-home .hm-tb', { hasText: 'Restore default' }).click();
+  await page.locator('.ox-home .hm-tb', { hasText: 'Save' }).click();
   expect(await ids(page)).toEqual(['clock', 'conn', 'net', 'agents', 'media', 'hardware']);
 });
 
 test('Home edit: dragging onto another widget is refused and resizing respects the limits', async ({ page }) => {
   await open(page); await section(page, 0);
-  const home = page.locator('.jv-home');
+  const home = page.locator('.ox-home');
   await home.locator('.hm-tb', { hasText: 'Edit Home' }).click();
   const clock = home.locator('.hm-w[data-type="clock"]'), net = home.locator('.hm-w[data-type="net"]');
   const a = await clock.boundingBox(), b = await net.boundingBox();
@@ -438,7 +438,7 @@ test('Home: a damaged saved layout is repaired, never trusted', async ({ page })
 
 test('Home: unsupported widgets are not in the catalog and the battery shows only real data', async ({ page }) => {
   await open(page); await section(page, 0);
-  const home = page.locator('.jv-home');
+  const home = page.locator('.ox-home');
   await home.locator('.hm-tb', { hasText: 'Edit Home' }).click(); await home.locator('.hm-tb', { hasText: 'Add widget' }).click();
   const names = await home.locator('.hm-cat-i span').allTextContents();
   expect(names).toEqual(expect.arrayContaining(['Clock and date', 'Connection', 'Network', 'Hardware', 'Agents', 'Media', 'System volume', 'Quick actions', 'OBS status', 'Tablet battery', 'Gaming summary']));
@@ -450,37 +450,37 @@ test('Notifications: real session events, compact toast, history, dismissal and 
   await quiet(page);
   const fire = (kind, name) => page.evaluate(async ([k, n]) => { const m = await import('/panel/main.js'); m.sessionLog.push({ at: Date.now(), kind: k, id: 'x' + Math.random(), tool: 'claude', name: n }); }, [kind, name]);
   await fire('waiting', 'docs-site');
-  await expect(page.locator('#jv-toasts .jv-toast')).toHaveCount(1, { timeout: 4000 });
-  await expect(page.locator('#jv-top .jv-badge')).toHaveText('1');
-  await page.locator('#jv-top .jv-ib').click();
-  await expect(page.locator('#jv-drawer .jv-ni')).toHaveCount(1);
-  await expect(page.locator('#jv-top .jv-badge')).toBeHidden();
+  await expect(page.locator('#ox-toasts .ox-toast')).toHaveCount(1, { timeout: 4000 });
+  await expect(page.locator('#ox-top .ox-badge')).toHaveText('1');
+  await page.locator('#ox-top .ox-ib').click();
+  await expect(page.locator('#ox-drawer .ox-ni')).toHaveCount(1);
+  await expect(page.locator('#ox-top .ox-badge')).toBeHidden();
   await page.getByRole('switch', { name: 'Do not disturb' }).click();            // Do not disturb: events are kept, no toast
-  await expect(page.locator('#jv-top .jv-dnd')).toBeVisible();
-  await page.evaluate(() => document.querySelectorAll('#jv-toasts .jv-toast').forEach((e) => e.remove()));
+  await expect(page.locator('#ox-top .ox-dnd')).toBeVisible();
+  await page.evaluate(() => document.querySelectorAll('#ox-toasts .ox-toast').forEach((e) => e.remove()));
   await fire('completed', 'api-gateway');
-  await expect(page.locator('#jv-drawer .jv-ni')).toHaveCount(2, { timeout: 4000 });
-  await expect(page.locator('#jv-toasts .jv-toast')).toHaveCount(0);
-  await page.locator('#jv-drawer .jv-ni .jv-ib').first().click();
-  await expect(page.locator('#jv-drawer .jv-ni')).toHaveCount(1);
+  await expect(page.locator('#ox-drawer .ox-ni')).toHaveCount(2, { timeout: 4000 });
+  await expect(page.locator('#ox-toasts .ox-toast')).toHaveCount(0);
+  await page.locator('#ox-drawer .ox-ni .ox-ib').first().click();
+  await expect(page.locator('#ox-drawer .ox-ni')).toHaveCount(1);
   await fire('idle', 'noise');                                                  // idle/started are not notifications
   await page.waitForTimeout(1300);
-  await expect(page.locator('#jv-drawer .jv-ni')).toHaveCount(1);
+  await expect(page.locator('#ox-drawer .ox-ni')).toHaveCount(1);
 });
 
 test('the minimal clock appears only after the PC has been unreachable for a while and goes away on reconnection', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#jv-clockmode')).toBeHidden();
+  await expect(page.locator('#ox-clockmode')).toBeHidden();
   await page.evaluate(async () => { window.onAppPause(true); (await import('/panel/main.js')).setOnline(false); }); // the demo would reconnect by itself
-  await page.waitForTimeout(2000); await expect(page.locator('#jv-clockmode')).toBeHidden();   // a short blip does not flash it
-  await expect(page.locator('#jv-clockmode')).toBeVisible({ timeout: 10000 });
+  await page.waitForTimeout(2000); await expect(page.locator('#ox-clockmode')).toBeHidden();   // a short blip does not flash it
+  await expect(page.locator('#ox-clockmode')).toBeVisible({ timeout: 10000 });
   await page.evaluate(async () => { (await import('/panel/main.js')).setOnline(true); });
-  await expect(page.locator('#jv-clockmode')).toBeHidden({ timeout: 3000 });
+  await expect(page.locator('#ox-clockmode')).toBeHidden({ timeout: 3000 });
 });
 
 test('the brand images are PNG and really load (the WebView refuses SVG sub-resources)', async ({ page }) => {
   await open(page);
-  const ok = await page.evaluate(() => { const i = document.querySelector('#jv-top .jv-logo'); const c = document.querySelector('#jv-clockmode img'); return [i.src, i.complete && i.naturalWidth > 0, c.src, c.complete && c.naturalWidth > 0]; });
+  const ok = await page.evaluate(() => { const i = document.querySelector('#ox-top .ox-logo'); const c = document.querySelector('#ox-clockmode img'); return [i.src, i.complete && i.naturalWidth > 0, c.src, c.complete && c.naturalWidth > 0]; });
   expect(ok[0]).toMatch(/png$/); expect(ok[1]).toBe(true); expect(ok[2]).toMatch(/png$/); expect(ok[3]).toBe(true);
   const bad = await page.evaluate(() => [...document.querySelectorAll('img')].filter((i) => i.src.toLowerCase().split("?")[0].endsWith(".svg")).length);
   expect(bad).toBe(0);
@@ -547,7 +547,7 @@ test('Home: recent activity names each change in the panel language', async ({ p
   await quiet(page);
   await feed(page, frame([{ tool: 'claude', status: 'idle' }]));
   await feed(page, frame([{ tool: 'claude', status: 'busy' }]));
-  const recent = page.locator('.jv-home .hm-recent');
+  const recent = page.locator('.ox-home .hm-recent');
   await expect(recent).toContainText('empezó a trabajar');
   await expect(recent).not.toContainText(/· (busy|idle|started)/);
 });
@@ -559,7 +559,7 @@ test('Home: a long recent activity hides whole session rows instead of cutting o
   const list = Array.from({ length: 7 }, (_, i) => ({ tool: 'claude', status: 'idle', project: 'ORVEX', title: long + ' ' + i }));
   await feed(page, frame(list));
   await feed(page, frame(list.map((s, i) => ({ ...s, status: i < 4 ? 'busy' : 'idle' }))));
-  const home = page.locator('.jv-home');
+  const home = page.locator('.ox-home');
   await expect(home.locator('.hm-recent .hm-ev')).toHaveCount(4);
   const fit = () => home.evaluate((el) => {
     const box = el.querySelector('.hm-aglist').getBoundingClientRect(), rows = [...el.querySelectorAll('.hm-sess')];
@@ -572,7 +572,7 @@ test('Home: a long recent activity hides whole session rows instead of cutting o
 
 test('Home: with no changes seen yet the recent activity says so', async ({ page }) => {
   await open(page); // the demo's first frame logs nothing, so the list starts empty
-  await expect(page.locator('.jv-home .hm-recent .hm-none')).toBeVisible();
+  await expect(page.locator('.ox-home .hm-recent .hm-none')).toBeVisible();
 });
 
 // ---- everyday widgets and "nothing is cut" ----
@@ -595,7 +595,7 @@ test('Calendar: shows this month with today marked, moves between months and ret
 test('Home: no widget cuts its content at its smallest size, in Spanish', async ({ page }) => {
   test.slow(); // one reload per widget
   await open(page, { lang: 'es' });
-  const defs = await page.evaluate(async () => Object.entries((await import('/panel/widgets/jarvis-home.js')).DEFS).map(([type, d]) => ({ type, w: d.min[0], h: d.min[1] })));
+  const defs = await page.evaluate(async () => Object.entries((await import('/panel/widgets/orvex-home.js')).DEFS).map(([type, d]) => ({ type, w: d.min[0], h: d.min[1] })));
   for (const d of defs) {
     await page.evaluate((w) => localStorage.setItem('orvex.home.v1', JSON.stringify([w])), { id: 'a', x: 0, y: 0, ...d });
     await page.reload();
@@ -637,7 +637,7 @@ const DECK = { enabled: true, active: 'photoshop', profiles: [
   { id: 'photoshop', name: 'Photoshop', ready: true, buttons: [{ id: 'undo', icon: 'rotate-ccw', es: 'Deshacer', en: 'Undo' }] },
   { id: 'vscode', name: 'VS Code', ready: false, buttons: [{ id: 'save', icon: 'download', es: 'Guardar', en: 'Save' }] },
   { id: 'discord', name: 'Discord', ready: true, buttons: [{ id: 'mute', icon: 'mic-off', es: 'Silenciar micro', en: 'Mute mic' }] }] };
-const deckPage = async (page, v, lang) => { await open(page, { lang }); await mmSet(page, { deck: v }); await section(page, 5); return page.locator('.jv-deck'); };
+const deckPage = async (page, v, lang) => { await open(page, { lang }); await mmSet(page, { deck: v }); await section(page, 5); return page.locator('.ox-deck'); };
 
 test('Deck: it follows the app in front, sends two ids and nothing else, and blocks the apps that are behind', async ({ page }) => {
   const box = await deckPage(page, DECK);
@@ -666,7 +666,7 @@ test('Alerts: a finished turn and a very hot GPU are announced, with a sound swi
   await open(page);
   await quiet(page);
   await page.evaluate(async () => { const m = await import('/panel/main.js'); m.D.state.pc.gpu.temp = 91; });
-  await expect(page.locator('#jv-toasts')).toContainText('GPU 91 °C is running hot', { timeout: 25_000 });
+  await expect(page.locator('#ox-toasts')).toContainText('GPU 91 °C is running hot', { timeout: 25_000 });
   await page.getByRole('button', { name: 'Notifications' }).click();
   const sound = page.getByRole('switch', { name: 'Sounds' });
   await expect(sound).toHaveAttribute('aria-checked', 'true');

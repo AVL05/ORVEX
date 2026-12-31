@@ -67,8 +67,8 @@ test('every widget in the catalogue builds and runs without errors', async ({ pa
     const opts = (w) => Object.fromEntries((w.options || []).map((o) => [o.key, o.default]));
     const pages = widgets.map((w, i) => ({ id: 'w' + i, title: w.name, icon: w.icon, enabled: true,
       widgets: [{ id: w.type, type: w.type, x: 0, y: 0, w: w.w, h: w.h, options: opts(w) }] }));
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null');
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...(cfg || {}), pages, shortcuts: cfg?.shortcuts || [] }));
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null');
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...(cfg || {}), pages, shortcuts: cfg?.shortcuts || [] }));
     return widgets.length;
   });
   await page.reload();
@@ -85,14 +85,14 @@ test('charts explain unknown metrics and keep any known series', async ({ page }
   const errors = watchErrors(page);
   await page.goto('/panel/');
   await page.evaluate(() => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
     const pages = [{ id: 'p1', title: 'One', icon: '📊', enabled: true,
       widgets: [
         { id: 'c1', type: 'chart', x: 0, y: 0, w: 4, h: 3, options: { metrics: ['nosuchmetric'] } },
         { id: 'c2', type: 'chart', x: 4, y: 0, w: 4, h: 3, options: { metrics: ['gpupower', 'futuremetric'] } },
         { id: 'c3', type: 'chart', x: 8, y: 0, w: 4, h: 3, options: { metrics: ['cpupower'] } },
       ] }];
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, pages, shortcuts: cfg.shortcuts || [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, pages, shortcuts: cfg.shortcuts || [] }));
   });
   await page.reload();
   const card = page.locator('.w-chart');
@@ -256,7 +256,7 @@ test('a webhook switches pages after a countdown', async ({ page }) => {
 });
 
 test('next and prev from the computer step one page at a time, without a countdown (#616)', async ({ page }) => {
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 },
     pages: [
       { id: 'home', title: 'Home', widgets: [{ id: 'n1', type: 'note', x: 0, y: 0, w: 12, h: 6, options: { text: 'Home' } }] },
@@ -286,7 +286,7 @@ test('next and prev from the computer step one page at a time, without a countdo
 });
 
 test('two next requests in a row each step one page (#616)', async ({ page }) => {
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 },
     pages: [
       { id: 'home', title: 'Home', widgets: [{ id: 'n1', type: 'note', x: 0, y: 0, w: 12, h: 6, options: { text: 'Home' } }] },
@@ -305,7 +305,7 @@ test('two next requests in a row each step one page (#616)', async ({ page }) =>
 });
 
 test('a page id called "next" keeps going through the rule queue (#616)', async ({ page }) => {
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 },
     pages: [
       { id: 'home', title: 'Home', widgets: [{ id: 'n1', type: 'note', x: 0, y: 0, w: 12, h: 6, options: { text: 'Home' } }] },
@@ -432,8 +432,8 @@ test('a Codex permission prompt shows the Codex mark, project and working direct
 test('the page dots and the Allow / Deny buttons can sit at the top (#181)', async ({ page }) => {
   await page.goto('/panel/');
   await page.evaluate(() => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || '{}');
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, night: { enabled: false }, display: { ...(cfg.display || {}), controlsTop: true } }));
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || '{}');
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, night: { enabled: false }, display: { ...(cfg.display || {}), controlsTop: true } }));
   });
   await page.reload();
   await expect(page.locator('body')).toHaveClass(/controls-top/);
@@ -496,11 +496,11 @@ test('a metric tile and a gauge can show the CPU power', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/panel/');
   await page.evaluate(() => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null');
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null');
     const pages = [{ id: 'power', title: 'Power', icon: '⚡', enabled: true, widgets: [
       { id: 't', type: 'stat', x: 0, y: 0, w: 3, h: 2, options: { metric: 'cpupower' } },
       { id: 'g', type: 'gauge', x: 3, y: 0, w: 2, h: 3, options: { metric: 'cpupower' } }] }];
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...(cfg || {}), pages, shortcuts: cfg?.shortcuts || [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...(cfg || {}), pages, shortcuts: cfg?.shortcuts || [] }));
   });
   await page.reload();
   const tile = page.locator('.w-stat');
@@ -532,11 +532,11 @@ test('the GPU details widget shows the main card and the integrated one', async 
   const errors = watchErrors(page);
   await page.goto('/panel/');
   await page.evaluate(() => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null');
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null');
     const pages = [{ id: 'gpus', title: 'GPUs', icon: '🎮', enabled: true, widgets: [
       { id: 'g0', type: 'gpu', x: 0, y: 0, w: 6, h: 6, options: { adapter: '0' } },
       { id: 'g1', type: 'gpu', x: 6, y: 0, w: 6, h: 6, options: { adapter: '1' } }] }];
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...(cfg || {}), pages, shortcuts: cfg?.shortcuts || [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...(cfg || {}), pages, shortcuts: cfg?.shortcuts || [] }));
   });
   await page.reload();
   const [main, igpu] = [page.locator('.w-gpu').nth(0), page.locator('.w-gpu').nth(1)];

@@ -5,7 +5,7 @@ const { test, expect } = require('@playwright/test');
 
 async function open(page, language = 'en') {
   await page.goto('/panel/style.css');
-  await page.evaluate((language) => localStorage.setItem('pb-demo-config',
+  await page.evaluate((language) => localStorage.setItem('orvex-demo-config',
     JSON.stringify({ display: { language, theme: 'default' }, pages: [] })), language);
   await page.goto('/settings/#s/system/conn');
   await page.evaluate(() => {

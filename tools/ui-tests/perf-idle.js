@@ -12,11 +12,11 @@ const { chromium } = require('@playwright/test');
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await page.goto(url);
-  const jarvis = process.env.PERF_DASHBOARD === 'jarvis'; // PERF_DASHBOARD=jarvis PERF_SECTION=0..4 measures the built-in dashboard
-  await page.evaluate((jv) => {
+  const orvex = process.env.PERF_DASHBOARD === 'orvex'; // PERF_DASHBOARD=orvex PERF_SECTION=0..4 measures the built-in dashboard
+  await page.evaluate((ox) => {
     localStorage.clear();
-    if (jv) { localStorage.setItem('pb-dashboard', 'jarvis'); localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en' } })); return; }
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    if (ox) { localStorage.setItem('orvex-dashboard', 'orvex'); localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en' } })); return; }
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en' },
       pages: [{ id: 'one', title: 'One', widgets: [
         { id: 'a', type: 'sessions', x: 0, y: 0, w: 6, h: 6, options: {} },
@@ -25,10 +25,10 @@ const { chromium } = require('@playwright/test');
         { id: 'd', type: 'chart', x: 6, y: 3, w: 6, h: 3, options: { metrics: ['cpu', 'gpu'] } },
       ] }],
     }));
-  }, jarvis);
+  }, orvex);
   await page.reload();
   await page.waitForTimeout(3000);
-  if (jarvis && +process.env.PERF_SECTION) { await page.locator('#dots .dot').nth(+process.env.PERF_SECTION).click(); await page.waitForTimeout(1500); }
+  if (orvex && +process.env.PERF_SECTION) { await page.locator('#dots .dot').nth(+process.env.PERF_SECTION).click(); await page.waitForTimeout(1500); }
   await page.evaluate(async () => {
     const { D, emit } = await import('/panel/main.js');
     const now = Date.now();

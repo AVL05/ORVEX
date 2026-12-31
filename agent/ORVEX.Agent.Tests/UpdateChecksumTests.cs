@@ -237,7 +237,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  ORVEX-0.9.9-li
     [Fact]
     public async Task ApplyClearsErrorAfterRetrySuccessAndZeroTargetsPreserveAppVersion()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "pb-upd-retry-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "orvex-upd-retry-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var prevAppVer = UpdateService.AppVersion;
         var prevLastSeen = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
@@ -376,7 +376,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  ORVEX-0.9.9-li
         Assert.Null(UpdateService.AppInstalledOn("error: device offline\n"));  // an adb failure says nothing about the app
         Assert.Null(UpdateService.AppInstalledOn("Packages:\n"));
 
-        var dir = Path.Combine(Path.GetTempPath(), "pb-upd-noapp-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "orvex-upd-noapp-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var prevAppVer = UpdateService.AppVersion;
         try
@@ -499,7 +499,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  ORVEX-0.9.9-li
     [Fact]
     public async Task UpdateNowWithoutAPhoneOnAdbSaysWhy()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "pb-upd-nophone-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "orvex-upd-nophone-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var prevAppVer = UpdateService.AppVersion;
         try
@@ -541,7 +541,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  ORVEX-0.9.9-li
     [Fact]
     public async Task AnAppInstallIsMarkedAsRunningForTheAdbWatchdog()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "pb-upd-installing-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "orvex-upd-installing-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var prevAppVer = UpdateService.AppVersion;
         try

@@ -5,7 +5,7 @@ async function load(page, language = 'en') {
   await page.goto('/panel/');
   await page.evaluate((lang) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: lang },
       pages: [{ id: 'one', title: 'One', widgets: [{ id: 's', type: 'sessions', x: 0, y: 0, w: 7, h: 6, options: {} }] }],

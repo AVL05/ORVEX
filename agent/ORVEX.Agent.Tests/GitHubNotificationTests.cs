@@ -30,7 +30,7 @@ public sealed class GitHubNotificationTests
 
     private static ConfigStore Config(bool? notifications)
     {
-        var dir = Directory.CreateTempSubdirectory("pb-ghnotes-").FullName;
+        var dir = Directory.CreateTempSubdirectory("orvex-ghnotes-").FullName;
         var path = Path.Combine(dir, "config.json");
         var options = notifications is { } on ? new Dictionary<string, object> { ["notifications"] = on } : new Dictionary<string, object>();
         File.WriteAllText(path, JsonSerializer.Serialize(new { pages = new[] { new { id = "p", title = "p", enabled = true,
@@ -61,7 +61,7 @@ public sealed class GitHubNotificationOptInTests
 {
     private static AgentConfig Load(string json)
     {
-        var dir = Directory.CreateTempSubdirectory("pb-ghnotes-optin-").FullName;
+        var dir = Directory.CreateTempSubdirectory("orvex-ghnotes-optin-").FullName;
         try
         {
             var path = Path.Combine(dir, "config.json");

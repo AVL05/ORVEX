@@ -6,7 +6,7 @@ async function show(page, type) {
   await page.goto('/panel/style.css');
   await page.evaluate((type) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'controls', title: 'Controls', widgets: [{ id: 'privacy', type, x: 0, y: 0, w: 6, h: 6, options: {} }] }] }));
   }, type);
   await page.goto('/panel/');
@@ -57,7 +57,7 @@ test('the button and its answer are translated', async ({ page }) => {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { language: 'de' },
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { language: 'de' },
       pages: [{ id: 'controls', title: 'Controls', widgets: [{ id: 'privacy', type: 'panic-mute', x: 0, y: 0, w: 6, h: 6, options: {} }] }] }));
   });
   await page.goto('/panel/');

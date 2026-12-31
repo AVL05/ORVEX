@@ -5,11 +5,11 @@ using System.Text.Json.Serialization;
 namespace ORVEX.Agent;
 
 /// <summary>
-/// The local management page of the pilot (<c>http://127.0.0.1:8765/jarvis</c>) and its API. It exists only on the agent's loopback
+/// The local management page of the pilot (<c>http://127.0.0.1:8765/orvex</c>) and its API. It exists only on the agent's loopback
 /// port: the USB tunnel serves a closed list of read-only paths and refuses everything else before routing (PilotProfile), so the
 /// tablet cannot reach it. Nothing here returns the OBS password (it is write-only), and it never turns on an OBS write operation.
 /// </summary>
-internal static class JarvisLocal
+internal static class OrvexLocal
 {
     private static readonly JsonSerializerOptions Out = new(JsonSerializerDefaults.Web);
     private static readonly JsonSerializerOptions Strict = new(JsonSerializerDefaults.Web) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
@@ -118,18 +118,20 @@ internal static class JarvisLocal
     public static void Map(WebApplication app)
     {
         var endpoint = app.Services.GetRequiredService<AgentEndpoint>();
-        app.MapGet("/jarvis", (HttpContext ctx) => Local(ctx, endpoint) ? Results.Content(Page.Html, "text/html; charset=utf-8") : Results.NotFound());
-        app.MapGet("/api/jarvis/status", (HttpContext ctx, ConfigStore cfg, AdbReverse adb, UsbLink usb, ObsMonitor obs) =>
+        app.MapGet("/orvex", (HttpContext ctx) => Local(ctx, endpoint) ? Results.Content(Page.Html, "text/html; charset=utf-8") : Results.NotFound());
+        // bookmarks from before the page was renamed; the same local port only
+        app.MapGet("/jarvis", (HttpContext ctx) => Local(ctx, endpoint) ? Results.Redirect("/orvex") : Results.NotFound());
+        app.MapGet("/api/orvex/status", (HttpContext ctx, ConfigStore cfg, AdbReverse adb, UsbLink usb, ObsMonitor obs) =>
             Local(ctx, endpoint) ? Results.Json(Status(cfg, adb, usb, obs, endpoint), Out) : Results.NotFound());
-        app.MapGet("/api/jarvis/diagnostics", (HttpContext ctx, ConfigStore cfg, AdbReverse adb, UsbLink usb, ObsMonitor obs) =>
+        app.MapGet("/api/orvex/diagnostics", (HttpContext ctx, ConfigStore cfg, AdbReverse adb, UsbLink usb, ObsMonitor obs) =>
             Local(ctx, endpoint) ? Results.Text(Diagnostics(cfg, adb, usb, obs), "text/plain; charset=utf-8") : Results.NotFound());
-        app.MapPost("/api/jarvis/startup", async (HttpContext ctx) =>
+        app.MapPost("/api/orvex/startup", async (HttpContext ctx) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<BoolRequest>(ctx.Request) is not { Enabled: { } on }) return Results.BadRequest(new { error = "invalid" });
             return Autostart.Set(on) is { } error ? Results.Json(new { error }, Out, statusCode: 500) : Results.Json(new { ok = true, enabled = Autostart.IsEnabled }, Out);
         });
-        app.MapPost("/api/jarvis/approvals", async (HttpContext ctx, ConfigStore cfg) =>
+        app.MapPost("/api/orvex/approvals", async (HttpContext ctx, ConfigStore cfg) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<ApprovalsRequest>(ctx.Request) is not { Field: { } field, Enabled: { } on } || field is not ("remote" or "usb" or "commands"))
@@ -144,7 +146,7 @@ internal static class JarvisLocal
                 is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true, field, enabled = on }, Out);
         });
         // install / remove the one ORVEX hook; only the owner, on this PC, and only when asked: the agent never edits these files on its own
-        app.MapPost("/api/jarvis/hooks", async (HttpContext ctx) =>
+        app.MapPost("/api/orvex/hooks", async (HttpContext ctx) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<HookRequest>(ctx.Request) is not { Product: { } product, Install: { } install } || product is not ("claude" or "codex") || Environment.ProcessPath is not { } exe)
@@ -152,13 +154,13 @@ internal static class JarvisLocal
             return PilotHooks.Configure(install, product == "claude" ? ClaudeHook.SettingsPath : CodexHook.HooksPath, exe) is { } error
                 ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/deck", async (HttpContext ctx, ConfigStore cfg) =>
+        app.MapPost("/api/orvex/deck", async (HttpContext ctx, ConfigStore cfg) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<BoolRequest>(ctx.Request) is not { Enabled: { } on }) return Results.BadRequest(new { error = "invalid" });
             return Mutate(cfg, c => c.PilotControls.Deck = on) is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true, enabled = on }, Out);
         });
-        app.MapPost("/api/jarvis/identity", async (HttpContext ctx, ConfigStore cfg) =>
+        app.MapPost("/api/orvex/identity", async (HttpContext ctx, ConfigStore cfg) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<IdentityRequest>(ctx.Request) is not { Field: { } field, Enabled: { } on } || field is not ("projects" or "titles" or "dirs"))
@@ -170,13 +172,13 @@ internal static class JarvisLocal
                 else c.PilotControls.ShowWorkingDirectory = on;
             }) is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true, field, enabled = on }, Out);
         });
-        app.MapPost("/api/jarvis/media-controls", async (HttpContext ctx, ConfigStore cfg) =>
+        app.MapPost("/api/orvex/media-controls", async (HttpContext ctx, ConfigStore cfg) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<BoolRequest>(ctx.Request) is not { Enabled: { } on }) return Results.BadRequest(new { error = "invalid" });
             return Mutate(cfg, c => c.PilotControls.MediaControls = on) is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true, enabled = on }, Out);
         });
-        app.MapPost("/api/jarvis/obs", async (HttpContext ctx, ConfigStore cfg) =>
+        app.MapPost("/api/orvex/obs", async (HttpContext ctx, ConfigStore cfg) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<ObsRequest>(ctx.Request) is not { } r || (r.Password is { Length: > 128 }) || (r.Url is not null && !LocalObsUrl(r.Url)))
@@ -190,19 +192,19 @@ internal static class JarvisLocal
             });
             return error is not null ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/obs-controls", async (HttpContext ctx, ConfigStore cfg) =>
+        app.MapPost("/api/orvex/obs-controls", async (HttpContext ctx, ConfigStore cfg) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<BoolRequest>(ctx.Request) is not { Enabled: { } on }) return Results.BadRequest(new { error = "invalid" });
             return Mutate(cfg, c => c.PilotControls.ObsControls = on) is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true, enabled = on }, Out);
         });
-        app.MapPost("/api/jarvis/quick-launch", async (HttpContext ctx, ConfigStore cfg) =>
+        app.MapPost("/api/orvex/quick-launch", async (HttpContext ctx, ConfigStore cfg) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<BoolRequest>(ctx.Request) is not { Enabled: { } on }) return Results.BadRequest(new { error = "invalid" });
             return Mutate(cfg, c => c.PilotControls.QuickLaunch = on) is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true, enabled = on }, Out);
         });
-        app.MapGet("/api/jarvis/obs-inputs", async (HttpContext ctx, ObsMonitor obs) =>
+        app.MapGet("/api/orvex/obs-inputs", async (HttpContext ctx, ObsMonitor obs) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             try
@@ -213,7 +215,7 @@ internal static class JarvisLocal
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !ctx.RequestAborted.IsCancellationRequested) { return Results.Json(new { connected = false, inputs = Array.Empty<object>() }, Out); }
         });
-        app.MapPost("/api/jarvis/obs-mics", async (HttpContext ctx, ConfigStore cfg, ObsMonitor obs) =>
+        app.MapPost("/api/orvex/obs-mics", async (HttpContext ctx, ConfigStore cfg, ObsMonitor obs) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<MicsRequest>(ctx.Request, 2048) is not { Mics: { } wanted } || wanted.Count > PilotControlsConfig.MaxMics || wanted.Any(m => string.IsNullOrWhiteSpace(m) || m.Length > 100))
@@ -226,7 +228,7 @@ internal static class JarvisLocal
             if (bad is not null) return Results.BadRequest(new { error = live is null ? "OBS must be running to add a microphone" : "that input is not an OBS audio input" });
             return Mutate(cfg, c => c.PilotControls.ObsMics = wanted) is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/home-quick", async (HttpContext ctx, ConfigStore cfg) =>
+        app.MapPost("/api/orvex/home-quick", async (HttpContext ctx, ConfigStore cfg) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<HomeQuickRequest>(ctx.Request) is not { } r) return Results.BadRequest(new { error = "invalid" });
@@ -237,7 +239,7 @@ internal static class JarvisLocal
                 if (r.MasterMute is { } m) c.PilotControls.HomeQuick.MasterMute = m;
             }) is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/shortcuts", async (HttpContext ctx, ConfigStore cfg) =>
+        app.MapPost("/api/orvex/shortcuts", async (HttpContext ctx, ConfigStore cfg) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             if (await Body<ShortcutsRequest>(ctx.Request, 8192) is not { Shortcuts: { } rows } || rows.Count > PilotControlsConfig.MaxShortcuts)
@@ -258,7 +260,7 @@ internal static class JarvisLocal
             }
             return Mutate(cfg, c => c.PilotControls.Shortcuts = list) is { } error ? Results.Json(new { error }, Out, statusCode: 409) : Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/reconnect", (HttpContext ctx, AdbReverse adb) =>
+        app.MapPost("/api/orvex/reconnect", (HttpContext ctx, AdbReverse adb) =>
         {
             if (!Local(ctx, endpoint)) return Results.NotFound();
             adb.Nudge();
@@ -334,7 +336,7 @@ const $=id=>document.getElementById(id);let load;
 async function j(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});return r.ok?r.json():Promise.reject(await r.text())}
 function tog(b,on){b.textContent=on?'Activado':'Desactivado';b.classList.toggle('on',on)}
 let S;
-load=async function(){S=await j('/api/jarvis/status');
+load=async function(){S=await j('/api/orvex/status');
  $('ver').textContent='v'+S.version;$('v2').textContent=S.version;tog($('startup'),S.startup.enabled);tog($('media'),S.media.controls);tog($('apR'),S.approvals.remote);tog($('apK'),S.approvals.commands);tog($('apU'),S.approvals.usb);tog($('deck'),S.deck.enabled);$('apXrow').hidden=!S.approvals.codexHook;$('apC').textContent=S.approvals.claudeHook?'Quitar':'Instalar';$('apX').textContent=S.approvals.codexHook?'Quitar':'Instalar';$('apCh').textContent=S.approvals.claudeHook?'instalado':'no instalado';$('apXh').textContent=S.approvals.codexHook?'instalado':'no instalado';tog($('idP'),S.identity.projects);tog($('idT'),S.identity.titles);tog($('idD'),S.identity.dirs);tog($('obsOn'),S.obs.enabled);
  const u=$('usb');u.textContent=S.usb.connected?'Conectada':'Sin conexión';u.className='pill '+(S.usb.connected?'ok':'warn');
  $('port').textContent=S.usb.tunnelPort+(S.usb.stablePort?' (estable)':'');$('usbd').textContent=S.usb.detail||'';
@@ -342,32 +344,32 @@ load=async function(){S=await j('/api/jarvis/status');
  const o=$('obs');o.textContent={connected:'Conectado',auth:'Pide contraseña',disconnected:'No disponible',disabled:'Desactivado'}[S.obs.state];o.className='pill '+({connected:'ok',auth:'warn',disconnected:'warn',disabled:''}[S.obs.state]);
  if(document.activeElement!==$('obsUrl'))$('obsUrl').value=S.obs.url||'';
  $('obsPw').placeholder=S.obs.passwordSet?'Contraseña guardada (escribe otra para cambiarla)':'Contraseña (solo se guarda, nunca se muestra)';
- $('diag').textContent=await (await fetch('/api/jarvis/diagnostics')).text();}
-$('startup').onclick=async()=>{try{await j('/api/jarvis/startup',{enabled:!S.startup.enabled})}catch(e){alert(e)}load()};
-$('deck').onclick=async()=>{await j('/api/jarvis/deck',{enabled:!S.deck.enabled});load()};
-$('apK').onclick=async()=>{if(S.approvals.commands||confirm('La tablet podrá aprobar comandos que se ejecutan en este PC. ¿Continuar?')){await j('/api/jarvis/approvals',{field:'commands',enabled:!S.approvals.commands});load()}};
-$('apR').onclick=async()=>{await j('/api/jarvis/approvals',{field:'remote',enabled:!S.approvals.remote});load()};$('apU').onclick=async()=>{await j('/api/jarvis/approvals',{field:'usb',enabled:!S.approvals.usb});load()};
-$('apC').onclick=async()=>{if(confirm(S.approvals.claudeHook?'Se quitará el gancho de Claude Code de su configuración.':'Se añadirá el gancho de aprobaciones a ~/.claude/settings.json. ¿Continuar?')){const r=await fetch('/api/jarvis/hooks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'claude',install:!S.approvals.claudeHook})});if(!r.ok)alert((await r.json()).error);load()}};
-$('apX').onclick=async()=>{if(confirm(S.approvals.codexHook?'Se quitará el gancho de Codex.':'Se creará/actualizará ~/.codex/hooks.json. ¿Continuar?')){const r=await fetch('/api/jarvis/hooks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'codex',install:!S.approvals.codexHook})});if(!r.ok)alert((await r.json()).error);load()}};
-$('idP').onclick=async()=>{await j('/api/jarvis/identity',{field:'projects',enabled:!S.identity.projects});load()};$('idT').onclick=async()=>{await j('/api/jarvis/identity',{field:'titles',enabled:!S.identity.titles});load()};$('idD').onclick=async()=>{await j('/api/jarvis/identity',{field:'dirs',enabled:!S.identity.dirs});load()};
-$('media').onclick=async()=>{await j('/api/jarvis/media-controls',{enabled:!S.media.controls});load()};
-$('obsOn').onclick=async()=>{await j('/api/jarvis/obs',{enabled:!S.obs.enabled});load()};
-$('reconnect').onclick=async()=>{await j('/api/jarvis/reconnect',{});setTimeout(load,1500)};
+ $('diag').textContent=await (await fetch('/api/orvex/diagnostics')).text();}
+$('startup').onclick=async()=>{try{await j('/api/orvex/startup',{enabled:!S.startup.enabled})}catch(e){alert(e)}load()};
+$('deck').onclick=async()=>{await j('/api/orvex/deck',{enabled:!S.deck.enabled});load()};
+$('apK').onclick=async()=>{if(S.approvals.commands||confirm('La tablet podrá aprobar comandos que se ejecutan en este PC. ¿Continuar?')){await j('/api/orvex/approvals',{field:'commands',enabled:!S.approvals.commands});load()}};
+$('apR').onclick=async()=>{await j('/api/orvex/approvals',{field:'remote',enabled:!S.approvals.remote});load()};$('apU').onclick=async()=>{await j('/api/orvex/approvals',{field:'usb',enabled:!S.approvals.usb});load()};
+$('apC').onclick=async()=>{if(confirm(S.approvals.claudeHook?'Se quitará el gancho de Claude Code de su configuración.':'Se añadirá el gancho de aprobaciones a ~/.claude/settings.json. ¿Continuar?')){const r=await fetch('/api/orvex/hooks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'claude',install:!S.approvals.claudeHook})});if(!r.ok)alert((await r.json()).error);load()}};
+$('apX').onclick=async()=>{if(confirm(S.approvals.codexHook?'Se quitará el gancho de Codex.':'Se creará/actualizará ~/.codex/hooks.json. ¿Continuar?')){const r=await fetch('/api/orvex/hooks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'codex',install:!S.approvals.codexHook})});if(!r.ok)alert((await r.json()).error);load()}};
+$('idP').onclick=async()=>{await j('/api/orvex/identity',{field:'projects',enabled:!S.identity.projects});load()};$('idT').onclick=async()=>{await j('/api/orvex/identity',{field:'titles',enabled:!S.identity.titles});load()};$('idD').onclick=async()=>{await j('/api/orvex/identity',{field:'dirs',enabled:!S.identity.dirs});load()};
+$('media').onclick=async()=>{await j('/api/orvex/media-controls',{enabled:!S.media.controls});load()};
+$('obsOn').onclick=async()=>{await j('/api/orvex/obs',{enabled:!S.obs.enabled});load()};
+$('reconnect').onclick=async()=>{await j('/api/orvex/reconnect',{});setTimeout(load,1500)};
 $('obsSave').onclick=async()=>{const b={url:$('obsUrl').value};if($('obsPw').value)b.password=$('obsPw').value;
- try{await j('/api/jarvis/obs',b);$('obsPw').value='';$('obsMsg').textContent='Guardado'}catch(e){$('obsMsg').textContent='No válido: obs-websocket solo en este PC (ws://127.0.0.1)'}load()};
+ try{await j('/api/orvex/obs',b);$('obsPw').value='';$('obsMsg').textContent='Guardado'}catch(e){$('obsMsg').textContent='No válido: obs-websocket solo en este PC (ws://127.0.0.1)'}load()};
 $('refresh').onclick=()=>load();
 // ---- quick controls ----
 let rows=[],dirty=false,micChoices=null;
-$('obsCtl').onclick=async()=>{await j('/api/jarvis/obs-controls',{enabled:!S.quick.obsControls});load()};
-$('launchOn').onclick=async()=>{await j('/api/jarvis/quick-launch',{enabled:!S.quick.quickLaunch});load()};
-for(const [id,k] of [['hqScenes','scenes'],['hqMics','mics'],['hqMaster','masterMute']])$(id).onclick=async()=>{await j('/api/jarvis/home-quick',{[k]:!S.quick.home[k]});load()};
+$('obsCtl').onclick=async()=>{await j('/api/orvex/obs-controls',{enabled:!S.quick.obsControls});load()};
+$('launchOn').onclick=async()=>{await j('/api/orvex/quick-launch',{enabled:!S.quick.quickLaunch});load()};
+for(const [id,k] of [['hqScenes','scenes'],['hqMics','mics'],['hqMaster','masterMute']])$(id).onclick=async()=>{await j('/api/orvex/home-quick',{[k]:!S.quick.home[k]});load()};
 function drawMics(){const list=micChoices||S.quick.obsMics.map(n=>({name:n}));const box=$('mics');box.replaceChildren();
  for(const m of list){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=S.quick.obsMics.includes(m.name);
   c.onchange=async()=>{const set=new Set(S.quick.obsMics);c.checked?set.add(m.name):set.delete(m.name);
-   try{await j('/api/jarvis/obs-mics',{mics:[...set]});$('micsMsg').textContent=''}catch(e){c.checked=!c.checked;try{$('micsMsg').textContent=JSON.parse(e).error}catch(_){$('micsMsg').textContent='No válido'}}await load()};
+   try{await j('/api/orvex/obs-mics',{mics:[...set]});$('micsMsg').textContent=''}catch(e){c.checked=!c.checked;try{$('micsMsg').textContent=JSON.parse(e).error}catch(_){$('micsMsg').textContent='No válido'}}await load()};
   l.append(c,document.createTextNode(m.name));box.append(l)}
  if(!list.length)$('micsMsg').textContent='Sin micrófonos aprobados. Abre OBS y pulsa «Leer de OBS».'}
-$('micsRefresh').onclick=async()=>{const r=await j('/api/jarvis/obs-inputs');if(!r.connected){$('micsMsg').textContent='OBS no está conectado.';return}
+$('micsRefresh').onclick=async()=>{const r=await j('/api/orvex/obs-inputs');if(!r.connected){$('micsMsg').textContent='OBS no está conectado.';return}
  const names=new Set([...r.inputs.map(i=>i.name),...S.quick.obsMics]);micChoices=[...names].map(name=>({name}));$('micsMsg').textContent='';drawMics()};
 function field(v,ph,cls){const i=document.createElement('input');i.value=v||'';i.placeholder=ph;if(cls)i.className=cls;i.oninput=()=>dirty=true;return i}
 function drawRows(){const box=$('shortcuts');box.replaceChildren();
@@ -384,7 +386,7 @@ function drawRows(){const box=$('shortcuts');box.replaceChildren();
   d.append(r.el.name,r.el.path,r.el.args,act,mv);d.style.gridTemplateColumns='140px 1fr 150px auto auto';box.append(d)});}
 function sync(){for(const r of rows){r.name=r.el.name.value;r.path=r.el.path.value;r.arguments=r.el.args.value}}
 $('addShortcut').onclick=()=>{sync();if(rows.length>=12)return;rows.push({name:'',path:'',arguments:'',enabled:true,home:true});dirty=true;drawRows()};
-$('saveShortcuts').onclick=async()=>{sync();try{await j('/api/jarvis/shortcuts',{shortcuts:rows.map((r,i)=>({id:r.id,name:r.name,path:r.path,arguments:r.arguments||null,enabled:r.enabled,home:r.home,order:i}))});dirty=false;$('scMsg').textContent='Guardado'}
+$('saveShortcuts').onclick=async()=>{sync();try{await j('/api/orvex/shortcuts',{shortcuts:rows.map((r,i)=>({id:r.id,name:r.name,path:r.path,arguments:r.arguments||null,enabled:r.enabled,home:r.home,order:i}))});dirty=false;$('scMsg').textContent='Guardado'}
  catch(e){let m='No válido';try{m=JSON.parse(e).error}catch(_){}$('scMsg').textContent=m}load()};
 function drawQuick(){const q=S.quick;tog($('obsCtl'),q.obsControls);tog($('launchOn'),q.quickLaunch);tog($('hqScenes'),q.home.scenes);tog($('hqMics'),q.home.mics);tog($('hqMaster'),q.home.masterMute);
  drawMics();
@@ -396,13 +398,13 @@ load();setInterval(()=>{if(!dirty&&!document.activeElement?.matches?.('input'))l
 // ---- wireless (Phase 11) ----
 let W;
 const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?'hace '+s+' s':s<3600?'hace '+Math.round(s/60)+' min':'hace '+Math.round(s/3600)+' h'};
-async function wload(){try{W=await j('/api/jarvis/wireless')}catch(e){return}
+async function wload(){try{W=await j('/api/orvex/wireless')}catch(e){return}
  tog($('wEnable'),W.enabled);
  const st=$('wState');st.textContent=!W.enabled?'Desactivada':W.noAdapter?'Elige un adaptador':W.listening?'Escuchando (puerto '+W.activePort+')':'Pendiente de reinicio';st.className='pill '+(W.listening&&W.enabled?'ok':'warn');
  $('wRestart').hidden=!W.restartNeeded;
  const box=$('wAdapters');if(!box.contains(document.activeElement)){box.replaceChildren();
   for(const a of W.adapters){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=a.selected;
-   c.onchange=async()=>{const ids=[...box.querySelectorAll('input')].filter(x=>x.checked).map(x=>x.dataset.id);try{await j('/api/jarvis/wireless/interfaces',{ids})}catch(e){}wload()};c.dataset.id=a.id;
+   c.onchange=async()=>{const ids=[...box.querySelectorAll('input')].filter(x=>x.checked).map(x=>x.dataset.id);try{await j('/api/orvex/wireless/interfaces',{ids})}catch(e){}wload()};c.dataset.id=a.id;
    l.append(c,document.createTextNode(a.name+' ('+a.addresses.join(', ')+')'+(a.suggested?'':' · no recomendado')));box.append(l)}
   if(!W.adapters.length)box.textContent='No hay adaptadores con dirección de red doméstica.'}
  const fw=$('wFw');fw.textContent=W.firewall.found===null?'Desconocido':W.firewall.found?'Regla presente':'Sin regla';fw.className='pill '+(W.firewall.found?'ok':'warn');
@@ -416,17 +418,17 @@ async function wload(){try{W=await j('/api/jarvis/wireless')}catch(e){return}
  for(const x of W.devices){const r=document.createElement('div');r.className='row';const n=document.createElement('span');n.textContent=x.name+' · última conexión '+ago(x.lastSeen);
   const cb=document.createElement('span');
   const ch={};for(const k of ['media','obs','quick','approvals','deck']){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=x.perms.includes(k);ch[k]=c;
-   c.onchange=async()=>{await j('/api/jarvis/wireless/devices/perms',{id:x.id,media:ch.media.checked,obs:ch.obs.checked,quick:ch.quick.checked,approvals:ch.approvals.checked,deck:ch.deck.checked});wload()};
+   c.onchange=async()=>{await j('/api/orvex/wireless/devices/perms',{id:x.id,media:ch.media.checked,obs:ch.obs.checked,quick:ch.quick.checked,approvals:ch.approvals.checked,deck:ch.deck.checked});wload()};
    l.append(c,document.createTextNode({media:' Multimedia',obs:' OBS',quick:' Accesos',approvals:' Aprobaciones',deck:' Deck'}[k]+' '));cb.append(l)}
-  const rv=document.createElement('button');rv.textContent='Revocar';rv.onclick=async()=>{if(confirm('¿Revocar «'+x.name+'»? Su conexión se cierra al instante.')){await j('/api/jarvis/wireless/devices/revoke',{id:x.id});wload()}};
+  const rv=document.createElement('button');rv.textContent='Revocar';rv.onclick=async()=>{if(confirm('¿Revocar «'+x.name+'»? Su conexión se cierra al instante.')){await j('/api/orvex/wireless/devices/revoke',{id:x.id});wload()}};
   r.append(n,cb,rv);d.append(r)}
- try{$('wDiag').textContent=await (await fetch('/api/jarvis/wireless/diagnostics')).text()}catch(e){}}
-$('wEnable').onclick=async()=>{try{await j('/api/jarvis/wireless/enable',{enabled:!W.enabled})}catch(e){let m='No válido';try{m=JSON.parse(e).error}catch(_){}alert(m)}wload()};
+ try{$('wDiag').textContent=await (await fetch('/api/orvex/wireless/diagnostics')).text()}catch(e){}}
+$('wEnable').onclick=async()=>{try{await j('/api/orvex/wireless/enable',{enabled:!W.enabled})}catch(e){let m='No válido';try{m=JSON.parse(e).error}catch(_){}alert(m)}wload()};
 $('wRestart').onclick=async()=>{if(confirm('Se reiniciará el agente (la tablet se reconectará sola).')){await fetch('/api/restart',{method:'POST'});setTimeout(wload,4000)}};
-$('wPref').onchange=async()=>{await j('/api/jarvis/wireless/preferred',{value:$('wPref').value})};
-$('wPair').onclick=async()=>{try{await j('/api/jarvis/wireless/pairing/'+(W.pairing.active?'cancel':'start'),{})}catch(e){let m='No válido';try{m=JSON.parse(e).error}catch(_){}alert(m)}wload()};
-$('wApprove').onclick=async()=>{await j('/api/jarvis/wireless/pairing/decision',{approve:true,media:$('pMedia').checked,obs:$('pObs').checked,quick:$('pQuick').checked,approvals:$('pAppr').checked,deck:$('pDeck').checked});wload()};
-$('wReject').onclick=async()=>{await j('/api/jarvis/wireless/pairing/decision',{approve:false});wload()};
+$('wPref').onchange=async()=>{await j('/api/orvex/wireless/preferred',{value:$('wPref').value})};
+$('wPair').onclick=async()=>{try{await j('/api/orvex/wireless/pairing/'+(W.pairing.active?'cancel':'start'),{})}catch(e){let m='No válido';try{m=JSON.parse(e).error}catch(_){}alert(m)}wload()};
+$('wApprove').onclick=async()=>{await j('/api/orvex/wireless/pairing/decision',{approve:true,media:$('pMedia').checked,obs:$('pObs').checked,quick:$('pQuick').checked,approvals:$('pAppr').checked,deck:$('pDeck').checked});wload()};
+$('wReject').onclick=async()=>{await j('/api/orvex/wireless/pairing/decision',{approve:false});wload()};
 wload();setInterval(wload,2000);
 </script></body></html>
 """;

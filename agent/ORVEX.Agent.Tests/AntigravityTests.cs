@@ -961,7 +961,7 @@ public sealed class AntigravityTests
     [Fact]
     public async Task RefreshAntigravitySkipsEndpointsAndCliAndClearsCacheWhenProviderIsDisabled()
     {
-        var dir = Directory.CreateTempSubdirectory("pb-agy-gate-").FullName;
+        var dir = Directory.CreateTempSubdirectory("orvex-agy-gate-").FullName;
         try
         {
             var path = Path.Combine(dir, "config.json");
@@ -1026,7 +1026,7 @@ public sealed class AntigravityCliProcessTests
         var info = new ProcessStartInfo(OperatingSystem.IsWindows()
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe") : "/bin/sh");
         foreach (var arg in OperatingSystem.IsWindows() ? new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", windows } : new[] { "-c", unix }) info.ArgumentList.Add(arg);
-        if (marker is not null) info.Environment["PB_TEST_MARKER"] = marker;
+        if (marker is not null) info.Environment["ORVEX_TEST_MARKER"] = marker;
         return info;
     }
 
@@ -1039,13 +1039,13 @@ public sealed class AntigravityCliProcessTests
     [Fact]
     public async Task UsageRunnerKillsSignInPromptImmediatelyInsteadOfWaitingForTimeout()
     {
-        var marker = Path.Combine(Path.GetTempPath(), "pb-agy-auth-" + Guid.NewGuid());
+        var marker = Path.Combine(Path.GetTempPath(), "orvex-agy-auth-" + Guid.NewGuid());
         try
         {
             var sw = Stopwatch.StartNew();
             var run = await QuotaMonitor.RunAntigravityUsageProcessAsync(Shell(
-                "[IO.File]::WriteAllText($env:PB_TEST_MARKER, [string]$PID); [Console]::Out.WriteLine('Authentication required. Please visit the URL to log in:'); [Console]::Out.Flush(); Start-Sleep -Seconds 60",
-                "echo $$ > \"$PB_TEST_MARKER\"; echo 'Authentication required. Please visit the URL to log in:'; exec sleep 60",
+                "[IO.File]::WriteAllText($env:ORVEX_TEST_MARKER, [string]$PID); [Console]::Out.WriteLine('Authentication required. Please visit the URL to log in:'); [Console]::Out.Flush(); Start-Sleep -Seconds 60",
+                "echo $$ > \"$ORVEX_TEST_MARKER\"; echo 'Authentication required. Please visit the URL to log in:'; exec sleep 60",
                 marker),
                 TimeSpan.FromSeconds(20),
                 CancellationToken.None);
@@ -1081,12 +1081,12 @@ public sealed class AntigravityCliProcessTests
     [Fact]
     public async Task UsageRunnerThrowsTimeoutAndReapsChildWhenProcessHangs()
     {
-        var marker = Path.Combine(Path.GetTempPath(), "pb-agy-to-" + Guid.NewGuid());
+        var marker = Path.Combine(Path.GetTempPath(), "orvex-agy-to-" + Guid.NewGuid());
         try
         {
             await Assert.ThrowsAsync<TimeoutException>(() => QuotaMonitor.RunAntigravityUsageProcessAsync(Shell(
-                "[IO.File]::WriteAllText($env:PB_TEST_MARKER, [string]$PID); Start-Sleep -Seconds 60",
-                "echo $$ > \"$PB_TEST_MARKER\"; exec sleep 60",
+                "[IO.File]::WriteAllText($env:ORVEX_TEST_MARKER, [string]$PID); Start-Sleep -Seconds 60",
+                "echo $$ > \"$ORVEX_TEST_MARKER\"; exec sleep 60",
                 marker),
                 TimeSpan.FromSeconds(4),
                 CancellationToken.None));

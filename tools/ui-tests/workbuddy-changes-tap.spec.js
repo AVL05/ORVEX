@@ -7,7 +7,7 @@ async function load(page, language = 'en') {
     const config = JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: lang }, pages: [{ id: 'p', title: 'P', widgets: [] }] });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   }, language);
   await page.goto('/panel/');
   await page.evaluate(() => import('/panel/main.js'));

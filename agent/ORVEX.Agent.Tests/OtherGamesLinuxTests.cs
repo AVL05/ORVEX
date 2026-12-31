@@ -6,7 +6,7 @@ using Xunit;
 /// <summary>Linux: the games Heroic (Epic, GOG) and Lutris installed, from their own records, started by their address.</summary>
 public sealed class OtherGamesLinuxTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-linux-games-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-linux-games-" + Guid.NewGuid().ToString("N"));
 
     public OtherGamesLinuxTests() => Directory.CreateDirectory(_dir);
 

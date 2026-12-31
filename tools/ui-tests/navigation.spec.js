@@ -11,7 +11,7 @@ async function show(page, display = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate(({ pages, display }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], pages,
       display: { idleReturnSec: 0, minDwellSec: 0, touchGraceSec: 20, switchCountdownSec: 3, ...display },
     }));

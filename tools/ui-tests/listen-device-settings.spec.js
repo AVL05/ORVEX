@@ -6,7 +6,7 @@ async function open(page, controls) {
   await page.goto('/panel/style.css');
   await page.evaluate((controls) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { idleReturnSec: 0 },
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { idleReturnSec: 0 },
       controls, pages: [{ id: 'p', title: 'P', widgets: [] }] }));
   }, controls);
   await page.setViewportSize({ width: 1280, height: 1000 });

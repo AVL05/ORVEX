@@ -8,7 +8,7 @@ using Xunit;
 /// </summary>
 public sealed class BridgeConfigTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-bridge-cfg-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-bridge-cfg-" + Guid.NewGuid());
 
     [Fact]
     public void ClipboardIsOffByDefault() => Assert.False(new BridgeConfig().Clipboard);

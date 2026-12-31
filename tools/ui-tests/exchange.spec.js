@@ -9,7 +9,7 @@ test('exchange shows a change only when both rates are available', async ({ page
       ] }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   });
   await page.route('https://api.frankfurter.dev/**', route => route.fulfill({
     json: { rates: { '2026-11-12': { USD: 1.20 }, '2026-11-13': { USD: 1.26, JPY: 160 } } },

@@ -72,8 +72,8 @@ public sealed class CodexLiveQuotaTests
     [Fact]
     public void WindowsDiscoveryIgnoresPosixShimAndPrefersExeOverCmd()
     {
-        var dir1 = Directory.CreateTempSubdirectory("pb-codex-find-1-").FullName;
-        var dir2 = Directory.CreateTempSubdirectory("pb-codex-find-2-").FullName;
+        var dir1 = Directory.CreateTempSubdirectory("orvex-codex-find-1-").FullName;
+        var dir2 = Directory.CreateTempSubdirectory("orvex-codex-find-2-").FullName;
         try
         {
             // Bare POSIX `codex` shim next to `codex.cmd`: must pick `codex.cmd`, never bare `codex`.
@@ -105,8 +105,8 @@ public sealed class CodexLiveQuotaTests
     public void WindowsDiscoveryPassesOverAUsersOwnCodexCmdForTheDesktopApp()
     {
         // #709: a codex.cmd of the user's own (forwarding to the desktop app's CLI) cannot be started without cmd.exe
-        var wrapperDir = Directory.CreateTempSubdirectory("pb-codex-wrapper-").FullName;
-        var npmDir = Directory.CreateTempSubdirectory("pb-codex-npm-").FullName;
+        var wrapperDir = Directory.CreateTempSubdirectory("orvex-codex-wrapper-").FullName;
+        var npmDir = Directory.CreateTempSubdirectory("orvex-codex-npm-").FullName;
         try
         {
             File.WriteAllText(Path.Combine(wrapperDir, "codex.cmd"), "@echo off\r\n\"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\codex.exe\" %*\r\n");
@@ -165,7 +165,7 @@ public sealed class CodexLiveQuotaTests
     [Fact]
     public void StoreCliFallbackRunsOnlyWhenWindowsPathHasNoCli()
     {
-        var root = Directory.CreateTempSubdirectory("pb-codex-store-").FullName;
+        var root = Directory.CreateTempSubdirectory("orvex-codex-store-").FullName;
         try
         {
             Assert.Equal("store-codex", CodexQuota.Find(root, true, () => "store-codex"));
@@ -179,7 +179,7 @@ public sealed class CodexLiveQuotaTests
     [Fact]
     public async Task LivePollingIsOptInWorksWithoutNativeWidgetsAndYieldsToFreshCodexBar()
     {
-        var root = Directory.CreateTempSubdirectory("pb-codex-gating-").FullName;
+        var root = Directory.CreateTempSubdirectory("orvex-codex-gating-").FullName;
         try
         {
             var path = Path.Combine(root, "config.json");
@@ -268,7 +268,7 @@ public sealed class CodexLiveQuotaTests
     [Fact]
     public async Task ProtocolWaitsForInitializeAndIgnoresNotificationsAndUnrelatedResponses()
     {
-        var transcript = Path.Combine(Path.GetTempPath(), "pb-codex-rpc-" + Guid.NewGuid());
+        var transcript = Path.Combine(Path.GetTempPath(), "orvex-codex-rpc-" + Guid.NewGuid());
         var response = "{\"id\":2,\"result\":{\"rateLimits\":" + Rate + "}}";
         try
         {
@@ -298,7 +298,7 @@ public sealed class CodexLiveQuotaTests
     [InlineData(-32602)]
     public async Task QuotaRetriesWithoutParamsWhenAppServerRejectsThem(int errorCode)
     {
-        var transcript = Path.Combine(Path.GetTempPath(), "pb-codex-rpc-" + Guid.NewGuid());
+        var transcript = Path.Combine(Path.GetTempPath(), "orvex-codex-rpc-" + Guid.NewGuid());
         var rejected = $"{{\"id\":2,\"error\":{{\"code\":{errorCode}}}}}";
         var response = "{\"id\":3,\"result\":{\"rateLimits\":" + Rate + "}}";
         try
@@ -332,7 +332,7 @@ public sealed class CodexLiveQuotaTests
     [InlineData(true)]
     public async Task TimeoutAndCancellationReapProcess(bool cancel)
     {
-        var marker = Path.Combine(Path.GetTempPath(), "pb-codex-pid-" + Guid.NewGuid());
+        var marker = Path.Combine(Path.GetTempPath(), "orvex-codex-pid-" + Guid.NewGuid());
         using var cancellation = new CancellationTokenSource();
         var start = Shell($"[IO.File]::WriteAllText('{marker}', [string]$PID); Start-Sleep 60",
             $"echo $$ > '{marker}'; exec sleep 60");

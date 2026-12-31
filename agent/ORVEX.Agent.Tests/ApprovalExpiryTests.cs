@@ -15,7 +15,7 @@ public sealed class ApprovalExpiryTests : IDisposable
     }
     private readonly Clock _clock = new();
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-approval-expiry-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-approval-expiry-" + Guid.NewGuid().ToString("N"));
     private readonly ApprovalStore _store;
 
     public ApprovalExpiryTests()

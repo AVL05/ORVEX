@@ -2,7 +2,7 @@
 // ORVEX interface translations for a page's photo background: its source (the Photo frame's pictures or a picture
 // for this page only) and its blur (docs/APPEARANCE.md, #1328). See docs/DEVELOPMENT.md for the locale checks.
 // Loads after locale-zz-night.js and uses its deep merge (check-release.py parses the literal below).
-window.OrvexLocaleData = Object.assign(pbNightMerge(window.OrvexLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(orvexNightMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "s.js.photoBgHint": "A dimmed picture behind this page: the Photo frame's pictures, or one picture for this page only",

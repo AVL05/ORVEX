@@ -43,7 +43,7 @@ public sealed class VibeApprovalsTests : IDisposable
 
     private readonly Clock _clock = new();
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Directory.CreateTempSubdirectory("pb-vibe-approvals-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orvex-vibe-approvals-").FullName;
     private readonly PushStore _events;
 
     public VibeApprovalsTests()

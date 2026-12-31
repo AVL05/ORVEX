@@ -10,7 +10,7 @@ using Xunit;
 public sealed class SlackMonitorTests : IDisposable
 {
     private const string Token = "xoxp-test-token-1";
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-slack-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-slack-" + Guid.NewGuid().ToString("N"));
     private readonly FakeTime _time = new(DateTimeOffset.FromUnixTimeSeconds(1_800_000_000));
     private readonly FakeSlack _slack = new();
     private readonly ListLogger<SlackMonitor> _log = new();

@@ -71,11 +71,11 @@ solo con la página activa.
 
 ## Fase 09 · OBS: escena y micrófonos (desactivado por defecto)
 
-Con `pilotControls.obsControls: true` (interruptor propio en `/jarvis`, independiente de los controles multimedia) la tablet puede:
+Con `pilotControls.obsControls: true` (interruptor propio en `/orvex`, independiente de los controles multimedia) la tablet puede:
 - **cambiar la escena de programa** (`POST /api/obs/scene {"scene":"…"}`; solo un nombre de escena que OBS acaba de listar);
 - **silenciar o activar de forma explícita** un micrófono aprobado (`POST /api/obs/mic {"name":"…","muted":true|false}`; nunca un conmutador).
 
-Los micrófonos se **eligen en `/jarvis` entre las entradas de audio que lista OBS** (botón «Leer de OBS»; no se escriben a mano) y se guardan en
+Los micrófonos se **eligen en `/orvex` entre las entradas de audio que lista OBS** (botón «Leer de OBS»; no se escriben a mano) y se guardan en
 `pilotControls.obsMics` (máximo 8). La tablet recibe solo los de esa lista que OBS conoce, con su estado de silencio. `GET /api/obs` añade
 `controlsEnabled`, `studioMode` (null si OBS no lo informa) y `mics`; sigue mostrando escena activa, escenas, emisión y grabación con su duración.
 

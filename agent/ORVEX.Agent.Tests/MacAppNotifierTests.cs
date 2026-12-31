@@ -11,7 +11,7 @@ using Xunit;
 /// </summary>
 public sealed class MacAppNotifierTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-notifier-" + Guid.NewGuid());
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-notifier-" + Guid.NewGuid());
     private readonly List<(string File, string[] Args, string? Stdin)> _calls = [];
     private long _now = 1_000_000;
     private readonly List<string> _modes = [];
@@ -310,7 +310,7 @@ public sealed class MacAppNotifierTests : IDisposable
 /// <summary>The real thing, on a Mac with Xcode or the command line tools: the Swift program compiles, is signed, and refuses bad input. Nothing is shown and no permission is asked.</summary>
 public sealed class MacAppNotifierRealBuildTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-notifier-real-" + Guid.NewGuid());
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-notifier-real-" + Guid.NewGuid());
     public void Dispose() { try { Directory.Delete(_dir, true); } catch { } }
 
     [Fact]

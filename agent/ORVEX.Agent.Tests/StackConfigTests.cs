@@ -32,7 +32,7 @@ public sealed class StackConfigTests
     [Fact]
     public void CodexBarSettingsPersistAndStayWithinSupportedRanges()
     {
-        var path = Path.Combine(Path.GetTempPath(), "pb-config-" + Guid.NewGuid() + ".json");
+        var path = Path.Combine(Path.GetTempPath(), "orvex-config-" + Guid.NewGuid() + ".json");
         try
         {
             var store = new ConfigStore(path);

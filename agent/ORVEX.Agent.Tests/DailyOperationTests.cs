@@ -6,7 +6,7 @@ namespace ORVEX.Agent.Tests;
 
 public class DailyOperationTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-daily-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-daily-" + Guid.NewGuid().ToString("N"));
     public void Dispose() { try { Directory.Delete(_dir, true); } catch { } }
 
     // ---- the stable tunnel port ----
@@ -96,8 +96,8 @@ public class DailyOperationTests : IDisposable
     // ---- the local page: loopback only, never over USB ----
 
     [Theory]
-    [InlineData("GET", "/jarvis")] [InlineData("GET", "/api/jarvis/status")] [InlineData("GET", "/api/jarvis/diagnostics")]
-    [InlineData("POST", "/api/jarvis/startup")] [InlineData("POST", "/api/jarvis/media-controls")] [InlineData("POST", "/api/jarvis/identity")] [InlineData("POST", "/api/jarvis/approvals")] [InlineData("POST", "/api/jarvis/hooks")] [InlineData("POST", "/api/jarvis/obs")] [InlineData("POST", "/api/jarvis/reconnect")] [InlineData("POST", "/api/jarvis/deck")]
+    [InlineData("GET", "/orvex")] [InlineData("GET", "/jarvis")] [InlineData("GET", "/api/jarvis/status")] [InlineData("GET", "/api/orvex/status")] [InlineData("GET", "/api/orvex/diagnostics")]
+    [InlineData("POST", "/api/orvex/startup")] [InlineData("POST", "/api/orvex/media-controls")] [InlineData("POST", "/api/orvex/identity")] [InlineData("POST", "/api/orvex/approvals")] [InlineData("POST", "/api/orvex/hooks")] [InlineData("POST", "/api/orvex/obs")] [InlineData("POST", "/api/orvex/reconnect")] [InlineData("POST", "/api/orvex/deck")]
     public void TheTabletCannotReachTheLocalManagementPage(string method, string path) =>
         Assert.False(PilotProfile.PhoneAllowed(method, new PathString(path)));
 
@@ -105,5 +105,5 @@ public class DailyOperationTests : IDisposable
     [InlineData("ws://127.0.0.1:4455", true)] [InlineData("ws://localhost:4455", true)] [InlineData("ws://[::1]:4455", true)] [InlineData("wss://127.0.0.1:4455", true)]
     [InlineData("ws://192.168.1.5:4455", false)] [InlineData("ws://example.com:4455", false)] [InlineData("http://127.0.0.1:4455", false)]
     [InlineData("ws://user:pw@127.0.0.1:4455", false)] [InlineData("ws://127.0.0.1:4455/x?y=1", false)] [InlineData("", false)] [InlineData(null, false)]
-    public void ObsIsOnlyEverReachedOnThisComputer(string? url, bool ok) => Assert.Equal(ok, JarvisLocal.LocalObsUrl(url));
+    public void ObsIsOnlyEverReachedOnThisComputer(string? url, bool ok) => Assert.Equal(ok, OrvexLocal.LocalObsUrl(url));
 }

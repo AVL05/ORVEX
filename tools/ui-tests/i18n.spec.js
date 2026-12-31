@@ -6,7 +6,7 @@ async function show(page, widgets, display = { language: 'de' }) {
   await page.goto('/panel/');
   await page.evaluate(({ widgets, display }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display,
       pages: [{ id: 'one', title: 'One', widgets }],
@@ -276,7 +276,7 @@ test('both settings language selectors stay in sync and Revert restores the save
     config.display.language = 'en';
     config.controls.actions = [];
     config.controls.profiles = [];
-    localStorage.setItem('pb-demo-config', JSON.stringify(config));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(config));
   });
   await page.goto('/settings/#general');
   await expect(page.locator('#langSel')).toHaveValue('en');
@@ -294,7 +294,7 @@ test('a widget title typed in Turkish uses Turkish capitals', async ({ page }) =
   await page.goto('/panel/');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: 'tr' },
       pages: [{ id: 'one', title: 'One', widgets: [
@@ -332,7 +332,7 @@ test('Arabic pages still turn: the pager keeps scrolling left to right', async (
   await page.goto('/panel/');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: 'ar' },
       pages: [
@@ -356,9 +356,9 @@ test('Arabic reads right to left without moving saved widget coordinates', async
     { id: 'right', type: 'clock', x: 9, y: 0, w: 3, h: 2 },
   ]);
   await page.evaluate(() => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config'));
     cfg.display.language = 'ar';
-    localStorage.setItem('pb-demo-config', JSON.stringify(cfg));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(cfg));
   });
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -576,7 +576,7 @@ test('the idle media widget uses the Arabic no-audio label', async ({ page }) =>
 test('the Arabic template dialog inserts the saved page title literally', async ({ page }) => {
   const title = 'Budget $& <2026> "Q4"';
   await page.addInitScript((title) => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       display: { language: 'ar' },
       pages: [{ id: 'home', title, widgets: [] }],
     }));

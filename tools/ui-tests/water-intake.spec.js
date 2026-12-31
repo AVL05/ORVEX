@@ -13,7 +13,7 @@ async function openWidget(page) {
       }] }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
     window.waterBuzzes = [];
     window.Android = { buzz: pattern => window.waterBuzzes.push(pattern), haptic() {} };
   });

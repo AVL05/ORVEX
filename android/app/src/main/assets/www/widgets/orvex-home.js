@@ -3,7 +3,7 @@
 // a widget whose data does not exist shows an empty state. Layout is saved on this device only (localStorage), never synchronized.
 import { h, icon, D, agentClock, sessionLog, api, setText, pilotPost, bridge, store, transport, sessName, goPage, fmtHM } from '../main.js';
 import { W } from '../registry.js';
-import { buildCalendar } from './jarvis-daily.js';
+import { buildCalendar } from './orvex-daily.js';
 
 export const HOME_KEY = 'orvex.home.v1';
 export const COLS = 12, ROWS = 6, GAP = 8;
@@ -87,12 +87,12 @@ const rate = (bps, es) => {
   return v.toLocaleString('en', { maximumFractionDigits: v < 10 && i ? 1 : 0 }) + ' ' + u[i];
 };
 
-W['jv-home'] = {
+W['ox-home'] = {
   needs: ['state', 'work', 'tick'],
   create(box) {
     const es = /^es/i.test(document.documentElement.lang || navigator.language || '');
     const T = es ? L.es : L.en;
-    box.classList.add('jv-home');
+    box.classList.add('ox-home');
     let layout = loadLayout(), saved = null, editing = false, catalogOpen = false, flashT = 0;
     const data = { m: null, a: null, o: null, q: null, g: null };
     const last = { m: 0, a: 0, o: 0, q: 0, g: 0 }, busy = { m: false, a: false, o: false, q: false, g: false };

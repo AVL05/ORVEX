@@ -34,7 +34,7 @@ public sealed class KWinFrontWindowTests
             Line = line;
             Ended = ended;
             return new Stop(this);
-        }, Path.Combine(Path.GetTempPath(), "pb-kwin-" + Guid.NewGuid().ToString("N") + ".js"), () => Clock);
+        }, Path.Combine(Path.GetTempPath(), "orvex-kwin-" + Guid.NewGuid().ToString("N") + ".js"), () => Clock);
 
         private sealed class Stop(Fake f) : IDisposable { public void Dispose() => f.Stopped++; }
 

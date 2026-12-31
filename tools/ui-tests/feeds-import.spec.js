@@ -4,7 +4,7 @@ async function openSettings(page) {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ display: { language: 'en', theme: 'default' }, pages: [], feeds: [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ display: { language: 'en', theme: 'default' }, pages: [], feeds: [] }));
   });
   await page.goto('/settings/#general');
 }

@@ -5,7 +5,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('scrolling lists let a sideways swipe through to the pager', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [],
+  await page.addInitScript(() => localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [],
     pages: [{ id: 'one', title: 'One', widgets: [
       { id: 'f', type: 'feeds', x: 0, y: 0, w: 6, h: 3 },
       { id: 'n', type: 'inbox', x: 6, y: 0, w: 6, h: 3 },

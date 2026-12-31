@@ -4,7 +4,7 @@ using Xunit;
 
 public sealed class ClaudeTranscriptTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-transcript-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-transcript-" + Guid.NewGuid());
     private const string Ts = "2026-11-19T08:00:00.000Z";
 
     private static string User(object content, bool sidechain = false, bool meta = false) =>

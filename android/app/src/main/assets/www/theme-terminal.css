@@ -141,7 +141,7 @@ html[data-theme="terminal"] .clock {
 html[data-theme="terminal"] .clock .hh,
 html[data-theme="terminal"] .clock .mm { font-weight: 400; }
 html[data-theme="terminal"] .clock .colon,
-html[data-theme="terminal"] .clock .colon.dim { opacity: 1; animation: pb-term-blink 1s steps(1) infinite; }
+html[data-theme="terminal"] .clock .colon.dim { opacity: 1; animation: orvex-term-blink 1s steps(1) infinite; }
 html[data-theme="terminal"] .clock .sec,
 html[data-theme="terminal"] .clock .ap { font-family: "PB CRT", monospace; color: var(--muted); }
 html[data-theme="terminal"] .date { color: var(--muted); text-transform: uppercase; }
@@ -150,9 +150,9 @@ html[data-theme="terminal"] .date::after {
   display: inline-block;
   margin-inline-start: .35em;
   color: var(--phos);
-  animation: pb-term-blink 1.06s steps(1) infinite;
+  animation: orvex-term-blink 1.06s steps(1) infinite;
 }
-@keyframes pb-term-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes orvex-term-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
 /* ---------- stat tiles and charts ---------- */
 html[data-theme="terminal"] .t-val b {
@@ -191,7 +191,7 @@ html[data-theme="terminal"] .art-ph::before {
   font-size: clamp(7px, 9cqmin, 13px);
   letter-spacing: .14em;
   white-space: nowrap;
-  animation: pb-term-blink 1.6s steps(1) infinite;
+  animation: orvex-term-blink 1.6s steps(1) infinite;
 }
 /* the source app's name follows the theme, not the album colour */
 html[data-theme="terminal"] .m-app { color: var(--muted); }

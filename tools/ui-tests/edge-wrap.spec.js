@@ -6,7 +6,7 @@ const SHORTCUTS = [{ id: 'k', label: 'Key', icon: '🔘', color: '#6b7280', cmd:
 
 async function open(page) {
   await page.setViewportSize({ width: 800, height: 400 });
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: SHORTCUTS, display: { idleReturnSec: 0 },
     pages: [
       { id: 'home', title: 'Home', widgets: [{ id: 'n', type: 'note', x: 0, y: 0, w: 12, h: 6, options: { text: 'Home' } }] },

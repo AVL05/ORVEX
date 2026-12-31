@@ -6,7 +6,7 @@ const haConfig = (options, extra = {}) => ({ night: { enabled: false }, shortcut
 
 async function open(page, url, options, extra) {
   await page.goto(url);
-  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify(c)); }, haConfig(options, extra));
+  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify(c)); }, haConfig(options, extra));
   await page.reload();
 }
 
@@ -69,7 +69,7 @@ test('the settings editor lists, edits, reorders and removes entities', async ({
   await page.locator('.ha-row').nth(0).getByRole('button', { name: '✕' }).click();
   await expect(page.locator('.ha-row')).toHaveCount(2);
   await page.locator('#save').click();
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options.items);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].widgets[0].options.items);
   expect(saved).toEqual([{ id: 'light.desk', icon: '💡', showName: false, control: true }, { id: 'switch.coffee', control: true }]); // the temperature row was moved up, then removed
   expect(errors).toEqual([]);
 });
@@ -82,7 +82,7 @@ test('removing every row of an old widget does not bring the entity text back', 
   await page.locator('.ha-row').nth(0).getByRole('button', { name: '✕' }).click();
   await expect(page.locator('.ha-row')).toHaveCount(0);
   await page.locator('#save').click();
-  const o = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options);
+  const o = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].widgets[0].options);
   expect(o.items).toEqual([]);
   expect(o.entities).toBe('');
 });
@@ -111,7 +111,7 @@ test('a row that follows the widget shows its flag when the widget\'s box change
   await expect(row).toBeChecked(); // the row is drawn again with what the phone will do
   await page.locator('.ha-row input[placeholder="Display name (empty = from Home Assistant)"]').fill('Door');
   await page.locator('#save').click();
-  const items = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options.items);
+  const items = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].widgets[0].options.items);
   expect(items).toEqual([{ id: 'lock.front_door', name: 'Door', control: true }]);
 });
 
@@ -123,7 +123,7 @@ test('every saved row keeps the switching state it showed, whatever the widget\'
   await page.getByLabel(/default for entities/).check();
   await expect(page.locator('.ha-row').getByLabel('Allow switching from the phone')).not.toBeChecked();
   await page.locator('#save').click();
-  const items = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options.items);
+  const items = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].widgets[0].options.items);
   expect(items).toEqual([{ id: 'lock.front_door', name: 'Door', control: false }]);
 });
 
@@ -187,7 +187,7 @@ test('unusable rows in front of the 200th place do not push usable entities out 
   await page.locator('#canvas .wb').first().click();
   await page.locator('.ha-row').nth(200).locator('input[placeholder="Display name (empty = from Home Assistant)"]').fill('Lamp');
   await page.locator('#save').click();
-  const items = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options.items);
+  const items = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].widgets[0].options.items);
   expect(items).toEqual([{ id: 'light.desk', control: true, name: 'Lamp' }]);
 });
 

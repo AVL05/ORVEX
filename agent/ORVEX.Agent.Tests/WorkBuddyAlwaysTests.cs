@@ -15,8 +15,8 @@ using Xunit;
 public sealed class WorkBuddyAlwaysTests : IDisposable
 {
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _home = Directory.CreateTempSubdirectory("pb-wb-always-").FullName;
-    private readonly string _dir = Directory.CreateTempSubdirectory("pb-wb-always-cfg-").FullName;
+    private readonly string _home = Directory.CreateTempSubdirectory("orvex-wb-always-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orvex-wb-always-cfg-").FullName;
     private readonly PushStore _events;
     // a fully qualified workspace on whatever system runs the tests (nothing is created there)
     private readonly string _app;
@@ -134,7 +134,7 @@ public sealed class WorkBuddyAlwaysTests : IDisposable
     {
         WorkBuddyAlways.Remember(_app, "Read", _home);
         // the file really holds the entry (a fresh home reads it back)
-        var home2 = Directory.CreateTempSubdirectory("pb-wb-always-2-").FullName;
+        var home2 = Directory.CreateTempSubdirectory("orvex-wb-always-2-").FullName;
         try
         {
             Directory.CreateDirectory(Path.Combine(home2, ".workbuddy"));

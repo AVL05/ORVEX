@@ -35,7 +35,7 @@ public sealed class NotificationBridgeTests : IDisposable
             Lines.Add(formatter(state, exception) + (exception is null ? "" : " " + exception.Message));
     }
 
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-bridge-notify-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-bridge-notify-" + Guid.NewGuid());
     private readonly string _config;
     private readonly ConfigStore _store;
     private readonly FakeNotifier _notifier = new();

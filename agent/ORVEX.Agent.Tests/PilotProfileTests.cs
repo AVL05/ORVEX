@@ -37,7 +37,7 @@ public sealed class PilotProfileTests : IAsyncLifetime
     private const string WifiKey = "wifi-key-0123456789abcdef0123456789abcdef";
     private const string WebhookKey = "hook-key-0123456789abcdef0123456789abcdef";
 
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-pilot-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-pilot-" + Guid.NewGuid());
     private ConfigStore? _store;
     private WebApplication? _app;
     private X509Certificate2? _cert;

@@ -242,7 +242,7 @@ public sealed class GpuSourceTests
     [Fact]
     public void AnAmdCardIsReadFromLinuxSysfs()
     {
-        var root = Directory.CreateTempSubdirectory("pb-drm-");
+        var root = Directory.CreateTempSubdirectory("orvex-drm-");
         try
         {
             var dev = Directory.CreateDirectory(Path.Combine(root.FullName, "card1", "device")).FullName;
@@ -295,7 +295,7 @@ public sealed class GpuSourceTests
     [Fact]
     public void LinuxNvidiaCardsAreLeftToNvidiaSmiAndAnApuIsIntegrated()
     {
-        var root = Directory.CreateTempSubdirectory("pb-drm-");
+        var root = Directory.CreateTempSubdirectory("orvex-drm-");
         try
         {
             void Card(string name, string vendor, long vram)
@@ -316,7 +316,7 @@ public sealed class GpuSourceTests
     }
 
     [Fact]
-    public void WithoutSysfsThereAreNoGpus() => Assert.Empty(Gpus.ReadSysfs(Path.Combine(Path.GetTempPath(), "pb-no-such-dir-" + Guid.NewGuid())));
+    public void WithoutSysfsThereAreNoGpus() => Assert.Empty(Gpus.ReadSysfs(Path.Combine(Path.GetTempPath(), "orvex-no-such-dir-" + Guid.NewGuid())));
 
     [Fact]
     public void TheCurrentDpmLevelIsTheStarredOne()
@@ -334,7 +334,7 @@ public sealed class GpuSourceTests
         Assert.True(Gpus.LooksIntegrated("Intel® Arc™ Graphics"));
         Assert.True(Gpus.LooksIntegrated("Intel® Arc™ 140V GPU"));
 
-        var root = Directory.CreateTempSubdirectory("pb-drm-f392-");
+        var root = Directory.CreateTempSubdirectory("orvex-drm-f392-");
         try
         {
             var dev = Directory.CreateDirectory(Path.Combine(root.FullName, "card0", "device")).FullName;

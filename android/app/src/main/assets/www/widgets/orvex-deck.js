@@ -15,12 +15,12 @@ const TXT = {
     sent: 'Enviado', notFront: 'Esa aplicación ya no está delante', fail: 'El PC no lo ha aceptado' },
 };
 
-W['jv-deck'] = {
+W['ox-deck'] = {
   needs: ['tick'],
   create(box) {
     const es = /^es/i.test(document.documentElement.lang || navigator.language || '');
     const T = es ? TXT.es : TXT.en;
-    box.classList.add('jv-deck');
+    box.classList.add('ox-deck');
     const tabs = h('div', 'dk-tabs'); tabs.setAttribute('role', 'tablist');
     const note = h('span', 'dk-note'), flashEl = h('span', 'dk-flash'); flashEl.setAttribute('role', 'status');
     const grid = h('div', 'dk-grid');

@@ -7,7 +7,7 @@ async function show(page, config = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate((config) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'p', title: 'P', widgets: [{ id: 'note', type: 'note', x: 0, y: 0, w: 6, h: 6, options: { text: 'Wallpaper sample' } }] }],
       ...config, display: { idleReturnSec: 0, ...(config.display || {}) } }));
   }, config);

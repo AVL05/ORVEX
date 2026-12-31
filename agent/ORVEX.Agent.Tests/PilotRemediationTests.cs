@@ -16,7 +16,7 @@ using Xunit;
 /// <summary>Phase 02B.1 remediation tests (F02-01 .. F02-07). Each one names the finding it closes.</summary>
 public sealed class PilotRemediationTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-pilot-rem-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-pilot-rem-" + Guid.NewGuid().ToString("N"));
     public PilotRemediationTests() => Directory.CreateDirectory(_dir);
     public void Dispose() { try { Directory.Delete(_dir, true); } catch (IOException) { } }
 
@@ -412,7 +412,7 @@ public sealed class PilotDefaultsCollection { }
 public sealed class PilotDefaultWiringTests : IDisposable
 {
     private readonly bool _was = PilotProfile.Active;
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-pilot-def-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-pilot-def-" + Guid.NewGuid().ToString("N"));
     public PilotDefaultWiringTests() { Directory.CreateDirectory(_dir); PilotProfile.Active = true; }
     public void Dispose() { PilotProfile.Active = _was; try { Directory.Delete(_dir, true); } catch (IOException) { } }
 

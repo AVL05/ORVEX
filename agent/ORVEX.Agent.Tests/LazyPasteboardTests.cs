@@ -20,7 +20,7 @@ public sealed class LazyPasteboardTests : IDisposable
         }
     }
 
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-bridge-lazy-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-bridge-lazy-" + Guid.NewGuid());
 
     [Fact]
     public void NothingIsCreatedUntilTheFirstUse()

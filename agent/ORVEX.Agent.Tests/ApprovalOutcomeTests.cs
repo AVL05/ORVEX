@@ -30,7 +30,7 @@ public sealed class ApprovalOutcomeTests : IDisposable
 
     private readonly Clock _clock = new();
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Directory.CreateTempSubdirectory("pb-approval-outcome-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orvex-approval-outcome-").FullName;
     private readonly PushStore _events;
 
     public ApprovalOutcomeTests()

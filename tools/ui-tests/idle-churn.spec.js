@@ -6,7 +6,7 @@ async function open(page, widgets) {
   await page.goto('/panel/');
   await page.evaluate((w) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en' },
       pages: [{ id: 'one', title: 'One', widgets: w }],
     }));
@@ -150,10 +150,10 @@ test('a configuration change that removes the sessions widget leaves no stale ro
   await page.evaluate(async (f) => { const { D, emit } = await import('/panel/main.js'); D.work = f; emit('work'); }, sessionsFrame());
   await expect(page.locator('button.sess')).toHaveCount(2);
   const cfgWith = (widgets) => ({ night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en' }, pages: [{ id: 'one', title: 'One', widgets }] });
-  await page.evaluate(async (c) => { localStorage.setItem('pb-demo-config', JSON.stringify(c)); const m = await import('/panel/main.js'); await m.loadConfig(); },
+  await page.evaluate(async (c) => { localStorage.setItem('orvex-demo-config', JSON.stringify(c)); const m = await import('/panel/main.js'); await m.loadConfig(); },
     cfgWith([{ id: 'b', type: 'stat', x: 0, y: 0, w: 3, h: 3, options: { metric: 'cpu' } }]));
   await expect(page.locator('button.sess')).toHaveCount(0);
-  await page.evaluate(async (c) => { localStorage.setItem('pb-demo-config', JSON.stringify(c)); const m = await import('/panel/main.js'); await m.loadConfig(); },
+  await page.evaluate(async (c) => { localStorage.setItem('orvex-demo-config', JSON.stringify(c)); const m = await import('/panel/main.js'); await m.loadConfig(); },
     cfgWith([{ id: 'a', type: 'sessions', x: 0, y: 0, w: 7, h: 6, options: {} }]));
   await page.evaluate(async (f) => { const { D, emit } = await import('/panel/main.js'); D.work = f; emit('work'); }, sessionsFrame({ status: 'busy' }));
   await expect(page.locator('button.sess.busy')).toHaveCount(2);

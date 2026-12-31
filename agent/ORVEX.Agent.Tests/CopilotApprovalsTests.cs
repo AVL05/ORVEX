@@ -10,7 +10,7 @@ namespace ORVEX.Agent.Tests;
 public sealed class CopilotApprovalsTests : IDisposable
 {
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-copilot-approvals-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-copilot-approvals-" + Guid.NewGuid().ToString("N"));
     private readonly ApprovalStore _approvals;
     private readonly CopilotApprovals _copilot;
 

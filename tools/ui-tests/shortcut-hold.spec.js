@@ -11,7 +11,7 @@ const SHORTCUTS = [
 const runs = (page) => page.evaluate(() => window.__runs);
 
 async function open(page) {
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: SHORTCUTS,
     pages: [{ id: 'hold-test', title: 'Keys', widgets: SHORTCUTS.map((s, i) => ({ id: 'b' + i, type: 'button', x: i * 4, y: 0, w: 4, h: 6, options: { id: s.id } })) }],
   }));

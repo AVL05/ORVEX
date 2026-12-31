@@ -23,7 +23,7 @@ public sealed class BridgeGateTests : IAsyncLifetime
     private const string WifiKey = "wifi-key-0123456789abcdef0123456789abcdef";
     private const string WebhookKey = "hook-key-0123456789abcdef0123456789abcdef";
 
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-bridge-gate-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-bridge-gate-" + Guid.NewGuid());
     private readonly string _config;
     private readonly ConfigStore _store;
     private readonly FakePasteboard _pb = new();

@@ -56,9 +56,9 @@ def build(out):
     shutil.copy(AGENT / 'orvex.ico', out / 'favicon.ico')
     shutil.copytree(WWW, out / 'panel', dirs_exist_ok=True, ignore=shutil.ignore_patterns('index.html'))
     (out / 'panel' / 'index.html').write_text(panel_html(), encoding='utf-8')
-    # the demo keeps the designed pages (the tests and the public demo); ?dashboard=jarvis opens the built-in dashboard
+    # the demo keeps the designed pages (the tests and the public demo); ?dashboard=orvex opens the built-in dashboard
     flags = out / 'panel' / 'build-flags.js'
-    flags.write_text(flags.read_text(encoding='utf-8').replace("DASHBOARD = 'jarvis'", "DASHBOARD = 'custom'"), encoding='utf-8')
+    flags.write_text(flags.read_text(encoding='utf-8').replace("DASHBOARD = 'orvex'", "DASHBOARD = 'custom'"), encoding='utf-8')
     (out / 'settings' / 'index.html').write_text(settings_html(), encoding='utf-8')
     print(f'web demo written to {out}')
 

@@ -9,7 +9,7 @@ async function load(page, size, display = {}, pages = DEFAULT_PAGES) {
   await page.goto('/panel/style.css');
   await page.evaluate(([pages, display]) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages,
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages,
       display: { idleReturnSec: 0, pageBar: 'bar', ...display } }));
   }, [pages, display]);
   await page.goto('/panel/');

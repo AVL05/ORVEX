@@ -21,7 +21,7 @@ const config = (options) => ({
 
 async function open(page, options) {
   await page.goto('/panel/');
-  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify(c)); }, config(options));
+  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify(c)); }, config(options));
   await page.reload();
   // every action request the panel sends, with what it carried
   await page.evaluate(() => {
@@ -147,7 +147,7 @@ test('a slider with a fine step shows the number it sends', async ({ page }) => 
   const c = { night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en' },
     mqtt: { enabled: true, host: 'b', actions: [{ id: 'fine', name: 'Fine', kind: 'slider', topic: 'a/b', payload: '{value}', range: { min: 0, max: 1, step: 0.01 } }] },
     pages: [{ id: 'one', title: 'One', widgets: [{ id: 'mq', type: 'mqtt', x: 0, y: 0, w: 6, h: 4, options: { actions: 'fine', control: true } }] }] };
-  await page.evaluate((cfg) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify(cfg)); }, c);
+  await page.evaluate((cfg) => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify(cfg)); }, c);
   await page.reload();
   const slider = page.locator('.w-mqtt .mq-slider');
   await slider.locator('input[type=range]').evaluate((el) => { el.value = '0.04'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -160,7 +160,7 @@ test('a slider whose lowest value has more decimals than its step shows them too
   const c = { night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en' },
     mqtt: { enabled: true, host: 'b', actions: [{ id: 'q', name: 'Quarter', kind: 'slider', topic: 'a/b', payload: '{value}', range: { min: 0.25, max: 5, step: 0.5 } }] },
     pages: [{ id: 'one', title: 'One', widgets: [{ id: 'mq', type: 'mqtt', x: 0, y: 0, w: 6, h: 4, options: { actions: 'q', control: true } }] }] };
-  await page.evaluate((cfg) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify(cfg)); }, c);
+  await page.evaluate((cfg) => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify(cfg)); }, c);
   await page.reload();
   const slider = page.locator('.w-mqtt .mq-slider');
   await slider.locator('input[type=range]').evaluate((el) => { el.value = '1.25'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });

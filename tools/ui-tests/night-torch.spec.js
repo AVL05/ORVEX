@@ -16,7 +16,7 @@ async function openNight(page, { torch = 'flash', torchMin = 5, flash = true } =
   await expect(page.locator('#dots i')).not.toHaveCount(0);
   await page.evaluate(async ({ torch, torchMin }) => {
     // the demo reloads its saved config every so often: keep the night settings there as well
-    const key = 'pb-demo-config';
+    const key = 'orvex-demo-config';
     const night = { enabled: true, start: '00:00', end: '23:59', brightness: 0.02, torch, torchMin };
     const saved = JSON.parse(localStorage.getItem(key) || '{}');
     localStorage.setItem(key, JSON.stringify({ ...saved, night }));
@@ -34,7 +34,7 @@ test('the flashlight icon is only on the night screen when it is switched on', a
   await openNight(page, { torch: 'off' });
   await expect(page.locator('#nTorch')).toBeHidden();
   await page.evaluate(async () => {
-    const key = 'pb-demo-config';
+    const key = 'orvex-demo-config';
     const saved = JSON.parse(localStorage.getItem(key));
     saved.night.torch = 'flash';
     localStorage.setItem(key, JSON.stringify(saved));
@@ -119,7 +119,7 @@ test("the flashlight's own light does not end a night screen that came from a da
   await openNight(page);
   // night from the dark room alone: the schedule no longer covers now
   await page.evaluate(async () => {
-    const key = 'pb-demo-config';
+    const key = 'orvex-demo-config';
     const saved = JSON.parse(localStorage.getItem(key));
     saved.night = { ...saved.night, start: '03:00', end: '04:00' };
     saved.display = { ...(saved.display || {}), nightWhenDark: true };

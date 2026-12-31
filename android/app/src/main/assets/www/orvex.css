@@ -1,0 +1,342 @@
+/* The ORVEX dashboard (orvex.js, widgets/orvex*.js). Everything is scoped to body.orvex, so the designed pages are untouched.
+   Raycast-like: flat dark monochrome surfaces, one blue accent, JetBrains Mono (bundled), no blur, no glow, almost no animation:
+   the WebView on the tablet pays for every composited layer. Tokens follow docs/custom/DESIGN-SYSTEM-ORVEX.md. */
+@font-face { font-family: "ORVEX Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
+body.orvex {
+  --bg: #09090b; --surface: #141417; --elevated: #18181b; --border: #27272a; --border-strong: #3f3f46;
+  --text: #fafafa; --text-2: #a1a1aa; --text-3: #8b8b95;
+  --accent: #3b82f6; --ambient: 59, 130, 246; --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
+  --card-rgb: 255, 255, 255; --card-alpha: .04;
+  --line: #27272a; --muted: #a1a1aa; --dim: #8b8b95;
+  --pb-h: 64px; --ox-top: 44px;
+  --ox-font: "ORVEX Mono", ui-monospace, Consolas, monospace;
+  background: var(--bg); color: var(--text); font-family: var(--ox-font);
+}
+body.orvex button, body.orvex input { font-family: inherit; }
+body.orvex::before { display: none; } /* no ambient gradient */
+body.orvex :is(.g-dial, .q-dial) .fg { filter: none; } /* no glow: it is a filter layer the WebView redraws */
+
+/* ---- header: wordmark, section, connection, notifications */
+body.orvex #ox-top {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--ox-top); z-index: 30; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; background: var(--bg);
+}
+body.orvex #ox-top .ox-logo { width: 92px; height: auto; display: block; }
+body.orvex #ox-top .ox-crumb { color: var(--text-3); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+body.orvex #ox-top .ox-sp { flex: 1; }
+body.orvex #ox-top .ox-conn { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+body.orvex #ox-top .ox-conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: block; }
+body.orvex #ox-top .ox-conn .ox-off, body.offline.orvex #ox-top .ox-conn .ox-on { display: none; }
+body.offline.orvex #ox-top .ox-conn .ox-off { display: inline; }
+body.offline.orvex #ox-top .ox-conn i { background: #52525b; }
+body.orvex .ox-ib { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--text-2); }
+body.orvex .ox-ib svg { width: 20px; height: 20px; }
+body.orvex .ox-ib:active, body.orvex .ox-ib.on { background: var(--elevated); color: var(--text); }
+body.orvex .ox-badge { position: absolute; top: 5px; right: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--warn); color: #111; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+body.orvex .ox-badge[hidden] { display: none; }
+body.orvex .ox-dnd { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); font-size: 12px; }
+body.orvex .ox-dnd[hidden] { display: none; }
+body.orvex .ox-dnd svg { width: 14px; height: 14px; }
+
+/* ---- the dock: bottom navigation (the page bar, docked at the bottom) */
+body.orvex #dots.pagebar:not(.pb-vertical) {
+  left: 50%; right: auto; bottom: 8px; transform: translateX(-50%); width: auto; max-width: calc(100vw - 24px); height: auto; padding: 6px; gap: 4px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; justify-content: center;
+}
+body.orvex #dots .page-all, body.orvex #dots .page-pause, body.orvex #dots .ox-brand { display: none; }
+body.orvex #dots.pagebar:not(.pb-vertical) .dot {
+  flex-direction: column; justify-content: center; width: 104px; max-width: none; height: 52px; min-height: 52px; padding: 0 4px; gap: 3px; border-radius: 12px; color: var(--text-3);
+}
+body.orvex #dots.pagebar .dot-ic svg { width: 22px; height: 22px; }
+body.orvex #dots.pagebar:not(.pb-vertical) .dot .dot-nm { display: block; max-width: 96px; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+body.orvex #dots.pagebar.pb-tight:not(.pb-vertical) .dot:not(.on) .dot-ic + .dot-nm { display: block; }
+body.orvex #dots.pagebar .dot.on { color: var(--text); background: var(--elevated); box-shadow: inset 0 0 0 1px var(--border-strong); position: relative; }
+body.orvex #dots.pagebar .dot.on::after { content: ""; position: absolute; bottom: 3px; width: 16px; height: 2px; border-radius: 1px; background: var(--accent); }
+body.orvex #dots.pagebar .dot:not(.on):active { background: var(--elevated); }
+body.orvex #dots.pagebar .dot.aim, body.orvex #dots.pagebar .dot:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* the dock floats over the page; the header takes its strip at the top */
+/* the ORVEX header is fixed above the page overview: start the overview below it, or its buttons cannot be touched */
+body.orvex #overview { top: var(--ox-top); }
+body.orvex.pagebar-docked:not(.pagebar-left):not(.pagebar-right) #pager { margin-top: var(--ox-top); height: calc(100vh - var(--ox-top)); }
+body.orvex.pagebar-docked:not(.pagebar-left):not(.pagebar-right) .page { height: calc(100vh - var(--ox-top)); padding-bottom: 78px; }
+
+/* ---- pages */
+body.orvex .grid { gap: 12px; }
+body.orvex .card { border-radius: 12px; }
+
+/* ---- Multimedia: a foundation, with nothing that looks playable */
+
+/* ---- AI Command Center ---- */
+body.orvex .ox-ai { display: flex; flex-direction: column; gap: 14px; padding: 18px 22px; overflow: hidden; }
+body.orvex .ai-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+body.orvex .ai-head > b { font-size: 24px; font-weight: 700; letter-spacing: .01em; }
+body.orvex .ai-chips { display: flex; gap: 10px; }
+body.orvex .ai-chip { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 2px 8px; min-width: 128px; padding: 6px 12px 8px; border-radius: 10px; background: rgba(255,255,255,.04); }
+body.orvex .ai-chip small { font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+body.orvex .ai-chip b { font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+body.orvex .ai-chip i { grid-column: 1 / 3; height: 3px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+body.orvex .ai-chip u { display: block; height: 100%; background: #3b82f6; border-radius: 2px; transition: width .6s; }
+body.orvex .ai-attn { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.5); font-size: 17px; }
+body.orvex .ai-attn[hidden] { display: none; }
+body.orvex .ai-attn > b { width: 26px; height: 26px; border-radius: 50%; background: #f59e0b; color: #111; display: grid; place-items: center; }
+body.orvex .ai-attn small { margin-left: auto; color: var(--muted); font-size: 14px; }
+body.orvex .ai-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; }
+body.orvex .ai-master { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: auto; }
+body.orvex .ai-sec { background: rgba(255,255,255,.03); border-radius: 14px; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-height: 0; overflow: auto; }
+body.orvex .ai-sec-h { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+body.orvex .ai-sec-h b { font-size: 19px; }
+body.orvex .ai-sec.claude .ai-glyph { color: #d97757; } body.orvex .ai-sec.codex .ai-glyph { color: #7dd3fc; }
+body.orvex .ai-glyph { font-size: 22px; width: 28px; text-align: center; }
+body.orvex .ai-counts { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+body.orvex .ai-counts em { font-style: normal; font-size: 13px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.06); color: var(--muted); }
+body.orvex .ai-counts em.on { color: #e5e7eb; } body.orvex .ai-counts em.busy { background: rgba(245,158,11,.18); color: #fbbf24; } body.orvex .ai-counts em.waiting { background: rgba(239,68,68,.2); color: #fca5a5; }
+body.orvex .ai-row { display: grid; grid-template-columns: 14px 1fr auto 92px; align-items: center; gap: 12px; padding: 0 14px; min-height: 58px; border-radius: 10px; border: 1px solid transparent; background: rgba(255,255,255,.035); color: inherit; font: inherit; text-align: left; }
+body.orvex .ai-row.sel { border-color: rgba(59,130,246,.7); background: rgba(59,130,246,.1); }
+body.orvex .ai-name { font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.orvex .ai-st { font-size: 14px; color: var(--muted); } body.orvex .ai-t { font-size: 14px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+body.orvex .ai-dot { width: 12px; height: 12px; border-radius: 50%; background: #6b7280; }
+body.orvex .ai-row.busy .ai-dot { background: #f59e0b; animation: ai-pulse 1.6s ease-in-out infinite; } body.orvex .ai-row.busy .ai-st { color: #fbbf24; }
+body.orvex .ai-row.waiting .ai-dot { background: #ef4444; } body.orvex .ai-row.waiting .ai-st { color: #fca5a5; }
+body.orvex .ai-row.completed .ai-dot { background: #22c55e; } body.orvex .ai-row.aborted .ai-dot { background: #a78bfa; }
+@keyframes ai-pulse { 50% { opacity: .35; } }
+body.orvex .ai-empty { color: var(--muted); font-size: 15px; line-height: 1.5; padding: 10px 4px; } body.orvex .ai-empty.big { font-size: 18px; padding: 40px 10px; text-align: center; }
+body.orvex .ai-side { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+body.orvex .ai-detail { background: rgba(255,255,255,.03); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; flex: 0 0 auto; border-left: 4px solid #4b5563; }
+body.orvex .ai-detail.busy { border-left-color: #f59e0b; } body.orvex .ai-detail.waiting { border-left-color: #ef4444; } body.orvex .ai-detail.completed { border-left-color: #22c55e; } body.orvex .ai-detail.aborted { border-left-color: #a78bfa; }
+body.orvex .ai-dh { display: flex; align-items: center; gap: 12px; } body.orvex .ai-dh b { font-size: 22px; display: block; } body.orvex .ai-dh small { color: var(--muted); font-size: 14px; }
+body.orvex .ai-badge { margin-left: auto; font-style: normal; font-size: 14px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.08); }
+body.orvex .ai-badge.busy { background: rgba(245,158,11,.2); color: #fbbf24; } body.orvex .ai-badge.waiting { background: rgba(239,68,68,.22); color: #fca5a5; } body.orvex .ai-badge.completed { background: rgba(34,197,94,.2); color: #86efac; }
+body.orvex .ai-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; font-size: 16px; } body.orvex .ai-grid span { color: var(--muted); } body.orvex .ai-grid b { font-variant-numeric: tabular-nums; }
+body.orvex .ai-note { font-size: 13px; color: var(--muted); line-height: 1.45; }
+body.orvex .ai-tl { flex: 1; min-height: 0; overflow: auto; background: rgba(255,255,255,.03); border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
+body.orvex .ai-tl-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; } body.orvex .ai-tl-h b { font-size: 17px; } body.orvex .ai-tl-h small { color: var(--muted); font-size: 12px; }
+body.orvex .ai-ev { display: grid; grid-template-columns: 84px 10px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 15px; min-height: 32px; white-space: nowrap; }
+body.orvex .ai-ev-x { overflow: hidden; text-overflow: ellipsis; }
+body.orvex .ai-ev-t { color: var(--muted); font-variant-numeric: tabular-nums; } body.orvex .ai-ev-d { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; }
+body.orvex .ai-ev.busy .ai-ev-d { background: #f59e0b; } body.orvex .ai-ev.waiting .ai-ev-d { background: #ef4444; } body.orvex .ai-ev.completed .ai-ev-d { background: #22c55e; } body.orvex .ai-ev.aborted .ai-ev-d { background: #a78bfa; }
+
+/* ---- Multimedia Center ---- */
+body.orvex .ox-media { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "np mv" "mx ob" "off off"; gap: 14px; padding: 16px 20px; overflow: hidden; }
+body.orvex .mm-card { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+body.orvex .mm-nowplaying { grid-area: np; } body.orvex .mm-master { grid-area: mv; } body.orvex .mm-mixer { grid-area: mx; } body.orvex .mm-obs { grid-area: ob; }
+body.orvex .mm-np { display: flex; gap: 18px; align-items: center; } body.orvex .mm-np[hidden], body.orvex .mm-mv[hidden] { display: none; }
+body.orvex .mm-art-box { flex: none; } body.orvex .mm-art { width: 168px; height: 168px; border-radius: 12px; object-fit: cover; display: block; background: #11151b; }
+body.orvex .mm-art.ph { display: flex; align-items: center; justify-content: center; color: var(--dim); } body.orvex .mm-art.ph svg { width: 56px; height: 56px; } body.orvex .mm-art[hidden] { display: none; }
+body.orvex .mm-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+body.orvex .mm-app { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent, #3b82f6); }
+body.orvex .mm-title { font-size: 24px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.orvex .mm-artist { font-size: 17px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } body.orvex .mm-album { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.orvex .mm-prog { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin-top: 8px; font-variant-numeric: tabular-nums; color: var(--muted); }
+body.orvex .mm-bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; } body.orvex .mm-bar i { display: block; height: 100%; width: 0; background: var(--accent, #3b82f6); }
+body.orvex .mm-ctl { display: flex; align-items: center; gap: 12px; margin-top: 6px; } body.orvex .mm-state { font-style: normal; font-size: 14px; color: var(--muted); margin-left: 6px; }
+body.orvex .mm-btn { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.07); color: var(--text); display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+body.orvex .mm-btn.big { width: 68px; height: 68px; background: var(--accent, #3b82f6); color: #04110f; border-color: transparent; } body.orvex .mm-btn svg { width: 26px; height: 26px; }
+body.orvex .mm-btn.sm { width: 44px; height: 44px; } body.orvex .mm-btn.sm svg { width: 22px; height: 22px; } body.orvex .mm-btn.on { background: rgba(239,68,68,.25); }
+body.orvex .mm-btn:disabled { opacity: .35; } body.orvex .mm-btn:active:not(:disabled) { transform: scale(.94); }
+body.orvex .mm-empty { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); } body.orvex .mm-empty b { color: var(--text); font-size: 18px; } body.orvex .mm-empty[hidden] { display: none; }
+body.orvex .mm-mv-h { display: flex; justify-content: space-between; } body.orvex .mm-mv-h small { display: block; color: var(--muted); } body.orvex .mm-out { font-size: 18px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.orvex .mm-row { display: flex; align-items: center; gap: 12px; } body.orvex .mm-pct { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; font-size: 17px; }
+body.orvex .mm-range { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent, #3b82f6); background: transparent; } body.orvex .mm-range:disabled { opacity: .4; } body.orvex .mm-range.muted { opacity: .5; }
+body.orvex .mm-ct { display: flex; align-items: center; justify-content: space-between; } body.orvex .mm-ct b { font-size: 17px; }
+body.orvex .mm-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; } body.orvex .mm-srow { display: flex; flex-direction: column; gap: 0; } body.orvex .mm-srow > b { font-size: 15px; font-weight: 600; } body.orvex .mm-srow.quiet > b { color: var(--muted); } body.orvex .mm-srow.muted > b { text-decoration: line-through; }
+body.orvex .mm-pill { font-style: normal; font-size: 14px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--muted); } body.orvex .mm-pill.ok { background: rgba(34,197,94,.2); color: #86efac; } body.orvex .mm-pill.live { background: rgba(239,68,68,.25); color: #fca5a5; } body.orvex .mm-pill.rec { background: rgba(245,158,11,.22); color: #fbbf24; }
+body.orvex .mm-obsmsg { color: var(--muted); font-size: 15px; } body.orvex .mm-obsst { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; } body.orvex .mm-sc small { color: var(--muted); margin-right: 8px; } body.orvex .mm-scene { font-size: 18px; }
+body.orvex .mm-chips { display: flex; flex-wrap: wrap; gap: 8px; } body.orvex .mm-chip { padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.06); font-size: 14px; color: var(--muted); } body.orvex .mm-chip.cur { background: rgba(59,130,246,.2); color: #93c5fd; }
+body.orvex .mm-off { grid-area: off; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.3); color: #fcd34d; font-size: 14.5px; } body.orvex .mm-off svg { width: 20px; height: 20px; flex: none; } body.orvex .mm-off[hidden] { display: none; }
+
+/* ---- Gaming Center ---- */
+body.orvex .ox-game { display: flex; flex-direction: column; gap: 14px; padding: 18px 22px; overflow: hidden; }
+body.orvex .gm-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+body.orvex .gm-name { font-size: 30px; font-weight: 700; display: block; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.orvex .gm-sess { font-size: 17px; color: var(--muted); font-variant-numeric: tabular-nums; }
+body.orvex .gm-pill { font-style: normal; font-size: 15px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--muted); }
+body.orvex .gm-pill.capturing { background: rgba(34,197,94,.2); color: #86efac; } body.orvex .gm-pill.waiting, body.orvex .gm-pill.no-collector { background: rgba(245,158,11,.2); color: #fbbf24; }
+body.orvex .gm-pill.denied, body.orvex .gm-pill.error { background: rgba(239,68,68,.22); color: #fca5a5; }
+body.orvex .gm-empty { display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px dashed rgba(255,255,255,.14); }
+body.orvex .gm-empty[hidden] { display: none; } body.orvex .gm-empty b { font-size: 19px; } body.orvex .gm-empty span { font-size: 15px; color: var(--muted); line-height: 1.45; }
+body.orvex .gm-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+body.orvex .gm-card { background: rgba(255,255,255,.04); border-radius: 14px; padding: 12px 18px 14px; display: grid; gap: 0; border-top: 3px solid #3b82f6; }
+body.orvex .gm-card:nth-child(n+2) { border-top-color: var(--border-strong); }
+
+body.orvex .gm-card span { font-size: 14px; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+body.orvex .gm-card b { font-size: 76px; line-height: 1.05; font-weight: 700; font-variant-numeric: tabular-nums; }
+body.orvex .gm-card small { font-size: 14px; color: var(--muted); }
+body.orvex .ox-game.no-frames .gm-card b { color: #4b5563; }
+body.orvex .gm-chart { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,.03); border-radius: 14px; padding: 12px 16px 8px; }
+body.orvex .gm-ct { display: flex; justify-content: space-between; align-items: baseline; } body.orvex .gm-ct b { font-size: 16px; } body.orvex .gm-ct small { color: var(--muted); font-size: 13px; }
+body.orvex .gm-k { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin: 0 6px 0 12px; background: #2dd4bf; } body.orvex .gm-k.max { background: #fb923c; }
+body.orvex .gm-cv { position: relative; flex: 1; min-height: 0; } body.orvex .gm-cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+body.orvex .gm-y { position: absolute; right: 4px; top: 2px; font-size: 12px; color: var(--muted); }
+body.orvex .gm-x { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+body.orvex .gm-res-row, body.orvex .gm-sen-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+body.orvex .gm-res { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 10px; padding: 8px 14px 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
+body.orvex .gm-res span { font-size: 13px; letter-spacing: .08em; color: var(--muted); } body.orvex .gm-res b { font-size: 18px; text-align: right; font-variant-numeric: tabular-nums; }
+body.orvex .gm-res i { grid-column: 1 / 3; height: 4px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; } body.orvex .gm-res u { display: block; height: 100%; background: #3b82f6; transition: width .5s; }
+body.orvex .gm-sen { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 10px; padding: 6px 14px; border-radius: 10px; background: rgba(255,255,255,.03); }
+body.orvex .gm-sen span { font-size: 13px; color: var(--muted); } body.orvex .gm-sen b { font-size: 17px; text-align: right; font-variant-numeric: tabular-nums; }
+body.orvex .gm-sen small { grid-column: 1 / 3; font-size: 11px; color: var(--muted); text-align: right; min-height: 0; } body.orvex .gm-sen small:empty { display: none; }
+body.orvex .gm-sen.off b { color: #6b7280; font-weight: 500; }
+
+body.orvex .mm-pills { display: flex; gap: 8px; } body.orvex .mm-pills .mm-pill[hidden] { display: none; } body.orvex .mm-obshint { color: var(--muted); font-size: 13px; } body.orvex .mm-obshint[hidden] { display: none; }
+body.orvex button.mm-chip { border: 0; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; color: var(--text); } body.orvex button.mm-chip.cur { color: #93c5fd; } body.orvex button.mm-chip:disabled { color: var(--muted); } body.orvex button.mm-chip svg { width: 18px; height: 18px; } body.orvex button.mm-chip.muted { background: rgba(239,68,68,.25); color: #fca5a5; }
+
+/* ---- Home: a customizable 12 x 6 grid of widgets ---- */
+body.orvex .ox-home { display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 0; overflow: hidden; }
+body.orvex .hm-bar2 { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 44px; flex: none; }
+body.orvex .hm-hint, body.orvex .hm-note { color: var(--text-3); font-size: 13px; margin-right: auto; }
+body.orvex .hm-note { margin-right: 0; color: var(--accent); }
+body.orvex .hm-tb { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 13px; }
+body.orvex .hm-tb svg { width: 18px; height: 18px; }
+body.orvex .hm-tb.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+body.orvex .hm-tb.ghost { background: none; border-color: transparent; }
+body.orvex .hm-tb:active { background: var(--elevated); }
+body.orvex .hm-grid { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 8px; padding-bottom: 76px; box-sizing: content-box; }
+body.orvex .hm-w { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; }
+body.orvex .hm-body { flex: 1; min-width: 0; min-height: 0; display: flex; overflow: hidden; }
+body.orvex .hm-body > div { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+body.orvex .nw { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.orvex .hm-lbl, body.orvex .hm-stat > small, body.orvex .hm-sech { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); font-weight: 500; }
+body.orvex .hm-wh { display: flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+body.orvex .hm-wh svg { width: 16px; height: 16px; } body.orvex .hm-wh b { font-weight: 500; }
+body.orvex .hm-row { display: flex; align-items: center; gap: 8px; min-width: 0; } body.orvex .hm-row svg { width: 16px; height: 16px; color: var(--text-3); }
+body.orvex .hm-row b { margin-left: auto; font-variant-numeric: tabular-nums; }
+body.orvex .hm-none { color: var(--text-3); font-size: 13px; line-height: 1.5; }
+body.orvex .hm-clockw { justify-content: center; } body.orvex .hm-time { font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+body.orvex .hm-date { color: var(--text-2); font-size: 14px; text-transform: capitalize; }
+body.orvex .hm-connw { justify-content: center; } body.orvex .hm-connw small { color: var(--text-3); font-size: 12px; } body.orvex .hm-connw b { font-size: 16px; font-weight: 500; } body.orvex .hm-connw .hm-row b { margin-left: 0; }
+body.orvex .hm-dot { width: 10px; height: 10px; border-radius: 50%; background: #52525b; flex: none; } body.orvex .hm-dot.ok { background: var(--ok); }
+body.orvex .hm-netw { justify-content: center; font-size: 14px; color: var(--text-2); } body.orvex .hm-netw small:last-child { color: var(--text-3); }
+body.orvex .hm-stat { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+body.orvex .hm-big { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; } body.orvex .hm-sub { color: var(--text-3); font-size: 13px; }
+body.orvex .hm-w.short .hm-big { font-size: 22px; } body.orvex .hm-w.short { padding: 8px 12px; }
+body.orvex .hm-meter { height: 6px; border-radius: 3px; background: var(--elevated); overflow: hidden; flex: 1; }
+body.orvex .hm-stat > .hm-meter { flex: none; }
+body.orvex .hm-meter i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
+body.orvex .hm-meter[data-l="warm"] i { background: var(--warn); } body.orvex .hm-meter[data-l="hot"] i { background: var(--err); }
+body.orvex .hm-hwbox { justify-content: center; gap: 10px; } body.orvex .hm-hw { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+body.orvex .hm-hwl { color: var(--text-3); } body.orvex .hm-hw b { font-weight: 500; font-variant-numeric: tabular-nums; min-width: 96px; text-align: right; }
+body.orvex .hm-agw { gap: 8px; } body.orvex .hm-attn { padding: 8px 12px; border-radius: 10px; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.45); font-size: 13px; }
+body.orvex .hm-attn[hidden] { display: none; }
+body.orvex .hm-aglist { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; }
+body.orvex .hm-sess { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--elevated); font-size: 14px; }
+body.orvex .hm-tool { width: 30px; height: 24px; display: grid; place-items: center; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--border); color: var(--text-2); }
+body.orvex .hm-tool.claude { color: #d97757; } body.orvex .hm-tool.codex { color: var(--text); }
+body.orvex .hm-st { font-size: 12px; color: var(--text-3); } body.orvex .hm-sess.busy .hm-st { color: #a78bfa; } body.orvex .hm-sess.waiting .hm-st { color: var(--warn); }
+body.orvex .hm-more { color: var(--text-3); } body.orvex .hm-recent { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
+body.orvex .hm-ev { display: flex; gap: 10px; } body.orvex .hm-ev-t { color: var(--text-3); font-variant-numeric: tabular-nums; }
+body.orvex .hm-np { display: flex; gap: 14px; align-items: center; min-height: 0; } body.orvex .hm-np[hidden], body.orvex .hm-none[hidden] { display: none; }
+body.orvex .hm-art { width: 84px; height: 84px; flex: none; border-radius: 10px; object-fit: cover; background: var(--elevated); }
+body.orvex .hm-art.ph { display: grid; place-items: center; color: var(--text-3); } body.orvex .hm-art[hidden] { display: none; } body.orvex .hm-art.ph svg { width: 32px; height: 32px; }
+body.orvex .hm-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; } body.orvex .hm-title { font-size: 16px; font-weight: 600; } body.orvex .hm-artist { color: var(--text-2); font-size: 13px; } body.orvex .hm-state { color: var(--text-3); font-size: 12px; }
+body.orvex .hm-ctl { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+body.orvex .hm-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); background: var(--elevated); color: var(--text); display: grid; place-items: center; padding: 0; }
+body.orvex .hm-btn svg { width: 22px; height: 22px; } body.orvex .hm-btn.big { background: var(--accent); border-color: var(--accent); color: #fff; } body.orvex .hm-btn.sm { width: 44px; height: 44px; }
+body.orvex .hm-btn:disabled { opacity: .35; } body.orvex .hm-btn:active:not(:disabled) { transform: scale(.96); }
+body.orvex .hm-volrow { display: flex; align-items: center; gap: 10px; } body.orvex .hm-volrow[hidden] { display: none; } body.orvex .hm-range { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent); }
+body.orvex .hm-pct { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+body.orvex .hm-qnote { color: var(--accent); margin-left: auto; font-size: 12px; text-transform: none; letter-spacing: 0; }
+body.orvex .hm-qin { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; overflow-y: auto; min-height: 0; }
+body.orvex .hm-app, body.orvex .hm-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px 4px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--elevated); color: var(--text); font-size: 13px; max-width: 200px; }
+body.orvex .hm-chip { padding: 4px 14px; } body.orvex .hm-chip svg { width: 18px; height: 18px; } body.orvex .hm-chip.cur { background: rgba(59,130,246,.18); border-color: rgba(59,130,246,.5); color: #93c5fd; } body.orvex .hm-chip.muted { color: var(--err); }
+body.orvex .hm-appicon { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; } body.orvex .hm-appicon.ph { display: grid; place-items: center; background: var(--border); color: var(--text-2); font-weight: 700; }
+body.orvex .hm-app:disabled { opacity: .35; } body.orvex .hm-app.busy { opacity: .6; }
+body.orvex .hm-gamew { gap: 4px; justify-content: center; }
+/* narrow widgets drop their secondary line */
+body.orvex .hm-w.narrow .hm-sub, body.orvex .hm-w.short .hm-sub { display: none; }
+/* one-row widgets: a tighter layout so nothing is ever cut */
+body.orvex .hm-w.short .hm-time { font-size: 34px !important; } body.orvex .hm-w.short .hm-clockw { gap: 2px; }
+body.orvex .hm-w.short .hm-date { font-size: 12px; white-space: nowrap; }
+body.orvex .hm-w.short .hm-netw { gap: 4px; } body.orvex .hm-w.short .hm-netw .hm-lbl, body.orvex .hm-w.short .hm-netw small:last-child { display: none; }
+body.orvex .hm-w.short .hm-connw { gap: 2px; } body.orvex .hm-w.short .hm-connw > .hm-wh { display: none; } body.orvex .hm-w.short .hm-connw b { font-size: 14px; }
+body.orvex .hm-w.short .hm-connw small { line-height: 1.3; }
+body.orvex .hm-w.short .hm-stat { gap: 3px; } body.orvex .hm-w.short .hm-stat > small:last-child:not(:first-child) { display: none; }
+
+/* ---- edit mode: handles, ghost, catalog */
+body.orvex .ox-home.editing .hm-w { cursor: grab; touch-action: none; border-style: dashed; border-color: var(--border-strong); user-select: none; -webkit-user-select: none; }
+body.orvex .ox-home.editing .hm-body { pointer-events: none; opacity: .55; }
+body.orvex .ox-home.editing .hm-w.drag { z-index: 5; opacity: .85; border-color: var(--accent); }
+body.orvex .hm-name { position: absolute; left: 8px; top: 6px; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text); background: var(--bg); border-radius: 6px; padding: 2px 8px 2px 2px; max-width: calc(100% - 64px); } body.orvex .hm-name svg { width: 16px; height: 16px; flex: none; } body.orvex .hm-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.orvex .hm-rm { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--text-2); } body.orvex .hm-rm svg { width: 18px; height: 18px; }
+body.orvex .hm-rz { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; color: var(--accent); cursor: nwse-resize; } body.orvex .hm-rz svg { width: 18px; height: 18px; }
+body.orvex .hm-ghost { border: 2px solid var(--accent); background: rgba(59,130,246,.12); border-radius: 12px; pointer-events: none; z-index: 4; } body.orvex .hm-ghost.bad { border-color: var(--err); background: rgba(239,68,68,.12); } body.orvex .hm-ghost[hidden] { display: none; }
+body.orvex .hm-cat { position: absolute; right: 16px; top: 52px; width: 320px; max-height: calc(100% - 140px); overflow: auto; z-index: 20; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; }
+body.orvex .hm-cat[hidden] { display: none; } body.orvex .hm-cat-h { display: flex; align-items: center; justify-content: space-between; color: var(--text-3); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+body.orvex .hm-cat-i { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 0; background: var(--elevated); color: var(--text); font-size: 14px; text-align: left; } body.orvex .hm-cat-i svg { width: 18px; height: 18px; color: var(--text-2); } body.orvex .hm-cat-i small { color: var(--text-3); }
+
+/* ---- notifications: compact toasts and history */
+body.orvex #ox-toasts { position: fixed; top: calc(var(--ox-top) + 4px); right: 12px; z-index: 40; display: flex; flex-direction: column; gap: 8px; width: 320px; pointer-events: none; }
+body.orvex .ox-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 8px 8px 12px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; font-size: 13px; }
+body.orvex .ox-toast.warn { border-color: rgba(245,158,11,.5); } body.orvex .ox-toast b { display: block; font-size: 12px; color: var(--text-3); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; } body.orvex .ox-toast div { flex: 1; min-width: 0; }
+body.orvex #ox-drawer { position: fixed; top: var(--ox-top); right: 0; bottom: 0; width: 340px; z-index: 35; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+body.orvex #ox-drawer[hidden] { display: none; } body.orvex .ox-dh { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--border); } body.orvex .ox-dh b { margin-right: auto; font-weight: 500; }
+body.orvex .ox-dl { flex: 1; overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; } body.orvex .ox-ni { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 10px; background: var(--elevated); font-size: 13px; min-height: 48px; } body.orvex .ox-ni div { flex: 1; min-width: 0; } body.orvex .ox-ni small { color: var(--text-3); display: block; }
+body.orvex .ox-dd { padding: 10px 16px; border-top: 1px solid var(--border); }
+body.orvex .ox-switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; width: 100%; border: 0; background: none; color: var(--text); font-size: 13px; } body.orvex .ox-switch i { width: 38px; height: 22px; border-radius: 11px; background: var(--border-strong); position: relative; flex: none; } body.orvex .ox-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text); } body.orvex .ox-switch.on i { background: var(--accent); } body.orvex .ox-switch.on i::after { left: 19px; }
+
+/* ---- minimal clock while the PC is unreachable */
+body.orvex .ox-clockmode { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+body.orvex .ox-clockmode[hidden] { display: none; } body.orvex .ox-clockmode img { width: 200px; height: auto; opacity: .55; filter: grayscale(1); margin-bottom: 8px; } /* the dimmed, neutral mark of the guidelines */
+body.orvex .ox-clockmode b { font-size: 120px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; } body.orvex .ox-clockmode span { color: var(--text-3); font-size: 14px; }
+body.orvex .w.ox-home { background: none; border: 0; box-shadow: none; }
+body.orvex .hm-date { display: block; } body.orvex .hm-date::first-letter { text-transform: uppercase; } body.orvex .hm-date { text-transform: none; }
+
+/* ---- monochrome metric colours (blue accent + greys) instead of one hue per metric */
+body.orvex { --cpu: #3b82f6; --gpu: #a1a1aa; --ram: #71717a; --vram: #d4d4d8; --swap: #52525b; --net: #3b82f6; --up: #a1a1aa; --gputemp: #a1a1aa; --gpupower: #d4d4d8; --gpuclock: #71717a; --cputemp: #3b82f6; --cpupower: #d4d4d8; }
+/* ---- Multimedia: three columns (player | audio | OBS) */
+body.orvex .ox-media { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "np mv ob" "np mx ob" "off off off"; gap: 12px; padding: 4px 16px 4px; }
+/* the player column is narrow: cover on top, controls below, titles on two lines */
+body.orvex .mm-np { flex-direction: column; align-items: stretch; } body.orvex .mm-art-box { align-self: center; }
+body.orvex .mm-art { width: 200px; height: 200px; } body.orvex .mm-info { flex: none; }
+body.orvex .mm-title, body.orvex .mm-artist { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+body.orvex .mm-ctl { justify-content: center; flex-wrap: wrap; } body.orvex .mm-btn { flex: none; } body.orvex .mm-state { flex-basis: 100%; text-align: center; margin: 0; }
+body.orvex .mm-mv, body.orvex .mm-mv-h > div { min-width: 0; } body.orvex .mm-obs { overflow-y: auto; }
+
+/* Phase 13A: real chat title next to the project name (only when the owner enabled it on the PC) */
+body.orvex .ai-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.orvex .ai-ttl, body.orvex .hm-ttl { font-style: normal; font-weight: 400; color: var(--text-2); margin-left: 8px; }
+body.orvex .hm-sess .nw { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Phase 13B: permission requests (approve once / reject) in Agents, quiet monochrome with the attention amber */
+body.orvex .hm-apb { text-align: left; cursor: pointer; color: var(--text); font-family: inherit; }
+body.orvex .ai-appr { display: flex; flex-direction: column; gap: 10px; }
+body.orvex .ai-appr[hidden] { display: none; }
+body.orvex .ai-aps { display: flex; align-items: baseline; gap: 12px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); } body.orvex .ai-aps small { text-transform: none; letter-spacing: 0; color: var(--text-3); }
+body.orvex .ai-ap { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--surface, #141416); border: 1px solid rgba(245,158,11,.5); }
+body.orvex .ai-ap.risky { border-color: rgba(239,68,68,.6); }
+body.orvex .ai-ap.sending { opacity: .6; pointer-events: none; } body.orvex .ai-ap.gone { opacity: .5; }
+body.orvex .ai-aph { display: flex; align-items: center; gap: 10px; min-width: 0; } body.orvex .ai-aph b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } body.orvex .ai-aph small { color: var(--text-3); } body.orvex .ai-apt { margin-left: auto; font-style: normal; font-size: 13px; color: var(--text-2); }
+body.orvex .ai-apa { font-size: 14px; color: var(--text-2); }
+body.orvex .ai-apd { margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); font: 13px/1.4 'ORVEX Mono', monospace; white-space: pre-wrap; word-break: break-all; }
+/* what is being approved is read exactly as it will run: the whole text, left to right, whatever characters it holds */
+body.orvex .ai-apd { direction: ltr; unicode-bidi: bidi-override; text-align: left; overflow-wrap: anywhere; flex: none; }
+body.orvex .ai-apr { font-size: 13px; color: #f87171; } body.orvex .ai-apn { font-size: 13px; color: var(--text-3); } body.orvex .ai-apn:empty { display: none; }
+body.orvex .ai-apb { display: flex; gap: 10px; } body.orvex .ai-apb button { flex: 1; min-height: 48px; border-radius: 10px; font: inherit; font-size: 15px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+body.orvex .ai-apb .ai-ap-ok { background: var(--text); color: #0a0a0b; border-color: var(--text); } body.orvex .ai-apb .ai-ap-ok.armed { background: #f87171; border-color: #f87171; }
+body.orvex .ai-apol { display: flex; flex-direction: column; gap: 4px; } body.orvex .ai-apo { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--text-3); } body.orvex .ai-apo b { font-weight: 500; color: var(--text-2); }
+body.orvex .ai-apo.sent-allow b { color: #4ade80; } body.orvex .ai-apo.sent-deny b { color: #f87171; } body.orvex .ai-apo.delegated b, body.orvex .ai-apo.unconfirmed b { color: #7dd3fc; }
+
+/* ---- month calendar ---- */
+body.orvex .hm-calw { gap: 4px; }
+body.orvex .hm-mhead { display: flex; align-items: center; gap: 8px; } body.orvex .hm-mtitle { flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; }
+body.orvex .hm-mtitle::first-letter { text-transform: uppercase; }
+body.orvex .hm-week, body.orvex .hm-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-variant-numeric: tabular-nums; }
+body.orvex .hm-week { color: var(--text-3); font-size: 11px; text-transform: uppercase; }
+body.orvex .hm-days { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); font-size: 13px; } body.orvex .hm-days span { display: grid; place-items: center; border-radius: 8px; }
+body.orvex .hm-days span.today { background: var(--accent); color: #fff; font-weight: 700; }
+body.orvex .hm-w.short .hm-volw { gap: 2px; justify-content: center; } body.orvex .hm-w.short { padding-top: 6px; padding-bottom: 6px; }
+
+/* ---- audio output switch ---- */
+body.orvex .mm-outs[hidden] { display: none; } body.orvex .mm-outs { margin-top: 8px; } body.orvex .mm-outs button.mm-chip { max-width: 100%; min-height: 44px; } body.orvex .mm-outs button.mm-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* ---- Deck ---- */
+body.orvex .ox-deck { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; padding: 16px; }
+body.orvex .dk-head { display: flex; align-items: center; gap: 16px; min-width: 0; } body.orvex .dk-head > b { font-size: 20px; }
+body.orvex .dk-tabs { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; } body.orvex .dk-tabs[hidden], body.orvex .dk-grid[hidden], body.orvex .dk-empty[hidden] { display: none; }
+body.orvex .dk-tab { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font: inherit; font-size: 15px; }
+body.orvex .dk-tab.cur { background: var(--text); color: #0a0a0b; border-color: var(--text); }
+body.orvex .dk-tab.front::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #4ade80; }
+body.orvex .dk-sub { display: flex; justify-content: space-between; gap: 16px; min-height: 20px; font-size: 14px; color: var(--text-3); } body.orvex .dk-flash { margin-left: auto; color: var(--text); }
+body.orvex .dk-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); grid-auto-rows: 150px; align-content: start; gap: 12px; }
+body.orvex .dk-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface, #141416); color: var(--text); font: inherit; font-size: 15px; text-align: center; }
+body.orvex .dk-btn svg { width: 30px; height: 30px; } body.orvex .dk-btn:active:not(:disabled) { background: rgba(255,255,255,.12); } body.orvex .dk-btn:disabled { opacity: .4; }
+body.orvex .dk-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: var(--text-3); }
+body.orvex .dk-empty svg { width: 48px; height: 48px; } body.orvex .dk-empty b { font-size: 20px; color: var(--text); }

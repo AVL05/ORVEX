@@ -16,7 +16,7 @@ using Xunit;
 public sealed class ClaudeQuestionAnswerTests : IDisposable
 {
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Directory.CreateTempSubdirectory("pb-claude-question-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orvex-claude-question-").FullName;
     private readonly PushStore _events;
 
     public ClaudeQuestionAnswerTests()

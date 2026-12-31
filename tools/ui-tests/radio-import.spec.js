@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test('radio import preserves path and query case while deduplicating hosts', async ({ page }) => {
   await page.goto('/panel/style.css');
-  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate(() => localStorage.setItem('orvex-demo-config', JSON.stringify({
     display: { language: 'en' }, pages: [], controls: { actions: [], profiles: [] },
   })));
   await page.goto('/settings/#general');

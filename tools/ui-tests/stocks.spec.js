@@ -11,7 +11,7 @@ test('the stock watchlist and charts render and refresh', async ({ page }) => {
       ] }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

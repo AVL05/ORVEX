@@ -4,7 +4,7 @@ async function show(page, config={}) {
   await page.goto('/panel/style.css');
   await page.evaluate(config=>{
     localStorage.clear();
-    localStorage.setItem('pb-demo-config',JSON.stringify({night:{enabled:false},shortcuts:[],display:{idleReturnSec:0},
+    localStorage.setItem('orvex-demo-config',JSON.stringify({night:{enabled:false},shortcuts:[],display:{idleReturnSec:0},
       pages:[{id:'appearance',title:'Appearance',widgets:[
         {id:'note',type:'note',x:0,y:0,w:6,h:6,options:{text:'Appearance sample'}},
         {id:'audio',type:'audio-mixer',x:6,y:0,w:6,h:6,options:{}}
@@ -219,7 +219,7 @@ test('all catalog widgets and Smart Stack children accept the common flat style'
   await page.goto('/panel/');
   const count=await page.evaluate(async()=>{
     localStorage.clear();const catalog=await(await fetch('../widgets.json')).json();
-    localStorage.setItem('pb-demo-config',JSON.stringify({night:{enabled:false},display:{idleReturnSec:0,appearance:{style:'flat',radius:0,padding:8}},shortcuts:[],
+    localStorage.setItem('orvex-demo-config',JSON.stringify({night:{enabled:false},display:{idleReturnSec:0,appearance:{style:'flat',radius:0,padding:8}},shortcuts:[],
       pages:catalog.map(w=>({id:w.type,title:w.name,widgets:[{...w,id:w.type,x:0,y:0,options:Object.fromEntries((w.options||[]).map(o=>[o.key,o.default]))}]}))}));
     return catalog.length;
   });
@@ -348,7 +348,7 @@ test('compact 4-limit quota percentage text scales with widget fontScale',async(
   await page.goto('/panel/');
   await page.evaluate(()=>{
     localStorage.clear();
-    localStorage.setItem('pb-demo-config',JSON.stringify({
+    localStorage.setItem('orvex-demo-config',JSON.stringify({
       night:{enabled:false},shortcuts:[],display:{idleReturnSec:0},
       pages:[{id:'q',title:'Quotas',widgets:[
         {id:'q1',type:'quotas',x:0,y:0,w:6,h:6,appearance:{fontScale:100},options:{providers:['claude']}},

@@ -33,7 +33,7 @@ public sealed class EmptyPageConfigTests
 
     private static void WithStore(Action<ConfigStore> check)
     {
-        var dir = Path.Combine(Path.GetTempPath(), "pb-empty-pages-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "orvex-empty-pages-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var path = Path.Combine(dir, "config.json");
         try { File.WriteAllText(path, "{}"); check(new ConfigStore(path)); }

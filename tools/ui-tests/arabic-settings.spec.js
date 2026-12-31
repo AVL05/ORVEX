@@ -135,7 +135,7 @@ test('Advanced JSON has LTR editing, scroll and unchanged Arabic string values',
 test('Arabic panel keeps controls, measurements and signed temperatures in physical order', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 530 });
   await page.addInitScript(() => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, display: { language: 'ar', hour12: true }, rules: [], shortcuts: [],
       weather: { city: 'القاهرة', unit: 'celsius' },
       pages: [{ id: 'rtl', title: 'صفحة تجريبية', widgets: [

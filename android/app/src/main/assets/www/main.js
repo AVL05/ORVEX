@@ -7,7 +7,7 @@ import './appearance.js';
 import './tones.js';
 import { batteryReminder } from './battery-reminder.js';
 import { cached } from './widgets/helpers.js';
-import { jarvisOn, jarvisName, jarvisPages } from './jarvis.js';
+import { orvexOn, orvexName, orvexPages } from './orvex.js';
 import './widgets/basic.js';
 import './widgets/stack.js';
 import './widgets/time.js';
@@ -26,10 +26,10 @@ import './widgets/clipboard.js';
 import './widgets/prayer-times.js';
 import './widgets/slack.js';
 import './widgets/klipper.js';
-import './widgets/jarvis.js';
-import './widgets/jarvis-home.js';
-import './widgets/jarvis-deck.js';
-import { startJarvisShell } from './jarvis-shell.js';
+import './widgets/orvex.js';
+import './widgets/orvex-home.js';
+import './widgets/orvex-deck.js';
+import { startOrvexShell } from './orvex-shell.js';
 import './widgets/github-stars.js';
 import './widgets/bambu.js';
 import './widgets/octoprint.js';
@@ -379,8 +379,8 @@ export function h(tag, cls, ...kids) {
  * `build` reads. Returns true when it rebuilt.
  */
 export function rebuild(el, key, build) {
-  if (el.pbKey === key) return false;
-  el.pbKey = key;
+  if (el.orvexKey === key) return false;
+  el.orvexKey = key;
   el.replaceChildren(...build());
   return true;
 }
@@ -819,8 +819,8 @@ export function chart(canvas, series, opts = {}) {
   // identical pixels still makes the browser raster the canvas and the tablet composite a frame. A resize clears the
   // canvas, and the size is part of the key, so a resized canvas is always drawn again.
   const drawn = `${w}x${hh}@${dpr}|${white}|${opts.grid ? 1 : 0}|` + series.map((s) => `${s.color}|${s.max}|${s.data.join(',')}`).join(';');
-  if (canvas.pbDrawn === drawn) return;
-  canvas.pbDrawn = drawn;
+  if (canvas.orvexDrawn === drawn) return;
+  canvas.orvexDrawn = drawn;
   g.clearRect(0, 0, w, hh);
   if (opts.grid) {
     g.strokeStyle = white ? '#bcbcbc' : 'rgba(255,255,255,0.06)';
@@ -1113,7 +1113,7 @@ window.onAppUpdate = (state) => {
   if (appUpdateNote) appUpdateNoteTimer = setTimeout(() => window.onAppUpdate('idle'), 180_000);
   const note = APP_UPDATE_TOASTS[state];
   if (note) toast(t(note[0]), note[1], '', note[2]);
-  document.querySelectorAll('.status').forEach((el) => { if (el.pbStatusOptions) renderStatus(el, el.pbStatusOptions); });
+  document.querySelectorAll('.status').forEach((el) => { if (el.orvexStatusOptions) renderStatus(el, el.orvexStatusOptions); });
 };
 
 /** a is an older version than b ("0.10.2" < "0.10.12"); a version that can't be read counts as older. */
@@ -1126,7 +1126,7 @@ export function olderVersion(a, b) {
 }
 
 export function renderStatus(el, o = {}) {
-  el.pbStatusOptions = o; // for onAppUpdate, which redraws the line at once
+  el.orvexStatusOptions = o; // for onAppUpdate, which redraws the line at once
   const via = transport();
   const name = online ? (D.state?.host || 'PC') + (via === 'wifi' ? ' · ' + t('status.wiFi') : via === 'usb' ? ' · ' + t('status.usb') : '') : online === false ? t('panel.pcNotConnected') : t('panel.connecting');
   const kids = [h('span', 'dot ' + (online ? 'on' : online === false ? 'off' : '')), h('span', null, name)];
@@ -1176,8 +1176,8 @@ export function renderStatus(el, o = {}) {
   // The line is redrawn on every state frame and nearly always comes out the same: then it stays as it is (the width is
   // part of the key because it decides how much of the line is dropped below).
   const sameLine = kids.map((k) => k.outerHTML ?? k.textContent).join('') + '|' + el.clientWidth;
-  if (el.pbKey === sameLine) return;
-  el.pbKey = sameLine;
+  if (el.orvexKey === sameLine) return;
+  el.orvexKey = sameLine;
   // the rebuild replaces the update notice: a keyboard that was on it stays on it
   const hadFocus = el.contains(document.activeElement) && document.activeElement.matches('[data-app-update]');
   el.replaceChildren(...kids);
@@ -2335,7 +2335,7 @@ export function handleEvent(e) {
   else if (e.kind === 'reload') location.reload();
 }
 
-export const WIDGET_ICONS = { 'jv-home': '🏠', 'jv-ai': '🤖', 'jv-game': '🎮', 'jv-media': '🎵', 'jv-deck': '⌨', equalizer: '🎚️', phoneapps: '📱', camera: '📹', dictate: '🎙️', spectrum: '📶', 'app-console': '🎛️', discord: '💬', 'discord-bar': '🔊', 'discord-chat': '🗨️', 'discord-pings': '📣', steam: '👥', 'steam-activity': '🔔', slack: '💼', bambu: '🖨️', klipper: '🖨️', octoprint: '🖨️', websites: '🌐', rules: '⚡', chargecare: '🔋', nextup: '⏭️', moon: '🌙', wordclock: '🔤', clock: '🕒', weather: '⛅', forecast: '🌦️', media: '🎵', clipboard: '📋', lyrics: '🎤', stat: '📈', gauge: '⏲️', chart: '📊', meters: '💾', gpu: '🎮', quotas: '✳️', sessions: '🤖', 'llama-swap': '🦙',
+export const WIDGET_ICONS = { 'ox-home': '🏠', 'ox-ai': '🤖', 'ox-game': '🎮', 'ox-media': '🎵', 'ox-deck': '⌨', equalizer: '🎚️', phoneapps: '📱', camera: '📹', dictate: '🎙️', spectrum: '📶', 'app-console': '🎛️', discord: '💬', 'discord-bar': '🔊', 'discord-chat': '🗨️', 'discord-pings': '📣', steam: '👥', 'steam-activity': '🔔', slack: '💼', bambu: '🖨️', klipper: '🖨️', octoprint: '🖨️', websites: '🌐', rules: '⚡', chargecare: '🔋', nextup: '⏭️', moon: '🌙', wordclock: '🔤', clock: '🕒', weather: '⛅', forecast: '🌦️', media: '🎵', clipboard: '📋', lyrics: '🎤', stat: '📈', gauge: '⏲️', chart: '📊', meters: '💾', gpu: '🎮', quotas: '✳️', sessions: '🤖', 'llama-swap': '🦙',
   github: '🐙', 'github-stars': '⭐', processes: '⚙️', shortcuts: '🎛️', button: '🔘', worldclock: '🌍', calendar: '📅', pomodoro: '🍅', focushistory: '📈', countdown: '⏳', note: '📝', command: '💻',
   push: '📡', mqtt: '🛰️', inbox: '📬', label: '🔤', analog: '🕰️', progress: '📆', stopwatch: '⏱️', timer: '⏲️', alarm: '⏰', counter: '🔢', pet: '💧', breathe: '🫁', quote: '💬',
   checklist: '✅', battery: '🔋', topprocs: '🔥', quotaring: '🎯', volume: '🔊', sun: '🌅', air: '🍃', 'prayer-times': '🕌', hackernews: '📰', hadash: '🏡', feeds: '🗞️', photos: '🖼️', exchange: '💱', crypto: '🪙', image: '🖼️', pcswitch: '🖥️', pagebuttons: '🧭', 'plex-queue': '🎛️', 'plex-playlists': '🎶', 'spotify-library': '🎶' };
@@ -2353,9 +2353,9 @@ let lastHour12 = null;
 export const isPortrait = () => window.innerHeight > window.innerWidth * 1.05;
 
 // Settings › Display › More rows on a tablet. Off by default, so an arranged tablet keeps its 12 × 6 pages.
-// The built-in dashboard (jarvis.js) is drawn on the tablet grid, whatever the setting says
-export const jarvisActive = () => jarvisOn(cfg.display, PREVIEW);
-const gridOptions = () => ({ tabletRows: cfg.display?.tabletRows === true || jarvisActive() });
+// The built-in dashboard (orvex.js) is drawn on the tablet grid, whatever the setting says
+export const orvexActive = () => orvexOn(cfg.display, PREVIEW);
+const gridOptions = () => ({ tabletRows: cfg.display?.tabletRows === true || orvexActive() });
 
 function pageLayout(page, viewport, designed) {
   if (!viewport.portrait) return {
@@ -2372,21 +2372,21 @@ function pageLayout(page, viewport, designed) {
 
 export function buildLayout() {
   const theme = applyTheme();
-  const jarvis = jarvisActive();
-  document.body.classList.toggle('jarvis', jarvis);
-  const enabled = jarvis ? jarvisPages(/^es/i.test(LOCALE)) : (cfg.pages || []).filter((p) => p.enabled !== false && Array.isArray(p.widgets));
+  const orvex = orvexActive();
+  document.body.classList.toggle('orvex', orvex);
+  const enabled = orvex ? orvexPages(/^es/i.test(LOCALE)) : (cfg.pages || []).filter((p) => p.enabled !== false && Array.isArray(p.widgets));
   const next = enabled.length ? enabled : FALLBACK_PAGES;
   const viewport = gridForViewport(window.innerWidth, window.innerHeight, gridOptions());
   const portrait = viewport.portrait;
   const designed = designGrid(window.innerWidth, window.innerHeight, gridOptions());
-  document.documentElement.style.setProperty('--pb-cols', String(designed.cols));
-  document.documentElement.style.setProperty('--pb-rows', String(designed.rows));
+  document.documentElement.style.setProperty('--orvex-cols', String(designed.cols));
+  document.documentElement.style.setProperty('--orvex-rows', String(designed.rows));
   const h12 = hour12();
   // the active language belongs in the key: the widgets render their texts once, when they are created; so does the
   // Home Assistant address, which the dashboard widget reads once (of the address only the URL itself: the other
   // addresses to try, looked up again on the computer every few minutes, are read on each check), and the two
   // WorkBuddy switches that decide whether the sessions widget builds its light.
-  const key = JSON.stringify([next, theme, cfg.shortcuts, cfg.homeAssistant?.url, cfg.display?.showSeconds, cfg.display?.hour12, h12, cfg.display?.appearance, cfg.workBuddy?.sessions, cfg.workBuddy?.showProgress, viewport.cols, viewport.rows, designed.cols, designed.rows, portrait, I18n?.getLang(), jarvis && jarvisName(cfg.display)]);
+  const key = JSON.stringify([next, theme, cfg.shortcuts, cfg.homeAssistant?.url, cfg.display?.showSeconds, cfg.display?.hour12, h12, cfg.display?.appearance, cfg.workBuddy?.sessions, cfg.workBuddy?.showProgress, viewport.cols, viewport.rows, designed.cols, designed.rows, portrait, I18n?.getLang(), orvex && orvexName(cfg.display)]);
   if (key === layoutKey) return;
   layoutKey = key;
   lastHour12 = h12;
@@ -2777,7 +2777,7 @@ export function buildDots() {
   });
   dots.style.setProperty('--n', pages.length);
   dots.replaceChildren(...pages.map(dot), pageAllBtn, pagePauseBtn);
-  if (jarvisActive()) startJarvisShell(); // header, notifications and the disconnected clock (the dock is this bar, docked at the bottom)
+  if (orvexActive()) startOrvexShell(); // header, notifications and the disconnected clock (the dock is this bar, docked at the bottom)
   dots.hidden = false;
   syncPagePauseUi();
   fitPageBar();
@@ -3270,11 +3270,11 @@ $('ovConn').addEventListener('click', (e) => { e.stopPropagation(); haptic(); cl
 let dotsHoldTimer = 0, dotsHoldStart = null, heldDots = false;
 // ---- the page bar: the dots shown as buttons with each page's icon and name (Settings › Display › Page navigation)
 /** dots (default), auto (a bar while the dots are being used), bar (always, with its own space) or hidden (none). */
-export const pageBarMode = () => (jarvisActive() ? 'bar' : ['auto', 'bar', 'hidden'].includes(cfg.display?.pageBar) ? cfg.display.pageBar : 'dots');
+export const pageBarMode = () => (orvexActive() ? 'bar' : ['auto', 'bar', 'hidden'].includes(cfg.display?.pageBar) ? cfg.display.pageBar : 'dots');
 /** The edge the dots and the Allow / Deny buttons are stacked on: left, right, or '' (bottom or top). */
 const controlsSide = () => (['left', 'right'].includes(cfg.display?.controlsSide) ? cfg.display.controlsSide : '');
 /** Left or right when chosen; otherwise the bar goes where the controls are, so it stays within reach. */
-const pageBarSide = () => (jarvisActive() ? 'bottom' : ['left', 'right'].includes(cfg.display?.pageBarSide) ? cfg.display.pageBarSide : controlsSide() || 'bottom');
+const pageBarSide = () => (orvexActive() ? 'bottom' : ['left', 'right'].includes(cfg.display?.pageBarSide) ? cfg.display.pageBarSide : controlsSide() || 'bottom');
 let pageBarKey = '', pageBarTimer = 0, pageBarOpen = false;
 /** In "auto" mode, opens the bar and closes it again 5 s after the last touch on it. */
 function showPageBar() {
@@ -4505,7 +4505,7 @@ if (!PREVIEW && bridge?.battery) {
 
 // index.html's boot watchdog waits for this: reaching the end of the module means the panel got through its first
 // render, so a throw anywhere above shows up as a message there instead of a black screen.
-window.__pbUp = true;
+window.__orvexUp = true;
 // A slow module graph can still arrive after the watchdog spoke: with the boot warning left in place the panel would
 // report a failure while working normally.
-if (window.__pbClear) window.__pbClear('the panel did not finish booting');
+if (window.__orvexClear) window.__orvexClear('the panel did not finish booting');

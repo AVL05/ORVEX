@@ -10,7 +10,7 @@ async function openClock(page, type, options = {}) {
       }] }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   }, { type, options });
   await page.goto('/panel/');
   return page.locator('.w-' + type);

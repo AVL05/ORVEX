@@ -1,4 +1,4 @@
-"""Fails when the identity of the project ORVEX was derived from comes back (docs/custom/IDENTITY.md).
+"""Fails when an earlier identity comes back: the project ORVEX was derived from, or its own working name (docs/custom/IDENTITY.md).
 
 Every occurrence must fall inside an exact phrase listed here for that file: the licence and attribution, and what is
 needed to recognise a previous install and migrate it. No file or folder is excepted as a whole; the archived documents
@@ -18,7 +18,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # the organisation is matched with its "net." prefix: four letters alone turn up by chance in compressed data
-OLD = re.compile(r"phone[\s_-]?box|net\.oxog|ersinkoc", re.IGNORECASE)
+OLD = re.compile(r"phone[\s_-]?box|net\.oxog|ersinkoc|jarvis", re.IGNORECASE)
+# their abbreviations, as prefixes of ids, storage keys and classes; the page bar and the page background keep their own "pb"
+SHORT = re.compile(r"(?<![A-Za-z0-9])(?:pb-(?!(?:vertical|tight|h|w|blur|dim)(?![A-Za-z0-9-]))|jv-|__pb|__PB_)")
 
 URL = r"https://github\.com/ersinkoc/phonebox"
 ALLOWED = {
@@ -39,6 +41,14 @@ ALLOWED = {
     "tools/test-orvex-install.ps1": [r"\$target\.StartupDir 'PhoneBox\.lnk'", r"'old\\PhoneBoxAgent\.exe'"],
     "tools/test-orvex-migration.ps1": [r"\$env:LOCALAPPDATA 'PhoneBoxPilot'", r"\$env:APPDATA 'PhoneBox'", r"\$old 'PhoneBoxAgent\.exe'",
                                        r"\$startup 'PhoneBox\.lnk'", r"'Local\\PhoneBox\.Agent'", r"\$settings 'PhoneBoxAgent\.exe'"],
+    # the address of the management page before its name changed: a redirect on the local port, and the proof that no tablet reaches it
+    "agent/ORVEX.Agent/OrvexLocal.cs": [r'MapGet\("/jarvis", \(HttpContext ctx\) => Local\(ctx, endpoint\) \? Results\.Redirect\("/orvex"\)'],
+    "agent/ORVEX.Agent.Tests/DailyOperationTests.cs": [r'\[InlineData\("GET", "/jarvis"\)\]', r'\[InlineData\("GET", "/api/jarvis/status"\)\]'],
+    "agent/ORVEX.Agent.Tests/WirelessTests.cs": [r'^    \[InlineData\("/jarvis"\)\]$'],
+    "tools/smoke-agent.py": [r"urlopen\(base\+'/jarvis'", r"in \('/orvex','/jarvis',"],
+    # the prototype's own check that the name is gone
+    "design/orvex/tests/shots.cjs": [r"/JARVIS/i\.test\(document\.body\.innerText\)\)\), 'sin rótulos JARVIS en Inicio'",
+                                     r"/jarvis/i\.test\(k\)\)\)\), 'sin claves JARVIS'"],
     # this file: only inside its own string literals (the table above and the self-test), never in prose or code
     "tools/check-identity.py": [r'[rbu]{0,2}"(?:[^"\\\n]|\\.)*"'],
 }
@@ -79,7 +89,7 @@ def literal(text: str) -> bytes:
 
 # what a built file may hold, as exact bytes and at most so many times
 MUTEX = r"Local\PhoneBox.Agent"
-CODE = [(wide(MUTEX), 2), (literal("PhoneBoxPilot"), 1), (literal("PhoneBox"), 1)]
+CODE = [(wide(MUTEX), 2), (literal("PhoneBoxPilot"), 1), (literal("PhoneBox"), 1), (literal("/jarvis"), 1)]
 ATTRIBUTION = (b"derived from PhoneBox (https://github.com/ersinkoc/phonebox), MIT License", 1)
 IN_ARTIFACTS = {
     "ORVEX.exe": CODE,
@@ -143,12 +153,15 @@ def artifacts(paths) -> int:
 def self_test() -> int:
     must_fail = [wide("ProductName\0PhoneBox\0"), b"<title>PhoneBox</title>", b"Welcome to PhoneBox!", wide("Welcome to PhoneBox!"),
                  b"https://github.com/ersinkoc/phonebox/releases/latest", b"PhoneBoxAgentTray", wide("PhoneBoxAgent"),
-                 literal("PhoneBox") + literal("PhoneBox"), b"net.oxog.phonebox.deskpanel"]
-    must_pass = [literal("PhoneBox"), literal("PhoneBoxPilot"), wide(MUTEX)]
+                 literal("PhoneBox") + literal("PhoneBox"), b"net.oxog.phonebox.deskpanel",
+                 b"/api/jarvis/status", wide("JARVIS"), literal("/jarvis") + literal("/jarvis")]
+    must_pass = [literal("PhoneBox"), literal("PhoneBoxPilot"), wide(MUTEX), literal("/jarvis")]
     wrong = [f"accepted: {d!r}" for d in must_fail if not inspect("ORVEX.exe", d)[1]]
     wrong += [f"refused: {d!r}" for d in must_pass if inspect("ORVEX.exe", d)[1]]
     wrong += ["refused: attribution"] if inspect("THIRD-PARTY-NOTICES.txt", ATTRIBUTION[0])[1] else []
     wrong += ["accepted: a second mention on an allowed line"] if not stray("Deriva de PhoneBox (MIT) PhoneBox", ALLOWED["AGENTS.md"]) else []
+    wrong += [f"accepted: {t}" for t in ("'pb-lang'", "--pb-cqw", '"jv-top"', "window.__pbUp") if not SHORT.search(t)]
+    wrong += [f"refused: {t}" for t in (".pb-vertical", "--pb-h: 52px", "var(--pb-blur, 0px)", "orvex-lang", "jvm-target") if SHORT.search(t)]
     print("\n".join(wrong) if wrong else "PASS the identity exceptions accept only what they name")
     return 1 if wrong else 0
 
@@ -169,13 +182,17 @@ def main() -> int:
         if OLD.search(path):
             failures.append(f"{path}: file name")
         data = file.read_bytes()
+        binary = False
         if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
             text = data.decode("utf-16", errors="replace")
         else:
             try:
                 text = data.decode("utf-8-sig")
             except UnicodeDecodeError:
+                binary = True
                 text = data.decode("latin-1")  # binaries too: a name embedded in an image or an archive counts
+        if not binary and not path.startswith("docs/history/") and path != "tools/check-identity.py":
+            failures += [f"{path}:{n}: {line.strip()[:160]}" for n, line in enumerate(text.splitlines(), 1) if SHORT.search(line)]
         mentions = len(OLD.findall(text))
         if not mentions:
             continue

@@ -10,7 +10,7 @@ async function show(page, widgets, { discord = { screenShare: true, chat: true }
   await page.goto('/panel/');
   await page.evaluate(({ pages, discord }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord, pages }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord, pages }));
   }, { pages: [{ id: 'home', title: 'Home', enabled: true, widgets }, ...more], discord });
   await page.reload();
 }

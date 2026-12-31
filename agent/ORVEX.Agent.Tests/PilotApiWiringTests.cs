@@ -20,7 +20,7 @@ using Xunit;
 public sealed class PilotApiWiringTests : IAsyncLifetime
 {
     private const string UsbKey = "usb-key-0123456789abcdef0123456789abcdef";
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-pilot-api-" + Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-pilot-api-" + Guid.NewGuid().ToString("N"));
     private ConfigStore _store = null!;
     private SessionMonitor _sessions = null!;
     private SystemMonitor _system = null!;

@@ -35,7 +35,7 @@ async function openDarkPanel(page) {
   await page.goto('/panel/');
   await expect(page.locator('#dots i')).not.toHaveCount(0);
   await page.evaluate(async () => {
-    const key = 'pb-demo-config';
+    const key = 'orvex-demo-config';
     const saved = JSON.parse(localStorage.getItem(key) || '{}');
     saved.night = { enabled: false };
     saved.display = { ...(saved.display || {}), nightWhenDark: true };
@@ -166,7 +166,7 @@ test('a scheduled night wake hold and press across schedule start keep the night
   await page.goto('/panel/');
   await expect(page.locator('#dots i')).not.toHaveCount(0);
   await page.evaluate(async () => {
-    const key = 'pb-demo-config';
+    const key = 'orvex-demo-config';
     const saved = JSON.parse(localStorage.getItem(key) || '{}');
     saved.night = { enabled: true, start: '12:01', end: '18:00', brightness: 0.02 };
     saved.display = { ...(saved.display || {}), nightWhenDark: false, nightWhenUnreachable: false };

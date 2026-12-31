@@ -1,7 +1,7 @@
 /* Inicio modular: rejilla 12×6 sin solapes, arrastrar (con intercambio), redimensionar, tamaños S/M/L, catálogo y guardado en localStorage aislado. */
 (function () {
   const { $, $$, ic, esc, logo, S, sessions, STATUS, AGENT, fmtDur, nowHM, dateLong, spark, series, mmss, TRACK, chart, na } = J;
-  const COLS = 12, ROWS = 6, GAP = 8, KEY = 'orvex.proto.home.v1', LEGACY = 'jarvis2.proto.home.v1';
+  const COLS = 12, ROWS = 6, GAP = 8, KEY = 'orvex.proto.home.v1';
   const DEFAULT = [
     { id: 'w1', type: 'clock', x: 0, y: 0, w: 3, h: 2 },
     { id: 'w2', type: 'approvals', x: 0, y: 2, w: 3, h: 2 },
@@ -16,7 +16,7 @@
   /* Carga no destructiva: nunca se descarta un widget guardado; si no cabe tal cual se recoloca o se aparca (parked). */
   function load() {
     let v = null;
-    try { v = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(LEGACY)); } catch (e) {}
+    try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!Array.isArray(v) || !v.length) return clone(DEFAULT);
     const out = [];
     v.forEach((it, i) => {

@@ -8,7 +8,7 @@ const config = (antigravity) => ({
 
 async function seed(page, cfg) {
   await page.goto('/panel/style.css');
-  await page.evaluate((c) => localStorage.setItem('pb-demo-config', JSON.stringify(c)), cfg);
+  await page.evaluate((c) => localStorage.setItem('orvex-demo-config', JSON.stringify(c)), cfg);
   await page.goto('/settings/#general');
 }
 
@@ -34,7 +34,7 @@ test('AI sessions widget renders Antigravity glyph, title and token note', async
   await page.goto('/panel/');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: 'en' },
       pages: [{ id: 'one', title: 'One', widgets: [{ id: 's', type: 'sessions', x: 0, y: 0, w: 7, h: 6, options: {} }] }],

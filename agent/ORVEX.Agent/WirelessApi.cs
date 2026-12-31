@@ -123,10 +123,10 @@ internal static class WirelessApi
         var usb = app.Services.GetRequiredService<UsbLink>();
         bool Local(HttpContext ctx) => ctx.Connection.LocalPort == endpoint.Port;
 
-        app.MapGet("/api/jarvis/wireless", (HttpContext ctx) => Local(ctx) ? Results.Json(Status(link, endpoint.Port, usb.Port), Out) : Results.NotFound());
-        app.MapGet("/api/jarvis/wireless/diagnostics", (HttpContext ctx) => Local(ctx) ? Results.Text(Diagnostics(link, endpoint.Port, usb.Port), "text/plain; charset=utf-8") : Results.NotFound());
+        app.MapGet("/api/orvex/wireless", (HttpContext ctx) => Local(ctx) ? Results.Json(Status(link, endpoint.Port, usb.Port), Out) : Results.NotFound());
+        app.MapGet("/api/orvex/wireless/diagnostics", (HttpContext ctx) => Local(ctx) ? Results.Text(Diagnostics(link, endpoint.Port, usb.Port), "text/plain; charset=utf-8") : Results.NotFound());
 
-        app.MapPost("/api/jarvis/wireless/enable", async (HttpContext ctx) =>
+        app.MapPost("/api/orvex/wireless/enable", async (HttpContext ctx) =>
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<EnableRequest>(ctx.Request) is not { Enabled: { } on }) return Results.BadRequest(new { error = "invalid" });
@@ -135,7 +135,7 @@ internal static class WirelessApi
             if (!on) link.Pairing.Cancel();
             return Results.Json(new { ok = true, enabled = on, restartNeeded = on != (link.Port is not null) }, Out);
         });
-        app.MapPost("/api/jarvis/wireless/interfaces", async (HttpContext ctx) =>
+        app.MapPost("/api/orvex/wireless/interfaces", async (HttpContext ctx) =>
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<InterfacesRequest>(ctx.Request, 4096) is not { Ids: { } ids }) return Results.BadRequest(new { error = "invalid" });
@@ -144,13 +144,13 @@ internal static class WirelessApi
             if (link.Settings.Update(c => { c.Interfaces = ids; if (ids.Count == 0) c.Enabled = false; }) is { } problem) return Results.BadRequest(new { error = problem });
             return Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/wireless/preferred", async (HttpContext ctx) =>
+        app.MapPost("/api/orvex/wireless/preferred", async (HttpContext ctx) =>
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<PreferredRequest>(ctx.Request) is not { Value: { } v }) return Results.BadRequest(new { error = "invalid" });
             return link.Settings.Update(c => c.PreferredTransport = v) is { } problem ? Results.BadRequest(new { error = problem }) : Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/wireless/pairing/start", (HttpContext ctx) =>
+        app.MapPost("/api/orvex/wireless/pairing/start", (HttpContext ctx) =>
         {
             if (!Local(ctx)) return Results.NotFound();
             if (link.Port is null || !link.Settings.Get().Enabled) return Results.Json(new { error = "wireless is not active: enable it and restart the agent" }, Out, statusCode: 409);
@@ -159,14 +159,14 @@ internal static class WirelessApi
             if (_lastLink is null) { link.Pairing.Cancel(); return Results.Json(new { error = "no permitted adapter has a home network address" }, Out, statusCode: 409); }
             return Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/wireless/pairing/cancel", (HttpContext ctx) =>
+        app.MapPost("/api/orvex/wireless/pairing/cancel", (HttpContext ctx) =>
         {
             if (!Local(ctx)) return Results.NotFound();
             link.Pairing.Cancel();
             _lastLink = null;
             return Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/wireless/pairing/decision", async (HttpContext ctx) =>
+        app.MapPost("/api/orvex/wireless/pairing/decision", async (HttpContext ctx) =>
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<DecisionRequest>(ctx.Request) is not { Approve: { } approve } r) return Results.BadRequest(new { error = "invalid" });
@@ -174,14 +174,14 @@ internal static class WirelessApi
             if (approve) _lastLink = null;
             return Results.Json(new { ok = true }, Out);
         });
-        app.MapPost("/api/jarvis/wireless/devices/perms", async (HttpContext ctx) =>
+        app.MapPost("/api/orvex/wireless/devices/perms", async (HttpContext ctx) =>
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<PermsRequest>(ctx.Request) is not { Id: { Length: > 0 and <= 24 } id } r) return Results.BadRequest(new { error = "invalid" });
             if (link.Devices.List().All(d => d.Id != id)) return Results.NotFound();
             return link.Devices.SetPerms(id, ToPerm(r.Media, r.Obs, r.Quick, r.Approvals, r.Deck)) ? Results.Json(new { ok = true }, Out) : NotSaved();
         });
-        app.MapPost("/api/jarvis/wireless/devices/revoke", async (HttpContext ctx) =>
+        app.MapPost("/api/orvex/wireless/devices/revoke", async (HttpContext ctx) =>
         {
             if (!Local(ctx)) return Results.NotFound();
             if (await Body<RevokeRequest>(ctx.Request) is not { Id: { Length: > 0 and <= 24 } id }) return Results.BadRequest(new { error = "invalid" });

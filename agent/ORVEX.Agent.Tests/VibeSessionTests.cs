@@ -6,7 +6,7 @@ using Xunit;
 public sealed class VibeSessionTests : IDisposable
 {
     private const string SessionId = "abc123def456";
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-vibe-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-vibe-" + Guid.NewGuid());
     private string SessionLogRoot => Path.Combine(_root, "logs", "session");
     private readonly SessionMonitor _monitor = new(NullLogger<SessionMonitor>.Instance);
 

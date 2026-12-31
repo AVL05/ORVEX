@@ -10,7 +10,7 @@ public sealed class WorkBuddyNamesCollection { }
 [Collection("WorkBuddy names")]
 public sealed class WorkBuddyNamesTests : IDisposable
 {
-    private readonly string _home = Path.Combine(Path.GetTempPath(), "pb-workbuddy-" + Guid.NewGuid());
+    private readonly string _home = Path.Combine(Path.GetTempPath(), "orvex-workbuddy-" + Guid.NewGuid());
 
     private void Workspaces(params (string Path, string Name)[] entries)
     {

@@ -104,7 +104,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .upright-off { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 .canvas.auto .wb { opacity: .7; border-style: dashed; }
 /* upright, the frame is as tall as the window allows and as wide as that height gives */
-.phone.upright { width: auto; max-width: calc(72vh * var(--pb-upright-aspect, .62) + 36px); flex: 0 1 100%; }
+.phone.upright { width: auto; max-width: calc(72vh * var(--orvex-upright-aspect, .62) + 36px); flex: 0 1 100%; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
 .seg button { border: 0; background: var(--panel); padding: 6px 13px; cursor: pointer; font: inherit; font-size: 13px; color: var(--text); }
 .seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
@@ -359,7 +359,7 @@ dd { margin: 0; word-break: break-all; }
 .toast.err { background: var(--danger); color: #fff; }
 .dirty-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
 .dirty { display: none; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); white-space: nowrap; }
-.is-dirty .dirty { display: inline-flex; animation: pb-in .18s var(--ease) backwards; }
+.is-dirty .dirty { display: inline-flex; animation: orvex-in .18s var(--ease) backwards; }
 @media (max-width: 1000px) { .dirty span { display: none; } }
 /* a waiting update sits in the header, seen from every section: the Updates card is far down General */
 .upd-top { display: inline-flex; align-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); font-weight: 600; }
@@ -421,14 +421,14 @@ nav a { border: 1px solid transparent; padding: 10px 12px; }
 /* a button that is working says so without changing size */
 .btn.busy { position: relative; color: transparent !important; pointer-events: none; }
 .btn.busy::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
-  border: 2px solid var(--accent-ink); border-right-color: transparent; animation: pb-spin .7s linear infinite; }
+  border: 2px solid var(--accent-ink); border-right-color: transparent; animation: orvex-spin .7s linear infinite; }
 
 /* moving between sections and opening dialogs: short, transform only */
-@keyframes pb-in { from { transform: translateY(6px); } }
-@keyframes pb-pop { from { transform: scale(.98); } }
-@keyframes pb-spin { to { transform: rotate(360deg); } }
-section.on { animation: pb-in .18s var(--ease) backwards; }
-.modal-box { animation: pb-pop .18s var(--ease) backwards; }
+@keyframes orvex-in { from { transform: translateY(6px); } }
+@keyframes orvex-pop { from { transform: scale(.98); } }
+@keyframes orvex-spin { to { transform: rotate(360deg); } }
+section.on { animation: orvex-in .18s var(--ease) backwards; }
+.modal-box { animation: orvex-pop .18s var(--ease) backwards; }
 
 /* the toast confirms (peak-end) and keeps an error up longer */
 .toast { display: flex; align-items: center; gap: 9px; max-width: min(92vw, 560px); transition: opacity .2s ease, transform .25s var(--ease); }
@@ -521,8 +521,8 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 
 /* Save, the one thing waiting for the user: a single pulse the moment there is something to save */
 #save { position: relative; }
-.is-dirty #save::before { content: ""; position: absolute; inset: -2px; border-radius: 11px; border: 2px solid var(--accent); pointer-events: none; animation: pb-ring .9s ease-out 1 both; }
-@keyframes pb-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.22, 1.5); opacity: 0; } }
+.is-dirty #save::before { content: ""; position: absolute; inset: -2px; border-radius: 11px; border: 2px solid var(--accent); pointer-events: none; animation: orvex-ring .9s ease-out 1 both; }
+@keyframes orvex-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.22, 1.5); opacity: 0; } }
 @media (pointer: coarse) {
   .btn { min-height: 44px; } .btn.sm { min-height: 40px; } .icon-btn { width: 44px; height: 44px; }
   .seg button { min-height: 40px; } .ptab { min-height: 44px; } .rule .day { min-height: 36px; padding: 4px 10px; }
@@ -1664,7 +1664,7 @@ const EDITOR_SCREENS = {
   upright: { cols: 6, rows: 12, aspect: (800 - 28) / (1280 - 27), previewW: 800, previewH: 1280, upright: true },
 };
 let editorScreenId = 'phone';
-try { editorScreenId = localStorage.getItem('pb-editor-screen') || 'phone'; } catch (_) {}
+try { editorScreenId = localStorage.getItem('orvex-editor-screen') || 'phone'; } catch (_) {}
 if (!EDITOR_SCREENS[editorScreenId]) editorScreenId = 'phone';
 // Without Settings › Display › More rows on a tablet, every screen shows the phone page, so the editor does too.
 const tabletRowsOn = () => cfg?.display?.tabletRows === true;
@@ -2128,11 +2128,11 @@ function renderPageEditor() {
 // The real panel (served by the agent at /panel/) in an iframe, fed the unsaved settings, so you see live data in the
 // layout you are editing. The iframe is created once and only hidden, so it does not reload while you edit.
 let stageMode = 'layout', previewFrame = null, previewReady = false, previewTimer = 0;
-try { stageMode = localStorage.getItem('pb-stage') === 'live' ? 'live' : 'layout'; } catch (_) {}
+try { stageMode = localStorage.getItem('orvex-stage') === 'live' ? 'live' : 'layout'; } catch (_) {}
 
 function setStage(mode) {
   stageMode = mode;
-  try { localStorage.setItem('pb-stage', mode); } catch (_) {}
+  try { localStorage.setItem('orvex-stage', mode); } catch (_) {}
   for (const b of $('stageSeg').children) b.classList.toggle('on', b.dataset.v === mode);
   const live = mode === 'live';
   $('canvas').hidden = live;
@@ -2197,7 +2197,7 @@ $('uprightReset').onclick = () => {
 for (const b of $('screenSeg').children) b.onclick = () => {
   if (!EDITOR_SCREENS[b.dataset.screen]) return;
   editorScreenId = b.dataset.screen;
-  try { localStorage.setItem('pb-editor-screen', editorScreenId); } catch (_) {}
+  try { localStorage.setItem('orvex-editor-screen', editorScreenId); } catch (_) {}
   if (!cfg) { applyEditorScreen(); return; }
   renderCanvas();
   if (selWidget >= 0) renderInspector();
@@ -2219,7 +2219,7 @@ function applyEditorScreen() {
   const s = editorScreen();
   const canvas = $('canvas');
   const frame = canvas?.closest('.phone');
-  if (frame) { frame.classList.toggle('upright', !!s.upright); frame.style.setProperty('--pb-upright-aspect', String(s.aspect)); }
+  if (frame) { frame.classList.toggle('upright', !!s.upright); frame.style.setProperty('--orvex-upright-aspect', String(s.aspect)); }
   if (canvas) {
     canvas.style.aspectRatio = String(s.aspect);
     // the grid renderCanvas drew last (the automatic upright layout has its own), else the screen's
@@ -6336,7 +6336,7 @@ const AREAS = [
 const LAYOUT_ROWS = ['pages', 'shortcuts', 'rules'];
 // Kept reachable from the index: these are not areas, and their links are what old bookmarks and the tests use.
 const LEGACY_ROWS = ['webhooks', 'general', 'advanced'];
-const INDEX_COLLAPSED_KEY = 'pb-settings-index-collapsed';
+const INDEX_COLLAPSED_KEY = 'orvex-settings-index-collapsed';
 const collapsedIndexGroups = new Set();
 // The closed area that holds the open setting, shown open for this visit only: opening a setting never rewrites what
 // the reader chose to close.

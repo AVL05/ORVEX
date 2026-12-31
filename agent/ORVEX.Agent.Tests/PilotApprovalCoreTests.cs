@@ -40,7 +40,7 @@ public sealed class PilotApprovalCoreTests
     [Fact]
     public async Task ADecisionIsOnDiskBeforeItIsTakenAndWithoutTheTrailThereIsNone()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "pb-audit-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "orvex-audit-" + Guid.NewGuid().ToString("N"));
         try
         {
             var path = Path.Combine(dir, "audit.jsonl");

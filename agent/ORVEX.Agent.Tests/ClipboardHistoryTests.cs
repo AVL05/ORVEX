@@ -22,7 +22,7 @@ public sealed class ClipboardHistoryTests
 
     private static ClipboardHistory With(Dictionary<string, object>? options)
     {
-        var dir = Directory.CreateTempSubdirectory("pb-clip-").FullName;
+        var dir = Directory.CreateTempSubdirectory("orvex-clip-").FullName;
         var path = Path.Combine(dir, "config.json");
         var widget = options is null ? "" : JsonSerializer.Serialize(new { id = "c", type = "clipboard", x = 0, y = 0, w = 4, h = 4, options });
         File.WriteAllText(path, "{\"pages\":[{\"id\":\"p\",\"title\":\"p\",\"enabled\":true,\"widgets\":[" + widget + "]}]}");
@@ -40,7 +40,7 @@ public sealed class ClipboardHistoryTests
     [Fact]
     public void OnlyTheTappedWidgetsOwnOptionsAllowPuttingBackAndPasting()
     {
-        var dir = Directory.CreateTempSubdirectory("pb-clip-").FullName;
+        var dir = Directory.CreateTempSubdirectory("orvex-clip-").FullName;
         var path = Path.Combine(dir, "config.json");
         object W(string id, Dictionary<string, object> options) => new { id, type = "clipboard", x = 0, y = 0, w = 4, h = 4, options };
         var widgets = new[]
@@ -153,7 +153,7 @@ public sealed class ClipboardHistoryTests
     [Fact]
     public void OnlyAPhoneShowingARecordingWidgetGetsTheList()
     {
-        var dir = Directory.CreateTempSubdirectory("pb-clip-").FullName;
+        var dir = Directory.CreateTempSubdirectory("orvex-clip-").FullName;
         var path = Path.Combine(dir, "config.json");
         object W(string id, Dictionary<string, object> options) => new { id, type = "clipboard", x = 0, y = 0, w = 4, h = 4, options };
         var pages = new object[]

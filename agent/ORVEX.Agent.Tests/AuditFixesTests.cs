@@ -8,7 +8,7 @@ using ORVEX.Agent;
 /// <summary>Independent audit of 91b779a: H2 (the local port knows who is calling) and M3 (wireless persistence fails closed).</summary>
 public sealed class AuditFixesTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-audit-fix-" + Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-audit-fix-" + Guid.NewGuid().ToString("N"));
 
     public AuditFixesTests() => Directory.CreateDirectory(_root);
     public void Dispose() => Directory.Delete(_root, true);
@@ -52,7 +52,7 @@ public sealed class AuditFixesTests : IDisposable
         var ctx = new DefaultHttpContext();
         ctx.Connection.LocalPort = 8765;
         ctx.Request.Method = "POST";
-        ctx.Request.Path = "/api/jarvis/wireless/devices/perms";
+        ctx.Request.Path = "/api/orvex/wireless/devices/perms";
         ctx.Request.Host = new HostString("127.0.0.1", 8765);
         ctx.Request.Headers.Origin = "http://127.0.0.1:8765";
         await gate.InvokeAsync(ctx, () => Task.CompletedTask);

@@ -24,7 +24,7 @@ async function show(page, { widget = { camera: CAM.id }, cameras = [CAM], pages 
   await page.goto('/panel/style.css');
   await page.evaluate(({ widget, cameras, pages }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], cameras: { ffmpeg: '', sources: cameras },
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], cameras: { ffmpeg: '', sources: cameras },
       pages: pages || [{ id: 'cams', title: 'Cams', enabled: true, widgets: [{ id: 'cam', type: 'camera', x: 0, y: 0, w: 6, h: 4, options: widget }] }] }));
   }, { widget, cameras, pages });
   await page.goto('/panel/');

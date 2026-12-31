@@ -125,7 +125,7 @@ public class DeckTests
     [Theory]
     [InlineData("GET", "/api/deck", true)] [InlineData("POST", "/api/deck/press", true)] [InlineData("POST", "/api/audio/output", true)]
     [InlineData("POST", "/api/deck", false)] [InlineData("GET", "/api/deck/press", false)] [InlineData("POST", "/api/deck/press/", false)]
-    [InlineData("GET", "/api/audio/output", false)] [InlineData("POST", "/api/deck/add", false)] [InlineData("POST", "/api/jarvis/deck", false)]
+    [InlineData("GET", "/api/audio/output", false)] [InlineData("POST", "/api/deck/add", false)] [InlineData("POST", "/api/orvex/deck", false)]
     public void TheTabletReachesOnlyTheExactRoutes(string method, string path, bool allowed) =>
         Assert.Equal(allowed, PilotProfile.PhoneAllowed(method, new PathString(path)));
 

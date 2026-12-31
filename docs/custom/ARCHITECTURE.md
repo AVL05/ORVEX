@@ -14,7 +14,7 @@ Resumen de lo propio de ORVEX; el detalle de desarrollo está en [docs/DEVELOPME
 
 | Canal | Autenticación | Alcance |
 | --- | --- | --- |
-| Local `127.0.0.1:8765` | Proceso cliente del mismo usuario de Windows | Administración (`/jarvis`, ajustes) |
+| Local `127.0.0.1:8765` | Proceso cliente del mismo usuario de Windows | Administración (`/orvex`, ajustes) |
 | USB (`adb reverse`, TLS con huella fijada) | Clave creada por la app | Lista cerrada de `PilotProfile` |
 | Wi-Fi (puerto propio, solo si se activa) | TLS con huella fijada y token por tablet | La misma lista, más permisos por dispositivo |
 | Tubería con nombre | Usuario actual y ejecutable del agente en ambos extremos | Gancho `PermissionRequest` de Claude Code |

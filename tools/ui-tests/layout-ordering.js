@@ -19,7 +19,7 @@ async function gatedLayout(page, layout, label = 'owned-layout') {
       const result = await target.evaluate(...args);
       if (bootstrapping) {
         release();
-        await target.waitForFunction(() => JSON.parse(localStorage.getItem('pb-demo-config') || 'null')?.pages?.length > 1);
+        await target.waitForFunction(() => JSON.parse(localStorage.getItem('orvex-demo-config') || 'null')?.pages?.length > 1);
         bootstrapping = false;
       }
       return result;
@@ -29,7 +29,7 @@ async function gatedLayout(page, layout, label = 'owned-layout') {
   } });
   try {
     await layout(wrapped, [{ id: 'note', type: 'note', x: 0, y: 0, w: 12, h: 6, options: { text: label } }]);
-    return page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages.map(p => p.id));
+    return page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages.map(p => p.id));
   } finally { release(); await page.unroute('**/templates.json'); }
 }
 

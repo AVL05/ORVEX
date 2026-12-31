@@ -21,7 +21,7 @@ using Xunit;
 public sealed class WorkBuddyElicitationTests : IDisposable
 {
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Directory.CreateTempSubdirectory("pb-workbuddy-elicit-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orvex-workbuddy-elicit-").FullName;
     private readonly PushStore _events;
 
     public WorkBuddyElicitationTests()

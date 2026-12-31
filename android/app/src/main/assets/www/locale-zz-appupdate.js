@@ -1,6 +1,6 @@
 // ORVEX interface translations for the app's own update over the paired link (#1274). See docs/DEVELOPMENT.md for the locale checks.
 // Loads after locale-zz-night.js and uses its deep merge, for the same reason (check-release.py parses the literal below).
-window.OrvexLocaleData = Object.assign(pbNightMerge(window.OrvexLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(orvexNightMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "status.updateTap": "⬆ {version}: tap to update",

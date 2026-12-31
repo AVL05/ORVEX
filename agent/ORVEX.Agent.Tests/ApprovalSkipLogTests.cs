@@ -20,7 +20,7 @@ public sealed class ApprovalSkipLogTests : IDisposable
     }
 
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-approval-skip-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-approval-skip-" + Guid.NewGuid().ToString("N"));
     private readonly Capture _log = new();
     private readonly PushStore _push;
     private readonly ApprovalStore _store;

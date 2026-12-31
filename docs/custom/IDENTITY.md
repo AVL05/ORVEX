@@ -62,7 +62,7 @@ macOS y Linux no son plataformas distribuidas por ORVEX: su código se renombra,
 Cambiar el package ID crea una app distinta. Android no permite a una app leer los datos de otra, así que **no se migran** el emparejamiento Wi-Fi ni la disposición de widgets:
 
 1. Instalar la APK nueva. La antigua sigue instalada como vuelta atrás; no puede recibir el enlace de emparejamiento nuevo, que usa el esquema `io.github.avl05.orvex`.
-2. Por USB la clave se crea sola. Por Wi-Fi hay que volver a emparejar y revocar la tablet antigua en `/jarvis`.
+2. Por USB la clave se crea sola. Por Wi-Fi hay que volver a emparejar y revocar la tablet antigua en `/orvex`.
 3. Comprobado el funcionamiento, desinstalar la app antigua (`net.oxog.phonebox.deskpanel`).
 
 El agente nuevo no habla con la APK antigua: se actualizan juntos.

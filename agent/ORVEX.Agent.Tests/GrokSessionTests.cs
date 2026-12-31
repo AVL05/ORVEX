@@ -6,7 +6,7 @@ using Xunit;
 public sealed class GrokSessionTests : IDisposable
 {
     private const string Id = "11111111-2222-3333-4444-555555555555";
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-grok-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-grok-" + Guid.NewGuid());
     private readonly SessionMonitor _monitor = new(NullLogger<SessionMonitor>.Instance);
 
     public void Dispose()

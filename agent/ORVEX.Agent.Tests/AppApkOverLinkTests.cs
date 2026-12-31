@@ -79,7 +79,7 @@ public class AppApkOverLinkTests
         Assert.True(done());
     }
 
-    private static string Temp() => Path.Combine(Path.GetTempPath(), "pb-app-apk-" + Guid.NewGuid().ToString("N"));
+    private static string Temp() => Path.Combine(Path.GetTempPath(), "orvex-app-apk-" + Guid.NewGuid().ToString("N"));
 
     [Fact]
     public async Task AnOlderAppGetsTheCheckedApkAndNobodyElseGetsAnything()

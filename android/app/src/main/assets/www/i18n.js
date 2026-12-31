@@ -16914,7 +16914,7 @@
   let active = 'en';
 
   try {
-    const saved = localStorage.getItem('pb-lang');
+    const saved = localStorage.getItem('orvex-lang');
     if (saved) pref = saved;
   } catch (_) {}
 
@@ -16952,7 +16952,7 @@
     pref = (typeof nextPref === 'string' && BY_CODE_LOWER.get(nextPref.toLowerCase())) || 'auto';
     const prev = active;
     active = resolveLang(pref);
-    try { localStorage.setItem('pb-lang', pref); } catch (_) {}
+    try { localStorage.setItem('orvex-lang', pref); } catch (_) {}
     applyLanguageAttributes();
     return active !== prev;
   }

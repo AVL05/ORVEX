@@ -6,7 +6,7 @@ async function show(page, widgets) {
   await page.goto('/panel/style.css');
   await page.evaluate((widgets) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'controls', title: 'Controls', widgets }] }));
   }, widgets);
   await page.goto('/panel/');
@@ -39,7 +39,7 @@ test('a meter widget on another page asks for no levels', async ({ page }) => {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages: [
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages: [
       { id: 'first', title: 'First', widgets: [{ id: 'remote', type: 'media-remote', x: 0, y: 0, w: 12, h: 6, options: {} }] },
       { id: 'second', title: 'Second', widgets: [{ id: 'mixer', type: 'audio-mixer', x: 0, y: 0, w: 12, h: 6, options: {} }] },
     ] }));

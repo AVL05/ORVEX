@@ -41,7 +41,7 @@ public sealed class DiscordIpcPathTests
         if (OperatingSystem.IsWindows()) return;
         // /tmp, not the temp folder: on macOS that is /var/folders/…/T/, and with the Flatpak folders the socket path would
         // pass the 104-byte limit (Linux: 108)
-        var root = Path.Combine("/tmp", "pb-ipc-" + Guid.NewGuid().ToString("N")[..8]);
+        var root = Path.Combine("/tmp", "orvex-ipc-" + Guid.NewGuid().ToString("N")[..8]);
         var path = Path.Combine(root, "app", "com.discordapp.Discord", "discord-ipc-0");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         try
@@ -59,7 +59,7 @@ public sealed class DiscordIpcPathTests
     public async Task ASocketAnotherAccountMadeInASharedFolderIsNotUsed()
     {
         if (OperatingSystem.IsWindows()) return;
-        var root = Path.Combine("/tmp", "pb-ipc-" + Guid.NewGuid().ToString("N")[..8]);
+        var root = Path.Combine("/tmp", "orvex-ipc-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(root);
         var path = Path.Combine(root, "discord-ipc-0");
         try
@@ -80,7 +80,7 @@ public sealed class DiscordIpcPathTests
     public async Task NoSocketAnywhereSaysDiscordIsNotRunning()
     {
         if (OperatingSystem.IsWindows()) return;
-        var root = Path.Combine(Path.GetTempPath(), "pb-ipc-" + Guid.NewGuid().ToString("N")[..8]);
+        var root = Path.Combine(Path.GetTempPath(), "orvex-ipc-" + Guid.NewGuid().ToString("N")[..8]);
         await Assert.ThrowsAsync<IOException>(() => DiscordMonitor.ConnectIpc(
             DiscordMonitor.IpcSockets(Env(("XDG_RUNTIME_DIR", root))), CancellationToken.None));
     }
@@ -89,7 +89,7 @@ public sealed class DiscordIpcPathTests
     public async Task ACancelledConnectIsCancelledNotSkipped()
     {
         if (OperatingSystem.IsWindows()) return;
-        var root = Path.Combine("/tmp", "pb-ipc-" + Guid.NewGuid().ToString("N")[..8]);
+        var root = Path.Combine("/tmp", "orvex-ipc-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(root);
         try
         {

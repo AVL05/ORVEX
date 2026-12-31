@@ -263,10 +263,10 @@ public sealed class MacMediaTests
     [Fact]
     public void AudaciousTempArtIsNotFollowedThroughALink()
     {
-        var cache = Directory.CreateTempSubdirectory("pb-aud-").FullName;
+        var cache = Directory.CreateTempSubdirectory("orvex-aud-").FullName;
         try
         {
-            var outside = Path.Combine(Path.GetTempPath(), "pb-outside-" + Guid.NewGuid().ToString("N"));
+            var outside = Path.Combine(Path.GetTempPath(), "orvex-outside-" + Guid.NewGuid().ToString("N"));
             File.WriteAllBytes(outside, [0x89, 0x50, 0x4e, 0x47]);
             var link = Path.Combine(cache, "temp-AB12CD");
             try { File.CreateSymbolicLink(link, outside); }
@@ -289,8 +289,8 @@ public sealed class MacMediaTests
     [InlineData("other-GKGPZ3", "", false)]
     public void AudaciousTempArtOnlyInItsCacheFolder(string name, string where, bool allowed)
     {
-        var cache = Path.Combine(Path.GetTempPath(), "pb-cache", "audacious");
-        var dir = where switch { "elsewhere" => Path.Combine(Path.GetTempPath(), "pb-cache", "other"), "nested" => Path.Combine(cache, "sub"), _ => cache };
+        var cache = Path.Combine(Path.GetTempPath(), "orvex-cache", "audacious");
+        var dir = where switch { "elsewhere" => Path.Combine(Path.GetTempPath(), "orvex-cache", "other"), "nested" => Path.Combine(cache, "sub"), _ => cache };
         Assert.Equal(allowed, MediaMonitor.IsAudaciousTemp(Path.Combine(dir, name), cache));
         // a path that walks out of the folder and back in still counts as that folder only when it ends there
         Assert.False(MediaMonitor.IsAudaciousTemp(Path.Combine(cache, "..", "other", name), cache));
@@ -300,7 +300,7 @@ public sealed class MacMediaTests
     [Fact]
     public async Task LoadArtRejectsNonImagesAndLoopbackAndSystemMediaHonorsSmallSeeks()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "pb-media-art-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "orvex-media-art-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         using var loopback = new TcpListener(IPAddress.Loopback, 0);
         loopback.Start();

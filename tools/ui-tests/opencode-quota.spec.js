@@ -17,7 +17,7 @@ test('a quotas widget that follows the shared list shows the OpenCode card', asy
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { idleReturnSec: 0 },
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { idleReturnSec: 0 },
       codexBar: { providers: ['opencode'], rotate: false, pageSize: 0, rotateInterval: 8 },
       pages: [{ id: 'q', title: 'Quotas', widgets: [{ id: 'q1', type: 'quotas', x: 0, y: 0, w: 12, h: 6, options: {} }] }] }));
   });

@@ -95,7 +95,7 @@ public sealed class ObsPermissionTests
 public sealed class ObsPermissionFixture : IAsyncDisposable
 {
     private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic;
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-obs-permission-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-obs-permission-" + Guid.NewGuid().ToString("N"));
     private readonly HttpListener _server = TestPorts.Listen();
     private readonly ClientWebSocket _client = new();
     private readonly CancellationTokenSource _stop = new();

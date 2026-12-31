@@ -29,12 +29,12 @@ const AI = {
 };
 const ORDER = { waiting: 0, busy: 1, idle: 2 };
 
-W['jv-ai'] = {
+W['ox-ai'] = {
   needs: ['work', 'state', 'tick'],
   create(box) {
     const es = /^es/i.test(document.documentElement.lang || navigator.language || '');
     const T = es ? AI.es : AI.en;
-    box.classList.add('jv-ai');
+    box.classList.add('ox-ai');
     const attn = h('div', 'ai-attn'); attn.hidden = true;
     const chips = h('div', 'ai-chips');
     const head = h('div', 'ai-head', h('b', null, T.title), chips);
@@ -193,12 +193,12 @@ const GM = {
     na: 'N/D', cputempWhy: 'requiere LibreHardwareMonitor', metric: 'Frames presentados', kAvg: 'media', kMax: 'máximo', states: { capturing: 'Capturando', waiting: 'Esperando', 'no-collector': 'Juego detectado', denied: 'Sin permiso', error: 'Error', idle: 'Inactivo', unsupported: 'No disponible', absent: 'No disponible' } },
 };
 
-W['jv-game'] = {
+W['ox-game'] = {
   needs: ['state', 'tick'],
   create(box) {
     const es = /^es/i.test(document.documentElement.lang || navigator.language || '');
     const T = es ? GM.es : GM.en;
-    box.classList.add('jv-game');
+    box.classList.add('ox-game');
     const name = h('b', 'gm-name'), pill = h('em', 'gm-pill'), sess = h('span', 'gm-sess');
     const head = h('div', 'gm-head', h('div', null, name, sess), pill);
     const card = (label, sub) => { const v = h('b', null, '—'), s = h('small', null, sub || ' '); const el = h('div', 'gm-card', h('span', null, label), v, s); return { el, v, s }; };
@@ -300,12 +300,12 @@ const MM = {
     studio: 'Modo estudio', mics: 'Micrófonos', micLive: 'activo', obsOff: 'El cambio de escena y de micrófonos está desactivado. Actívalo en los ajustes de ORVEX del PC.', scene: 'Escena', scenes: 'Escenas', live: 'En directo', rec: 'Grabando', paused2: 'En pausa', idle: 'Sin emitir', unavail: 'No disponible', prev: 'Anterior', next: 'Siguiente', play: 'Reproducir', pause: 'Pausar', sys: 'solo lectura' },
 };
 
-W['jv-media'] = {
+W['ox-media'] = {
   needs: ['state', 'tick'],
   create(box) {
     const es = /^es/i.test(document.documentElement.lang || navigator.language || '');
     const T = es ? MM.es : MM.en;
-    box.classList.add('jv-media');
+    box.classList.add('ox-media');
     const mm = (s) => { const t = Math.max(0, Math.floor(s / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
     let media = null, audio = null, obs = null, mediaAt = 0, last = { m: 0, a: 0, o: 0 }, busy = { m: false, a: false, o: false };
     let masterDrag = 0, sessDrag = new Set(), artId = 0;

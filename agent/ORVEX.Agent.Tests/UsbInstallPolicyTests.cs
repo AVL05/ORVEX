@@ -6,7 +6,7 @@ public sealed class UsbInstallPolicyTests
     [Fact]
     public void SetupReadsTheAgentsJsoncAndWritesOnlyNormalizedSerials()
     {
-        var folder = Directory.CreateTempSubdirectory("pb-usb-policy-");
+        var folder = Directory.CreateTempSubdirectory("orvex-usb-policy-");
         try
         {
             var config = Path.Combine(folder.FullName, "config.json");
@@ -27,7 +27,7 @@ public sealed class UsbInstallPolicyTests
     [Fact]
     public void MissingConfigAllowsSetupAndMalformedConfigReturnsNoPolicy()
     {
-        var folder = Directory.CreateTempSubdirectory("pb-usb-policy-");
+        var folder = Directory.CreateTempSubdirectory("orvex-usb-policy-");
         try
         {
             var config = Path.Combine(folder.FullName, "config.json");

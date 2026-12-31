@@ -12,7 +12,7 @@ test('a one-day agenda ends at local midnight when clocks spring forward', async
       ] }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   });
   await page.goto('/panel/');
   const agenda = page.locator('[data-id="agenda-test"] .w-agenda');
@@ -47,7 +47,7 @@ test.describe('where the clocks change at midnight', () => {
         ] }],
       });
       localStorage.setItem('cfg', config);
-      localStorage.setItem('pb-demo-config', config);
+      localStorage.setItem('orvex-demo-config', config);
     });
     await page.goto('/panel/');
     const agenda = page.locator('[data-id="agenda-test"] .w-agenda');

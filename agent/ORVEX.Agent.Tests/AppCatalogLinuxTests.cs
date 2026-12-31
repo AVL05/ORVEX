@@ -5,7 +5,7 @@ using Xunit;
 /// <summary>Linux: the All apps widget lists the menu's launchers (.desktop files) and opens one by its file.</summary>
 public sealed class AppCatalogLinuxTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-apps-" + Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-apps-" + Guid.NewGuid().ToString("N"));
 
     public void Dispose()
     {

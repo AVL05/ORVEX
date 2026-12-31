@@ -30,12 +30,12 @@ Los ejecuta el propietario, como usuario estándar, siguiendo la [guía de insta
 | V01 | Instalación y primer arranque | Instalar; abrir la app | Panel visible, sin errores; una sola instancia del agente | ✅ 2026-12-29 |
 | V02 | Permisos | `adb shell dumpsys package io.github.avl05.orvex` | `RECORD_AUDIO` y `READ_CONTACTS` sin conceder | ✅ 2026-12-29 |
 | V03 | Conexión USB | Cable conectado, agente en marcha | «En línea» en ≤ 15 s; `adb reverse --list` con una sola regla `tcp:8765` | ✅ 2026-12-29; repetida el 2026-12-30 con «USB preferido» (ruta verificada desde el PC) |
-| V04 | Emparejamiento Wi-Fi | `/jarvis` › Conexión inalámbrica › emparejar; comparar huella | Exige aprobación en el PC; permisos de escritura desmarcados | ⏳ |
+| V04 | Emparejamiento Wi-Fi | `/orvex` › Conexión inalámbrica › emparejar; comparar huella | Exige aprobación en el PC; permisos de escritura desmarcados | ⏳ |
 | V05 | Wi-Fi segura | Quitar el cable | Sigue «En línea» por Wi-Fi | ✅ 2026-12-30 (con «USB preferido»; unos 20 s sin cable, no es una prueba prolongada) |
 | V06 | Conmutación | Poner y quitar el cable con «Automático», «Wi-Fi preferido» y «USB preferido» | Cambia de ruta sin oscilar ni duplicar datos | ⏳ parcial 2026-12-30: «USB preferido» y «Wi-Fi preferido» superados; «Automático» pendiente |
 | V07 | Reconexión automática | Cerrar y abrir el agente; apagar y encender el Wi-Fi de la tablet | Vuelve sola sin tocar la tablet | ⏳ |
 | V08 | Suspensión y reanudación | Suspender el PC 5 min; aparte, apagar la pantalla de la tablet 30 min | Reconecta sola; sin procesos duplicados | ⏳ |
-| V09 | Revocación | Revocar la tablet en `/jarvis` con el panel abierto por Wi-Fi | Pierde acceso al instante («autenticación necesaria»); volver a emparejar | ⏳ |
+| V09 | Revocación | Revocar la tablet en `/orvex` con el panel abierto por Wi-Fi | Pierde acceso al instante («autenticación necesaria»); volver a emparejar | ⏳ |
 | V10 | Certificado incorrecto | Con el agente parado, renombrar `wireless-cert.pfx`; arrancar (genera otro) | La tablet rechaza el nuevo certificado y no envía su token. Restaurar el fichero después | ⏳ |
 | V11 | Dashboard y widgets | Recorrer páginas; añadir, mover y quitar widgets; reiniciar la app | La disposición persiste; sin solapamientos | ⏳ |
 | V12 | Hardware | Comparar CPU, GPU, RAM y red con el Administrador de tareas | Coincidencia razonable; sensores no disponibles marcados como tales | ⏳ |
@@ -65,7 +65,7 @@ Pendiente. Hacerla de una vez, con la tablet a mano y en este orden:
 | V29 | Emparejar por Wi-Fi escaneando el QR, con la APK anterior aún instalada | Solo se ofrece ORVEX | ⏳ |
 | V30 | Reiniciar Windows | Arranca un solo agente, ORVEX | ⏳ |
 
-Después: revocar la tablet antigua en `/jarvis`, desinstalar la app anterior y repetir la regla de firewall.
+Después: revocar la tablet antigua en `/orvex`, desinstalar la app anterior y repetir la regla de firewall.
 
 V09 y V10 modifican estado de emparejamiento: hacerlos al final. Las negativas de autorización (rutas prohibidas, tokens, repetición de peticiones) están cubiertas por `agent/ORVEX.Agent.Tests` y por [PILOT-PROCEDURE.md](../history/PILOT-PROCEDURE.md) §6.
 

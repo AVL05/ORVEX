@@ -4,8 +4,8 @@ const { test, expect } = require('@playwright/test');
 async function showPage(page, widgets, display = {}) {
   await page.goto('/panel/');
   await page.evaluate(({ widgets, display }) => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, display: { ...(cfg.display || {}), ...display },
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, display: { ...(cfg.display || {}), ...display },
       pages: [{ id: 'test', title: 'Test', icon: '', enabled: true, widgets }], shortcuts: cfg.shortcuts || [] }));
   }, { widgets, display });
   await page.reload();
@@ -164,7 +164,7 @@ test('nothing the agent can look up reads as nothing playing, never as empty lyr
   const errors = watchErrors(page);
   await page.goto('/panel/');
   await page.evaluate(() => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'test', title: 'Test', enabled: true, widgets: [{ id: 'l', type: 'lyrics', x: 0, y: 0, w: 12, h: 6, options: { lookup: true } }] }] }));
   });
   await page.reload();

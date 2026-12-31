@@ -384,7 +384,7 @@ public sealed class WirelessEndToEndTests : IAsyncLifetime
         // stands in for the real write handlers and for everything upstream
         app.MapPost("/api/media/control", () => { Interlocked.Increment(ref _terminalHits); return Results.Ok(); });
         app.MapPost("/api/obs/scene", () => { Interlocked.Increment(ref _terminalHits); return Results.Ok(); });
-        app.MapGet("/api/jarvis/wireless", () => Results.Text("LOCAL_ADMIN_SENTINEL"));
+        app.MapGet("/api/orvex/wireless", () => Results.Text("LOCAL_ADMIN_SENTINEL"));
         app.MapGet("/api/approvals", () => Results.Text("APPROVALS_SENTINEL"));
         app.MapGet("/", () => Results.Text("SETTINGS_SENTINEL"));
         await app.StartAsync();
@@ -480,8 +480,9 @@ public sealed class WirelessEndToEndTests : IAsyncLifetime
     // ---- the allow-list and the boundary with local administration ----
 
     [Theory]
-    [InlineData("/api/jarvis/wireless")]
-    [InlineData("/api/jarvis/status")]
+    [InlineData("/api/orvex/wireless")]
+    [InlineData("/api/orvex/status")]
+    [InlineData("/orvex")]
     [InlineData("/jarvis")]
     [InlineData("/api/approvals")]
     [InlineData("/api/run/abc")]
@@ -502,7 +503,7 @@ public sealed class WirelessEndToEndTests : IAsyncLifetime
     public async Task AnyWriteThatIsNotOneOfTheSixIsRefused()
     {
         var (_, token) = Pair(WirelessPerm.All);
-        foreach (var p in new[] { "/api/approvals/x", "/api/run/x", "/api/restart", "/api/jarvis/wireless/devices/revoke", "/api/jarvis/wireless/enable", "/api/pair/code", "/api/settings" })
+        foreach (var p in new[] { "/api/approvals/x", "/api/run/x", "/api/restart", "/api/orvex/wireless/devices/revoke", "/api/orvex/wireless/enable", "/api/pair/code", "/api/settings" })
             Assert.Equal(HttpStatusCode.Forbidden, await Status(Post(Url(p), token, "req-" + Guid.NewGuid().ToString("N"))));
         Assert.Equal(0, _terminalHits);
     }
@@ -520,9 +521,9 @@ public sealed class WirelessEndToEndTests : IAsyncLifetime
         var (_, token) = Pair(WirelessPerm.All);
         using var local = new HttpClient();
         local.DefaultRequestHeaders.Host = $"127.0.0.1:{_local}";
-        using var res = await local.GetAsync($"http://127.0.0.1:{_local}/api/jarvis/wireless");
+        using var res = await local.GetAsync($"http://127.0.0.1:{_local}/api/orvex/wireless");
         Assert.Equal("LOCAL_ADMIN_SENTINEL", await res.Content.ReadAsStringAsync()); // the sentinel is real
-        Assert.Equal(HttpStatusCode.Forbidden, await Status(Get(Url("/api/jarvis/wireless"), token)));
+        Assert.Equal(HttpStatusCode.Forbidden, await Status(Get(Url("/api/orvex/wireless"), token)));
     }
 
     // ---- permissions ----

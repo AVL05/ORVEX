@@ -306,7 +306,7 @@ public class UpdatePhoneBackoffTests
     /// </summary>
     private sealed class Rig : IDisposable
     {
-        private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-upd-backoff-" + Guid.NewGuid().ToString("N"));
+        private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-upd-backoff-" + Guid.NewGuid().ToString("N"));
         private readonly string? _prevAppVer = UpdateService.AppVersion;
         public readonly string Version = AppPaths.Version;
         public readonly AdbReverse Adb;

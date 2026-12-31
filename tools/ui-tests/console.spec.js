@@ -5,7 +5,7 @@ async function layout(page, options) {
   await page.goto('/panel/');
   await page.evaluate((options) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'test', title: 'Test', enabled: true, widgets: [{ id: 'ac', type: 'app-console', x: 0, y: 0, w: 12, h: 6, options }] }] }));
   }, options);
   await page.reload();

@@ -10,7 +10,7 @@ async function open(page) {
   await page.goto('/panel/');
   await page.evaluate((c) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
   }, config());
   await page.reload();
   // The startup loader asks /api/llamaswap, which the demo does not serve: wait for its answer (the offline

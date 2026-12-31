@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 // fails to load is the widget's to handle and must not put it up for good (#200).
 test('a widget image that fails to load does not show the failure box', async ({ page }) => {
   await page.goto('/panel/');
-  await page.waitForFunction(() => window.__pbUp === true);
+  await page.waitForFunction(() => window.__orvexUp === true);
   await page.evaluate(() => {
     const img = document.createElement('img');
     img.id = 'broken-cover';
@@ -19,7 +19,7 @@ test('a widget image that fails to load does not show the failure box', async ({
 
 test('a script that fails to load is still reported, and a tap puts the box away', async ({ page }) => {
   await page.goto('/panel/');
-  await page.waitForFunction(() => window.__pbUp === true);
+  await page.waitForFunction(() => window.__orvexUp === true);
   await page.evaluate(() => new Promise((resolve) => {
     const s = document.createElement('script');
     s.onerror = () => setTimeout(resolve, 50);
@@ -32,6 +32,6 @@ test('a script that fails to load is still reported, and a tap puts the box away
   await box.click();
   await expect(box).toBeHidden();
   // a new problem shows it again, without the old line
-  await page.evaluate(() => window.__pbFail('ERR something new'));
+  await page.evaluate(() => window.__orvexFail('ERR something new'));
   await expect(box).toHaveText('ERR something new');
 });

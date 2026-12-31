@@ -5,7 +5,7 @@ async function layout(page, widgets, extra = {}) {
   await page.evaluate(({ widgets, extra }) => {
     localStorage.clear();
     // Widget interaction tests must not depend on the host's wall-clock night schedule.
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, ...extra, pages: [{ id: 'test', title: 'Test', enabled: true, widgets }], shortcuts: [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, ...extra, pages: [{ id: 'test', title: 'Test', enabled: true, widgets }], shortcuts: [] }));
   }, { widgets, extra });
   await page.goto('/panel/');
   await expect(page.locator('.w').first()).toBeVisible();

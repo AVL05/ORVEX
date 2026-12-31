@@ -12,7 +12,7 @@ using Xunit;
 public sealed class ApprovalAnsweredOnComputerTests : IDisposable
 {
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Directory.CreateTempSubdirectory("pb-approval-continued-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orvex-approval-continued-").FullName;
     private readonly PushStore _events;
     private readonly ApprovalStore _store;
 

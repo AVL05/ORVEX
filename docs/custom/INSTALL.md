@@ -113,8 +113,8 @@ Para un APK firmado, comprueba además el certificado con `apksigner verify --pr
 | La configuración quedó mal | Con el agente cerrado, restaurar la copia de `config.json` |
 | La tablet muestra «sin conexión» por USB | [Puerto USB estable y recuperación](OPERATIONS.md) |
 | Problemas por Wi-Fi o hay que desactivarlo | [Conexión inalámbrica](WIRELESS.md) |
-| Tablet perdida o ajena | `/jarvis` › revocar el dispositivo y apagar Aprobaciones y Deck |
-| Quitar los ganchos de aprobación | `/jarvis` › aprobaciones › retirar el gancho |
+| Tablet perdida o ajena | `/orvex` › revocar el dispositivo y apagar Aprobaciones y Deck |
+| Quitar los ganchos de aprobación | `/orvex` › aprobaciones › retirar el gancho |
 
 ## Lista de comprobación antes de una release
 

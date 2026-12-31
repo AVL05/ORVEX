@@ -10,7 +10,7 @@ using Xunit;
 public sealed class SessionTitleTests : IDisposable
 {
     private const string Title = "Quarterly invoice numbers for Acme";
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-titles-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-titles-" + Guid.NewGuid());
 
     private string Config(bool? shareTitles)
     {

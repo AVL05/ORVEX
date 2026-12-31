@@ -42,11 +42,11 @@
   };
 
   async function loadConfig() {
-    let c = store.get('pb-demo-config', null);
+    let c = store.get('orvex-demo-config', null);
     if (c) return c;
     const { templates } = await loadCatalog();
     // A tab can save a layout while the first catalog request is still pending.
-    c = store.get('pb-demo-config', null);
+    c = store.get('orvex-demo-config', null);
     if (c) return c;
     const byId = Object.fromEntries(templates.map((t) => [t.id, t]));
     const rule = (r) => ({ enabled: true, match: null, value: null, page: null, text: null, level: null, key: null, pushValue: null, whileActive: true, shortcut: null,
@@ -101,7 +101,7 @@
       octoPrint: { enabled: true, printers: [{ name: 'Ender 3', host: '192.168.1.60', port: 80 }, { name: 'Prusa MK3S', host: '192.168.1.61', port: 80 }] },
     };
     c = JSON.parse(JSON.stringify(c, (_, v) => v === null ? undefined : v)); // the agent leaves unset (null) settings out
-    store.set('pb-demo-config', c);
+    store.set('orvex-demo-config', c);
     return c;
   }
   async function config() {
@@ -110,7 +110,7 @@
     cycleLists = Object.fromEntries((c.shortcuts || []).filter((x) => x.cmd === 'builtin:cycle').map((x) => [x.id, JSON.stringify(x.cycle || [])]));
     return c;
   }
-  const cfgVersion = () => store.get('pb-demo-version', 1);
+  const cfgVersion = () => store.get('orvex-demo-version', 1);
   // every widget of the layout, Smart Stack children included (AgentConfig.Widgets)
   const widgets = (c) => (c.pages || []).flatMap((p) => p.widgets || []).flatMap((w) => [w, ...(w.type === 'stack' ? (w.options?.widgets || []).filter((x) => x.enabled !== false) : [])]);
   const allows = (c, test) => widgets(c).some((w) => test(w.type) && w.options?.control === true);
@@ -250,7 +250,7 @@
   // like ClaudeHook.DecideAsync: a WorkBuddy card offers Always allow only with the switch on, and never for a question
   // or a high-risk request; every other source keeps what the sample says (OpenCode's own cards)
   const wbAlways = (s) => /workbuddy/i.test(s.source || '')
-    ? { always: s.always === true && store.get('pb-demo-config', null)?.workBuddy?.alwaysAllow === true && !s.highRisk && s.kind !== 'question' }
+    ? { always: s.always === true && store.get('orvex-demo-config', null)?.workBuddy?.alwaysAllow === true && !s.highRisk && s.kind !== 'question' }
     : {};
   function ask(sample, broadcast = true) {
     const pick = sample || SAMPLE_PROMPTS[Math.floor(Math.random() * SAMPLE_PROMPTS.length)];
@@ -819,8 +819,8 @@
       const w = pg && (pg.widgets || []).find((x) => x.id === widgetId);
       if (!w || w.type !== 'note') return json({ error: 'option not allowed' }, 400);
       w.options = { ...(w.options || {}), text: q.get('text') || '' };
-      store.set('pb-demo-config', c);
-      store.set('pb-demo-version', cfgVersion() + 1);
+      store.set('orvex-demo-config', c);
+      store.set('orvex-demo-version', cfgVersion() + 1);
       return json({ version: cfgVersion() });
     }
     // a Checklist's items edited on the phone, one item at a time: the agent's rules (ChecklistEdit, #1252)
@@ -847,8 +847,8 @@
       if (op === 'add' && items.length >= 50) return json({ error: 'too many items' }, 400);
       if (op === 'add') items.push(text); else if (op === 'rename') items[at] = text; else items.splice(at, 1);
       w.options = { ...(w.options || {}), items };
-      store.set('pb-demo-config', c);
-      store.set('pb-demo-version', cfgVersion() + 1);
+      store.set('orvex-demo-config', c);
+      store.set('orvex-demo-version', cfgVersion() + 1);
       return json({ version: cfgVersion(), items });
     }
     if (path.startsWith('/api/widget/') && path.endsWith('/discord-favorite') && method === 'POST') {
@@ -864,8 +864,8 @@
       const id = q.get('id') || '';
       const list = (w.options?.[key] || []).filter((x) => x !== id);
       w.options = { ...(w.options || {}), [key]: q.get('on') === 'false' ? list : [...list, id] };
-      store.set('pb-demo-config', c);
-      store.set('pb-demo-version', cfgVersion() + 1);
+      store.set('orvex-demo-config', c);
+      store.set('orvex-demo-version', cfgVersion() + 1);
       return json({ version: cfgVersion() });
     }
     // the pilot's multimedia DTOs: a test sets window.__pilotMedia = { media, audio, obs } (an object with "status" answers that HTTP
@@ -1463,8 +1463,8 @@
         if (!c || typeof c !== 'object') return json({ error: 'the settings are not valid JSON' }, 400);
         (c.pages || []).forEach((p, i) => { p.id ||= `page-${i + 1}`; p.title ||= 'Page'; const seen = {}; (p.widgets || []).forEach((w) => { if (!w.id) { const n = (seen[w.type] = (seen[w.type] || 0) + 1); w.id = `${w.type}-${Date.now() % 100000}-${n}`; } }); });
         (c.shortcuts || []).forEach((s, i) => { s.id ||= `shortcut-${i + 1}`; });
-        store.set('pb-demo-config', c);
-        store.set('pb-demo-version', cfgVersion() + 1);
+        store.set('orvex-demo-config', c);
+        store.set('orvex-demo-version', cfgVersion() + 1);
         return json({ version: cfgVersion() });
       }
       return json(await config(), 200, { 'X-Config-Version': String(cfgVersion()) });
@@ -1508,13 +1508,13 @@
     if (path === '/api/workbuddy/hook') return json({ installed: false, path: '~/.workbuddy/settings.json' });
     // what WorkBuddy's Allow always remembered (WorkBuddyAlways.ForSettings), with Forget (?key=) and Forget all
     if (path === '/api/workbuddy/always') {
-      let list = store.get('pb-demo-wb-always', null) ?? [
+      let list = store.get('orvex-demo-wb-always', null) ?? [
         { key: '/users/me/work/orvex-dev|Read', name: 'orvex-dev', path: '/Users/me/work/orvex-dev', tool: 'Read', allowedAt: now() - 3600e3 },
         { key: '/users/me/work/blog-engine|Grep', name: 'blog-engine', path: '/Users/me/work/blog-engine', tool: 'Grep', allowedAt: now() - 86400e3 },
       ];
       if (method === 'DELETE') {
         list = q.has('key') ? list.filter((e) => e.key !== q.get('key')) : [];
-        store.set('pb-demo-wb-always', list);
+        store.set('orvex-demo-wb-always', list);
         return json({});
       }
       return json({ entries: list });
@@ -1597,7 +1597,7 @@
   }
 
   window.OrvexDemo = { emit, ask,
-    reset() { localStorage.removeItem('pb-demo-config'); store.set('pb-demo-version', cfgVersion() + 1); },
+    reset() { localStorage.removeItem('orvex-demo-config'); store.set('orvex-demo-version', cfgVersion() + 1); },
     // the agent restarted: PushStore keeps events in memory only, so its counter and backlog start over
     restart() { seq = 0; events.length = 0; } };
 })();

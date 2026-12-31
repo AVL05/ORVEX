@@ -11,7 +11,7 @@ test('countdown uses the supplied seconds and rejects an invalid seconds field',
       })) }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   });
   await page.goto('/panel/');
   const values = page.locator('[data-id="countdowns"] .w-countdown .cd-v');
@@ -32,7 +32,7 @@ test('countdown rejects nonexistent calendar dates and trailing text', async ({ 
       })) }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   });
   await page.goto('/panel/');
   const widgets = page.locator('[data-id="countdowns"] .w-countdown');
@@ -58,7 +58,7 @@ for (const [zone, target] of [
           pages: [{ id: 'countdowns', title: 'Countdowns', widgets: [{ id: 'cd', type: 'countdown', x: 0, y: 0, w: 4, h: 6, options: { target } }] }],
         });
         localStorage.setItem('cfg', config);
-        localStorage.setItem('pb-demo-config', config);
+        localStorage.setItem('orvex-demo-config', config);
       }, target);
       await page.goto('/panel/');
       const widget = page.locator('[data-id="countdowns"] .w-countdown');

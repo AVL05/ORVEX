@@ -11,7 +11,7 @@ using Xunit;
 public sealed class OpenCodeSessionsTests : IDisposable
 {
     private readonly long _now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-    private readonly string _dir = Directory.CreateTempSubdirectory("pb-opencode-sessions-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orvex-opencode-sessions-").FullName;
     private readonly FakeService _fake = new();
 
     public OpenCodeSessionsTests() => OpenCodeSessions.HttpHandler = _fake;

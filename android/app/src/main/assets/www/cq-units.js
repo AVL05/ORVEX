@@ -13,7 +13,7 @@
   // appearance.js multiplies the font sizes in the panel's sheets by the widget's font scale, except on these
   const UNSCALED = /^(?:html|body|:root)(?:[\s,{[]|$)/i;
   // outside every query container the units are relative to the viewport
-  const ROOT = ':root{--pb-cqw:1vw;--pb-cqh:1vh;--pb-cqmin:1vmin;--pb-cqmax:1vmax}';
+  const ROOT = ':root{--orvex-cqw:1vw;--orvex-cqh:1vh;--orvex-cqmin:1vmin;--orvex-cqmax:1vmax}';
 
   /** `value` split at `sep` where it isn't inside parentheses. */
   function splitTop(value, sep) {
@@ -33,7 +33,7 @@
     if (prop !== 'font') return value;
     // in the shorthand the size is the part with the units, before any /line-height
     const parts = splitTop(value, ' ');
-    const i = parts.findIndex((p) => p.includes('--pb-cq'));
+    const i = parts.findIndex((p) => p.includes('--orvex-cq'));
     const sizeAndLine = splitTop(parts[i], '/');
     sizeAndLine[0] = 'calc((' + sizeAndLine[0] + ') * var(--widget-font-scale, 1))';
     parts[i] = sizeAndLine.join('/');
@@ -68,7 +68,7 @@
           if (keepAll) decls.push(prop + ':' + value);
           continue;
         }
-        value = value.replace(UNIT, (m, n, unit) => 'calc(' + n + ' * var(--pb-cq' + AXIS[unit] + '))');
+        value = value.replace(UNIT, (m, n, unit) => 'calc(' + n + ' * var(--orvex-cq' + AXIS[unit] + '))');
         if (!UNSCALED.test(selector) && !value.includes('--widget-font-scale')) value = scaleFont(prop, value);
         decls.push(prop + ':' + value);
       }
@@ -104,15 +104,15 @@
   }
 
   // A container's children and pseudo-elements take the units from its size, so its own declarations keep those of
-  // the container above. Its size goes in --pb-cw0/--pb-ch0 or --pb-cw1/--pb-ch1 by the parity of its depth among
+  // the container above. Its size goes in --orvex-cw0/--orvex-ch0 or --orvex-cw1/--orvex-ch1 by the parity of its depth among
   // containers: a container right inside another must not hide the outer size it reads with its own.
   function insideRule(depth, inline) {
-    const sel = '[data-pb-cq="' + depth + (inline ? 'i' : 's') + '"]';
-    const w = 'var(--pb-cw' + depth + ')';
+    const sel = '[data-orvex-cq="' + depth + (inline ? 'i' : 's') + '"]';
+    const w = 'var(--orvex-cw' + depth + ')';
     // an inline-size container only answers for widths; heights still come from the container above
-    const h = inline ? 'var(--pb-cqh)' : 'var(--pb-ch' + depth + ')';
-    return sel + ' > *,' + sel + '::before,' + sel + '::after{--pb-cqw:' + w + ';' + (inline ? '' : '--pb-cqh:' + h + ';')
-      + '--pb-cqmin:min(' + w + ',' + h + ');--pb-cqmax:max(' + w + ',' + h + ')}';
+    const h = inline ? 'var(--orvex-cqh)' : 'var(--orvex-ch' + depth + ')';
+    return sel + ' > *,' + sel + '::before,' + sel + '::after{--orvex-cqw:' + w + ';' + (inline ? '' : '--orvex-cqh:' + h + ';')
+      + '--orvex-cqmin:min(' + w + ',' + h + ');--orvex-cqmax:max(' + w + ',' + h + ')}';
   }
   const INSIDE = insideRule(0, false) + insideRule(0, true) + insideRule(1, false) + insideRule(1, true);
 
@@ -140,9 +140,9 @@
       if (!frame) frame = requestAnimationFrame(() => {
         frame = 0;
         sizes.forEach((rect, el) => {
-          const depth = (el.getAttribute('data-pb-cq') || '0')[0];
-          el.style.setProperty('--pb-cw' + depth, rect.width / 100 + 'px');
-          el.style.setProperty('--pb-ch' + depth, rect.height / 100 + 'px');
+          const depth = (el.getAttribute('data-orvex-cq') || '0')[0];
+          el.style.setProperty('--orvex-cw' + depth, rect.width / 100 + 'px');
+          el.style.setProperty('--orvex-ch' + depth, rect.height / 100 + 'px');
         });
         sizes.clear();
       });
@@ -153,18 +153,18 @@
       let depth = 0, inline = false;
       for (let a = above(el); a; a = above(a)) depth++;
       for (const c of containers) if (el.matches(c.selector)) inline = c.inline; // the last match wins, as in the cascade
-      el.setAttribute('data-pb-cq', (depth % 2) + (inline ? 'i' : 's'));
+      el.setAttribute('data-orvex-cq', (depth % 2) + (inline ? 'i' : 's'));
       // moved to the other parity: the old size would hide the outer one
-      el.style.removeProperty('--pb-cw' + (1 - depth % 2));
-      el.style.removeProperty('--pb-ch' + (1 - depth % 2));
+      el.style.removeProperty('--orvex-cw' + (1 - depth % 2));
+      el.style.removeProperty('--orvex-ch' + (1 - depth % 2));
       observer.observe(el);
     };
     const unobserve = (el) => { watched.delete(el); observer.unobserve(el); sizes.delete(el); };
     // no longer a container (a key that lost its icon size): its children take the units from the container above again
     const release = (el) => {
       unobserve(el);
-      el.removeAttribute('data-pb-cq');
-      for (const p of ['--pb-cw0', '--pb-ch0', '--pb-cw1', '--pb-ch1']) el.style.removeProperty(p);
+      el.removeAttribute('data-orvex-cq');
+      for (const p of ['--orvex-cw0', '--orvex-ch0', '--orvex-cw1', '--orvex-ch1']) el.style.removeProperty(p);
     };
     const each = (node, fn) => {
       if (node.nodeType !== 1) return;

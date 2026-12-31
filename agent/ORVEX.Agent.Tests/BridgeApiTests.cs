@@ -11,7 +11,7 @@ using Xunit;
 /// </summary>
 public sealed class BridgeApiTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-bridge-api-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-bridge-api-" + Guid.NewGuid());
     private readonly string _config;
     private readonly ConfigStore _store;
     private readonly FakePasteboard _pb = new();

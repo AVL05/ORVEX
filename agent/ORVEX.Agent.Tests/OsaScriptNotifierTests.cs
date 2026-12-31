@@ -20,8 +20,8 @@ public sealed class OsaScriptNotifierTests
     [Fact]
     public void HostileTextStaysAsSingleValuesAfterTheSeparator()
     {
-        var title = "He said \"hi\" & do shell script \"touch /tmp/pb-injected\"";
-        var body = "line1\nline2 \\ backslash 'quote' $(touch /tmp/pb-injected2) `x`";
+        var title = "He said \"hi\" & do shell script \"touch /tmp/orvex-injected\"";
+        var body = "line1\nline2 \\ backslash 'quote' $(touch /tmp/orvex-injected2) `x`";
         var subtitle = "-e";
         var args = OsaScriptNotifier.BuildArguments(title, subtitle, body);
         var separator = args.ToList().IndexOf("--");
@@ -73,7 +73,7 @@ public sealed class OsaScriptNotifierTests
         if (OperatingSystem.IsWindows()) return;
         Assert.True(await OsaScriptNotifier.Run("true", [], 5000, CancellationToken.None));
         Assert.False(await OsaScriptNotifier.Run("false", [], 5000, CancellationToken.None));
-        Assert.False(await OsaScriptNotifier.Run("pb-no-such-tool-" + Guid.NewGuid().ToString("N"), [], 5000, CancellationToken.None));
+        Assert.False(await OsaScriptNotifier.Run("orvex-no-such-tool-" + Guid.NewGuid().ToString("N"), [], 5000, CancellationToken.None));
     }
 
     [Fact]

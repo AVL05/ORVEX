@@ -6,8 +6,8 @@ async function setup(page, { widgets, ticks = null } = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate(({ widgets, ticks }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-version', '1');
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-version', '1');
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: 'en', idleReturnSec: 0 },
       pages: [{ id: 'one', title: 'One', enabled: true, widgets: widgets || [
@@ -21,7 +21,7 @@ async function setup(page, { widgets, ticks = null } = {}) {
 }
 
 const savedItems = (page) => page.evaluate(() =>
-  JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets.find((w) => w.id === 'cl').options.items);
+  JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].widgets.find((w) => w.id === 'cl').options.items);
 const rowTexts = (page) => page.locator('.cl-i .cl-t');
 const editorTexts = (page) => page.locator('.cl-ed-t');
 
@@ -85,11 +85,11 @@ test('a list changed elsewhere is reported and reloaded, and the next change goe
   await openEditor(page);
   // another phone (or Settings) saves a new list while this editor is open
   await page.evaluate(() => {
-    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
     c.pages[0].widgets[0].options.items = ['Milk', 'Eggs', 'Bread', 'Jam'];
     c.pages[0].widgets[0].options.title = 'Groceries';
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
-    localStorage.setItem('pb-demo-version', '7');
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-version', '7');
   });
   // the panel itself has not read the new settings yet
   await expect(page.locator('.w-checklist .w-title')).toContainText('Shopping');
@@ -143,10 +143,10 @@ test('ticks follow their items when the list was changed elsewhere', async ({ pa
   await setup(page, { ticks: { done: [2], items: ['Milk', 'Eggs', 'Bread'] } });
   // Settings or another phone removed the first item; this phone loads the new list
   await page.evaluate(() => {
-    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
     c.pages[0].widgets[0].options.items = ['Eggs', 'Bread'];
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
-    localStorage.setItem('pb-demo-version', '2');
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-version', '2');
   });
   await page.reload();
   const rows = page.locator('.cl-i');
@@ -212,10 +212,10 @@ test('after a conflict reload, renaming a ticked item keeps its tick', async ({ 
   await openEditor(page);
   // another phone removes Milk while this editor is open
   await page.evaluate(() => {
-    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
     c.pages[0].widgets[0].options.items = ['Eggs', 'Bread'];
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
-    localStorage.setItem('pb-demo-version', '7');
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-version', '7');
   });
   await page.getByRole('button', { name: 'Remove' }).nth(0).click(); // refused: the list changed, and it reloads
   await expect(editorTexts(page)).toHaveText(['Eggs', 'Bread']);

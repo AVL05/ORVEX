@@ -39,7 +39,7 @@ async function openWidget(page, { app = true, apps = APPS, options = {}, display
       ] }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
     window.__phoneApps = apps;
     window.__launched = [];
     window.__ready = ready;
@@ -368,10 +368,10 @@ for (const { name, w, h, display } of [
 test('the web demo lists its made-up apps and opens nothing', async ({ page }) => {
   await page.goto('/panel/');
   await page.evaluate(async () => {
-    const demo = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const demo = JSON.parse(localStorage.getItem('orvex-demo-config'));
     demo.night = { enabled: false };
     demo.pages = [{ id: 'apps', widgets: [{ id: 'pa', type: 'phoneapps', x: 0, y: 0, w: 6, h: 4, options: {} }] }];
-    localStorage.setItem('pb-demo-config', JSON.stringify(demo));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(demo));
     const { loadConfig } = await import('/panel/main.js');
     await loadConfig();
   });

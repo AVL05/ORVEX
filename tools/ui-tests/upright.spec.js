@@ -16,8 +16,8 @@ async function seed(page, pages) {
   await page.goto('/panel/style.css');
   await page.evaluate((pages) => {
     localStorage.clear();
-    localStorage.setItem('pb-editor-screen', 'phone');
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-editor-screen', 'phone');
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       display: { idleReturnSec: 0 }, pages }));
   }, pages);
 }
@@ -200,8 +200,8 @@ async function seedWith(page, widgets, tabletRows) {
   await page.goto('/panel/style.css');
   await page.evaluate(({ widgets, tabletRows }) => {
     localStorage.clear();
-    localStorage.setItem('pb-editor-screen', 'upright');
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-editor-screen', 'upright');
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       display: { idleReturnSec: 0, tabletRows }, pages: [{ id: 'p', title: 'P', enabled: true, widgets }] }));
   }, { widgets, tabletRows });
 }
@@ -475,7 +475,7 @@ test('the Android bridge still receives each saved orientation preference', asyn
   ]) {
     await seed(page, [mixed]);
     await page.evaluate((orientation) => {
-      const key = 'pb-demo-config';
+      const key = 'orvex-demo-config';
       const config = JSON.parse(localStorage.getItem(key));
       config.display.orientation = orientation;
       localStorage.setItem(key, JSON.stringify(config));

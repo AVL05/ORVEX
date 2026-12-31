@@ -49,7 +49,7 @@ public sealed class CommandVisibilityTests
     [Fact]
     public async Task RetiredInFlightCommandDoesNotPublishClockRollbackRefreshesAndSurrogatesStayIntact()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "pb-cmd-retire-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "orvex-cmd-retire-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         try
         {
@@ -129,7 +129,7 @@ public sealed class CommandVisibilityTests
 // the PID is captured before the marker appears so teardown can wait for the shell to exit.
 public sealed class CommandVisibilityFixture : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-command-visibility-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-command-visibility-" + Guid.NewGuid().ToString("N"));
     private readonly ConfigStore _store;
     private readonly string _marker;
     public CommandRunner Runner { get; }

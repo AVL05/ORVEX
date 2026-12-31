@@ -56,7 +56,7 @@ public sealed class IntegrationVisibilityTests
 // authorization predicate; no Docker daemon or container is accessed by these tests.
 public sealed class IntegrationVisibilityFixture : IAsyncDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-integration-visibility-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-integration-visibility-" + Guid.NewGuid().ToString("N"));
     private readonly HttpListener _server = TestPorts.Listen();
     private readonly ConfigStore _store;
     private readonly Task _serve;

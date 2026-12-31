@@ -13,7 +13,7 @@ using Xunit;
 public sealed class ClaudeStopReplyTests : IDisposable
 {
     private readonly long _phone = Interlocked.Read(ref ApprovalStore.PhoneLastSeen);
-    private readonly string _dir = Directory.CreateTempSubdirectory("pb-claude-stop-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orvex-claude-stop-").FullName;
     private readonly PushStore _events;
     private readonly ApprovalStore _store;
 

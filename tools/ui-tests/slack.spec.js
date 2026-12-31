@@ -42,7 +42,7 @@ async function show(page, { answer = null, after = null, refresh = null, languag
   await page.goto('/panel/');
   await page.evaluate(({ language, w, h, options }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], display: { language },
       pages: [{ id: 'one', title: 'One', widgets: [{ id: 'sl', type: 'slack', x: 0, y: 0, w, h, options }] }],
     }));
@@ -90,7 +90,7 @@ test('each Slack widget shows the text only with its own "Show message text" on'
   await page.goto('/panel/');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en' },
       pages: [{ id: 'one', title: 'One', widgets: [
         { id: 'on', type: 'slack', x: 0, y: 0, w: 6, h: 4, options: { text: true } },
@@ -171,7 +171,7 @@ for (const [language, w, h] of [['ar', 3, 2], ['en', 6, 4]]) {
 
 test('a removed Slack token stays removed after typing in the field and emptying it again', async ({ page }) => {
   await page.goto('/panel/style.css');
-  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate(() => localStorage.setItem('orvex-demo-config', JSON.stringify({
     display: { language: 'en', theme: 'default' }, pages: [], slack: { enabled: true, tokenSet: true }, // the agent's view of a stored token
   })));
   await page.goto('/settings/#general');
@@ -181,14 +181,14 @@ test('a removed Slack token stays removed after typing in the field and emptying
   await page.locator('#slackToken').fill('');
   await expect(page.locator('#save')).toBeEnabled(); // the removal is still a change to save
   await page.locator('#save').click();
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).slack.token)).toBe('');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).slack.token)).toBe('');
   await expect(page.locator('#slackScopes')).toBeHidden(); // the demo's token has only the manifest's scopes
 });
 
 test('Settings warns when the Slack token has scopes the widget does not need', async ({ page }) => {
   await answerSlack(page, { answer: { extraScopes: ['admin', 'chat:write'] } }); // /api/slack/scopes, the settings page's own path
   await page.goto('/panel/style.css');
-  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate(() => localStorage.setItem('orvex-demo-config', JSON.stringify({
     display: { language: 'en', theme: 'default' }, pages: [], slack: { enabled: true, tokenSet: true },
   })));
   await page.goto('/settings/#general');
@@ -340,7 +340,7 @@ test('before any list, ↻ shows only after a poll attempt failed', async ({ pag
 // token), then the field emptied: the stored token is still removed, not kept.
 test('a removed Slack token stays removed when the form is redrawn before the field is emptied', async ({ page }) => {
   await page.goto('/panel/style.css');
-  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate(() => localStorage.setItem('orvex-demo-config', JSON.stringify({
     display: { language: 'en', theme: 'default' }, pages: [], slack: { enabled: true, tokenSet: true },
   })));
   await page.goto('/settings/#general');
@@ -349,5 +349,5 @@ test('a removed Slack token stays removed when the form is redrawn before the fi
   await page.evaluate(() => renderSlack());
   await page.locator('#slackToken').fill('');
   await page.locator('#save').click();
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).slack.token)).toBe('');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).slack.token)).toBe('');
 });

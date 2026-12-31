@@ -45,7 +45,7 @@ public sealed class ToolProcessTests
     [Fact]
     public async Task TimeoutTerminatesTheChildAndCancellationRemainsCancellation()
     {
-        var marker = Path.Combine(Path.GetTempPath(), "pb-process-" + Guid.NewGuid());
+        var marker = Path.Combine(Path.GetTempPath(), "orvex-process-" + Guid.NewGuid());
         try
         {
             await Assert.ThrowsAsync<TimeoutException>(() => ToolProcess.RunAsync(Shell(
@@ -78,7 +78,7 @@ public sealed class ToolProcessTests
     [Fact]
     public async Task CancellingGitHubRefreshReapsTheCli()
     {
-        var marker = Path.Combine(Path.GetTempPath(), "pb-gh-process-" + Guid.NewGuid());
+        var marker = Path.Combine(Path.GetTempPath(), "orvex-gh-process-" + Guid.NewGuid());
         using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var start = Shell(
             $"[IO.File]::WriteAllText('{marker}', [string]$PID); Start-Sleep -Seconds 60",

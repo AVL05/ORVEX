@@ -14,7 +14,7 @@ async function open(page, options, current = { relative_humidity_2m: 78.4 }) {
   await page.goto('/panel/style.css');
   await page.evaluate((options) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 },
       weather: { city: 'Testville', lat: 1.5, lon: 2.5, unit: 'celsius', model: '' },
       pages: [{ id: 'one', title: 'One', widgets: [{ id: 'wx', type: 'weather', x: 0, y: 0, w: 6, h: 3, options }] }],

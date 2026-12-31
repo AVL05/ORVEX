@@ -21,7 +21,7 @@ using Xunit;
 public sealed class WifiAdbTests : IDisposable
 {
     private const string Code = "246810";
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-wifiadb-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-wifiadb-" + Guid.NewGuid().ToString("N"));
     private readonly CaptureLog _log = new();
 
     public WifiAdbTests() => Directory.CreateDirectory(_dir);
@@ -361,7 +361,7 @@ public sealed class WifiAdbGateTests : IAsyncLifetime
     private const string UsbKey = "usb-key-0123456789abcdef0123456789abcdef";
     private const string WifiKey = "wifi-key-0123456789abcdef0123456789abcdef";
 
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "pb-wifiadb-gate-" + Guid.NewGuid());
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "orvex-wifiadb-gate-" + Guid.NewGuid());
     private readonly ConfigStore _store;
     private WebApplication? _app;
     private X509Certificate2? _cert;

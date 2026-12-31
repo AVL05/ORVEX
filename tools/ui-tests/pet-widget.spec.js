@@ -8,7 +8,7 @@ async function layout(page, pages) {
   await page.goto('/panel/');
   await page.evaluate((pages) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages }));
   }, pages);
   await page.reload();
 }

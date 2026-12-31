@@ -15,7 +15,7 @@ ni administrador, ni Electron.
 | Entrada | Qué hace |
 |---|---|
 | Estado del agente / de la tablet | Informativo (la tablet figura conectada cuando hay una tablet USB verificada) |
-| Abrir configuración de ORVEX | `http://127.0.0.1:8765/jarvis` (también doble clic en el icono) |
+| Abrir configuración de ORVEX | `http://127.0.0.1:8765/orvex` (también doble clic en el icono) |
 | Reconectar la tablet | Pide una nueva comprobación inmediata (no reinicia nada) |
 | Diagnóstico | Abre la sección de diagnóstico de la página local |
 | Ayuda: conexión USB atascada… | Explica el procedimiento guiado de recuperación (nada se borra solo) |
@@ -23,10 +23,10 @@ ni administrador, ni Electron.
 | Iniciar con Windows | Activa o desactiva el atajo en tu carpeta Inicio |
 | Salir de ORVEX | Para el agente |
 
-La página `/jarvis` solo existe en el puerto local (127.0.0.1:8765). El túnel USB sirve una lista cerrada de rutas de lectura y de controles
+La página `/orvex` solo existe en el puerto local (127.0.0.1:8765). El túnel USB sirve una lista cerrada de rutas de lectura y de controles
 acotados (cada uno con su interruptor en el PC): la tablet no puede alcanzar ninguna función de administración.
 
-## Configuración local (`/jarvis`)
+## Configuración local (`/orvex`)
 
 Producto y versión · **Inicio con Windows** · **Conexión USB** (estado, puerto del túnel, reconectar) · **Controles multimedia** (activar o
 desactivar) · **PresentMon** (instalado o no) · **OBS** (activar, URL y contraseña) · **Diagnóstico** (texto sin secretos).
@@ -37,7 +37,7 @@ desactivar) · **PresentMon** (instalado o no) · **OBS** (activar, URL y contra
 
 ## Inicio con Windows (activado el 2026-12-09 por el usuario)
 
-Icono › **Iniciar con Windows** (o el botón en `/jarvis`). Crea un atajo `ORVEX.lnk` en `shell:startup` con los mismos argumentos con los que corre el agente,
+Icono › **Iniciar con Windows** (o el botón en `/orvex`). Crea un atajo `ORVEX.lnk` en `shell:startup` con los mismos argumentos con los que corre el agente,
 minimizado. Sin servicio, sin administrador, sin tareas programadas. Para quitarlo, el mismo interruptor. No se activa nunca solo.
 
 Estado actual: **activado** (atajo `ORVEX.lnk` en `shell:startup`). Primera comprobación pendiente en el próximo reinicio normal: icono ORVEX en la bandeja, tablet «En línea», una sola instancia.
@@ -94,7 +94,7 @@ cuando no hay ninguno, con reintentos acotados; PresentMon solo corre con Juegos
 
 ## Controles rápidos (Fase 09)
 
-En `/jarvis › Controles rápidos de la tablet` (todo desactivado hasta que lo actives):
+En `/orvex › Controles rápidos de la tablet` (todo desactivado hasta que lo actives):
 1. **OBS: escena y micrófonos**: interruptor, y «Leer de OBS» (con OBS abierto) para marcar los micrófonos aprobados.
 2. **Lanzar aplicaciones aprobadas**: interruptor y lista de accesos (nombre, ruta del `.exe`, argumentos opcionales, activo, en Inicio, orden). Las
    sugerencias de un clic solo aparecen si el programa está en su ruta habitual; «Guardar accesos» valida cada ruta.
@@ -103,9 +103,9 @@ Se aplican sin reiniciar el agente (la configuración se relee sola). Detalles d
 
 ## Conexión inalámbrica (Fase 11)
 Opcional y desactivada por defecto; el USB sigue igual. Guía completa, firewall, solución de problemas y reversión: [WIRELESS.md](WIRELESS.md).
-1. `/jarvis › Conexión inalámbrica`: elegir el adaptador de casa, activar y **reiniciar el agente** (también desde la bandeja: «Conexión inalámbrica y dispositivos…»).
+1. `/orvex › Conexión inalámbrica`: elegir el adaptador de casa, activar y **reiniciar el agente** (también desde la bandeja: «Conexión inalámbrica y dispositivos…»).
 2. Reglas de firewall (PowerShell elevado, solo con tu autorización): `tools\orvex-wireless-firewall.ps1 -Action Add -ProgramPath "%LOCALAPPDATA%\ORVEX\ORVEX.exe"`; quitarlas con `-Action Remove`.
 3. Emparejar: «Iniciar emparejamiento» → QR/enlace → tablet (*Conexión de ORVEX*, botón Wi-Fi del resumen de páginas) → aprobar en el PC.
-4. Permisos de escritura por dispositivo y revocación en la misma sección. Diagnóstico inalámbrico en el cuadro de diagnóstico de `/jarvis`.
+4. Permisos de escritura por dispositivo y revocación en la misma sección. Diagnóstico inalámbrico en el cuadro de diagnóstico de `/orvex`.
 5. Reversión: restaurar la copia `.bak` del agente y de `config.json`; o simplemente desactivar la conexión inalámbrica.
 Eficiencia: sin sondeos ni escaneos; mDNS solo anuncia al arrancar y responde a preguntas; la tablet reintenta con backoff exponencial con jitter (4 s a 2 min).

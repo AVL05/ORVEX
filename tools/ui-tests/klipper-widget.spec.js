@@ -13,7 +13,7 @@ async function open(page, cfg) {
   await page.goto('/panel/');
   await page.evaluate((c) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
   }, cfg);
   await page.reload();
 }
@@ -129,7 +129,7 @@ test('the widget follows the saved settings: off, and printers renamed', async (
 // Settings › General › Klipper printers: the API key is write-only, so the page offers to remove a saved one
 async function openSettings(page, printers) {
   await page.goto('/panel/style.css');
-  await page.evaluate((k) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify({ display: { language: 'en', theme: 'default' }, pages: [], klipper: k })); },
+  await page.evaluate((k) => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify({ display: { language: 'en', theme: 'default' }, pages: [], klipper: k })); },
     { enabled: true, printers });
   await page.goto('/settings/#general');
 }

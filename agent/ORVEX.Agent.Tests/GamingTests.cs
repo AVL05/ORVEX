@@ -97,7 +97,7 @@ public class GamingTests
 
     private PilotApi Api(GamingSnapshot? g)
     {
-        var cfg = Path.Combine(Path.GetTempPath(), "pb-gaming-" + Guid.NewGuid().ToString("N") + ".json"); File.WriteAllText(cfg, "{}");
+        var cfg = Path.Combine(Path.GetTempPath(), "orvex-gaming-" + Guid.NewGuid().ToString("N") + ".json"); File.WriteAllText(cfg, "{}");
         var store = new ConfigStore(cfg);
         var usb = new UsbLink(UsbLink.FreeLoopbackPort(), "pin") { Pilot = true };
         return new PilotApi(new PilotSources(() => null, () => [], () => [], () => store.Get(), () => "v", () => (0, 0), g is null ? null : () => g),

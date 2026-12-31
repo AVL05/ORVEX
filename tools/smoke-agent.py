@@ -25,6 +25,9 @@ with tempfile.TemporaryDirectory(prefix='orvex-smoke-') as work:
     assert time.monotonic()<deadline,'API readiness deadline exceeded'
     time.sleep(.3)
    assert get('/api/info')['version']==args.version,'Artifact version differs'
+   # the management page, and the address it had before (local port only)
+   assert b'ORVEX' in urllib.request.urlopen(base+'/orvex',timeout=3).read(),'Management page missing'
+   assert urllib.request.urlopen(base+'/jarvis',timeout=3).url==base+'/orvex','The previous address does not redirect'
    catalog=get('/api/catalog');assert {'stack','codexbar'}<={w['type'] for w in catalog['widgets']}
    assert b'W.stack' in urllib.request.urlopen(base+'/panel/widgets/stack.js',timeout=3).read(),'Stack module missing from artifact'
    try:urllib.request.urlopen(urllib.request.Request(base+'/api/settings',headers={'Origin':'https://foreign.example'}),timeout=3)
@@ -47,6 +50,7 @@ with tempfile.TemporaryDirectory(prefix='orvex-smoke-') as work:
    assert usb_status('/api/state')==401,'USB port answered without a key'
    assert usb_status('/api/state',headers={'Authorization':'Bearer '+'A'*43})==401,'USB port accepted an unknown key'
    assert usb_status('/api/shortcuts/test','POST',{'Content-Type':'application/json'})==401,'USB port took a shortcut test without a key'
+   for path in ('/orvex','/jarvis','/api/orvex/status'):assert usb_status(path) in (401,403,404),'USB port served the management page'
    assert usb_status('/api/settings',headers={'Origin':'https://foreign.example'})==403,'USB port accepted a browser origin'
    # Secrets in the settings: the MQTT password is write-only for every caller (the page gets passwordSet), and a plain
    # local request does not get Steam's key either. MQTT is off here, so the agent never connects anywhere.

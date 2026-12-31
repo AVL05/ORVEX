@@ -12,7 +12,7 @@ const runs = (page) => page.evaluate(() => window.__runs.map((r) => r.url + ' ' 
 const sent = (page) => page.evaluate(() => window.__runs.map((r) => r.url));
 
 async function open(page) {
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: SHORTCUTS,
     pages: [{ id: 'html-test', title: 'Remote', widgets: [{ id: 'h0', type: 'html', x: 0, y: 0, w: 6, h: 6, options: { html: '<p>remote</p>' } }] }],
   }));
@@ -105,7 +105,7 @@ test('a value refused as too fast twice is not dropped unseen', async ({ page })
 });
 
 async function openTwo(page, refuse = 0) {
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: SHORTCUTS,
     pages: [{ id: 'html-two', title: 'Two', widgets: [
       { id: 'h1', type: 'html', x: 0, y: 0, w: 4, h: 6, options: { html: '<p>a</p>' } },
@@ -192,7 +192,7 @@ test("the page's arithmetic noise is rounded off before the number leaves the pa
 
 test('the key editor gives a key that runs a program a number range, and saves it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
-  await page.addInitScript((config) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('pb-demo-config', config); } }, JSON.stringify({
+  await page.addInitScript((config) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('orvex-demo-config', config); } }, JSON.stringify({
     night: { enabled: false }, rules: [], pages: [],
     shortcuts: [
       { id: 'seek', label: 'Seek', icon: '⏩', color: '#6b7280', cmd: 'player', args: '--seek {value}' },
@@ -216,9 +216,9 @@ test('the key editor gives a key that runs a program a number range, and saves i
   await page.getByLabel('Highest', { exact: true }).fill('250');
   await page.getByLabel('Step', { exact: true }).fill('0.5');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).shortcuts.find((s) => s.id === 'seek').value))
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).shortcuts.find((s) => s.id === 'seek').value))
     .toEqual({ min: 0, max: 250, step: 0.5 });
   await takes.uncheck();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => 'value' in JSON.parse(localStorage.getItem('pb-demo-config')).shortcuts.find((s) => s.id === 'seek'))).toBe(false);
+  await expect.poll(() => page.evaluate(() => 'value' in JSON.parse(localStorage.getItem('orvex-demo-config')).shortcuts.find((s) => s.id === 'seek'))).toBe(false);
 });

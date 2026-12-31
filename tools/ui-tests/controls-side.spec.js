@@ -9,7 +9,7 @@ async function show(page, display, { n = 5, width = 800, height = 400 } = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate(({ pages, display }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], pages,
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], pages,
       display: { idleReturnSec: 0, minDwellSec: 0, switchCountdownSec: 0, ...display } }));
   }, { pages: pagesOf(n), display });
   await page.goto('/panel/');
@@ -127,7 +127,7 @@ test('a page bar opened by a touch opens on the same side', async ({ page }) => 
 
 test('settings grey out "at the top" while a side is chosen, since the side wins', async ({ page }) => {
   await page.goto('/panel/style.css');
-  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate(() => localStorage.setItem('orvex-demo-config', JSON.stringify({
     display: { language: 'en', theme: 'default', controlsTop: true, controlsSide: 'left' }, pages: [] })));
   await page.goto('/settings/#general');
   const top = page.locator('[data-bind="display.controlsTop"]');

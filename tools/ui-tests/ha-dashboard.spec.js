@@ -7,7 +7,7 @@ const dashConfig = (options, homeAssistant = { url: null, token: null }) => ({ n
 
 async function open(page, url, options, homeAssistant) {
   await page.goto(url);
-  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify(c)); }, dashConfig(options, homeAssistant));
+  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify(c)); }, dashConfig(options, homeAssistant));
   await page.reload();
 }
 
@@ -127,7 +127,7 @@ test('a dashboard on a neighbouring page does not ask Home Assistant until its p
   const server = new URL(baseURL).origin;
   const asked = []; page.on('request', (r) => { if (r.url().endsWith('/manifest.json')) asked.push(r.url()); });
   await page.goto('/panel/');
-  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify(c)); }, {
+  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify(c)); }, {
     night: { enabled: false }, shortcuts: [], homeAssistant: { url: server, token: null }, pages: [
       { id: 'home', title: 'Home', enabled: true, widgets: [{ id: 'n', type: 'note', x: 0, y: 0, w: 6, h: 5, options: { text: 'Home' } }] },
       { id: 'ha', title: 'HA', enabled: true, widgets: [{ id: 'dash', type: 'hadash', x: 0, y: 0, w: 12, h: 6, options: { dashboard: 'desk-panel/home' } }] },
@@ -177,9 +177,9 @@ test('new addresses to try for Home Assistant keep an open dashboard loaded', as
   // the computer finds the .local name's IPv4 address, or loses it again: only the list of addresses to try changes
   for (const alternatives of [['http://127.0.0.1:9'], []]) {
     await page.evaluate(async (alt) => {
-      const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+      const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
       c.homeAssistant.alternatives = alt;
-      localStorage.setItem('pb-demo-config', JSON.stringify(c));
+      localStorage.setItem('orvex-demo-config', JSON.stringify(c));
       await fetch('/agent/api/refresh', { method: 'POST' });
     }, alternatives);
     await page.waitForTimeout(1500);
@@ -188,9 +188,9 @@ test('new addresses to try for Home Assistant keep an open dashboard loaded', as
   // another address is another dashboard: it opens from there (the same server under another name here)
   const other = server.includes('127.0.0.1') ? server.replace('127.0.0.1', 'localhost') : server.replace('localhost', '127.0.0.1');
   await page.evaluate(async (url) => {
-    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
     c.homeAssistant.url = url;
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
     await fetch('/agent/api/refresh', { method: 'POST' });
   }, other);
   await expect(frame).toHaveAttribute('src', other + '/desk-panel/home?kiosk');
@@ -216,7 +216,7 @@ test('turning the phone upright and back keeps the open dashboard loaded', async
   const frame = page.locator('.w-hadash iframe');
   await expect(frame).toHaveAttribute('src', server + '/desk-panel/home?kiosk');
   // a mark inside the dashboard's own page: it is gone if the frame loads again
-  await expect.poll(() => frame.evaluate((f) => { try { f.contentWindow.pbMark = 'loaded once'; return true; } catch (_) { return false; } })).toBe(true);
+  await expect.poll(() => frame.evaluate((f) => { try { f.contentWindow.orvexMark = 'loaded once'; return true; } catch (_) { return false; } })).toBe(true);
   const area = () => page.locator('.w-hadash').evaluate((b) => b.style.gridArea);
   const landscape = await area();
   for (const size of [{ width: 360, height: 780 }, { width: 780, height: 360 }]) {
@@ -224,7 +224,7 @@ test('turning the phone upright and back keeps the open dashboard loaded', async
     await expect.poll(area).not.toBe(size.width < size.height ? landscape : 'x');
     await page.waitForTimeout(300);
     await expect(page.locator('.w-hadash iframe')).toHaveCount(1);
-    expect(await frame.evaluate((f) => f.contentWindow.pbMark)).toBe('loaded once');
+    expect(await frame.evaluate((f) => f.contentWindow.orvexMark)).toBe('loaded once');
   }
   expect(await area()).toBe(landscape);
   await expect(page.locator('.ha-parking iframe')).toHaveCount(0);
@@ -257,9 +257,9 @@ test('an address no longer in the list is not kept: the dashboard opens from one
   await expect(frame).toHaveAttribute('src', server + '/desk-panel/home?kiosk');
   // the computer now finds another address for the name; the one in use still answers, but it is not one to try
   await page.evaluate(async (alt) => {
-    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
     c.homeAssistant.alternatives = [alt];
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
     await fetch('/agent/api/refresh', { method: 'POST' });
   }, other);
   await page.clock.runFor(2_000);
@@ -274,7 +274,7 @@ test('a dashboard parked during an outage still loads again when its server answ
   await open(page, '/panel/', { dashboard: 'desk-panel/home' }, { url: server, token: null });
   const frame = page.locator('.w-hadash iframe');
   await expect(frame).toHaveAttribute('src', server + '/desk-panel/home?kiosk');
-  await expect.poll(() => frame.evaluate((f) => { try { f.contentWindow.pbMark = 'before the outage'; return true; } catch (_) { return false; } })).toBe(true);
+  await expect.poll(() => frame.evaluate((f) => { try { f.contentWindow.orvexMark = 'before the outage'; return true; } catch (_) { return false; } })).toBe(true);
   // the server stops answering; the open dashboard stays on screen
   await page.route(server + '/manifest.json', (r) => r.abort());
   await page.clock.runFor(61_000);
@@ -285,9 +285,9 @@ test('a dashboard parked during an outage still loads again when its server answ
   const landscape = await area();
   await page.setViewportSize({ width: 360, height: 780 });
   await expect.poll(async () => { await page.clock.runFor(500); return area(); }).not.toBe(landscape);
-  expect(await frame.evaluate((f) => f.contentWindow.pbMark)).toBe('before the outage');
+  expect(await frame.evaluate((f) => f.contentWindow.orvexMark)).toBe('before the outage');
   // the server answers again: the dashboard loads again, as it does without a turn
   await page.unroute(server + '/manifest.json');
-  await expect.poll(async () => { await page.clock.runFor(16_000); return frame.evaluate((f) => f.contentWindow.pbMark); }).toBeUndefined();
+  await expect.poll(async () => { await page.clock.runFor(16_000); return frame.evaluate((f) => f.contentWindow.orvexMark); }).toBeUndefined();
   await page.close();
 });

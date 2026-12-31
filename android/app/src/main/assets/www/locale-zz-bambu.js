@@ -1,7 +1,7 @@
 // ORVEX interface translations for the Bambu Lab printer widget and its settings (docs/BAMBU.md). See
 // docs/DEVELOPMENT.md for the locale checks. Merged deeply into the other packs like locale-zz-night.js: a plain top-level
 // assign would replace whole language entries (check-release.py parses the literal below).
-function pbBambuMerge(prev, extra) {
+function orvexBambuMerge(prev, extra) {
   const next = { ...prev };
   for (const [lang, pack] of Object.entries(extra)) {
     const old = next[lang] || {};
@@ -13,7 +13,7 @@ function pbBambuMerge(prev, extra) {
   }
   return next;
 }
-window.OrvexLocaleData = Object.assign(pbBambuMerge(window.OrvexLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(orvexBambuMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "s.bambu.title": "Bambu Lab printers",

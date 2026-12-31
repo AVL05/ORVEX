@@ -6,7 +6,7 @@ using ORVEX.Agent;
 /// <summary>Phase 13B.1: installing and removing ORVEX's one hook in settings files that hold other people's hooks. Isolated temp folders only.</summary>
 public sealed class PilotHooksInstallTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb-hooks-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "orvex-hooks-" + Guid.NewGuid().ToString("N"));
     private const string Exe = @"C:\Program Files\ORVEX\ORVEX.exe";
     private string F => Path.Combine(_dir, "settings.json");
     public PilotHooksInstallTests() => Directory.CreateDirectory(_dir);

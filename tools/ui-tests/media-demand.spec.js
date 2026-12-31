@@ -14,9 +14,9 @@ async function open(page) {
   await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') });
   await page.goto('/panel/');
   await page.evaluate((pages) => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
     // no rule may move the panel to another page during the test
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
   }, PAGES);
   await page.reload();
   await expect(page.locator('.w-clock').first()).toBeVisible();
@@ -166,7 +166,7 @@ for (const phase of [100, 2000, 4500]) {
     await page.clock.runFor(phase);
     await go(page, 1);
     await page.evaluate(async () => {
-      const key = 'pb-demo-config';
+      const key = 'orvex-demo-config';
       const saved = JSON.parse(localStorage.getItem(key) || 'null') || {};
       saved.night = { ...(saved.night || {}), enabled: false };
       saved.display = { ...(saved.display || {}), nightWhenUnreachable: true, unreachableNightDelayMin: 1 };
@@ -192,7 +192,7 @@ test('failed forced refresh performs at most one bounded retry', async ({ page }
   await open(page);
   await go(page, 1);
   await page.evaluate(async () => {
-    const key = 'pb-demo-config';
+    const key = 'orvex-demo-config';
     const saved = JSON.parse(localStorage.getItem(key) || 'null') || {};
     saved.night = { ...(saved.night || {}), enabled: false };
     saved.display = { ...(saved.display || {}), nightWhenUnreachable: true, unreachableNightDelayMin: 1 };
