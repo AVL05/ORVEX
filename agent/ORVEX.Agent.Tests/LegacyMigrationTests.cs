@@ -169,8 +169,20 @@ public sealed class LegacyMigrationTests : IDisposable
         PilotInstall();
         Put(Target, "data.json", "early");
         Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
-        Assert.Equal("early", File.ReadAllText(Path.Combine(Target, "data.json.before-migration")));
+        Assert.Equal("early", File.ReadAllText(Path.Combine(Target + ".before-migration", "data.json")));
         Assert.Equal("pushed", File.ReadAllText(Path.Combine(Target, "data.json")));
+    }
+
+    [Fact]
+    public void PushedValuesSurviveAMigrationThatCannotSetThemAside()
+    {
+        PilotInstall();
+        Put(Target, "data.json", "early");
+        Put(Target + ".before-migration", "data.json", "from before"); // the rename has nowhere to go
+        Assert.Equal(LegacyMigration.Outcome.Blocked, Run().Outcome);
+        Assert.Equal("early", File.ReadAllText(Path.Combine(Target, "data.json")));
+        Assert.Equal("from before", File.ReadAllText(Path.Combine(Target + ".before-migration", "data.json")));
+        Assert.False(Directory.Exists(Target + ".migrating"));
     }
 
     [Fact]

@@ -84,13 +84,13 @@ internal static class LegacyMigration
             // a link could point anywhere, roots included: nothing is read or written through one
             if (IsLink(from.PilotDir) || IsLink(from.SettingsDir) || IsLink(target))
                 return Stop("Una de las carpetas de configuración es un enlace. Revísalo a mano: no se migra a través de enlaces.");
-            string? aside = null;
+            var aside = false;
             if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any())
             {
                 // values pushed to an agent run with --config are written here even so: set aside, never overwritten
                 if (Directory.GetFileSystemEntries(target) is not [var only] || Path.GetFileName(only) != "data.json" || IsLink(only))
                     return Stop(@"%APPDATA%\ORVEX ya contiene ficheros pero no config.json. Revísalo a mano: no se mezcla ni se sobrescribe.");
-                aside = only;
+                aside = true;
             }
 
             var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); // relative path -> original
@@ -114,12 +114,9 @@ internal static class LegacyMigration
                     Copy(original, Path.Combine(staging, relative));
                 }
                 current = "";
-                if (aside is not null)
-                {
-                    Copy(aside, Path.Combine(staging, "data.json.before-migration"));
-                    File.Delete(aside);
-                }
-                if (Directory.Exists(target)) Directory.Delete(target);
+                // the whole folder is renamed, never emptied: whatever happens next, those values are still on disk
+                if (aside) Directory.Move(target, target.TrimEnd(Path.DirectorySeparatorChar) + ".before-migration");
+                else if (Directory.Exists(target)) Directory.Delete(target);
                 Directory.Move(staging, target);
             }
             finally { if (Directory.Exists(staging)) Directory.Delete(staging, true); }

@@ -35,7 +35,7 @@ La hace el agente al arrancar sin `--config`, una sola vez, si `%APPDATA%\ORVEX\
 - **No se copia:** ningún programa (tampoco `PresentMon.exe`: se vuelve a colocar a mano, ver [GAMING.md](GAMING.md)), ni registros ni desinstaladores.
 - **Garantías:** copia a una carpeta temporal, volcado a disco, verificación por SHA-256 y renombrado. Nunca sobrescribe ni borra el origen. No lee ni escribe a través de enlaces. El registro nombra ficheros y tipos de error, no rutas ni contenidos.
 - **Una sola vez:** queda la marca `%LOCALAPPDATA%\ORVEX\migrated-from-previous.txt`. Vaciar `%APPDATA%\ORVEX` no vuelve a importar claves ni tablets revocadas; para importar otra vez hay que borrar también la marca.
-- Un `data.json` suelto en el destino (escrito por una ejecución con `--config`) se conserva como `data.json.before-migration`. El estado transitorio (`usb-handoff.json`) no se copia.
+- Un `data.json` suelto en el destino (escrito por una ejecución con `--config`) no se borra: su carpeta se renombra a `%APPDATA%\ORVEX.before-migration`. El estado transitorio (`usb-handoff.json`) no se copia.
 - **Se detiene** (sin crear configuración) si el agente antiguo está en ejecución o si algo no se puede copiar o verificar.
 
 El agente nuevo ocupa además el mutex del anterior mientras corre, así que no pueden ejecutarse a la vez.
