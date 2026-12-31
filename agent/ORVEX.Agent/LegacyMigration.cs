@@ -4,11 +4,12 @@ using System.Text;
 namespace ORVEX.Agent;
 
 /// <summary>
-/// The one place that knows the names ORVEX had before (docs/custom/IDENTITY.md): it carries the settings, keys and pairings of an
+/// The one place that knows the names ORVEX had before (docs/custom/IDENTITY.md): it carries the settings and keys of an
 /// earlier install into <c>%APPDATA%\ORVEX</c>, once. It copies a fixed list of data files, flushes and verifies each, and renames
 /// the folder into place; the originals are never changed or deleted, a configuration that already exists is never touched, and
 /// anything it cannot copy whole stops it. A marker outside the settings folder records that it happened, so that emptying that
-/// folder never brings old keys or revoked tablets back. No program is copied. Windows only: no other platform had a
+/// folder never brings old keys back. Wi-Fi tablets are not carried over: the app has a new identity and pairs again, and the
+/// previous one must not keep an access nobody granted here. No program is copied. Windows only: no other platform had a
 /// distributed ORVEX.
 /// </summary>
 internal static class LegacyMigration
@@ -33,7 +34,7 @@ internal static class LegacyMigration
     private static readonly string[] DataFiles =
     [
         "config.json", "config.json.bak", "config.json.spotify.json", "usb-port.txt", "lan-cert.pfx", "wireless-cert.pfx",
-        "wireless.json", "wireless-devices.dat", "wireless-devices.dat.restricting", "approvals-audit.jsonl",
+        "wireless.json", "approvals-audit.jsonl",
         "approvals-audit.jsonl.1", "data.json", "discord-token.json", "github-stars.json", "standby-originals.json",
         "equalizer.json", "equalizer.conf", "claude-hook-wsl.json", "cursor-hook-wsl.json",
         "wallpaper.jpg", "wallpaper.png", "wallpaper.webp",
@@ -115,7 +116,7 @@ internal static class LegacyMigration
                 }
                 current = "";
                 // the whole folder is renamed, never emptied: whatever happens next, those values are still on disk
-                if (aside) Directory.Move(target, target.TrimEnd(Path.DirectorySeparatorChar) + ".before-migration");
+                if (aside) Directory.Move(target, Free(target.TrimEnd(Path.DirectorySeparatorChar) + ".before-migration"));
                 else if (Directory.Exists(target)) Directory.Delete(target);
                 Directory.Move(staging, target);
             }
@@ -131,6 +132,14 @@ internal static class LegacyMigration
             var why = e is InvalidDataException ? e.Message : e.GetType().Name;
             return Stop($"No se pudo migrar la instalación anterior ({(current == "" ? why : current + ": " + why)}).");
         }
+    }
+
+    // a name an interrupted attempt already used must not block every later start
+    private static string Free(string path)
+    {
+        var name = path;
+        for (var i = 2; Path.Exists(name); i++) name = $"{path}-{i}";
+        return name;
     }
 
     private static bool IsLink(string path)

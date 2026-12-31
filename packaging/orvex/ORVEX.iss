@@ -63,7 +63,7 @@ Source: "{#StageDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreve
 [Icons]
 Name: "{userprograms}\ORVEX"; Filename: "{app}\ORVEX.exe"; WorkingDir: "{app}"
 ; the same shortcut the agent's tray menu makes; an autostart chosen before (also for the previous agent) stays
-Name: "{userstartup}\ORVEX"; Filename: "{app}\ORVEX.exe"; WorkingDir: "{app}"; Check: WantsAutostart
+Name: "{userstartup}\ORVEX"; Filename: "{app}\ORVEX.exe"; Parameters: "{code:AutostartArguments}"; WorkingDir: "{app}"; Check: WantsAutostart
 
 [Run]
 Filename: "{app}\ORVEX.exe"; WorkingDir: "{app}"; Description: "ORVEX"; Flags: postinstall nowait skipifsilent
@@ -71,6 +71,7 @@ Filename: "{app}\ORVEX.exe"; WorkingDir: "{app}"; Description: "ORVEX"; Flags: p
 [Code]
 var
   HadAutostart: Boolean;
+  OwnArguments: String;
 
 // the previous agent's autostart, under its own name or the one the earlier installer used
 function StartsPreviousAgent(Link: String): Boolean;
@@ -84,12 +85,31 @@ begin
   Result := CompareText(ExtractFileName(Shortcut.TargetPath), 'PhoneBoxAgent.exe') = 0;
 end;
 
+// the arguments of a shortcut that starts this program ("--config <file>", set by the tray menu); False when it starts another
+function StartsOrvex(Link, Exe: String; var Arguments: String): Boolean;
+var
+  Shell, Shortcut: Variant;
+begin
+  Result := False;
+  if not FileExists(Link) then exit;
+  Shell := CreateOleObject('WScript.Shell');
+  Shortcut := Shell.CreateShortcut(Link);
+  Result := CompareText(Shortcut.TargetPath, Exe) = 0;
+  if Result then Arguments := Shortcut.Arguments;
+end;
+
 // read before [Icons] writes over it
 function InitializeSetup: Boolean;
 begin
   HadAutostart := FileExists(ExpandConstant('{userstartup}\ORVEX.lnk'))
     or StartsPreviousAgent(ExpandConstant('{userstartup}\PhoneBox.lnk'));
+  StartsOrvex(ExpandConstant('{userstartup}\ORVEX.lnk'), ExpandConstant('{localappdata}\ORVEX\ORVEX.exe'), OwnArguments);
   Result := True;
+end;
+
+function AutostartArguments(Param: String): String;
+begin
+  Result := OwnArguments;
 end;
 
 function WantsAutostart: Boolean;
@@ -134,4 +154,13 @@ function InitializeUninstall: Boolean;
 begin
   Result := not AgentHeld;
   if not Result then SuppressibleMsgBox(CustomMessage('Running'), mbError, MB_OK, IDOK);
+end;
+
+// an autostart turned on from the tray menu is not in Setup's own list
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Link, Arguments: String;
+begin
+  Link := ExpandConstant('{userstartup}\ORVEX.lnk');
+  if (CurUninstallStep = usUninstall) and StartsOrvex(Link, ExpandConstant('{app}\ORVEX.exe'), Arguments) then DeleteFile(Link);
 end;

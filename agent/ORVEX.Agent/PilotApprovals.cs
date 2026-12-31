@@ -180,6 +180,8 @@ internal sealed class PilotApprovals(TimeProvider? clock = null, ILogger<PilotAp
             // Linearization point: from the evaluation of authorized() to the state change below, nothing else can touch this request
             // (every transition takes this lock). Revocation after this line finds a decision already consumed and cannot undo it.
             if (!authorized()) return PilotDecideResult.Revoked;
+            // the switch for whole commands may have gone off since the sweep above
+            if (e.Request.Spec.Whole && !CommandsAllowed()) { CloseLocked(e, "cancelled", "command approvals were switched off"); return PilotDecideResult.Gone; }
             if (e.Request.ExpiresAt <= Now()) { CloseLocked(e, "expired", null); return PilotDecideResult.Gone; } // it ran out while being authorized
             // the decision is on disk before anyone can act on it; with no trail there is no decision (the product asks as usual)
             if (audit is not null && !audit.TryAppend(new { at = Now(), stage = "decided", id, e.Request.Invocation, e.Request.Product, session = e.Request.SessionKey, channel, decision }))

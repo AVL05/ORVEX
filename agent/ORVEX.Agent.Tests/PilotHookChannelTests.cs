@@ -105,6 +105,19 @@ public sealed class PilotHookChannelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ACommandIsNotAcceptedWhenTheSwitchGoesOffWhileItsAnswerIsBeingAuthorized()
+    {
+        var on = true;
+        _store.CommandsAllowed = () => on;
+        Start(approveCommands: () => on);
+        var hook = Hook(Event("Bash", new { command = "git commit -m x && git status" }));
+        await Until(() => _store.Pending().Count == 1);
+        var r = _store.Pending()[0];
+        Assert.Equal(PilotDecideResult.Gone, _store.Decide(r.Id, PilotApprovals.Digest(r), "allow", () => { on = false; return true; }));
+        Assert.Equal("", await hook);
+    }
+
+    [Fact]
     public async Task ADenialReachesTheProductAsADenial()
     {
         Start();

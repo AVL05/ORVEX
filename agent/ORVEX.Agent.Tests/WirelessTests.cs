@@ -164,6 +164,27 @@ public sealed class WirelessUnitTests : IDisposable
     }
 
     [Fact]
+    public void ARevocationTheDiskRefusedIsWrittenWhenTriedAgain()
+    {
+        if (!OperatingSystem.IsWindows()) return; // an open file can only be held on Windows
+        var path = Path.Combine(_root, "devices.dat");
+        var devices = new WirelessDevices(path);
+        var (d, token) = devices.Create("T")!.Value;
+        Directory.CreateDirectory(path + ".restricting"); // a folder where the announcement goes
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) // and a file that cannot be replaced or deleted
+        {
+            Assert.False(devices.Revoke(d.Id));
+            Assert.Null(devices.Authenticate("Bearer " + token));
+            Assert.False(devices.Revoke(d.Id)); // still not on disk, and it says so
+        }
+        Directory.Delete(path + ".restricting");
+        Assert.True(File.Exists(path));
+        Assert.True(devices.Revoke(d.Id));
+        Assert.Null(new WirelessDevices(path).Authenticate("Bearer " + token));
+        Assert.False(devices.Revoke(d.Id)); // nothing left to write
+    }
+
+    [Fact]
     public void DeviceListIsBoundedAndNamesAreClean()
     {
         var devices = new WirelessDevices(Path.Combine(_root, "devices.dat"));

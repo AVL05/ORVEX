@@ -116,6 +116,7 @@ internal sealed class WirelessDevices
     private readonly Lock _lock = new();
     private readonly Dictionary<string, WirelessDevice> _devices = new(StringComparer.Ordinal);
     private long _persistedSeen;
+    private bool _unsaved; // a restriction in force here that the disk may not have: tried again until it is written
 
     public event Action<string>? Revoked;
 
@@ -156,6 +157,7 @@ internal sealed class WirelessDevices
     /// </summary>
     private bool SaveRestriction()
     {
+        _unsaved = true;
         var announced = false;
         try
         {
@@ -164,6 +166,7 @@ internal sealed class WirelessDevices
             announced = true;
             Save();
             File.Delete(Pending);
+            _unsaved = false;
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or CryptographicException)
@@ -240,7 +243,11 @@ internal sealed class WirelessDevices
 
     public IReadOnlyList<WirelessDevice> List()
     {
-        lock (_lock) return _devices.Values.Select(Copy).OrderBy(d => d.CreatedAt).ToList();
+        lock (_lock)
+        {
+            if (_unsaved) SaveRestriction(); // the management page reads this: a revoked tablet is gone from it and could not be retried by hand
+            return _devices.Values.Select(Copy).OrderBy(d => d.CreatedAt).ToList();
+        }
     }
 
     /// <summary>Changes on every change of a device's permissions: what was offered under one version is not answered under another.</summary>
@@ -255,7 +262,7 @@ internal sealed class WirelessDevices
             if (!_devices.TryGetValue(id, out var d)) return false;
             var before = d.Perms;
             d.Perms = perms & WirelessPerm.All;
-            if (d.Perms == before) return true;
+            if (d.Perms == before) return !_unsaved || SaveRestriction();
             _versions[id] = _versions.GetValueOrDefault(id) + 1;
             if ((before & ~d.Perms) == 0)
             {
@@ -275,7 +282,7 @@ internal sealed class WirelessDevices
         bool saved;
         lock (_lock)
         {
-            if (!_devices.Remove(id)) return false;
+            if (!_devices.Remove(id)) return _unsaved && SaveRestriction(); // the second try of one that could not be saved
             _versions.Remove(id);
             saved = SaveRestriction();
         }

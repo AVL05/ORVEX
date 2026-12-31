@@ -62,6 +62,10 @@ try {
     & $install @target
     $now = (New-Object -ComObject WScript.Shell).CreateShortcut($startupLink)
     Assert ($now.TargetPath -eq $exe -and -not $now.Arguments) 'an autostart of the previous agent is repointed, without its --config'
+    $now.Arguments = '--config "C:\mine\config.json"'; $now.Save()
+    & $install @target
+    $kept = (New-Object -ComObject WScript.Shell).CreateShortcut($startupLink)
+    Assert ($kept.TargetPath -eq $exe -and $kept.Arguments -eq '--config "C:\mine\config.json"') 'an update keeps the arguments of our own autostart'
     Assert (-not (Get-ChildItem $target.InstallDir -Filter '*.new')) 'no half-copied file is left'
 
     Write-Package 'v4'

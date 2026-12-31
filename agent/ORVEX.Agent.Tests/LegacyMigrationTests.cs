@@ -38,7 +38,7 @@ public sealed class LegacyMigrationTests : IDisposable
     }
 
     [Fact]
-    public void SettingsKeysAndPairingsAreCopiedAndTheOriginalsStay()
+    public void SettingsAndKeysAreCopiedAndTheOriginalsStay()
     {
         PilotInstall();
         var before = Snapshot(Pilot);
@@ -46,8 +46,8 @@ public sealed class LegacyMigrationTests : IDisposable
         Assert.Equal(LegacyMigration.Outcome.Migrated, report.Outcome);
         var copied = Snapshot(Target);
         Assert.Equal(["approvals-audit.jsonl", "config.json", "data.json", Path.Combine("icons", "a.png"), "lan-cert.pfx", "usb-port.txt",
-            "wireless-cert.pfx", "wireless-devices.dat", "wireless.json"], copied.Keys.Order(StringComparer.OrdinalIgnoreCase));
-        Assert.Equal("content of wireless-devices.dat", copied["wireless-devices.dat"]);
+            "wireless-cert.pfx", "wireless.json"], copied.Keys.Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Equal("content of wireless-cert.pfx", copied["wireless-cert.pfx"]);
         Assert.Equal(before, Snapshot(Pilot));
         Assert.False(Directory.Exists(Target + ".migrating"));
         Assert.DoesNotContain("content of", report.Message); // names only, never contents
@@ -55,11 +55,11 @@ public sealed class LegacyMigrationTests : IDisposable
     }
 
     [Fact]
-    public void EmptyingTheNewFolderNeverBringsOldPairingsBack()
+    public void EmptyingTheNewFolderNeverBringsOldKeysBack()
     {
         PilotInstall();
         Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
-        Directory.Delete(Target, true); // the owner resets ORVEX, revoked tablets included
+        Directory.Delete(Target, true); // the owner resets ORVEX
         Assert.Equal(LegacyMigration.Outcome.NothingToDo, Run().Outcome);
         Assert.False(Directory.Exists(Target));
     }
@@ -149,18 +149,19 @@ public sealed class LegacyMigrationTests : IDisposable
     }
 
     [Fact]
-    public void APairedTabletStillAuthenticatesAndARevokedOneStaysOut()
+    public void NoTabletOfThePreviousInstallKeepsItsAccess()
     {
         if (!OperatingSystem.IsWindows()) return; // the pairing file is sealed with DPAPI
         Put(Pilot, "config.json", "{}");
         var before = new WirelessDevices(Path.Combine(Pilot, "wireless-devices.dat"));
-        var (_, kept) = before.Create("kept")!.Value;
-        var (gone, revoked) = before.Create("revoked")!.Value;
-        Assert.True(before.Revoke(gone.Id));
+        var (_, token) = before.Create("previous app", WirelessPerm.All)!.Value;
+        Assert.NotNull(before.Authenticate("Bearer " + token));
+        Put(Pilot, "wireless-devices.dat.restricting", "");
         Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
         var after = new WirelessDevices(Path.Combine(Target, "wireless-devices.dat"));
-        Assert.NotNull(after.Authenticate("Bearer " + kept));
-        Assert.Null(after.Authenticate("Bearer " + revoked));
+        Assert.Null(after.Authenticate("Bearer " + token));
+        Assert.Empty(after.List());
+        Assert.False(File.Exists(Path.Combine(Target, "wireless-devices.dat.restricting")));
     }
 
     [Fact]
@@ -178,11 +179,22 @@ public sealed class LegacyMigrationTests : IDisposable
     {
         PilotInstall();
         Put(Target, "data.json", "early");
-        Put(Target + ".before-migration", "data.json", "from before"); // the rename has nowhere to go
-        Assert.Equal(LegacyMigration.Outcome.Blocked, Run().Outcome);
+        if (!OperatingSystem.IsWindows()) return; // an open file holds its folder in place only on Windows
+        using (new FileStream(Path.Combine(Target, "data.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.Equal(LegacyMigration.Outcome.Blocked, Run().Outcome);
         Assert.Equal("early", File.ReadAllText(Path.Combine(Target, "data.json")));
-        Assert.Equal("from before", File.ReadAllText(Path.Combine(Target + ".before-migration", "data.json")));
         Assert.False(Directory.Exists(Target + ".migrating"));
+    }
+
+    [Fact]
+    public void AFolderSetAsideByAnEarlierAttemptBlocksNothingAndIsKept()
+    {
+        PilotInstall();
+        Put(Target, "data.json", "early");
+        Put(Target + ".before-migration", "data.json", "from before");
+        Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
+        Assert.Equal("from before", File.ReadAllText(Path.Combine(Target + ".before-migration", "data.json")));
+        Assert.Equal("early", File.ReadAllText(Path.Combine(Target + ".before-migration-2", "data.json")));
     }
 
     [Fact]
@@ -245,7 +257,7 @@ public sealed class LegacyMigrationTests : IDisposable
     public void AFileThatCannotBeReadStopsItAndLeavesNoHalfConfiguration()
     {
         PilotInstall();
-        using (new FileStream(Path.Combine(Pilot, "wireless-devices.dat"), FileMode.Open, FileAccess.Read, FileShare.None))
+        using (new FileStream(Path.Combine(Pilot, "wireless-cert.pfx"), FileMode.Open, FileAccess.Read, FileShare.None))
         {
             if (!OperatingSystem.IsWindows()) return; // exclusive sharing is a Windows rule
             Assert.Equal(LegacyMigration.Outcome.Blocked, Run().Outcome);

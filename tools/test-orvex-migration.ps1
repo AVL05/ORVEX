@@ -37,6 +37,7 @@ $config = '{"deviceSerial":"__no_device__","updates":{"auto":false},"pilotContro
 Set-Content (Join-Path $old 'config.json') $config -Encoding ascii
 Set-Content (Join-Path $old 'usb-port.txt') '51515' -Encoding ascii
 Set-Content (Join-Path $old 'data.json') '{}' -Encoding ascii
+Set-Content (Join-Path $old 'wireless-devices.dat') 'paired tablets of the previous app'
 Set-Content (Join-Path $old 'icons\a.png') 'icon'
 Set-Content (Join-Path $old 'PhoneBoxAgent.exe') 'previous program'
 $rsa = [Security.Cryptography.RSA]::Create(2048)
@@ -68,7 +69,8 @@ try {
     foreach ($name in 'config.json', 'usb-port.txt', 'lan-cert.pfx', 'data.json', 'icons\a.png') {
         Assert (Test-Path (Join-Path $settings $name)) "migrated $name"
     }
-    Assert ((Get-FileHash (Join-Path $settings 'lan-cert.pfx')).Hash -eq (Get-FileHash (Join-Path $old 'lan-cert.pfx')).Hash) 'the certificate is the same, so pairings hold'
+    Assert ((Get-FileHash (Join-Path $settings 'lan-cert.pfx')).Hash -eq (Get-FileHash (Join-Path $old 'lan-cert.pfx')).Hash) 'the certificate is the same'
+    Assert (-not (Test-Path (Join-Path $settings 'wireless-devices.dat'))) 'no tablet of the previous app keeps its access'
     Assert ((Get-Content (Join-Path $settings 'usb-port.txt') -Raw).Trim() -eq '51515') 'the tunnel port is kept'
     Assert (-not (Test-Path (Join-Path $settings 'PhoneBoxAgent.exe'))) 'no program is migrated'
     Assert ((Test-Path $marker) -and (Get-Content (Join-Path $app 'agent.log') -Raw) -match 'migration Migrated') 'the migration is recorded'
@@ -98,6 +100,12 @@ try {
         Get-CimInstance Win32_Process | Where-Object { "$($_.ExecutablePath) $($_.CommandLine)" -like "*$app*" } | Format-List ProcessId, ParentProcessId, Name, CommandLine
         throw
     }
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $startup 'ORVEX.lnk'))
+    $link.Arguments = '--config "C:\mine\config.json"'; $link.Save()
+    $p = Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $startup 'ORVEX.lnk'))
+    Assert ($p.ExitCode -eq 0 -and $link.TargetPath -eq $exe -and $link.Arguments -eq '--config "C:\mine\config.json"') 'an update keeps the arguments of the autostart'
+
     $log = Join-Path ([IO.Path]::GetTempPath()) 'orvex-uninstall.log'
     $p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/LOG=$log" -PassThru -Wait
     # the uninstaller hands over to a copy of itself and returns: wait for what it removes, not for a fixed time

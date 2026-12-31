@@ -91,9 +91,15 @@ jobs:
           $settings = Join-Path $env:APPDATA 'ORVEX\config.json'
           New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
           if (-not (Test-Path $settings)) { Set-Content $settings '{}' }
+          # an autostart turned on later from the tray menu: Setup did not make it, and must still not leave it broken
+          $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'ORVEX.lnk'
+          if (Test-Path $link) { throw 'setup turned the autostart on by itself' }
+          New-Item -ItemType Directory -Force (Split-Path $link) | Out-Null
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($link); $lnk.TargetPath = Join-Path $app 'ORVEX.exe'; $lnk.Save()
           $p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru -Wait
           Start-Sleep -Seconds 5
           if (Test-Path (Join-Path $app 'ORVEX.exe')) { throw 'uninstall left the agent' }
+          if (Test-Path $link) { throw 'uninstall left the autostart of the tray menu' }
           if (-not (Test-Path $settings)) { throw 'uninstall removed the settings' }
           python tools/check-identity.py --artifacts (Get-ChildItem $out -Filter *.zip).FullName $setup
           if ($LASTEXITCODE) { throw 'the built files carry the previous identity' }

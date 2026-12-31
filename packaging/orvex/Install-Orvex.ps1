@@ -33,19 +33,24 @@ $running = Get-Process ORVEX -ErrorAction SilentlyContinue | Where-Object { $_.P
 if ($running) { throw "ORVEX está en ejecución desde $InstallDir. Ciérralo (bandeja > Salir) y vuelve a ejecutar este script." }
 
 # whole or not at all: an interrupted copy must never leave a cut program in place, or become the one to roll back to
-function Install-File([string]$from, [string]$to) {
+function Install-File([string]$from, [string]$to, [string]$sum = '') {
     $new = "$to.new"
     Copy-Item -LiteralPath $from -Destination $new -Force
+    # what is put in place is the copy, so the copy is what must match
+    if ($sum -and (Get-FileHash -LiteralPath $new -Algorithm SHA256).Hash.ToLower() -ne $sum) {
+        Remove-Item -LiteralPath $new -Force
+        throw "$(Split-Path $to -Leaf) no coincide con SHA256SUMS.txt al copiarlo: paquete alterado."
+    }
     if (Test-Path -LiteralPath $to) { [IO.File]::Replace($new, $to, [NullString]::Value) }
     else { Move-Item -LiteralPath $new -Destination $to }
 }
 
 function Get-Target([string]$path) { if (Test-Path -LiteralPath $path) { (New-Object -ComObject WScript.Shell).CreateShortcut($path).TargetPath } }
 
-function New-Shortcut([string]$path) {
+function New-Shortcut([string]$path, [string]$arguments = '') {
     $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
     $lnk.TargetPath = $exe
-    $lnk.Arguments = ''
+    $lnk.Arguments = $arguments
     $lnk.WorkingDirectory = $InstallDir
     $lnk.Description = 'ORVEX agent'
     $lnk.Save()
@@ -90,7 +95,7 @@ if ((Test-Path -LiteralPath $exe) -and (Get-FileHash -LiteralPath $exe -Algorith
     Install-File $exe $previous
 }
 foreach ($name in $exeName, 'THIRD-PARTY-NOTICES.txt', 'LICENSE') {
-    Install-File (Join-Path $PSScriptRoot $name) (Join-Path $InstallDir $name)
+    Install-File (Join-Path $PSScriptRoot $name) (Join-Path $InstallDir $name) $listed[$name]
 }
 New-Shortcut $menu
 # an autostart chosen before stays, also one that started the previous agent: that one is replaced, never left beside ours
@@ -98,7 +103,9 @@ $legacyStartup = Join-Path $StartupDir 'PhoneBox.lnk'
 $legacyLinks = @($legacyStartup, $startup | Where-Object { (Get-Target $_) -like '*\PhoneBoxAgent.exe' })
 if ($Autostart -or $legacyLinks.Count -or (Test-Path -LiteralPath $startup)) {
     New-Item -ItemType Directory -Force -Path $StartupDir | Out-Null
-    New-Shortcut $startup
+    # the tray menu's own shortcut may carry --config: an update keeps it
+    $arguments = if ((Get-Target $startup) -eq $exe) { (New-Object -ComObject WScript.Shell).CreateShortcut($startup).Arguments } else { '' }
+    New-Shortcut $startup $arguments
 }
 if ($legacyLinks -contains $legacyStartup) { Remove-Item -LiteralPath $legacyStartup -Force }
 Write-Host "ORVEX instalado en $InstallDir. Ábrelo desde el menú Inicio."
