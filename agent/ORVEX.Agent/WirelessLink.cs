@@ -17,6 +17,7 @@ namespace ORVEX.Agent;
 internal sealed class WirelessLink : IDisposable
 {
     internal const string DeviceItem = "orvex.wireless.device";
+    internal const string PermsItem = "orvex.wireless.perms";
     internal const string RequestHeader = "X-Orvex-Req";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -137,6 +138,13 @@ internal sealed class WirelessLink : IDisposable
     /// <summary>The device id of a request that passed <see cref="InvokeAsync"/>.</summary>
     public static string? DeviceOf(HttpContext ctx) => ctx.Items.TryGetValue(DeviceItem, out var d) ? d as string : null;
 
+    /// <summary>
+    /// Whether the caller may use a control, for what a read tells the panel (a request that did not come over wireless has no
+    /// device permissions to miss). Only honesty of the interface: the write itself is refused by <see cref="Check"/>.
+    /// </summary>
+    internal static bool Offers(HttpContext ctx, WirelessPerm perm) =>
+        !WasAuthorized(ctx) || (ctx.Items.TryGetValue(PermsItem, out var p) && p is WirelessPerm have && (have & perm) == perm);
+
     // ---- the middleware ----
 
     public async Task InvokeAsync(HttpContext ctx, Func<Task> next)
@@ -173,6 +181,7 @@ internal sealed class WirelessLink : IDisposable
             return;
         }
         ctx.Items[DeviceItem] = device!.Id;
+        ctx.Items[PermsItem] = device.Perms;
         await next();
     }
 

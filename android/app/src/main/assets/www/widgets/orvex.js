@@ -1,4 +1,4 @@
-import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, pilotPost, sessName, sessLabel, haptic, fmtHM } from '../main.js';
+import { h, icon, D, agentClock, shortDur, sessionLog, api, setText, setRange, pilotPost, sessName, sessLabel, haptic, fmtHM } from '../main.js';
 import { W } from '../registry.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -14,7 +14,9 @@ const AI = {
     out: { 'sent-allow': 'Approval sent · not confirmed by the product', 'sent-deny': 'Rejection sent · not confirmed by the product', unconfirmed: 'Result not confirmed', expired: 'Expired', cancelled: 'Cancelled', delegated: 'Left to the product on the PC' }, dir: 'Folder', started: 'Started', last: 'Last change', turn: 'Current turn', length: 'Open for', state: 'State',
     attention: (n) => `${n} needs your attention on the PC`, local: 'Approvals and rejections are only made on the PC.',
     timeline: 'Recent activity', tlEmpty: 'No changes seen since this tablet connected.', tlNote: 'Only changes seen while connected.',
-    ev: { started: 'appeared', busy: 'started working', waiting: 'needs you', idle: 'went idle', completed: 'completed a turn', aborted: 'was interrupted', ended: 'ended' },
+    ev: { started: 'appeared', busy: 'started working', waiting: 'needs you', idle: 'went idle', completed: 'completed a turn', aborted: 'was interrupted', ended: 'ended', approval: 'needs your approval', 'sent-allow': 'approval sent', 'sent-deny': 'rejection sent', unconfirmed: 'decision not confirmed', expired: 'request expired', cancelled: 'request cancelled', delegated: 'left to the PC' },
+    // what a request asks for, as the agent words it
+    act: {},
     ago: 'ago', now: 'now', limit: 'Waiting status is reported by Claude Code only; Codex reports working, idle and its turn outcome.', ram: 'RAM' },
   es: { title: 'Agentes', claude: 'Claude Code', codex: 'Codex', working: 'Trabajando', waiting: 'Te necesita', idle: 'Inactiva', completed: 'Completada', aborted: 'Interrumpida',
     active: (n) => `${n} ${n === 1 ? 'activa' : 'activas'}`, w: (n) => `${n} trabajando`, q: (n) => `${n} en espera`, none: 'Sin sesiones',
@@ -24,7 +26,9 @@ const AI = {
     out: { 'sent-allow': 'Aprobación enviada · sin confirmar por el producto', 'sent-deny': 'Rechazo enviado · sin confirmar por el producto', unconfirmed: 'Resultado no confirmado', expired: 'Caducada', cancelled: 'Cancelada', delegated: 'Se deja al producto en el PC' }, dir: 'Carpeta', started: 'Inicio', last: 'Último cambio', turn: 'Turno actual', length: 'Abierta desde hace', state: 'Estado',
     attention: (n) => `${n} necesita tu atención en el PC`, local: 'Las aprobaciones y rechazos se hacen solo en el PC.',
     timeline: 'Actividad reciente', tlEmpty: 'Sin cambios desde que se conectó la tablet.', tlNote: 'Solo cambios vistos mientras estaba conectada.',
-    ev: { started: 'apareció', busy: 'empezó a trabajar', waiting: 'te necesita', idle: 'pasó a inactiva', completed: 'completó un turno', aborted: 'fue interrumpida', ended: 'terminó' },
+    ev: { started: 'apareció', busy: 'empezó a trabajar', waiting: 'te necesita', idle: 'pasó a inactiva', completed: 'completó un turno', aborted: 'fue interrumpida', ended: 'terminó', approval: 'necesita tu aprobación', 'sent-allow': 'aprobación enviada', 'sent-deny': 'rechazo enviado', unconfirmed: 'decisión sin confirmar', expired: 'la solicitud caducó', cancelled: 'solicitud cancelada', delegated: 'se deja al PC' },
+    // what a request asks for, as the agent words it
+    act: { 'Run a command': 'Ejecutar un comando', 'Read a file': 'Leer un fichero', 'Change a file': 'Cambiar un fichero', 'Use the web': 'Usar la web', Question: 'Pregunta', 'Use an MCP tool': 'Usar una herramienta MCP', 'Another action': 'Otra acción' },
     ago: 'hace', now: 'ahora', limit: 'El estado «en espera» solo lo informa Claude Code; Codex informa trabajando, inactiva y el resultado de su turno.', ram: 'RAM' },
 };
 const ORDER = { waiting: 0, busy: 1, idle: 2 };
@@ -103,7 +107,7 @@ W['ox-ai'] = {
       if (key === tlSig) return;
       tlSig = key;
       const kids = log.length ? log.map((e) => h('div', 'ai-ev ' + e.kind, h('span', 'ai-ev-t', fmtHM(new Date(e.at))),
-        h('span', 'ai-ev-d'), h('span', 'ai-ev-x', h('b', null, e.name || (e.tool === 'codex' ? T.codex : T.claude)), ' ' + (T.ev[e.kind] || e.kind)))) : [h('div', 'ai-empty', T.tlEmpty)];
+        h('span', 'ai-ev-d'), h('span', 'ai-ev-x', h('b', null, e.name || (e.tool === 'codex' ? T.codex : T.claude)), h('span', null, T.ev[e.kind] || e.kind)))) : [h('div', 'ai-empty', T.tlEmpty)];
       tl.replaceChildren(h('div', 'ai-tl-h', h('b', null, T.timeline), h('small', null, T.tlNote)), ...kids);
     };
 
@@ -139,7 +143,7 @@ W['ox-ai'] = {
       const risky = a.highRisk;
       const rej = h('button', 'ai-ap-rej', T.reject), ok = h('button', 'ai-ap-ok', T.approve); rej.type = ok.type = 'button';
       const card = h('div', 'ai-ap' + (risky ? ' risky' : ''), h('div', 'ai-aph', h('span', 'ai-glyph', a.tool === 'claude' ? '✳' : '◎'), h('b', null, labelOf(a)), h('small', null, a.tool === 'claude' ? T.claude : T.codex), h('em', 'ai-apt')),
-        h('div', 'ai-apa', a.action), h('pre', 'ai-apd', a.detail), risky ? h('div', 'ai-apr', T.risky) : null, h('div', 'ai-apn'), h('div', 'ai-apb', rej, ok));
+        h('div', 'ai-apa', T.act[a.action] || a.action), h('pre', 'ai-apd', a.detail), risky ? h('div', 'ai-apr', T.risky) : null, h('div', 'ai-apn'), h('div', 'ai-apb', rej, ok));
       card.dataset.id = a.id;
       rej.onclick = () => decide(a, 'deny', card);
       ok.onclick = () => { if (risky && !armed.has(a.id)) { armed.add(a.id); ok.textContent = T.confirm; ok.classList.add('armed'); setTimeout(() => { armed.delete(a.id); ok.textContent = T.approve; ok.classList.remove('armed'); }, 4000); return; } decide(a, 'allow', card); };
@@ -152,7 +156,7 @@ W['ox-ai'] = {
       const sg = ap.pending.map((a) => a.id + a.digest + labelOf(a)).join('|') + '#' + ap.recent.map((o) => o.id + o.outcome).join('|');
       if (sg !== apSig) {
         apSig = sg;
-        const done = ap.recent.slice(-4).reverse().map((o) => h('div', 'ai-apo ' + okey(o), h('span', null, labelOf(o) + ' · ' + o.action), h('b', null, T.out[okey(o)] || o.outcome)));
+        const done = ap.recent.slice(-4).reverse().map((o) => h('div', 'ai-apo ' + okey(o), h('span', null, labelOf(o) + ' · ' + (T.act[o.action] || o.action)), h('b', null, T.out[okey(o)] || o.outcome)));
         appr.replaceChildren(h('div', 'ai-aps', h('b', null, T.appr), h('small', null, ap.pending.length ? '' : T.apNone)), ...ap.pending.map(apCard), ...(done.length ? [h('div', 'ai-apol', ...done)] : []));
       }
       // the countdown follows the agent's clock; an expired request leaves with the next frame
@@ -356,7 +360,7 @@ W['ox-media'] = {
     const slider = (el, setLabel, post, dragging) => {
       let timer = 0, sentAt = 0, pending = null;
       const flush = () => { timer = 0; if (pending == null) return; const v = pending; pending = null; sentAt = Date.now(); post(v); };
-      el.addEventListener('input', () => { const v = +el.value; setLabel(v); dragging(true); pending = v; if (!timer) timer = setTimeout(flush, Math.max(0, 120 - (Date.now() - sentAt))); });
+      el.addEventListener('input', () => { const v = +el.value; setRange(el, v); setLabel(v); dragging(true); pending = v; if (!timer) timer = setTimeout(flush, Math.max(0, 120 - (Date.now() - sentAt))); });
       el.addEventListener('change', () => { clearTimeout(timer); flush(); setTimeout(() => { dragging(false); poll('a', true); }, 400); });
     };
     slider(master, (v) => setText(masterV, v + '%'), (v) => send('/audio/master', { volume: v }), (d) => { masterDrag = d ? Date.now() : 0; });
@@ -396,7 +400,7 @@ W['ox-media'] = {
       mvEmpty.hidden = has; mvBody.hidden = !has;
       if (!has) return;
       setText(outName, a.output.name);
-      if (!masterDrag || Date.now() - masterDrag > 1500) { master.value = a.output.volume; setText(masterV, a.output.volume + '%'); masterDrag = 0; }
+      if (!masterDrag || Date.now() - masterDrag > 1500) { setRange(master, a.output.volume); setText(masterV, a.output.volume + '%'); masterDrag = 0; }
       master.disabled = !a.controlsEnabled; bMute.disabled = !a.controlsEnabled;
       bMute.classList.toggle('on', a.output.muted);
       const want = a.output.muted ? 'volume-x' : 'volume-2';
@@ -432,7 +436,7 @@ W['ox-media'] = {
         }
         r.el.classList.toggle('quiet', !s.active);
         setText(r.name, es && s.name === 'System sounds' ? 'Sonidos del sistema' : s.name);
-        if (!r.drag || Date.now() - r.drag > 1500) { r.range.value = s.volume; setText(r.pct, s.volume + '%'); r.drag = 0; }
+        if (!r.drag || Date.now() - r.drag > 1500) { setRange(r.range, s.volume); setText(r.pct, s.volume + '%'); r.drag = 0; }
         r.muted = s.muted; r.el.classList.toggle('muted', s.muted);
         const dis = !audio.controlsEnabled; r.range.disabled = dis; r.mute.disabled = dis;
         const want = s.muted ? 'volume-x' : 'volume-2'; if (r.mute.firstChild.dataset.icon !== want) r.mute.replaceChildren(icon(want));

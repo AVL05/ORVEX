@@ -1,5 +1,15 @@
 # Relevo
 
+## 2026-12-31 · Validación física detenida (PR #2, `fix/physical-validation` → `develop`)
+
+El propietario detiene la validación física de 1.0.0 para retomarla otro día. **No está superada:** resultados y pendientes en [VALIDATION-1.0.md](VALIDATION-1.0.md); pasos para seguir en [PHYSICAL-VALIDATION.md](PHYSICAL-VALIDATION.md#retomar-la-validación).
+
+- **Corregido y con pruebas automáticas:** ocho defectos hallados en los dispositivos. Falta comprobarlos allí.
+- **Instalado ahora:** agente y APK de `62a2b91`, sin esas correcciones. La APK firmada de ese commit no es la definitiva.
+- **Estado del PC y la tablet:** aprobaciones remotas apagadas y sin gancho. Multimedia, OBS, accesos rápidos y Deck activados. La app y el agente anteriores siguen guardados.
+- **Siguiente paso:** instalar el paquete de Windows de `develop`, firmar una sola vez la APK definitiva y completar los pendientes.
+- **Sin hacer:** release, tag, `main` y revisión de Codex.
+
 ## 2026-12-30 · Separación de identidad (rama `feature/orvex-identity-decoupling`)
 
 Diseño, migración y exclusiones: [IDENTITY.md](IDENTITY.md). El relevo anterior está en [el histórico](../history/HANDOFF.md).

@@ -4,6 +4,19 @@ Todo lo que falta por comprobar con la tablet en la mano, en un solo recorrido. 
 
 Duración orientativa: medio día, porque incluye reposo de 30 minutos, dos reinicios y un juego.
 
+## Retomar la validación
+
+Detenida el 2026-12-31. Lo hecho, lo parcial y los defectos por comprobar están en [VALIDATION-1.0.md](VALIDATION-1.0.md). No repetir la copia de seguridad ni la migración.
+
+1. `develop` limpio y sincronizado. Instalar el paquete de Windows de la CI de ese commit y comprobar su SHA-256.
+2. Firmar la APK definitiva desde ese mismo commit ([SIGNING.md](SIGNING.md)); la contraseña solo la escribe el propietario. Comparar la huella del certificado e instalar con `adb install -r`.
+3. Comprobar los defectos corregidos.
+4. Con registro en marcha: cable tres veces en «Automático»; Wi-Fi sin cable; grabación de OBS; pincel en Photoshop y el resto de programas del Deck; juego a pantalla completa 10 minutos.
+5. Salida de audio, avisos sonoros, comparación de hardware, bandeja, Ajustes rápidos y pantalla de arranque.
+6. Suspensión del PC, pantalla de la tablet apagada 30 minutos, reinicio de Windows y de la tablet.
+7. Que la app anterior no conecte por Wi-Fi; revocación, certificado incorrecto y vuelta atrás (bloques 10 y 11).
+8. Informe definitivo. Release, tag, `main` y limpieza de la app anterior, solo con autorización.
+
 ## 0. Preparar sin la tablet
 
 - [ ] Clave de firma creada y copia de recuperación comprobada: [SIGNING.md](SIGNING.md). Hacerlo **antes**: pasar después de una APK `debug` a la firmada obliga a desinstalar y emparejar otra vez.
@@ -58,6 +71,8 @@ powershell -ExecutionPolicy Bypass -File tools\orvex-wireless-firewall.ps1 -Acti
 ```
 
 Si la elevación usa otra cuenta, escribir la ruta completa de `ORVEX.exe`.
+
+La red de casa debe estar como **Privada** en Windows. Si el firewall pregunta al abrir ORVEX, no permitir redes públicas; si ya se creó una regla automática `orvex.exe` para redes públicas, borrarla.
 
 PresentMon no se migra. Copiarlo de la carpeta anterior o de su origen verificado a `%LOCALAPPDATA%\ORVEX\tools\PresentMon\PresentMon.exe` y comprobar el SHA-256 de [GAMING.md](GAMING.md).
 

@@ -122,6 +122,46 @@ test('AI: a session that needs the user raises the banner (decision stays on the
   await expect(ai.locator('.ai-ev').first()).toContainText('ended');
 });
 
+test('AI: an agent that restarts gives its sessions new ids, which is not a session that ended and another that appeared', async ({ page }) => {
+  await open(page);
+  await section(page, 2);
+  await quiet(page);
+  const [a, b] = frame([{ tool: 'claude', status: 'busy' }, { tool: 'claude', status: 'idle', startedAt: 5000 }]);
+  await feed(page, [a, b]);
+  const kinds = () => page.evaluate(async () => (await import('/panel/main.js')).sessionLog.map((e) => e.id + ' ' + e.kind));
+  expect(await kinds()).toEqual(['s0 started', 's1 started']);
+  await feed(page, [{ ...a, id: 'n0' }, { ...b, id: 'n1', status: 'busy' }]); // a real change is still told
+  expect(await kinds()).toEqual(['s0 started', 's1 started', 'n1 busy']);
+  await feed(page, [{ ...a, id: 'n0' }, { ...b, id: 'other', startedAt: 9000 }]); // another session is another session
+  expect((await kinds()).slice(3)).toEqual(['other started', 'n1 ended']);
+});
+
+test('AI: a long session title never hides what happened to it', async ({ page }) => {
+  await open(page);
+  await section(page, 2);
+  await quiet(page);
+  await feed(page, frame([{ tool: 'claude', status: 'busy', title: 'A very long conversation title '.repeat(6) }]));
+  const row = page.locator('.ox-ai .ai-ev').first(), what = row.locator('.ai-ev-x span');
+  await expect(what).toHaveText('appeared');
+  const [r, w] = [await row.boundingBox(), await what.boundingBox()];
+  expect(w.x + w.width).toBeLessThanOrEqual(r.x + r.width + 1);
+});
+
+test('AI: a permission request and its answer are told in Spanish', async ({ page }) => {
+  await open(page, { lang: 'es' });
+  await section(page, 2);
+  await quiet(page);
+  const show = (pending, recent) => page.evaluate(async ([p, r]) => { const m = await import('/panel/main.js'), now = Date.now(), base = { id: 'aaaaaaaaaaaa', tool: 'claude', session: 'x', project: 'demo', title: null, action: 'Run a command' };
+    m.applyWork({ sessions: [], approvals: { now, pending: p ? [{ ...base, digest: 'bbbbbbbbbbbbbbbb', detail: 'mkdir a', highRisk: true, createdAt: now, expiresAt: now + 60000 }] : [], recent: r ? [{ ...base, outcome: 'sent', decision: 'deny', at: now }] : [] } }); }, [pending, recent]);
+  const ai = page.locator('.ox-ai');
+  await show(false, false);
+  await show(true, false);
+  await expect(ai.locator('.ai-apa')).toHaveText('Ejecutar un comando');
+  await show(false, true);
+  await expect(ai.locator('.ai-apo')).toContainText('Ejecutar un comando');
+  await expect(ai.locator('.ai-ev-x span').first()).toHaveText('rechazo enviado');
+});
+
 test('AI: Spanish labels', async ({ page }) => {
   await open(page, { lang: 'es' });
   await section(page, 2);
@@ -326,6 +366,55 @@ test('dragging a volume slider is throttled and ends with the last value', async
   expect(w.length).toBeLessThanOrEqual(3);
   expect(w.at(-1)).toEqual({ path: '/api/audio/session', body: { id: 'a0123456789a', volume: 90 } });
   expect(JSON.stringify(w)).not.toMatch(/exe|pid/i);
+});
+
+test('a volume slider is filled up to its value, when it arrives and while it is dragged', async ({ page }) => {
+  const box = await mmPage(page, { media: MEDIA, audio: AUDIO, obs: OBS });
+  const fill = (l) => l.evaluate((el) => el.style.getPropertyValue('--p'));
+  const master = box.locator('.mm-master input'), apps = box.locator('.mm-srow input');
+  await expect.poll(() => fill(master)).toBe('40%');
+  expect([await fill(apps.nth(0)), await fill(apps.nth(1))]).toEqual(['55%', '80%']);
+  await master.evaluate((el) => { el.value = 5; el.dispatchEvent(new Event('input')); });
+  expect(await fill(master)).toBe('5%');
+});
+
+test('Home: the volume slider is filled up to its value', async ({ page }) => {
+  const home = await homePage(page, { media: MEDIA, audio: AUDIO, obs: OBS_ON, quick: QUICK });
+  await expect.poll(() => home.locator('.hm-range').evaluate((el) => el.style.getPropertyValue('--p'))).toBe('40%');
+});
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true });
+  // desktop Chromium keeps the drag for the slider by itself; the tablet's WebView turned the page unless the style says so
+  const keeps = (slider) => expect(slider).toHaveCSS('touch-action', 'pan-y');
+  /** Drags a finger sideways over the slider, from one share of its width to another, and says how far the pager moved. */
+  async function drag(page, slider, from, to) {
+    const cdp = await page.context().newCDPSession(page), b = await slider.boundingBox();
+    const at = (k) => [{ x: b.x + b.width * k, y: b.y + b.height / 2 }], left = () => page.evaluate(() => document.getElementById('pager').scrollLeft);
+    const before = await left();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from) });
+    for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(from + (to - from) * i / 12) }); await page.waitForTimeout(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(900);
+    return Math.abs(await left() - before);
+  }
+
+  test('dragging a volume slider moves the volume and never turns the page', async ({ page }) => {
+    const box = await mmPage(page, { media: MEDIA, audio: AUDIO, obs: OBS });
+    for (const slider of [box.locator('.mm-master input'), box.locator('.mm-srow input').first()]) {
+      await expect(slider).toBeEnabled();
+      await keeps(slider);
+      expect(await drag(page, slider, 0.9, 0.1)).toBeLessThan(2);
+      expect(await drag(page, slider, 0.1, 0.9)).toBeLessThan(2);
+    }
+    expect((await page.evaluate(() => window.__pilotWrites)).at(-1).body.volume).toBeGreaterThan(80);
+  });
+
+  test('Home: dragging the volume slider never turns the page', async ({ page }) => {
+    const home = await homePage(page, { media: MEDIA, audio: AUDIO, obs: OBS_ON, quick: QUICK });
+    await keeps(home.locator('.hm-range'));
+    expect(await drag(page, home.locator('.hm-range'), 0.9, 0.1)).toBeLessThan(2);
+  });
 });
 
 test('with the controls off every control is disabled and the page says why', async ({ page }) => {

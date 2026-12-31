@@ -219,9 +219,9 @@ internal sealed class PilotMediaApi(PilotMediaSources src, byte[] salt, Func<lon
         var get = HttpMethods.IsGet(ctx.Request.Method); var post = HttpMethods.IsPost(ctx.Request.Method);
         switch (path)
         {
-            case "/api/media" when get: await Json(ctx, 200, Media()); return true;
-            case "/api/audio" when get: await Json(ctx, 200, Audio()); return true;
-            case "/api/obs" when get: await Json(ctx, 200, Obs()); return true;
+            case "/api/media" when get: { var dto = Media(); await Json(ctx, 200, dto with { ControlsEnabled = dto.ControlsEnabled && WirelessLink.Offers(ctx, WirelessPerm.Media) }); return true; }
+            case "/api/audio" when get: { var dto = Audio(); await Json(ctx, 200, dto with { ControlsEnabled = dto.ControlsEnabled && WirelessLink.Offers(ctx, WirelessPerm.Media) }); return true; }
+            case "/api/obs" when get: { var dto = Obs(); await Json(ctx, 200, dto with { ControlsEnabled = dto.ControlsEnabled && WirelessLink.Offers(ctx, WirelessPerm.Obs) }); return true; }
             case "/api/media/art" when get:
                 if (!int.TryParse(ctx.Request.Query["id"], out var id) || Art(id) is not { } art) { ctx.Response.StatusCode = 404; return true; }
                 ctx.Response.ContentType = art.Mime;

@@ -110,7 +110,7 @@ body.orvex .ai-note { font-size: 13px; color: var(--muted); line-height: 1.45; }
 body.orvex .ai-tl { flex: 1; min-height: 0; overflow: auto; background: rgba(255,255,255,.03); border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
 body.orvex .ai-tl-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; } body.orvex .ai-tl-h b { font-size: 17px; } body.orvex .ai-tl-h small { color: var(--muted); font-size: 12px; }
 body.orvex .ai-ev { display: grid; grid-template-columns: 84px 10px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 15px; min-height: 32px; white-space: nowrap; }
-body.orvex .ai-ev-x { overflow: hidden; text-overflow: ellipsis; }
+body.orvex .ai-ev-x { display: flex; gap: 1ch; min-width: 0; } body.orvex .ai-ev-x b { min-width: 0; overflow: hidden; text-overflow: ellipsis; } body.orvex .ai-ev-x span { flex: none; }
 body.orvex .ai-ev-t { color: var(--muted); font-variant-numeric: tabular-nums; } body.orvex .ai-ev-d { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; }
 body.orvex .ai-ev.busy .ai-ev-d { background: #f59e0b; } body.orvex .ai-ev.waiting .ai-ev-d { background: #ef4444; } body.orvex .ai-ev.completed .ai-ev-d { background: #22c55e; } body.orvex .ai-ev.aborted .ai-ev-d { background: #a78bfa; }
 
@@ -135,7 +135,7 @@ body.orvex .mm-btn:disabled { opacity: .35; } body.orvex .mm-btn:active:not(:dis
 body.orvex .mm-empty { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); } body.orvex .mm-empty b { color: var(--text); font-size: 18px; } body.orvex .mm-empty[hidden] { display: none; }
 body.orvex .mm-mv-h { display: flex; justify-content: space-between; } body.orvex .mm-mv-h small { display: block; color: var(--muted); } body.orvex .mm-out { font-size: 18px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.orvex .mm-row { display: flex; align-items: center; gap: 12px; } body.orvex .mm-pct { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; font-size: 17px; }
-body.orvex .mm-range { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent, #3b82f6); background: transparent; } body.orvex .mm-range:disabled { opacity: .4; } body.orvex .mm-range.muted { opacity: .5; }
+body.orvex .mm-range { flex: 1; min-width: 0; height: 44px; touch-action: pan-y; accent-color: var(--accent, #3b82f6); background: transparent; } body.orvex .mm-range:disabled { opacity: .4; } body.orvex .mm-range.muted { opacity: .5; }
 body.orvex .mm-ct { display: flex; align-items: center; justify-content: space-between; } body.orvex .mm-ct b { font-size: 17px; }
 body.orvex .mm-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; } body.orvex .mm-srow { display: flex; flex-direction: column; gap: 0; } body.orvex .mm-srow > b { font-size: 15px; font-weight: 600; } body.orvex .mm-srow.quiet > b { color: var(--muted); } body.orvex .mm-srow.muted > b { text-decoration: line-through; }
 body.orvex .mm-pill { font-style: normal; font-size: 14px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--muted); } body.orvex .mm-pill.ok { background: rgba(34,197,94,.2); color: #86efac; } body.orvex .mm-pill.live { background: rgba(239,68,68,.25); color: #fca5a5; } body.orvex .mm-pill.rec { background: rgba(245,158,11,.22); color: #fbbf24; }
@@ -231,7 +231,7 @@ body.orvex .hm-ctl { display: flex; align-items: center; gap: 10px; margin-top: 
 body.orvex .hm-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); background: var(--elevated); color: var(--text); display: grid; place-items: center; padding: 0; }
 body.orvex .hm-btn svg { width: 22px; height: 22px; } body.orvex .hm-btn.big { background: var(--accent); border-color: var(--accent); color: #fff; } body.orvex .hm-btn.sm { width: 44px; height: 44px; }
 body.orvex .hm-btn:disabled { opacity: .35; } body.orvex .hm-btn:active:not(:disabled) { transform: scale(.96); }
-body.orvex .hm-volrow { display: flex; align-items: center; gap: 10px; } body.orvex .hm-volrow[hidden] { display: none; } body.orvex .hm-range { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent); }
+body.orvex .hm-volrow { display: flex; align-items: center; gap: 10px; } body.orvex .hm-volrow[hidden] { display: none; } body.orvex .hm-range { flex: 1; min-width: 0; height: 44px; touch-action: pan-y; accent-color: var(--accent); }
 body.orvex .hm-pct { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
 body.orvex .hm-qnote { color: var(--accent); margin-left: auto; font-size: 12px; text-transform: none; letter-spacing: 0; }
 body.orvex .hm-qin { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; overflow-y: auto; min-height: 0; }

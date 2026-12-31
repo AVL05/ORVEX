@@ -390,6 +390,12 @@ export function setText(el, text) {
   if (el.textContent !== text) el.textContent = text;
 }
 
+/** A 0-100 slider's value and the filled part of its track, which style.css draws up to --p. */
+export function setRange(el, v) {
+  el.value = v;
+  el.style.setProperty('--p', v + '%');
+}
+
 /** Built-in English text (a default widget title) marked lang="en": the panel's <html lang> follows the chosen
  *  language, and text-transform: uppercase would otherwise apply that language's case rules to English words
  *  (in Turkish "Notifications" becomes "NOTİFİCATİONS"). Titles the user typed are left as they are. */
@@ -1558,7 +1564,18 @@ export const sessionLog = [];
 export const sessName = (s) => (s.project || '') + (s.siblings > 1 && !s.title && s.slot ? ' #' + s.slot : '');
 export const sessLabel = (s) => sessName(s) + (s.title ? ' — ' + s.title : '');
 const prevOutcome = new Map();
+/** The agent gives every session a new id each time it starts: one that only changed its id is still the same session, not one that ended and another that appeared. */
+function keepRenamed(sessions) {
+  const ids = new Set(sessions.map((s) => s.id));
+  for (const s of sessions) {
+    if (prevStatus.has(s.id) || !s.startedAt) continue;
+    const old = [...prevName].find(([id, p]) => !ids.has(id) && p.tool === s.tool && p.startedAt === s.startedAt)?.[0];
+    if (old === undefined) continue;
+    for (const m of [prevStatus, prevOutcome, prevName]) if (m.has(old)) { m.set(s.id, m.get(old)); m.delete(old); }
+  }
+}
 function logSessionEvents(sessions) {
+  keepRenamed(sessions);
   const now = new Set();
   for (const s of sessions) {
     now.add(s.id);
@@ -1576,7 +1593,7 @@ function logSessionEvents(sessions) {
     const was = prevName.get(id);
     sessionLog.push({ at: Date.now(), id, tool: was?.tool || '', name: was?.name || '', kind: 'ended' });
   }
-  for (const s of sessions) prevName.set(s.id, { tool: s.tool, name: sessLabel(s) });
+  for (const s of sessions) prevName.set(s.id, { tool: s.tool, name: sessLabel(s), startedAt: s.startedAt });
   for (const id of [...prevStatus.keys()]) if (!now.has(id)) { prevStatus.delete(id); prevOutcome.delete(id); prevName.delete(id); }
   if (sessionLog.length > 80) sessionLog.splice(0, sessionLog.length - 80);
 }

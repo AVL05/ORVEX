@@ -326,7 +326,7 @@ pre{margin:0;white-space:pre-wrap;font:13px/1.5 Consolas,monospace;color:#c8d2dc
 <hr><div class="row"><span><b>Emparejar una tablet</b><small class="hint">El enlace incluye la huella del certificado de este PC: verifica que el código de comprobación coincide en la tablet. Caduca a los 3 minutos y sirve una sola vez.</small></span><button id="wPair">Iniciar emparejamiento</button></div>
 <div id="wPairBox" hidden><div class="row"><img id="wQr" alt="QR de emparejamiento" width="180" height="180" style="background:#fff;border-radius:8px"><span style="flex:1"><small class="hint">Código de comprobación: <b id="wCheck"></b> · caduca en <b id="wLeft"></b></small><input id="wLink" readonly></span></div></div>
 <div id="wPending" hidden class="row"><span><b id="wPendText"></b><small class="hint">Permisos de escritura para este dispositivo (la lectura de telemetría siempre está permitida):</small>
-<label><input type="checkbox" id="pMedia"> Multimedia</label> <label><input type="checkbox" id="pObs"> OBS</label> <label><input type="checkbox" id="pQuick"> Accesos rápidos</label> <label><input type="checkbox" id="pAppr"> Aprobaciones</label> <label><input type="checkbox" id="pDeck"> Deck</label></span><span><button id="wApprove" class="on">Aprobar</button> <button id="wReject">Rechazar</button></span></div>
+<label><input type="checkbox" id="pMedia" autocomplete="off"> Multimedia</label> <label><input type="checkbox" id="pObs" autocomplete="off"> OBS</label> <label><input type="checkbox" id="pQuick" autocomplete="off"> Accesos rápidos</label> <label><input type="checkbox" id="pAppr" autocomplete="off"> Aprobaciones</label> <label><input type="checkbox" id="pDeck" autocomplete="off"> Deck</label></span><span><button id="wApprove" class="on">Aprobar</button> <button id="wReject">Rechazar</button></span></div>
 <hr><div class="row"><span><b>Dispositivos de confianza</b></span></div><div id="wDevices"></div>
 <pre id="wDiag"></pre></section>
 <section class="wide" id="diagnostics"><h2>Diagnóstico</h2><pre id="diag">…</pre><div class="row"><span></span><button id="refresh">Actualizar</button></div></section>
@@ -396,7 +396,7 @@ const load0=load;load=async()=>{await load0();drawQuick()};
 load();setInterval(()=>{if(!dirty&&!document.activeElement?.matches?.('input'))load()},5000);
 
 // ---- wireless (Phase 11) ----
-let W;
+let W,pendKey='';
 const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?'hace '+s+' s':s<3600?'hace '+Math.round(s/60)+' min':'hace '+Math.round(s/3600)+' h'};
 async function wload(){try{W=await j('/api/orvex/wireless')}catch(e){return}
  tog($('wEnable'),W.enabled);
@@ -412,6 +412,7 @@ async function wload(){try{W=await j('/api/orvex/wireless')}catch(e){return}
  if(document.activeElement!==$('wPref'))$('wPref').value=W.preferred;
  const p=W.pairing;$('wPair').textContent=p.active?'Cancelar emparejamiento':'Iniciar emparejamiento';$('wPairBox').hidden=!p.active;
  if(p.active){$('wQr').src='data:image/svg+xml;utf8,'+encodeURIComponent(p.qr||'');$('wLink').value=p.link||'';$('wCheck').textContent=W.check||'';$('wLeft').textContent=Math.max(0,Math.round((p.expiresAt-Date.now())/1000))+' s'}
+ const pk=p.pending?[p.pending.since,p.pending.remote,p.pending.model].join('|'):'';if(pk!==pendKey){pendKey=pk;for(const i of ['pMedia','pObs','pQuick','pAppr','pDeck'])$(i).checked=false}
  $('wPending').hidden=!p.pending;if(p.pending)$('wPendText').textContent='«'+p.pending.model+'» ('+p.pending.remote+') solicita emparejarse';
  const d=$('wDevices');d.replaceChildren();
  if(!W.devices.length)d.textContent='Ninguna tablet emparejada.';

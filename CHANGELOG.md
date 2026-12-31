@@ -16,6 +16,7 @@ Primera versión pública de ORVEX, derivada de PhoneBox 0.10.14 (ver atribució
 - Upgrading: settings and keys of an earlier Windows install are copied on first start; originals are kept. Wi-Fi tablets are not: they pair again. The Android app is a new package, so it is paired and laid out again. See [docs/custom/IDENTITY.md](docs/custom/IDENTITY.md).
 - Fixes: switching command approvals off now cancels a command already waiting on the tablet; reinstalling the same version with `Install-Orvex.ps1` keeps the previous agent for `-Rollback`.
 - Fixes: the page overview is reachable again under the ORVEX header, Home names session changes in the panel language and never shows a cut session row.
+- Fixes: dragging a volume slider no longer turns the page and its fill follows the value; controls the tablet may not use appear disabled; pairing always starts with every permission unticked; the firewall check looks for a rule for this program; recent activity survives an agent restart and is never cut; permission requests are told in the panel language.
 
 - Security: local administration on the agent now requires the same Windows user; remote approvals stay off unless the owner switches them on; device revocations survive storage failures.
 - Performance: the agent caches the counted network adapters and queries processes without exceptions; the panel keeps hardware widget nodes between updates.
