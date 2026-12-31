@@ -51,8 +51,10 @@ if (OperatingSystem.IsWindows() && !args.Contains("--config"))
     if (migration.Outcome != LegacyMigration.Outcome.NothingToDo) LegacyMigration.Record(migration, AppPaths.LogPath);
     if (migration.Outcome == LegacyMigration.Outcome.Blocked) { Tray.ShowStartProblem(migration.Message); Environment.ExitCode = 1; return; }
 }
-// on another port (a second profile) it is this agent's sibling that holds it, not an old one
-if (!legacyFree && Port == 8765) { Tray.ShowStartProblem("Ya hay un agente anterior en ejecución. Ciérralo desde la bandeja y vuelve a abrir ORVEX."); Environment.ExitCode = 1; return; }
+if (LegacyMigration.Blocks(legacyFree, Port, @"Local\ORVEX.Agent")) { Tray.ShowStartProblem("Ya hay un agente anterior en ejecución. Ciérralo desde la bandeja y vuelve a abrir ORVEX."); Environment.ExitCode = 1; return; }
+
+// another port only asks: held by it, the lock would keep the ordinary instance out
+if (Port != 8765 && legacyFree) { legacy?.ReleaseMutex(); legacy?.Dispose(); legacy = null; legacyFree = false; }
 
 // #1030: started without a terminal (launchd, systemd, ORVEX.app), the agent leads a process group no terminal
 // owns. A tree kill can leave a stopped child in it, and the kernel then sends SIGHUP to the whole group.

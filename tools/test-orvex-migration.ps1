@@ -7,7 +7,7 @@
 #>
 param([Parameter(Mandatory)][string]$Setup)
 $ErrorActionPreference = 'Stop'
-if (-not $env:GITHUB_ACTIONS) { throw 'Solo en un runner desechable de GitHub Actions: escribe en las carpetas reales del usuario.' }
+if (-not $env:GITHUB_ACTIONS -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Solo en un runner desechable de GitHub Actions: escribe en las carpetas reales del usuario.' }
 
 $old = Join-Path $env:LOCALAPPDATA 'PhoneBoxPilot'
 $app = Join-Path $env:LOCALAPPDATA 'ORVEX'
@@ -15,7 +15,9 @@ $settings = Join-Path $env:APPDATA 'ORVEX'
 $startup = [Environment]::GetFolderPath('Startup')
 $exe = Join-Path $app 'ORVEX.exe'
 $marker = Join-Path $app 'migrated-from-previous.txt'
-foreach ($dir in $old, $settings) { if (Test-Path $dir) { throw "$dir ya existe: el runner no está limpio." } }
+foreach ($path in $old, $settings, $app, (Join-Path $env:APPDATA 'PhoneBox'), (Join-Path $startup 'ORVEX.lnk')) {
+    if (Test-Path $path) { throw "$path ya existe: el runner no está limpio." }
+}
 
 function Assert([bool]$ok, [string]$what) { if (-not $ok) { throw "FALLO: $what" }; Write-Host "ok: $what" }
 function Agents { @(Get-Process ORVEX -ErrorAction SilentlyContinue) }
@@ -57,6 +59,7 @@ try {
     $blocked = Start-Process $exe -PassThru
     Start-Sleep -Seconds 10
     Assert (-not (Test-Path $settings) -and -not (Up)) 'a running previous agent stops the migration'
+    Assert ((Get-Content (Join-Path $app 'agent.log') -Raw) -match 'migration Blocked') 'and says that this is why'
     if (-not $blocked.HasExited) { Stop-Process -Id $blocked.Id -Force; $blocked.WaitForExit() }
     $lock.ReleaseMutex(); $lock.Dispose()
 

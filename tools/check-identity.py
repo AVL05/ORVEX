@@ -1,10 +1,14 @@
 """Fails when the identity of the project ORVEX was derived from comes back (docs/custom/IDENTITY.md).
 
-Allowed: the licence and attribution, the archived history, and the few lines that must name the previous install
-to migrate it. Each exception is a line pattern, so a new mention in an excepted file still fails.
-Usage: python tools/check-identity.py
-       python tools/check-identity.py --artifacts FILE...   scan built files (zip, apk, exe) instead of the sources
+Every occurrence must fall inside an exact phrase listed here for that file: the licence and attribution, and what is
+needed to recognise a previous install and migrate it. No file or folder is excepted as a whole; the archived documents
+that mention it are pinned by content, so a change to any of them is looked at again.
+
+Usage: python tools/check-identity.py                      the sources
+       python tools/check-identity.py --artifacts FILE...  built files (zip, apk, exe)
+       python tools/check-identity.py --self-test          proves that the exceptions stay narrow
 """
+import hashlib
 import io
 import re
 import subprocess
@@ -16,36 +20,96 @@ ROOT = Path(__file__).resolve().parent.parent
 # the organisation is matched with its "net." prefix: four letters alone turn up by chance in compressed data
 OLD = re.compile(r"phone[\s_-]?box|net\.oxog|ersinkoc", re.IGNORECASE)
 
-# path or folder prefix -> what a matching line must look like
+URL = r"https://github\.com/ersinkoc/phonebox"
 ALLOWED = {
-    "docs/history/": r".",
-    "docs/custom/IDENTITY.md": r".",
-    "tools/check-identity.py": r".",
-    "THIRD-PARTY-NOTICES.md": r"## PhoneBox|derived from \[PhoneBox\]",
-    "agent/ORVEX.Agent/THIRD-PARTY-NOTICES.txt": r"derived from PhoneBox",
-    "README.md": r"ORVEX deriva de \[PhoneBox",
-    "AGENTS.md": r"Deriva de PhoneBox \(MIT\)",
-    "CHANGELOG.md": r"derivada de PhoneBox",
-    "tools/check-release.py": r"'Upstream attribution missing'",
-    "agent/ORVEX.Agent/LegacyMigration.cs": r'LegacyMutexName =|"PhoneBox(Pilot)?"',
-    "packaging/orvex/Install-Orvex.ps1": r"\$LegacyProcess =|'PhoneBox\.lnk'|PhoneBoxAgent\.exe",
-    "packaging/orvex/ORVEX.iss": r"PhoneBoxAgent\.exe|PhoneBox\.lnk|PhoneBox\.Agent",
-    "tools/test-orvex-install.ps1": r"PhoneBox\.lnk|PhoneBoxAgent\.exe",
-    "tools/test-orvex-migration.ps1": r"'PhoneBoxPilot'|PhoneBox\.lnk|PhoneBoxAgent\.exe|PhoneBox\.Agent",
+    "AGENTS.md": [r"Deriva de PhoneBox \(MIT\)"],
+    "CHANGELOG.md": [r"derivada de PhoneBox 0\.10\.14"],
+    "README.md": [r"\[PhoneBox, de Ersin KOÇ\]\(" + URL + r"\)"],
+    "THIRD-PARTY-NOTICES.md": [r"^## PhoneBox$", r"derived from \[PhoneBox\]\(" + URL + r"\)"],
+    "agent/ORVEX.Agent/THIRD-PARTY-NOTICES.txt": [r"derived from PhoneBox \(" + URL + r"\)"],
+    "tools/check-release.py": [r"'" + URL + r"' in links"],
+    "docs/custom/IDENTITY.md": [r"ORVEX deriva de PhoneBox \(Ersin KOÇ, MIT\)", r"`%LOCALAPPDATA%\\PhoneBoxPilot` \(piloto\)",
+                                r"`%APPDATA%\\PhoneBox`\.", r"`net\.oxog\.phonebox\.deskpanel`"],
+    "agent/ORVEX.Agent/LegacyMigration.cs": [r'LegacyMutexName = @"Local\\PhoneBox\.Agent"',
+                                             r'LocalApplicationData\), "PhoneBoxPilot"\)', r'ApplicationData\), "PhoneBox"\)\)'],
+    "packaging/orvex/Install-Orvex.ps1": [r"\$LegacyProcess = 'PhoneBoxAgent'", r"\$StartupDir 'PhoneBox\.lnk'",
+                                          r"-like '\*\\PhoneBoxAgent\.exe'"],
+    "packaging/orvex/ORVEX.iss": [r"'PhoneBoxAgent\.exe'\) = 0", r"\{userstartup\}\\PhoneBox\.lnk'",
+                                  r"CheckForMutexes\('Local\\PhoneBox\.Agent'\)"],
+    "tools/test-orvex-install.ps1": [r"\$target\.StartupDir 'PhoneBox\.lnk'", r"'old\\PhoneBoxAgent\.exe'"],
+    "tools/test-orvex-migration.ps1": [r"\$env:LOCALAPPDATA 'PhoneBoxPilot'", r"\$env:APPDATA 'PhoneBox'", r"\$old 'PhoneBoxAgent\.exe'",
+                                       r"\$startup 'PhoneBox\.lnk'", r"'Local\\PhoneBox\.Agent'", r"\$settings 'PhoneBoxAgent\.exe'"],
+    # this file: only inside its own string literals (the table above and the self-test), never in prose or code
+    "tools/check-identity.py": [r'[rbu]{0,2}"(?:[^"\\\n]|\\.)*"'],
+}
+
+# archived documents, by SHA-256 with LF line ends
+HISTORY = {
+    "docs/history/CHANGELOG-upstream.md":
+        "823c83b75261e69929785b77eab992cf74863af99bfaebaa669e8779fc951e68",
+    "docs/history/DECISIONS.md":
+        "957c8e7392ea755372582740706f705c82832cb002de03187dbcf7e313a3247b",
+    "docs/history/HANDOFF.md":
+        "a0165ff642eeb4bf41471b3eabcaa2853dc802388f4f9f48cf4caed1966ca76d",
+    "docs/history/MIGRATION-ORVEX.md":
+        "3986bef9825471beff4f17d4a5123735d164a0f351c46b19339a557920378b24",
+    "docs/history/PERFORMANCE-1.0.md":
+        "40879d2a602cd0942a1c84f823c23f326f70135bab7ecd76fdddcbb60e29e59f",
+    "docs/history/PERFORMANCE-BASELINE.md":
+        "f56e9caf1de8cd4082c6cfd5f554a8553b6dd0931b748021ee05370686b8d2a6",
+    "docs/history/PERFORMANCE.md":
+        "7ab9602fc4687ecc61422a644bb0ed3f6e57c6724c506be4c6e41ad33af813ae",
+    "docs/history/PILOT-PROCEDURE.md":
+        "99645d8d3797b4e9af65bbb02869bbd3faff19d75b54cd9d93843c433153dd00",
+    "docs/history/PORTFOLIO.md":
+        "bacaa59af941b2d3b3028fbdd83f6197eb4b21a85cb6e0a2b2f72765b752aa0e",
+    "docs/history/REPORT-1.0.md":
+        "be86050e7ba17f4185f364cacf31a0b5367da8eca3616a5caab56e3b5eed8ccf",
 }
 
 
-def allowed(path: str, line: str) -> bool:
-    return any((path.startswith(key) if key.endswith("/") else path == key) and re.search(pattern, line)
-               for key, pattern in ALLOWED.items())
+def wide(text: str) -> bytes:
+    return text.encode("utf-16-le")
 
 
-# what a built file may legitimately hold: the names the migration recognises and the attribution it must ship
-IN_ARTIFACTS = [r"Local\\PhoneBox\.Agent", r"PhoneBoxPilot", r"PhoneBox(?![A-Za-z0-9 _.\-])", r"PhoneBoxAgent(\.exe)?", r"PhoneBox\.lnk",
-                r"derived from (\[)?PhoneBox\]?( \(https://github\.com/ersinkoc/phonebox\))?", r"## PhoneBox",
-                r"https://github\.com/ersinkoc/phonebox"]
-ALLOWED_IN = {"ORVEX.exe": IN_ARTIFACTS, "ORVEX.dll": IN_ARTIFACTS, "THIRD-PARTY-NOTICES.txt": IN_ARTIFACTS,
-              "Install-Orvex.ps1": IN_ARTIFACTS}
+def literal(text: str) -> bytes:
+    """A string literal as .NET stores it: its length in bytes plus one, UTF-16, and a flag byte."""
+    return bytes([len(wide(text)) + 1]) + wide(text) + b"\0"
+
+
+# what a built file may hold, as exact bytes and at most so many times
+MUTEX = r"Local\PhoneBox.Agent"
+CODE = [(wide(MUTEX), 2), (literal("PhoneBoxPilot"), 1), (literal("PhoneBox"), 1)]
+ATTRIBUTION = (b"derived from PhoneBox (https://github.com/ersinkoc/phonebox), MIT License", 1)
+IN_ARTIFACTS = {
+    "ORVEX.exe": CODE,
+    "ORVEX.dll": CODE,
+    "THIRD-PARTY-NOTICES.txt": [ATTRIBUTION],
+    "Install-Orvex.ps1": [(b"$LegacyProcess = 'PhoneBoxAgent'", 1), (b"$StartupDir 'PhoneBox.lnk'", 1),
+                          (rb"-like '*\PhoneBoxAgent.exe'", 1)],
+}
+
+
+def stray(line: str, patterns) -> int:
+    """How many mentions in a line fall outside the allowed phrases."""
+    spans = [m.span() for p in patterns for m in re.finditer(p, line)]
+    return sum(not any(a <= m.start() and m.end() <= b for a, b in spans) for m in OLD.finditer(line))
+
+
+def inspect(name: str, data: bytes):
+    """(mentions excepted, contexts of the ones that are not) for one built file."""
+    excepted = 0
+    for sequence, most in IN_ARTIFACTS.get(name, []):
+        found = min(data.count(sequence), most)
+        data = data.replace(sequence, b" " * len(sequence), found)
+        excepted += found
+    failures = []
+    # .NET and PE resources store text as UTF-16, at either alignment
+    for text in (data.decode("latin-1"), data.decode("utf-16-le", "ignore"), data[1:].decode("utf-16-le", "ignore")):
+        for match in OLD.finditer(text):
+            around = text[max(0, match.start() - 60):match.end() + 60]
+            failures.append("".join(c if c.isprintable() else "." for c in around))
+    return excepted, failures
 
 
 def entries(name: str, data: bytes):
@@ -63,29 +127,37 @@ def artifacts(paths) -> int:
     for path in map(Path, paths):
         for name, data in entries(path.name, path.read_bytes()):
             scanned += 1
-            base = name.rsplit("!", 1)[-1].rsplit("/", 1)[-1]
             if OLD.search(name):
                 failures.append(f"{name}: file name")
-            # .NET and PE resources store text as UTF-16, at either alignment
-            for text in (data.decode("latin-1"), data.decode("utf-16-le", "ignore"), data[1:].decode("utf-16-le", "ignore")):
-                spans = [m.span() for p in ALLOWED_IN.get(base, []) for m in re.finditer(p, text)]
-                for match in OLD.finditer(text):
-                    if any(a <= match.start() and match.end() <= b for a, b in spans):
-                        excepted += 1
-                    else:
-                        around = text[max(0, match.start() - 60):match.end() + 60]
-                        failures.append(f"{name}: {''.join(c if c.isprintable() else '.' for c in around)}")
+            count, found = inspect(name.rsplit("!", 1)[-1].rsplit("/", 1)[-1], data)
+            excepted += count
+            failures += [f"{name}: {context}" for context in found]
     if failures:
         print("\n".join(sorted(set(failures))).encode("ascii", "replace").decode())
-        print(f"FAIL previous identity in built files")
+        print("FAIL previous identity in built files")
         return 1
     print(f"PASS no previous identity in {scanned} built files and entries ({excepted} excepted matches)")
     return 0
 
 
+def self_test() -> int:
+    must_fail = [wide("ProductName\0PhoneBox\0"), b"<title>PhoneBox</title>", b"Welcome to PhoneBox!", wide("Welcome to PhoneBox!"),
+                 b"https://github.com/ersinkoc/phonebox/releases/latest", b"PhoneBoxAgentTray", wide("PhoneBoxAgent"),
+                 literal("PhoneBox") + literal("PhoneBox"), b"net.oxog.phonebox.deskpanel"]
+    must_pass = [literal("PhoneBox"), literal("PhoneBoxPilot"), wide(MUTEX)]
+    wrong = [f"accepted: {d!r}" for d in must_fail if not inspect("ORVEX.exe", d)[1]]
+    wrong += [f"refused: {d!r}" for d in must_pass if inspect("ORVEX.exe", d)[1]]
+    wrong += ["refused: attribution"] if inspect("THIRD-PARTY-NOTICES.txt", ATTRIBUTION[0])[1] else []
+    wrong += ["accepted: a second mention on an allowed line"] if not stray("Deriva de PhoneBox (MIT) PhoneBox", ALLOWED["AGENTS.md"]) else []
+    print("\n".join(wrong) if wrong else "PASS the identity exceptions accept only what they name")
+    return 1 if wrong else 0
+
+
 def main() -> int:
     if sys.argv[1:2] == ["--artifacts"]:
         return artifacts(sys.argv[2:]) if sys.argv[2:] else 2
+    if sys.argv[1:] == ["--self-test"]:
+        return self_test()
     listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
                             cwd=ROOT, check=True, capture_output=True).stdout.decode("utf-8")
     failures = []
@@ -100,19 +172,29 @@ def main() -> int:
         if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
             text = data.decode("utf-16", errors="replace")
         else:
-            text = data.decode("latin-1")  # binaries too: a name embedded in an image or an archive counts
-        for number, line in enumerate(text.splitlines(), 1):
-            if not OLD.search(line):
-                continue
-            if allowed(path, line):
-                excepted += 1
+            try:
+                text = data.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                text = data.decode("latin-1")  # binaries too: a name embedded in an image or an archive counts
+        mentions = len(OLD.findall(text))
+        if not mentions:
+            continue
+        if path in HISTORY:
+            if hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == HISTORY[path]:
+                excepted += mentions
             else:
+                failures.append(f"{path}: the archived document changed; review it and pin it again")
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            outside = stray(line, ALLOWED.get(path, []))
+            excepted += len(OLD.findall(line)) - outside
+            if outside:
                 failures.append(f"{path}:{number}: {line.strip()[:160]}")
     if failures:
-        print("\n".join(failures))
+        print("\n".join(failures).encode("ascii", "replace").decode())
         print(f"FAIL {len(failures)} reference(s) to the previous identity outside the documented exceptions")
         return 1
-    print(f"PASS no previous identity outside the documented exceptions ({excepted} excepted lines)")
+    print(f"PASS no previous identity outside the documented exceptions ({excepted} excepted mentions)")
     return 0
 
 

@@ -28,7 +28,8 @@ internal static class LegacyMigration
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PhoneBox"));
     }
 
-    // what the agent keeps beside its configuration: anything else in those folders is a program, a log or not ours
+    // what the agent keeps beside its configuration: anything else in those folders is a program, a log, transient state
+    // (usb-handoff.json) or not ours
     private static readonly string[] DataFiles =
     [
         "config.json", "config.json.bak", "config.json.spotify.json", "usb-port.txt", "lan-cert.pfx", "wireless-cert.pfx",
@@ -41,6 +42,18 @@ internal static class LegacyMigration
 
     private static Report Nothing => new(Outcome.NothingToDo, "", []);
     private static Report Stop(string why) => new(Outcome.Blocked, why, []);
+
+    /// <summary>
+    /// Whether a held lock of the previous agent stops this one. On another port the ordinary ORVEX instance may be the one
+    /// holding it, which is no previous agent.
+    /// </summary>
+    internal static bool Blocks(bool lockIsOurs, int port, string ordinaryInstance)
+    {
+        if (lockIsOurs) return false;
+        if (port == 8765 || !Mutex.TryOpenExisting(ordinaryInstance, out var sibling)) return true;
+        sibling.Dispose();
+        return false;
+    }
 
     /// <summary>Takes a named mutex and says whether it is ours; the previous owner may still be on its way out.</summary>
     internal static (Mutex Mutex, bool Owned) Hold(string name, int waitMs)
@@ -63,7 +76,7 @@ internal static class LegacyMigration
             if (File.Exists(Path.Combine(target, "config.json")))
             {
                 // also what completes a migration cut between the rename and the marker
-                if (source is not null) Mark(marker);
+                if (source is not null) TryMark(marker);
                 return Nothing;
             }
             if (source is null) return Nothing;
@@ -71,8 +84,14 @@ internal static class LegacyMigration
             // a link could point anywhere, roots included: nothing is read or written through one
             if (IsLink(from.PilotDir) || IsLink(from.SettingsDir) || IsLink(target))
                 return Stop("Una de las carpetas de configuración es un enlace. Revísalo a mano: no se migra a través de enlaces.");
+            string? aside = null;
             if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any())
-                return Stop($"{target} ya contiene ficheros pero no config.json. Revísalo a mano: no se mezcla ni se sobrescribe.");
+            {
+                // values pushed to an agent run with --config are written here even so: set aside, never overwritten
+                if (Directory.GetFileSystemEntries(target) is not [var only] || Path.GetFileName(only) != "data.json" || IsLink(only))
+                    return Stop(@"%APPDATA%\ORVEX ya contiene ficheros pero no config.json. Revísalo a mano: no se mezcla ni se sobrescribe.");
+                aside = only;
+            }
 
             var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); // relative path -> original
             foreach (var (relative, full) in Data(source)) files[relative] = full;
@@ -95,11 +114,16 @@ internal static class LegacyMigration
                     Copy(original, Path.Combine(staging, relative));
                 }
                 current = "";
+                if (aside is not null)
+                {
+                    Copy(aside, Path.Combine(staging, "data.json.before-migration"));
+                    File.Delete(aside);
+                }
                 if (Directory.Exists(target)) Directory.Delete(target);
                 Directory.Move(staging, target);
             }
             finally { if (Directory.Exists(staging)) Directory.Delete(staging, true); }
-            Mark(marker);
+            TryMark(marker);
 
             var names = files.Keys.Order(StringComparer.OrdinalIgnoreCase).ToList();
             return new(Outcome.Migrated, $"Migrados {names.Count} ficheros desde la instalación anterior. El origen se conserva sin cambios.", names);
@@ -118,10 +142,15 @@ internal static class LegacyMigration
         return (int)info.Attributes != -1 && info.Attributes.HasFlag(FileAttributes.ReparsePoint);
     }
 
-    private static void Mark(string marker)
+    // a marker that cannot be written must not stop an agent whose settings are fine: the next start writes it
+    private static void TryMark(string marker)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
-        File.WriteAllText(marker, DateTimeOffset.Now.ToString("O"));
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
+            File.WriteAllText(marker, DateTimeOffset.Now.ToString("O"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     private static IEnumerable<(string Relative, string Full)> Data(string root)

@@ -164,6 +164,45 @@ public sealed class LegacyMigrationTests : IDisposable
     }
 
     [Fact]
+    public void PushedValuesWrittenBeforeTheMigrationAreSetAside()
+    {
+        PilotInstall();
+        Put(Target, "data.json", "early");
+        Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
+        Assert.Equal("early", File.ReadAllText(Path.Combine(Target, "data.json.before-migration")));
+        Assert.Equal("pushed", File.ReadAllText(Path.Combine(Target, "data.json")));
+    }
+
+    [Fact]
+    public void AMarkerThatCannotBeWrittenStopsNothing()
+    {
+        PilotInstall();
+        Directory.CreateDirectory(Marker); // a folder where the file goes
+        Assert.Equal(LegacyMigration.Outcome.Migrated, Run().Outcome);
+        Assert.Equal(LegacyMigration.Outcome.NothingToDo, Run().Outcome);
+    }
+
+    [Fact]
+    public void AHeldLockBlocksUnlessItIsOurOwnOrdinaryInstanceAndThisIsASecondPort()
+    {
+        var ordinary = "orvex-test-" + Guid.NewGuid().ToString("N");
+        Assert.False(LegacyMigration.Blocks(true, 8765, ordinary));
+        Assert.True(LegacyMigration.Blocks(false, 8765, ordinary));
+        Assert.True(LegacyMigration.Blocks(false, 18765, ordinary)); // the previous agent: no ORVEX is running
+        using var running = new Mutex(false, ordinary);
+        Assert.False(LegacyMigration.Blocks(false, 18765, ordinary));
+        Assert.True(LegacyMigration.Blocks(false, 8765, ordinary));
+    }
+
+    [Fact]
+    public void ARefusalNamesNoFolderOfTheUser()
+    {
+        PilotInstall();
+        Put(Target, "usb-port.txt", "someone's");
+        Assert.DoesNotContain(_root, Run().Message);
+    }
+
+    [Fact]
     public void AnExistingConfigurationIsNeverOverwritten()
     {
         PilotInstall();
