@@ -55,7 +55,7 @@ Los ejecuta el propietario, como usuario estándar, siguiendo la [guía de insta
 
 ## Sesión única de identidad y migración
 
-Pendiente. Hacerla de una vez, con la tablet a mano y en este orden:
+Pendiente. El recorrido completo, con copia de seguridad, comandos y vuelta atrás, está en [PHYSICAL-VALIDATION.md](PHYSICAL-VALIDATION.md); aquí solo se anotan los resultados.
 
 | ID | Prueba | Resultado esperado | Estado |
 |---|---|---|---|
@@ -64,8 +64,6 @@ Pendiente. Hacerla de una vez, con la tablet a mano y en este orden:
 | V28 | Instalar la APK nueva y conectar por USB | Panel «En línea»; icono y nombre ORVEX en el lanzador y en Ajustes rápidos | ⏳ |
 | V29 | Emparejar por Wi-Fi escaneando el QR, con la APK anterior aún instalada | Solo se ofrece ORVEX | ⏳ |
 | V30 | Reiniciar Windows | Arranca un solo agente, ORVEX | ⏳ |
-
-Después: revocar la tablet antigua en `/orvex`, desinstalar la app anterior y repetir la regla de firewall.
 
 V09 y V10 modifican estado de emparejamiento: hacerlos al final. Las negativas de autorización (rutas prohibidas, tokens, repetición de peticiones) están cubiertas por `agent/ORVEX.Agent.Tests` y por [PILOT-PROCEDURE.md](../history/PILOT-PROCEDURE.md) §6.
 

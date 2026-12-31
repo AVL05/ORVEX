@@ -6,10 +6,12 @@ Diseño, migración y exclusiones: [IDENTITY.md](IDENTITY.md). El relevo anterio
 
 **Verificado** (PC de desarrollo y CI): suite .NET, Android (lint, build Debug y Release sin firmar, tests en variante completa y mínima), Playwright completo, instalador Inno Setup, migración de extremo a extremo en un runner desechable, `check-identity` sobre fuentes y artefactos, `check-release`, `check-secrets` y auditoría de dependencias.
 
-**Auditoría independiente** (subagente de seguridad, tres pasadas, solo lectura): sin hallazgos críticos; los señalados están corregidos en esta rama. La última corrección (el `data.json` temprano se aparta renombrando la carpeta) tiene prueba negativa, pero no otra revisión.
+**Commits previos de `develop` incluidos en la PR #1.** `944d0be`: apagar «Ofrecer comandos» cancela la orden que ya esperaba en la tablet (corrección de seguridad), y reinstalar la misma versión conserva la copia de `-Rollback`. `36cc952`: solo documentación de esa auditoría. No estaban en el remoto porque aún no había permiso para subir `develop`. Se integran: son correcciones, la rama parte de ellos y ninguno añade funciones.
 
-**Sin verificar:** la [sesión única con la tablet](VALIDATION-1.0.md) (V26–V30) y la migración sobre la instalación real del propietario.
+**Auditoría independiente final** (subagente de seguridad, solo lectura, 2026-12-31): sin hallazgos críticos ni altos. Uno medio (la app anterior conservaba su acceso Wi-Fi tras migrar) y cinco bajos, corregidos y revisados de nuevo por el mismo auditor, que los da por cerrados. No es la revisión de Codex, que sigue siendo decisión del propietario.
 
-**Referencias restantes a la identidad anterior:** las excepciones de `tools/check-identity.py`, cada una limitada a una frase exacta (los documentos archivados, fijados por contenido): licencia y atribución, `docs/history/`, y los nombres que la migración necesita reconocer.
+**Pendiente, solo con intervención del propietario:** crear la clave de firma de Android ([SIGNING.md](SIGNING.md)) y la [sesión de validación física](PHYSICAL-VALIDATION.md), que incluye migrar la instalación real.
+
+**Referencias restantes a identidades anteriores:** las excepciones de `tools/check-identity.py`, cada una limitada a una frase exacta (los documentos archivados, fijados por contenido): licencia y atribución, `docs/history/`, los nombres que la migración necesita reconocer y la redirección local de la antigua página de administración.
 
 La release 1.0.0 sigue detenida hasta cerrar lo anterior.

@@ -35,7 +35,9 @@ jobs:
       - run: python tools/check-identity.py --self-test
       - run: pip install -r assets/brand/tools/requirements.txt pip-audit==2.10.1
       - run: python assets/brand/tools/verify.py
-      # CVE-2026-137940 (Pillow ImageMath) has no fixed release, and the brand tools do not use ImageMath
+      # CVE-2026-137940 has no fixed release and is only reachable through ImageMath (docs/custom/SECURITY.md): nothing here may use it
+      - run: |
+          if git grep -n ImageMath -- '*.py'; then exit 1; fi
       - run: pip-audit -r assets/brand/tools/requirements.txt --ignore-vuln CVE-2026-137940
       - name: Script tests
         run: python tools/test-copilot-bridge.py

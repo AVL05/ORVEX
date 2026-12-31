@@ -72,7 +72,7 @@ adb install -r app\build\outputs\apk\debug\app-debug.apk
 
 ### Firma de release
 
-La clave es del propietario y no se guarda en el repositorio. Una vez, para crearla (haz copia de seguridad del `.jks` y de la contraseña):
+La clave es del propietario y no se guarda en el repositorio. Creación, custodia, recuperación y limitaciones de SmartScreen en Windows: [SIGNING.md](SIGNING.md). Una vez, para crearla:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\new-android-release-key.ps1
@@ -119,9 +119,8 @@ Para un APK firmado, comprueba además el certificado con `apksigner verify --pr
 ## Lista de comprobación antes de una release
 
 - [ ] CI verde en el commit exacto.
-- [ ] Pruebas físicas de [VALIDATION-1.0.md](VALIDATION-1.0.md) superadas.
+- [ ] [Sesión de validación física](PHYSICAL-VALIDATION.md) superada.
 - [ ] Revisión independiente de seguridad cerrada.
-- [ ] Clave de firma Android creada y respaldada por el propietario.
-- [ ] Decisión sobre firma de código en Windows.
+- [ ] Clave de firma Android creada y con la [copia de recuperación comprobada](SIGNING.md).
 - [ ] Versión y [CHANGELOG](../../CHANGELOG.md) actualizados.
 - [ ] Sumas SHA-256 publicadas junto a los artefactos.

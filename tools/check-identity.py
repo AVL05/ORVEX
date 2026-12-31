@@ -31,7 +31,7 @@ ALLOWED = {
     "agent/ORVEX.Agent/THIRD-PARTY-NOTICES.txt": [r"derived from PhoneBox \(" + URL + r"\)"],
     "tools/check-release.py": [r"'" + URL + r"' in links"],
     "docs/custom/IDENTITY.md": [r"ORVEX deriva de PhoneBox \(Ersin KOÇ, MIT\)", r"`%LOCALAPPDATA%\\PhoneBoxPilot` \(piloto\)",
-                                r"`%APPDATA%\\PhoneBox`\.", r"`net\.oxog\.phonebox\.deskpanel`"],
+                                r"`%APPDATA%\\PhoneBox`\.", r"`net\.oxog\.phonebox\.deskpanel`", r"^El nombre de trabajo «Jarvis» y", r"`/jarvis` redirige, solo en el puerto local"],
     "agent/ORVEX.Agent/LegacyMigration.cs": [r'LegacyMutexName = @"Local\\PhoneBox\.Agent"',
                                              r'LocalApplicationData\), "PhoneBoxPilot"\)', r'ApplicationData\), "PhoneBox"\)\)'],
     "packaging/orvex/Install-Orvex.ps1": [r"\$LegacyProcess = 'PhoneBoxAgent'", r"\$StartupDir 'PhoneBox\.lnk'",

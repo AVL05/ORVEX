@@ -114,9 +114,16 @@ Siguen pendientes la revisión independiente de Codex y la validación física; 
 | npm (`tools/ui-tests`) | Sin vulnerabilidades | — |
 | Android, ejecución (12 artefactos) | Sin vulnerabilidades conocidas (OSV) | — |
 | Android, solo pruebas | `org.json` actualizado a 20260719. Quedan avisos en `guava` y `bcprov`, transitivos de las herramientas de prueba; no van en el APK | Revisar al actualizar Robolectric |
-| Python (`assets/brand/tools`, solo genera la marca) | Pillow 13.0.0: CVE-2026-137940 (`ImageMath`), sin versión corregida; el repositorio no usa `ImageMath` | Actualizar cuando exista parche |
+| Python (`assets/brand/tools`, solo genera la marca) | Pillow 13.0.0: CVE-2026-137940, sin versión corregida | No afecta al producto; análisis abajo |
 
 Las alertas de Dependabot sobre Pillow se evalúan contra la rama por defecto, `main`, que conserva 12.1.1. `develop` ya usa 13.0.0; las alertas se cerrarán al promocionar, salvo la que no tiene parche.
+
+**Pillow, CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, media, solo disponibilidad).** La división o el módulo de `ImageMath` sobre una imagen de enteros de 32 bits manipulada detiene el proceso.
+
+- *Distribución:* Pillow no va en el agente, el instalador ni la APK. Solo lo usan `generate.py` y `verify.py`, en desarrollo y en la CI.
+- *Alcance:* ninguno de los dos usa `ImageMath`, y solo abren imágenes versionadas en el repositorio o generadas por ellos. No hay entrada no confiable; en una PR ajena, lo peor sería una CI fallida, sin secretos y con permiso de solo lectura.
+- *Mitigación:* la CI ignora **solo** ese identificador y falla si algún Python del repositorio menciona `ImageMath`. Cualquier otra vulnerabilidad sigue rompiéndola.
+- *Alternativa:* bajar de versión no sirve (afecta a todas) y sustituir Pillow no reduce un riesgo que no es alcanzable. Se actualizará al publicarse el parche.
 
 ### Permisos Android
 
@@ -209,5 +216,5 @@ Revisión del agente principal sobre `c294d29`. **No sustituye a la revisión in
 
 - El WebView admite HTTP sin cifrar para el widget heredado Custom HTML (`network_security_config.xml`). La conexión con el agente no depende de ello.
 - La APK `debug` permite depurar el WebView por `adb`. Para uso diario, la APK `release` firmada.
-- `TrustedUpdateRepos` apunta a `AVL05/ORVEX`, que no existe: la autoactualización queda inerte.
-- Dependabot: `pillow` (CVE-2026-137940, sin versión corregida) en las herramientas de marca; no se distribuye.
+- No hay repositorio de actualizaciones de confianza (`ShippedUpdateRepos` vacío): la autoactualización queda inerte hasta que existan releases firmadas.
+- Pillow (CVE-2026-137940) en las herramientas de marca: no se distribuye ni es alcanzable; ver «Dependencias».
