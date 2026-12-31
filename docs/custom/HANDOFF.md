@@ -6,7 +6,7 @@ Diseño, migración y exclusiones: [IDENTITY.md](IDENTITY.md). El relevo anterio
 
 **Verificado** (PC de desarrollo y CI): suite .NET, Android (lint, build Debug y Release sin firmar, tests en variante completa y mínima), Playwright completo, instalador Inno Setup, migración de extremo a extremo en un runner desechable, `check-identity` sobre fuentes y artefactos, `check-release`, `check-secrets` y auditoría de dependencias.
 
-**Auditoría independiente** (subagente de seguridad, dos pasadas, solo lectura): sin hallazgos críticos; los señalados están corregidos en esta rama. La corrección de la segunda pasada no ha tenido una tercera revisión.
+**Auditoría independiente** (subagente de seguridad, tres pasadas, solo lectura): sin hallazgos críticos; los señalados están corregidos en esta rama. La última corrección (el `data.json` temprano se aparta renombrando la carpeta) tiene prueba negativa, pero no otra revisión.
 
 **Sin verificar:** la [sesión única con la tablet](VALIDATION-1.0.md) (V26–V30) y la migración sobre la instalación real del propietario.
 
