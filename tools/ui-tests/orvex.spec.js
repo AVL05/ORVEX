@@ -122,6 +122,31 @@ test('AI: a session that needs the user raises the banner (decision stays on the
   await expect(ai.locator('.ai-ev').first()).toContainText('ended');
 });
 
+test('AI: an agent that restarts gives its sessions new ids, which is not a session that ended and another that appeared', async ({ page }) => {
+  await open(page);
+  await section(page, 2);
+  await quiet(page);
+  const [a, b] = frame([{ tool: 'claude', status: 'busy' }, { tool: 'claude', status: 'idle', startedAt: 5000 }]);
+  await feed(page, [a, b]);
+  const kinds = () => page.evaluate(async () => (await import('/panel/main.js')).sessionLog.map((e) => e.id + ' ' + e.kind));
+  expect(await kinds()).toEqual(['s0 started', 's1 started']);
+  await feed(page, [{ ...a, id: 'n0' }, { ...b, id: 'n1', status: 'busy' }]); // a real change is still told
+  expect(await kinds()).toEqual(['s0 started', 's1 started', 'n1 busy']);
+  await feed(page, [{ ...a, id: 'n0' }, { ...b, id: 'other', startedAt: 9000 }]); // another session is another session
+  expect((await kinds()).slice(3)).toEqual(['other started', 'n1 ended']);
+});
+
+test('AI: a long session title never hides what happened to it', async ({ page }) => {
+  await open(page);
+  await section(page, 2);
+  await quiet(page);
+  await feed(page, frame([{ tool: 'claude', status: 'busy', title: 'A very long conversation title '.repeat(6) }]));
+  const row = page.locator('.ox-ai .ai-ev').first(), what = row.locator('.ai-ev-x span');
+  await expect(what).toHaveText('appeared');
+  const [r, w] = [await row.boundingBox(), await what.boundingBox()];
+  expect(w.x + w.width).toBeLessThanOrEqual(r.x + r.width + 1);
+});
+
 test('AI: Spanish labels', async ({ page }) => {
   await open(page, { lang: 'es' });
   await section(page, 2);

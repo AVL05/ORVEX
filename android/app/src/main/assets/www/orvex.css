@@ -110,7 +110,7 @@ body.orvex .ai-note { font-size: 13px; color: var(--muted); line-height: 1.45; }
 body.orvex .ai-tl { flex: 1; min-height: 0; overflow: auto; background: rgba(255,255,255,.03); border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
 body.orvex .ai-tl-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; } body.orvex .ai-tl-h b { font-size: 17px; } body.orvex .ai-tl-h small { color: var(--muted); font-size: 12px; }
 body.orvex .ai-ev { display: grid; grid-template-columns: 84px 10px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 15px; min-height: 32px; white-space: nowrap; }
-body.orvex .ai-ev-x { overflow: hidden; text-overflow: ellipsis; }
+body.orvex .ai-ev-x { display: flex; gap: 1ch; min-width: 0; } body.orvex .ai-ev-x b { min-width: 0; overflow: hidden; text-overflow: ellipsis; } body.orvex .ai-ev-x span { flex: none; }
 body.orvex .ai-ev-t { color: var(--muted); font-variant-numeric: tabular-nums; } body.orvex .ai-ev-d { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; }
 body.orvex .ai-ev.busy .ai-ev-d { background: #f59e0b; } body.orvex .ai-ev.waiting .ai-ev-d { background: #ef4444; } body.orvex .ai-ev.completed .ai-ev-d { background: #22c55e; } body.orvex .ai-ev.aborted .ai-ev-d { background: #a78bfa; }
 

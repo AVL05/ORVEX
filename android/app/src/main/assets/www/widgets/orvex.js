@@ -103,7 +103,7 @@ W['ox-ai'] = {
       if (key === tlSig) return;
       tlSig = key;
       const kids = log.length ? log.map((e) => h('div', 'ai-ev ' + e.kind, h('span', 'ai-ev-t', fmtHM(new Date(e.at))),
-        h('span', 'ai-ev-d'), h('span', 'ai-ev-x', h('b', null, e.name || (e.tool === 'codex' ? T.codex : T.claude)), ' ' + (T.ev[e.kind] || e.kind)))) : [h('div', 'ai-empty', T.tlEmpty)];
+        h('span', 'ai-ev-d'), h('span', 'ai-ev-x', h('b', null, e.name || (e.tool === 'codex' ? T.codex : T.claude)), h('span', null, T.ev[e.kind] || e.kind)))) : [h('div', 'ai-empty', T.tlEmpty)];
       tl.replaceChildren(h('div', 'ai-tl-h', h('b', null, T.timeline), h('small', null, T.tlNote)), ...kids);
     };
 
