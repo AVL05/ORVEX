@@ -343,6 +343,40 @@ test('Home: the volume slider is filled up to its value', async ({ page }) => {
   await expect.poll(() => home.locator('.hm-range').evaluate((el) => el.style.getPropertyValue('--p'))).toBe('40%');
 });
 
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true });
+  // desktop Chromium keeps the drag for the slider by itself; the tablet's WebView turned the page unless the style says so
+  const keeps = (slider) => expect(slider).toHaveCSS('touch-action', 'pan-y');
+  /** Drags a finger sideways over the slider, from one share of its width to another, and says how far the pager moved. */
+  async function drag(page, slider, from, to) {
+    const cdp = await page.context().newCDPSession(page), b = await slider.boundingBox();
+    const at = (k) => [{ x: b.x + b.width * k, y: b.y + b.height / 2 }], left = () => page.evaluate(() => document.getElementById('pager').scrollLeft);
+    const before = await left();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from) });
+    for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(from + (to - from) * i / 12) }); await page.waitForTimeout(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(900);
+    return Math.abs(await left() - before);
+  }
+
+  test('dragging a volume slider moves the volume and never turns the page', async ({ page }) => {
+    const box = await mmPage(page, { media: MEDIA, audio: AUDIO, obs: OBS });
+    for (const slider of [box.locator('.mm-master input'), box.locator('.mm-srow input').first()]) {
+      await expect(slider).toBeEnabled();
+      await keeps(slider);
+      expect(await drag(page, slider, 0.9, 0.1)).toBeLessThan(2);
+      expect(await drag(page, slider, 0.1, 0.9)).toBeLessThan(2);
+    }
+    expect((await page.evaluate(() => window.__pilotWrites)).at(-1).body.volume).toBeGreaterThan(80);
+  });
+
+  test('Home: dragging the volume slider never turns the page', async ({ page }) => {
+    const home = await homePage(page, { media: MEDIA, audio: AUDIO, obs: OBS_ON, quick: QUICK });
+    await keeps(home.locator('.hm-range'));
+    expect(await drag(page, home.locator('.hm-range'), 0.9, 0.1)).toBeLessThan(2);
+  });
+});
+
 test('with the controls off every control is disabled and the page says why', async ({ page }) => {
   const box = await mmPage(page, { media: { ...MEDIA, controlsEnabled: false }, audio: { ...AUDIO, controlsEnabled: false }, obs: OBS });
   await expect(box.locator('.mm-title')).toHaveText('Blue in Green');
