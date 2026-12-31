@@ -227,8 +227,13 @@ public sealed class PilotHookChannelTests : IAsyncLifetime
         Start();
         foreach (var line in new[] { "not json", "{\"v\":2,\"ev\":\"permission\"}", "{\"v\":1,\"ev\":\"stop\",\"session_id\":\"x\",\"cwd\":\"C:\\\\\",\"tool_name\":\"Bash\"}", new string('x', 20000) })
         {
-            using var c = await RawSend(line, newline: line.Length < 20000);
-            Assert.True(await ReadLine(c) is null or "{\"decision\":\"none\"}");
+            try
+            {
+                using var c = await RawSend(line, newline: line.Length < 20000);
+                Assert.True(await ReadLine(c) is null or "{\"decision\":\"none\"}");
+            }
+            // past the line limit the channel may close while the client is still writing: that is the refusal too
+            catch (IOException) when (line.Length >= 20000) { }
         }
         Assert.Empty(_store.Pending());
     }
