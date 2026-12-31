@@ -52,7 +52,7 @@
              be granted to an installed app, so no other app on the phone can read it. -->
         <provider
             android:name=".UsbKeyProvider"
-            android:authorities="net.oxog.phonebox.deskpanel.usb"
+            android:authorities="io.github.avl05.orvex.usb"
             android:exported="true"
             android:readPermission="android.permission.DUMP"
             android:writePermission="android.permission.DUMP" />
@@ -67,26 +67,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Pairing without USB: the QR code on the computer's settings page. Android 12+ opens unverified https
-                 links in the browser; that page then offers phonebox://pair (the second filter). -->
+            <!-- ORVEX pairing link (Phase 11): io.github.avl05.orvex://pair?... from the QR code on the computer, opened with the stock camera app -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="ersinkoc.github.io" android:pathPrefix="/phonebox/pair" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="phonebox" android:host="pair" />
-            </intent-filter>
-            <!-- ORVEX pairing link (Phase 11): orvex://pair?... from the QR code on the computer, opened with the stock camera app -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="orvex" android:host="pair" />
+                <data android:scheme="io.github.avl05.orvex" android:host="pair" />
             </intent-filter>
         </activity>
 
@@ -112,9 +98,9 @@
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
         <!-- What a long press on the Send to Mac tile opens. Android sends a tile's long press to the one activity of the app
-             that has this filter, for every tile of the app, so the PhoneBox tile's goes here too: BridgeActivity hands that
+             that has this filter, for every tile of the app, so the ORVEX tile's goes here too: BridgeActivity hands that
              one on to App info, as before. Disabled until Phone bridge is turned on (BridgeEntryPoints), so for everyone
-             else a long press on the PhoneBox tile opens App info straight away, without this app starting at all. -->
+             else a long press on the ORVEX tile opens App info straight away, without this app starting at all. -->
         <activity-alias
             android:name=".BridgeTilePreferences"
             android:enabled="false"
@@ -203,7 +189,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- Quick Settings tile (Edit tiles › PhoneBox): opens the panel. Tiles exist from Android 7.0; below that the
+        <!-- Quick Settings tile (Edit tiles › ORVEX): opens the panel. Tiles exist from Android 7.0; below that the
              service is disabled (values/bools.xml vs values-v24). -->
         <service
             android:name=".PanelTile"

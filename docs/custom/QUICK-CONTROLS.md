@@ -1,7 +1,7 @@
 # Controles rápidos (Fase 09)
 
-Todo lo nuevo está **desactivado por defecto** y se activa solo en el PC, en `http://127.0.0.1:8765/jarvis › Controles rápidos de la tablet`.
-Esa página y su API (`/api/jarvis/*`) solo existen en el puerto local: el túnel USB no las sirve (probado en `QuickControlsTests`).
+Todo lo nuevo está **desactivado por defecto** y se activa solo en el PC, en `http://127.0.0.1:8765/orvex › Controles rápidos de la tablet`.
+Esa página y su API (`/api/orvex/*`) solo existen en el puerto local: el túnel USB no las sirve (probado en `QuickControlsTests`).
 
 ## Qué hay
 | Función | Interruptor en el PC | Qué puede hacer la tablet |
@@ -13,7 +13,7 @@ Esa página y su API (`/api/jarvis/*`) solo existen en el puerto local: el túne
 | Controles multimedia | `pilotControls.mediaControls` (Fase 07) | Reproducción, volumen general y por aplicación |
 
 ## Accesos rápidos a aplicaciones
-- Se añaden en `/jarvis` (nombre, ruta de un `.exe` local, argumentos opcionales, activo, en Inicio, orden). Hay sugerencias de un clic para VS Code, Spotify,
+- Se añaden en `/orvex` (nombre, ruta de un `.exe` local, argumentos opcionales, activo, en Inicio, orden). Hay sugerencias de un clic para VS Code, Spotify,
   OBS y Steam si están en su ruta habitual; **nada se añade ni se ejecuta solo**.
 - La tablet recibe `{id, name, available, hasIcon, home}` por `GET /api/quick` y envía `POST /api/quick/launch {"id":"q…"}`. El identificador es opaco
   (`q` + 12 hex generados en el PC). **Nunca** viaja una ruta, un argumento, un comando ni un nombre de proceso (ni de ida ni de vuelta).

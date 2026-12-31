@@ -30,7 +30,7 @@ test('a break in the pushed-value version chain refetches the list', async ({ pa
   await instrumentPushGets(page);
   await page.evaluate(async () => {
     const main = await import('/panel/main.js');
-    window.PhoneBoxDemo.emit('push', { baseVersion: main.pushVersion + 5, version: main.pushVersion + 6, key: 'lost', item: { data: 1, at: Date.now(), expiresAt: null } });
+    window.OrvexDemo.emit('push', { baseVersion: main.pushVersion + 5, version: main.pushVersion + 6, key: 'lost', item: { data: 1, at: Date.now(), expiresAt: null } });
   });
   await expect.poll(async () => page.evaluate(() => window.__pushGets)).toBeGreaterThan(0);
   await expect.poll(async () => page.evaluate(async () => (await import('/panel/main.js')).D.push.lost)).toBeUndefined();
@@ -41,7 +41,7 @@ async function showPushWidgets(page, keys) {
   await page.goto('/panel/style.css');
   await page.evaluate((keys) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en', idleReturnSec: 0 },
       pages: [{ id: 'one', title: 'One', enabled: true, widgets: keys.map((key, i) => (
         { id: 'p' + i, type: 'push', x: i * 6, y: 0, w: 6, h: 4, options: { key, title: 'Key ' + key } })) }],

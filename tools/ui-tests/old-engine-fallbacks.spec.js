@@ -31,7 +31,7 @@ async function open(page, widgets, shortcuts = []) {
   await page.route((url) => url.pathname.endsWith('/agent/api/shortcuts/icon'), (route) => route.fulfill({ contentType: 'image/svg+xml', body: svg }));
   await page.addInitScript((config) => {
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   }, JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts,
     pages: [{ id: 'old-engine', title: 'Old engine', widgets: widgets.map((w, i) => ({ id: 'w' + i, ...w })) }],

@@ -18,7 +18,7 @@ async function show(page, { history = true, inStack = false, options = { focus: 
         ? { id: 'st', type: 'stack', x: 5, y: 0, w: 7, h: 4, options: { widgets: stackCards || [{ type: 'clock', enabled: true }, { type: 'focushistory', enabled: true }] } }
         : { id: 'fh', type: 'focushistory', x: 5, y: 0, w: 7, h: fhH });
     }
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0, language },
       pages: pageOn ? [{ id: 'p', title: 'Focus', widgets }]
         // the timer on one page, and the history on a second page that is turned off

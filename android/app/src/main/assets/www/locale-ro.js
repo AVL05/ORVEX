@@ -1,5 +1,5 @@
 // ORVEX interface translations. See docs/DEVELOPMENT.md for the locale checks.
-window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(window.OrvexLocaleData || {}, {
   "ro": {
     "strings": {
       "s.llamaswap.title": "Statistici llama-swap",
@@ -1040,7 +1040,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.macroHint": "keys:… apasă taste, text:… tastează, wait:300 așteaptă (milisecunde), shortcut:id rulează altă scurtătură. if:running:spotify … else … endif rulează pașii dintre ele doar când condiția este îndeplinită (running:program, muted, on:shortcut-id, push:key; ! în față o inversează). clipboard:… pune text în clipboard, paste:… lipește text prin clipboard și pune la loc ce era copiat. {clipboard} într-un pas text, clipboard sau paste este înlocuit cu ce se află în clipboard. page:id comută telefonul pe o pagină (id, număr, next sau prev).",
       "s.k.textHint": "{clipboard} este înlocuit cu textul din clipboard (primele 10.000 de caractere).",
       "s.k.clipboardWarn": "Textul tastat trece prin instrumentul de tastare al sistemului, așa că pe Mac sau Linux o parolă copiată poate apărea în lista de procese cât timp este tastată. Dacă tastezi {clipboard} într-un terminal, se rulează orice ai copiat acolo. paste: își ține textul în afara istoricului clipboardului Windows și a clipboardului din cloud, iar apoi pune la loc textul care era copiat (o imagine sau fișiere copiate nu se păstrează: clipboardul rămâne gol); pe Mac, Clipboard universal îl poate sincroniza totuși cu celelalte dispozitive ale tale.",
-      "s.k.macosPermission": "macOS cere o singură dată să permiți PhoneBoxAgent în Configurări sistem › Confidențialitate și securitate › Accesibilitate.",
+      "s.k.macosPermission": "macOS cere o singură dată să permiți ORVEX în Configurări sistem › Confidențialitate și securitate › Accesibilitate.",
       "s.k.linuxNeedsXdotool": "Necesită xdotool (X11) sau wtype ori ydotool (Wayland; KDE Plasma/GNOME necesită ydotool).",
       "s.k.stateKey": "Stare dintr-o valoare trimisă (opțional)",
       "s.k.offArgs": "Argumente pentru oprire",
@@ -1082,7 +1082,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.adv.phoneApp": "Aplicația de telefon",
       "s.adv.upToDate": "(la zi)",
       "s.adv.needsUsb": "(necesită USB)",
-      "s.adv.notInstalledCopy": "nu este copia instalată, se actualizează singură doar din %LOCALAPPDATA%\\PhoneBox\\app",
+      "s.adv.notInstalledCopy": "nu este copia instalată, se actualizează singură doar din %LOCALAPPDATA%\\ORVEX\\app",
       "s.adv.notSeenYet": "nevăzut încă",
       "s.adv.log": "Jurnal",
       "s.kiosk.pin": "Fixează panoul: Ecranul de pornire și Recente rămân pe el (Android cere o singură dată; ține apăsate împreună Înapoi și Prezentare generală ca să-l anulezi)",
@@ -1533,7 +1533,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Grok": "Grok",
       "Mistral Vibe": "Mistral Vibe",
       "Guided breathing; tap to start or stop.": "Respirație ghidată; atinge pentru a porni sau a opri.",
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML (cu <style> și <script>; phonebox.on('state', fn) primește datele)",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML (cu <style> și <script>; orvex.on('state', fn) primește datele)",
       "Hacker News": "Hacker News",
       "Haptic feedback": "Feedback haptic",
       "Haptics": "Haptică",
@@ -1939,7 +1939,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "World clocks, forecast and calendar.": "Ceasuri mondiale, prognoză și calendar.",
       "Your automation rules: which ones hold right now, and a button to pause them all for an hour.": "Regulile tale de automatizare: care se aplică acum și un buton pentru a le pune pe toate pe pauză timp de o oră.",
       "Your next calendar event, big, with a countdown; during an event, how much of it is left.": "Următorul tău eveniment din calendar, mare, cu numărătoare inversă; în timpul unui eveniment, cât a mai rămas din el.",
-      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.phonebox.": "Propriul tău HTML, CSS și JavaScript într-un sandbox, alimentat cu datele PC-ului prin window.phonebox.",
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.orvex.": "Propriul tău HTML, CSS și JavaScript într-un sandbox, alimentat cu datele PC-ului prin window.orvex.",
       "Your own quotes, one per line ('text — author'); empty = built-in": "Propriile tale citate, unul pe linie ('text — autor'); gol = cele integrate",
       "Your rules and what they push: on-air sign, webhook values and the notification inbox.": "Regulile tale și ce trimit: semnul „În emisie”, valorile webhook și căsuța de notificări.",
       "a GitHub review is requested": "se cere un review GitHub",

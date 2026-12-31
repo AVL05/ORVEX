@@ -4,7 +4,7 @@ async function show(page, type, options = {}, { w = 12, h = 6, x = 0, y = 0, wid
   await page.goto('/panel/style.css');
   await page.evaluate(({ type, options, w, h, x, y, widgets }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'controls', title: 'Controls', widgets: [{ id: 'control', type, x, y, w, h, options }, ...widgets] }] }));
   }, { type, options, w, h, x, y, widgets });
   await page.goto('/panel/');
@@ -477,7 +477,7 @@ test('Spotify library asks to reconnect when the account has not allowed playlis
   await show(page,'spotify-library');
   await reconnect();
   await expect(page.locator('.w .deck-empty')).toHaveText('Reconnect Spotify in desktop settings to allow playlists');
-  await page.evaluate(()=>{const c=JSON.parse(localStorage.getItem('pb-demo-config'));c.display={language:'tr'};localStorage.setItem('pb-demo-config',JSON.stringify(c));});
+  await page.evaluate(()=>{const c=JSON.parse(localStorage.getItem('orvex-demo-config'));c.display={language:'tr'};localStorage.setItem('orvex-demo-config',JSON.stringify(c));});
   await page.goto('/panel/');
   await reconnect();
   await expect(page.locator('.w .deck-empty')).toHaveText(/Spotify'ı masaüstü ayarlarından yeniden bağlayın/);
@@ -562,7 +562,7 @@ test('Plex playlists lists the configured Plex playlists',async({page})=>{
   await page.goto('/panel/style.css');
   await page.evaluate(()=>{
     localStorage.clear();
-    localStorage.setItem('pb-demo-config',JSON.stringify({night:{enabled:false},shortcuts:[],
+    localStorage.setItem('orvex-demo-config',JSON.stringify({night:{enabled:false},shortcuts:[],
       controls:{actions:[{id:'plex-chill',label:'Chill',kind:'plex-playlist',target:'12',enabled:true},{id:'plex-focus',label:'Focus',kind:'plex-playlist',target:'13',enabled:true},
         {id:'spotify-one',label:'Spotify one',kind:'playlist',target:'spotify:playlist:37i9dQZF1DX4WYpdgoIcn6',enabled:true}],profiles:[]},
       pages:[{id:'controls',title:'Controls',widgets:[{id:'control',type:'plex-playlists',x:0,y:0,w:12,h:6,options:{}}]}]}));
@@ -654,7 +654,7 @@ test('radio cards ignore overlapping taps while a station toggle command is in f
   await page.goto('/panel/');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false },
       shortcuts: [],
       controls: {
@@ -771,7 +771,7 @@ test('meeting-status renders live on-air state and out-of-order work/push polls 
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: 'en', idleReturnSec: 0 },
       pages: [{
@@ -857,13 +857,13 @@ test('Control Deck settings update on input without blur and Smart Stack canvas 
   await expect(page.locator('[data-bind="ping.host"]')).toBeVisible();
 
   await page.evaluate(() => {
-    const cfgObj = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const cfgObj = JSON.parse(localStorage.getItem('orvex-demo-config'));
     const eleven = Array.from({ length: 11 }, (_, i) => ({ id: `card-seed-${i}`, type: 'clock', enabled: true, options: {} }));
     cfgObj.pages = [{
       id: 'stack-page', title: 'Stack Page', enabled: true,
       widgets: [{ id: 'st1', type: 'stack', x: 0, y: 0, w: 6, h: 4, options: { widgets: eleven, interval: 10, showDots: true } }],
     }];
-    localStorage.setItem('pb-demo-config', JSON.stringify(cfgObj));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(cfgObj));
   });
   await page.reload();
   await expect(page.locator('#save')).toBeDisabled();
@@ -879,7 +879,7 @@ test('Control Deck settings update on input without blur and Smart Stack canvas 
   await page.keyboard.press('Control+s');
   await expect(page.locator('#save')).toBeDisabled();
 
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')));
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')));
   expect(saved.controls.spotifyClientId).toBe('cid-live');
   expect(saved.controls.profiles[0].actions).toEqual(['build', 'tests']);
 
@@ -889,7 +889,7 @@ test('Control Deck settings update on input without blur and Smart Stack canvas 
     const stackEl = document.querySelector('#canvas .wb');
     const drop = (type) => {
       const dt = new DataTransfer();
-      dt.setData('application/phonebox-widget-type', type);
+      dt.setData('application/orvex-widget-type', type);
       stackEl.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
     };
     drop('pomodoro');
@@ -908,7 +908,7 @@ test('power buttons in a small widget do not lie on top of each other', async ({
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'controls', title: 'Controls', widgets: [{ id: 'control', type: 'power-controls', x: 0, y: 0, w: 3, h: 2, options: {} }] }] }));
   });
   await page.goto('/panel/');
@@ -932,7 +932,7 @@ test.describe('power buttons under a finger', () => {
     await page.goto('/panel/style.css');
     await page.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], controls: { allowPower: true },
+      localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], controls: { allowPower: true },
         pages: [{ id: 'controls', title: 'Controls', widgets: [{ id: 'control', type: 'power-controls', x: 0, y: 0, w: 3, h: 2, options: {} }] }] }));
     });
     await page.goto('/panel/');

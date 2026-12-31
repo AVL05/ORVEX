@@ -1,6 +1,6 @@
 // ORVEX interface translations for the Apps (this device) widget (#1201). See docs/DEVELOPMENT.md for the locale checks.
 // Merged deeply into the other packs: a plain top-level assign would replace whole language entries.
-function pbPhoneAppsMerge(prev, extra) {
+function orvexPhoneAppsMerge(prev, extra) {
   const next = { ...prev };
   for (const [lang, pack] of Object.entries(extra)) {
     const old = next[lang] || {};
@@ -13,7 +13,7 @@ function pbPhoneAppsMerge(prev, extra) {
   }
   return next;
 }
-window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(orvexPhoneAppsMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "phoneapps.needsApp": "Open this page in the ORVEX app to see the device's apps",
@@ -34,8 +34,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "de": {
     "strings": {
-      "phoneapps.needsApp": "Öffne diese Seite in der PhoneBox-App, um die Apps des Geräts zu sehen",
-      "phoneapps.updateApp": "Aktualisiere die PhoneBox-App auf diesem Gerät, um seine Apps zu sehen"
+      "phoneapps.needsApp": "Öffne diese Seite in der ORVEX-App, um die Apps des Geräts zu sehen",
+      "phoneapps.updateApp": "Aktualisiere die ORVEX-App auf diesem Gerät, um seine Apps zu sehen"
     },
     "catalog": {
       "Apps (this device)": "Apps (dieses Gerät)",
@@ -118,8 +118,8 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   },
   "nl": {
     "strings": {
-      "phoneapps.needsApp": "Open deze pagina in de PhoneBox-app om de apps van het apparaat te zien",
-      "phoneapps.updateApp": "Werk de PhoneBox-app op dit apparaat bij om zijn apps te zien"
+      "phoneapps.needsApp": "Open deze pagina in de ORVEX-app om de apps van het apparaat te zien",
+      "phoneapps.updateApp": "Werk de ORVEX-app op dit apparaat bij om zijn apps te zien"
     },
     "catalog": {
       "Apps (this device)": "Apps (dit apparaat)",

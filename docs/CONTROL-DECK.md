@@ -38,9 +38,7 @@ This document tracks implementation and evidence; a catalog entry or demo is not
   physical-phone audio playback are not established by these local checks. Power, service, foreground-window and
   display mutations were not run against the user's active work.
 
-For publication, follow [RELEASING.md](RELEASING.md): exact-commit CI, native builds/smokes, signed APK, release tag,
-checksums/provenance, downloaded Windows-binary smoke and physical-device version/preservation checks. Unit tests,
-preview data and catalog entries do not replace those checks.
+Unit tests, preview data and catalog entries do not replace physical-device checks.
 
 ## Setup
 
@@ -130,8 +128,8 @@ Plex control needs a Plex Companion player such as Caldera Amp on this computer.
 - Settings: open **Control Deck** in desktop settings, then **Plex music control**. Enter the server address and the token, keep the player address at `http://127.0.0.1:32500` unless your player listens elsewhere, then use **Check Plex connection**. To add a playlist, add a control of kind `plex-playlist`, press **Load Plex playlists** and choose one.
 - The server address can be a computer on the internet behind a reverse proxy, not only one on your network. The token is sent to that server only, never to the player. Neither the address nor the token goes to the phone, and the phone sends only an id.
 - The agent talks to the server you entered and to the player address. It does not use `plex.tv` and does not start any program.
-- PhoneBox reads and controls Plex only while an enabled page shows a Plex queue or Plex playlists widget, or while you use the Plex section of the settings page. Hide the page and it stops on the next poll. The settings page sends a request only when you press **Check Plex connection** or **Load Plex playlists**, or when you open a Plex playlists widget's options and no list is loaded yet. These requests use the settings you saved: with unsaved Plex fields the page asks you to save first.
-- Caldera Amp listens on all network interfaces and accepts Plex Companion commands without a token. That is Caldera's own behavior, not PhoneBox's: anyone on your local network can control it. PhoneBox opens no port and does not pass the player's address on.
+- ORVEX reads and controls Plex only while an enabled page shows a Plex queue or Plex playlists widget, or while you use the Plex section of the settings page. Hide the page and it stops on the next poll. The settings page sends a request only when you press **Check Plex connection** or **Load Plex playlists**, or when you open a Plex playlists widget's options and no list is loaded yet. These requests use the settings you saved: with unsaved Plex fields the page asks you to save first.
+- Caldera Amp listens on all network interfaces and accepts Plex Companion commands without a token. That is Caldera's own behavior, not ORVEX's: anyone on your local network can control it. ORVEX opens no port and does not pass the player's address on.
 - The queue widget shows the current track and the next 30. Covers, the rating button and a generic music source are not part of this step.
 
 Tasks and development servers use executable shortcut IDs. Only processes launched by that binding are stopped;
@@ -167,7 +165,7 @@ for five seconds. Microphones are never read: an output without a listed monitor
 `node.dont-reconnect`, so PipeWire leaves them unlinked rather than moving them to the microphone when their output or
 application goes away. That property is PipeWire's, so meters start only when `pactl info` names a server "on
 PipeWire"; under PulseAudio itself no capture starts and the levels stay at 0. KDE Plasma still lists any monitor capture as "using the microphone" in its tray (as it does for
-other mixers' meters), so the indicator shows PhoneBox while the meters run. Ducking, which waits for signal on a
+other mixers' meters), so the indicator shows ORVEX while the meters run. Ducking, which waits for signal on a
 microphone, does not start on Linux. On macOS, on Linux without `pactl`, and on Linux
 where `pactl` has not yet reached a sound server (PipeWire without pipewire-pulse), master volume/media controls
 remain available. Once `pactl` has answered, a sound server that stops answering shows the audio widgets as
@@ -213,9 +211,9 @@ The **Equalizer** widget is a ten-band graphic equalizer (31, 62, 125, 250, 500 
 the computer plays. It needs PipeWire with `pw-cli`, `pw-dump` and `pactl` (the package that provides `pactl` is
 `pipewire-pulse` or `pulseaudio-utils`); without them, and on Windows and macOS, the widget says it is unavailable.
 
-- **Turn on** starts a PipeWire filter chain of peaking filters (one octave wide) as an output named "PhoneBox EQ". It
+- **Turn on** starts a PipeWire filter chain of peaking filters (one octave wide) as an output named "ORVEX EQ". It
   plays into the output that was the default and becomes the default, so every application goes through it.
-- **Turn off** makes the previous output the default again and stops the chain. The PhoneBox agent only ever stops
+- **Turn off** makes the previous output the default again and stops the chain. The ORVEX agent only ever stops
   the process it started itself.
 - A fader changes its band while the sound plays; it sends once the finger lifts, in half-dB steps within ±12 dB.
   **Reset** sets every band to 0 dB. The curve and the on/off choice are kept in `equalizer.json` next to `agent.log`,

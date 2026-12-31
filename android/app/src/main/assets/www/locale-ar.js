@@ -1,5 +1,5 @@
 // ORVEX interface translations. See docs/DEVELOPMENT.md for the locale checks.
-window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(window.OrvexLocaleData || {}, {
   "ar": {
     "strings": {
       "s.ap.widgetSettingsTab": "الإعدادات",
@@ -1056,7 +1056,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.macroHint": "تضغط keys:... المفاتيح، وتكتب text:… نصًا، وتنتظر wait:300 مدة بالمللي ثانية، ويشغّل shortcut:id اختصارًا آخر. تنفّذ if:running:spotify … else … endif الخطوات المحددة حسب تحقق الشرط (running:program أو muted أو on:shortcut-id أو push:key). ضع ! قبل الشرط لعكسه. تضع clipboard:… نصًا في الحافظة، بينما تلصق paste:… النص عبر الحافظة ثم تعيد النص السابق. يُستبدل {clipboard} بمحتوى الحافظة في خطوات text أو clipboard أو paste. page:id ينقل الهاتف إلى صفحة (المعرّف أو الرقم أو next أو prev).",
       "s.k.textHint": "يُستبدل {clipboard} بنص الحافظة (حتى أول 10,000 محرف).",
       "s.k.clipboardWarn": "يمر النص المكتوب عبر أداة الكتابة في النظام، وقد تظهر كلمة مرور منسوخة في قائمة العمليات أثناء كتابتها على macOS أو Linux. إدراج {clipboard} في الطرفية قد يؤدي إلى تشغيل النص المنسوخ فيها. لا تضيف paste: نص اللصق إلى سجل حافظة Windows أو الحافظة السحابية، ثم تعيد النص الذي كان منسوخًا. الصور والملفات المنسوخة لا تُستعاد، وتبقى الحافظة فارغة في هذه الحالة. على Mac، قد تظل Universal Clipboard تزامن النص مع أجهزتك الأخرى.",
-      "s.k.macosPermission": "يطلب macOS مرة واحدة للسماح PhoneBoxAgent في إعدادات النظام › الخصوصية والأمن › إمكانية الوصول.",
+      "s.k.macosPermission": "يطلب macOS مرة واحدة للسماح ORVEX في إعدادات النظام › الخصوصية والأمن › إمكانية الوصول.",
       "s.k.linuxNeedsXdotool": "يحتاج إلى xdotool (X11)، أو wtype أو ydotool (Wayland؛ يحتاج KDE Plasma/GNOME إلى ydotool).",
       "s.k.stateKey": "مفتاح حالة من قيمة واردة (اختياري)",
       "s.k.offArgs": "وسائط أمر الإيقاف",
@@ -1584,7 +1584,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Grok": "الصفراء",
       "Mistral Vibe": "Mistral Vibe",
       "Guided breathing; tap to start or stop.": "التنفس الموجه؛ لمس لبدء أو إيقاف.",
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML (مع <style> و <script> ؛ phonebox.on('state', fn) يحصل على البيانات)",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML (مع <style> و <script> ؛ orvex.on('state', fn) يحصل على البيانات)",
       "Hacker News": "أخبار القراصنة",
       "Haptic feedback": "ردود الفعل الملمسية",
       "Haptics": "أجهزة اللمس",
@@ -1990,7 +1990,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "World clocks, forecast and calendar.": "الساعات العالمية والتنبؤات والتوقيت.",
       "Your automation rules: which ones hold right now, and a button to pause them all for an hour.": "قواعد التشغيل الآلي الخاصة بك: أيها يحمل الآن، و زر لتعليقهم جميعا لساعة.",
       "Your next calendar event, big, with a countdown; during an event, how much of it is left.": "يعرض حدث التقويم القادم بحجم كبير مع عدّ تنازلي، ويبيّن الوقت المتبقي أثناء الحدث.",
-      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.phonebox.": "HTML الخاص بك، CSS و JavaScript في صندوق رمل، تغذى مع بيانات الكمبيوتر من خلال window.phonebox.",
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.orvex.": "HTML الخاص بك، CSS و JavaScript في صندوق رمل، تغذى مع بيانات الكمبيوتر من خلال window.orvex.",
       "Your own quotes, one per line ('text — author'); empty = built-in": "اقتباساتك الخاصة، واحدة في كل سطر ('نص - مؤلف')؛ فارغة = مدمجة",
       "Your rules and what they push: on-air sign, webhook values and the notification inbox.": "قواعدك وما تدفعه: إشارة على الهواء، وقيم Webhook وصندوق الإخطار الوارد.",
       "a GitHub review is requested": "a GitHub طلب الاستعراض",

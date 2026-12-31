@@ -24,7 +24,7 @@ const posted = (page) => page.evaluate(() => window.__posted.map((u) => new URL(
 
 test('Send posts the typed reply and closes the card', async ({ page }) => {
   await open(page);
-  await page.evaluate((c) => window.PhoneBoxDemo.ask(c), REPLY_CARD);
+  await page.evaluate((c) => window.OrvexDemo.ask(c), REPLY_CARD);
   const card = page.locator('#approval');
   await expect(card).toBeVisible();
   await expect(card.locator('#apTime')).toHaveText(''); // no "Answer it in the terminal" on a reply card
@@ -40,7 +40,7 @@ test('Send posts the typed reply and closes the card', async ({ page }) => {
 
 test('Done ends the turn without a reply', async ({ page }) => {
   await open(page);
-  await page.evaluate((c) => window.PhoneBoxDemo.ask(c), REPLY_CARD);
+  await page.evaluate((c) => window.OrvexDemo.ask(c), REPLY_CARD);
   const card = page.locator('#approval');
   await card.getByRole('button', { name: 'Done' }).click();
 
@@ -51,18 +51,18 @@ test('Done ends the turn without a reply', async ({ page }) => {
 test('with Show the conversation off the card carries no reply from Claude', async ({ page }) => {
   await open(page);
   // the agent leaves Claude's last reply out of the detail unless Show the conversation is on
-  await page.evaluate((c) => window.PhoneBoxDemo.ask(c), REPLY_CARD);
+  await page.evaluate((c) => window.OrvexDemo.ask(c), REPLY_CARD);
   await expect(page.locator('#apDetail')).toHaveText(GENERIC);
 
   await page.locator('#approval').getByRole('button', { name: 'Done' }).click();
   await expect(page.locator('#approval')).toBeHidden();
-  await page.evaluate((c) => window.PhoneBoxDemo.ask(c), { ...REPLY_CARD, detail: 'Done. Should I also update the tests?' });
+  await page.evaluate((c) => window.OrvexDemo.ask(c), { ...REPLY_CARD, detail: 'Done. Should I also update the tests?' });
   await expect(page.locator('#apDetail')).toHaveText('Done. Should I also update the tests?');
 });
 
 test('a typed-answer question that is not a reply card keeps its old buttons', async ({ page }) => {
   await open(page);
-  await page.evaluate(() => window.PhoneBoxDemo.ask({ kind: 'question', custom: true, source: 'OpenCode', tool: 'Question',
+  await page.evaluate(() => window.OrvexDemo.ask({ kind: 'question', custom: true, source: 'OpenCode', tool: 'Question',
     detail: 'Which branch?', project: 'api' }));
   const card = page.locator('#approval');
   await expect(card).toBeVisible();
@@ -77,7 +77,7 @@ test('a long reply fills the card, with the text field and Done below it', async
   await page.setViewportSize({ width: 1024, height: 768 });
   await open(page);
   const long = Array.from({ length: 40 }, (_, i) => `Line ${i + 1} of Claude's reply.`).join('\n');
-  await page.evaluate((c) => window.PhoneBoxDemo.ask(c), { ...REPLY_CARD, detail: long });
+  await page.evaluate((c) => window.OrvexDemo.ask(c), { ...REPLY_CARD, detail: long });
   const card = page.locator('#approval');
   await expect(card).toBeVisible();
   await expect(card).not.toHaveClass(/with-choices/);
@@ -94,7 +94,7 @@ test('a long reply fills the card, with the text field and Done below it', async
 
 test('a question with answer buttons still keeps the question short above them', async ({ page }) => {
   await open(page);
-  await page.evaluate(() => window.PhoneBoxDemo.ask({ kind: 'question', source: 'OpenCode', tool: 'Question', detail: 'Which branch?',
+  await page.evaluate(() => window.OrvexDemo.ask({ kind: 'question', source: 'OpenCode', tool: 'Question', detail: 'Which branch?',
     project: 'api', options: [{ label: 'main' }, { label: 'dev' }] }));
   await expect(page.locator('#approval')).toHaveClass(/with-choices/);
 });

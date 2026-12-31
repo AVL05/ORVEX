@@ -37,5 +37,5 @@
     });
     return (tone.notes.length - 1) * tone.step + tone.len;
   }
-  globalThis.PhoneBoxTones = Object.freeze({ names, defaults, pick, play });
+  globalThis.OrvexTones = Object.freeze({ names, defaults, pick, play });
 })();

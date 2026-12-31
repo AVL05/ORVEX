@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
       ] }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   });
   await page.goto('/panel/');
 });
@@ -38,9 +38,9 @@ test('rebuilding Media during a volume drag releases the old slider', async ({ p
     const volume = document.querySelector('[data-id="media-test"] .volr');
     volume.value = '81';
     volume.dispatchEvent(new Event('input', { bubbles: true }));
-    const config = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const config = JSON.parse(localStorage.getItem('orvex-demo-config'));
     config.pages[0].title = 'Rebuilt Media';
-    localStorage.setItem('pb-demo-config', JSON.stringify(config));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(config));
     await main.loadConfig();
     main.D.state = { ...main.D.state, audio: { volume: 42, canControl: true } };
     main.emit('state');

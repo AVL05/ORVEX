@@ -16,8 +16,8 @@ async function open(page, withApp) {
   }
   await page.goto('/panel/');
   await page.evaluate((pages) => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
   }, PAGES);
   await page.reload();
   await expect(page.locator('.gh-pr .rp').first()).toBeVisible();

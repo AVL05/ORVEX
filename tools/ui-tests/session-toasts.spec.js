@@ -29,7 +29,7 @@ async function load(page, display, night = { enabled: false }) {
   await page.addInitScript(({ d, n }) => {
     const config = JSON.stringify({ night: n, rules: [], shortcuts: [], display: d, pages: [{ id: 'p', title: 'P', widgets: [] }] });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   }, { d: display, n: night });
   await page.goto('/panel/');
   await page.evaluate(() => import('/panel/main.js'));
@@ -144,7 +144,7 @@ test('the night screen keeps the chime silent', async ({ page }) => {
 
 // A permission prompt can chime too (#497): two beeps, so it sounds different from the finish tune, once per prompt,
 // at the finish sound's volume.
-const ask = (page) => page.evaluate(() => window.PhoneBoxDemo.ask());
+const ask = (page) => page.evaluate(() => window.OrvexDemo.ask());
 
 test('a permission prompt plays two beeps once when approvalSound is enabled', async ({ page }) => {
   await load(page, { approvalSound: true, finishSoundVolume: 50 });
@@ -177,7 +177,7 @@ test('a permission prompt that wakes the night screen stays silent', async ({ pa
 });
 
 // A notification can chime too (#1126): the option, or the notification's own "sound", which wins over the option.
-const notify = (page, extra = {}) => page.evaluate((x) => window.PhoneBoxDemo.emit('notify', { title: 'Deploy', text: 'live', ...x }), extra);
+const notify = (page, extra = {}) => page.evaluate((x) => window.OrvexDemo.emit('notify', { title: 'Deploy', text: 'live', ...x }), extra);
 
 for (const [name, display, extra, beeps] of [
   ['stays silent by default', {}, {}, 0],
@@ -262,7 +262,7 @@ test('the timers keep their tones: two beeps, or the rising notes when a sequenc
 test('Settings: a tone can be chosen and played only while its sound is on, and Play uses the unsaved choice', async ({ page }) => {
   await stubAudio(page);
   await page.goto('/panel/style.css');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], rules: [],
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], rules: [],
     display: { notifySound: true, finishSoundVolume: 50 }, pages: [{ id: 'p', title: 'P', widgets: [] }] })); });
   await page.goto('/settings/#general');
   const tone = (sound) => page.locator(`#${sound}Tone`), playBtn = (sound) => page.locator(`#${sound}TonePlay`);
@@ -277,7 +277,7 @@ test('Settings: a tone can be chosen and played only while its sound is on, and 
   await expect(tone('notify').locator('option')).toHaveText(['Two beeps', 'Rising', 'Falling', 'Ding-dong', 'Soft bell']);
   // the three selects offer exactly the tones tones.js can play
   const offered = await page.evaluate(() => ['finish', 'approval', 'notify'].map((s) => [...document.querySelectorAll(`#${s}Tone option`)].map((o) => o.value)));
-  const names = await page.evaluate(() => [...PhoneBoxTones.names]);
+  const names = await page.evaluate(() => [...OrvexTones.names]);
   expect(offered).toEqual([names, names, names]);
 
   await playBtn('notify').click();
@@ -305,7 +305,7 @@ test('without Web Audio, each sound and Play stay quiet and the panel and settin
   await page.addInitScript(() => { window.AudioContext = undefined; window.webkitAudioContext = undefined; });
   const config = { night: { enabled: false }, rules: [], shortcuts: [], pages: [{ id: 'p', title: 'P', widgets: [] }],
     display: { finishSound: true, approvalSound: true, notifySound: true, finishTone: 'bell', approvalTone: 'dingdong', notifyTone: 'falling' } };
-  await page.addInitScript((c) => { localStorage.setItem('cfg', c); localStorage.setItem('pb-demo-config', c); }, JSON.stringify(config));
+  await page.addInitScript((c) => { localStorage.setItem('cfg', c); localStorage.setItem('orvex-demo-config', c); }, JSON.stringify(config));
   await page.goto('/panel/');
   await page.evaluate(() => import('/panel/main.js'));
   expect(await page.evaluate(() => typeof window.AudioContext)).toBe('undefined');
@@ -323,7 +323,7 @@ test('without Web Audio, each sound and Play stay quiet and the panel and settin
 
 test('the Sound box shows only on notify rules, and a tick is saved in the rule', async ({ page }) => {
   await page.goto('/panel/style.css');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: {}, pages: [{ id: 'p', title: 'P', widgets: [] }],
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: {}, pages: [{ id: 'p', title: 'P', widgets: [] }],
     rules: [{ id: 'a', name: 'A', when: 'always', then: 'notify', text: 'x' }, { id: 'b', name: 'B', when: 'always', then: 'push', key: 'k' }] })); });
   await page.goto('/settings/#rules');
   const box = page.locator('.rule').getByRole('checkbox', { name: 'Sound', exact: true });
@@ -419,7 +419,7 @@ test('Settings allows uploading, previewing, and clearing a custom notification 
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], pages: [{ id: 'p', title: 'P', widgets: [] }],
       display: { finishSound: true, approvalSound: false, notifySound: false, finishTone: 'rising' },
     }));

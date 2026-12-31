@@ -5,7 +5,7 @@ on:
   push:
     branches: [develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -31,18 +31,16 @@ jobs:
           cache-dependency-path: assets/brand/tools/requirements.txt
       - run: python tools/check-secrets.py
       - run: python tools/check-release.py
+      - run: python tools/check-identity.py
+      - run: python tools/check-identity.py --self-test
       - run: pip install -r assets/brand/tools/requirements.txt pip-audit==2.10.1
       - run: python assets/brand/tools/verify.py
-      # CVE-2026-137940 (Pillow ImageMath) has no fixed release, and the brand tools do not use ImageMath
+      # CVE-2026-137940 has no fixed release and is only reachable through ImageMath (docs/custom/SECURITY.md): nothing here may use it
+      - run: |
+          if git grep -n ImageMath -- '*.py'; then exit 1; fi
       - run: pip-audit -r assets/brand/tools/requirements.txt --ignore-vuln CVE-2026-137940
       - name: Script tests
-        run: |
-          python tools/test-copilot-bridge.py
-          python tools/test-winget-manifests.py
-          python tools/test-unix-autostart.py
-          python tools/test-unix-installer.py
-          python tools/test-unix-uninstall.py
-          python tools/test-unix-setup-phone.py
+        run: python tools/test-copilot-bridge.py
 
   agent:
     name: Agent (.NET, Windows)
@@ -63,23 +61,21 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('agent/**/*.csproj') }}
       - name: Restore and audit NuGet packages, direct and transitive
-        run: dotnet restore agent/PhoneBox.Agent.Tests -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905"
+        run: dotnet restore agent/ORVEX.Agent.Tests -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905"
       # the agent itself for every target it ships on Windows: the test project only builds its net10.0 one
-      - run: dotnet build agent/PhoneBox.Agent -c Release --no-restore
-      - run: dotnet build agent/PhoneBox.Agent.Tests -c Release --no-restore
-      - run: dotnet test agent/PhoneBox.Agent.Tests -c Release --no-build --blame-hang-timeout 5m
+      - run: dotnet build agent/ORVEX.Agent -c Release --no-restore
+      - run: dotnet build agent/ORVEX.Agent.Tests -c Release --no-restore
+      - run: dotnet test agent/ORVEX.Agent.Tests -c Release --no-build --blame-hang-timeout 5m
       - name: Start the built agent and check its API
         run: |
           $version = (Select-String -Path android/app/build.gradle.kts -Pattern 'versionName = "([^"]+)"').Matches[0].Groups[1].Value
-          python tools/smoke-agent.py agent/PhoneBox.Agent/bin/Release/net10.0-windows10.0.19041.0/PhoneBoxAgent.exe --version $version
+          python tools/smoke-agent.py agent/ORVEX.Agent/bin/Release/net10.0-windows10.0.19041.0/ORVEX.exe --version $version
       - name: PowerShell script tests
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($test in 'build-staging', 'install-apk', 'windows-setup-phone', 'windows-source-publish', 'orvex-install') {
-            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "tools/test-$test.ps1"
-            if ($LASTEXITCODE -ne 0) { throw "tools/test-$test.ps1 failed" }
-          }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/test-orvex-install.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'tools/test-orvex-install.ps1 failed' }
 
       # ORVEX: the public installer must compile, install per user and uninstall without touching the settings
       - name: Windows package and installer
@@ -89,21 +85,35 @@ jobs:
           ./tools/install-inno-setup.ps1
           $out = Join-Path $env:RUNNER_TEMP 'orvex'
           ./tools/make-orvex-package.ps1 -OutDir $out -Installer
-          $setup = (Get-ChildItem $out -Filter 'ORVEX-*-setup.exe').FullName
-          $app = Join-Path $env:LOCALAPPDATA 'PhoneBoxPilot'
+          $setup = Join-Path $out 'ORVEX-Setup.exe'
+          $app = Join-Path $env:LOCALAPPDATA 'ORVEX'
           $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
           if ($p.ExitCode) { throw "setup failed: $($p.ExitCode)" }
-          foreach ($f in 'PhoneBoxAgent.exe', 'config.json', 'unins000.exe') { if (-not (Test-Path (Join-Path $app $f))) { throw "missing $f" } }
+          foreach ($f in 'ORVEX.exe', 'unins000.exe') { if (-not (Test-Path (Join-Path $app $f))) { throw "missing $f" } }
+          $settings = Join-Path $env:APPDATA 'ORVEX\config.json'
+          New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
+          if (-not (Test-Path $settings)) { Set-Content $settings '{}' }
+          # an autostart turned on later from the tray menu: Setup did not make it, and must still not leave it broken
+          $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'ORVEX.lnk'
+          if (Test-Path $link) { throw 'setup turned the autostart on by itself' }
+          New-Item -ItemType Directory -Force (Split-Path $link) | Out-Null
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($link); $lnk.TargetPath = Join-Path $app 'ORVEX.exe'; $lnk.Save()
           $p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru -Wait
           Start-Sleep -Seconds 5
-          if (Test-Path (Join-Path $app 'PhoneBoxAgent.exe')) { throw 'uninstall left the agent' }
-          if (-not (Test-Path (Join-Path $app 'config.json'))) { throw 'uninstall removed the settings' }
+          if (Test-Path (Join-Path $app 'ORVEX.exe')) { throw 'uninstall left the agent' }
+          if (Test-Path $link) { throw 'uninstall left the autostart of the tray menu' }
+          if (-not (Test-Path $settings)) { throw 'uninstall removed the settings' }
+          python tools/check-identity.py --artifacts (Get-ChildItem $out -Filter *.zip).FullName $setup
+          if ($LASTEXITCODE) { throw 'the built files carry the previous identity' }
+          # a fresh profile for the end-to-end migration: what the clean install above left is removed first
+          Remove-Item (Join-Path $env:APPDATA 'ORVEX'), $app -Recurse -Force -ErrorAction SilentlyContinue
+          ./tools/test-orvex-migration.ps1 -Setup $setup
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: orvex-windows
           path: |
             ${{ runner.temp }}/orvex/*.zip
-            ${{ runner.temp }}/orvex/*-setup.exe
+            ${{ runner.temp }}/orvex/ORVEX-Setup.exe
           retention-days: 30
 
   android:
@@ -135,6 +145,7 @@ jobs:
           aapt2="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2"
           "$aapt2" dump permissions app/build/outputs/apk/release/app-release-unsigned.apk > "$RUNNER_TEMP/perms.txt"
           if grep -E "RECORD_AUDIO|READ_CONTACTS|REQUEST_INSTALL_PACKAGES|BOOT_COMPLETED|POST_NOTIFICATIONS|FOREGROUND_SERVICE" "$RUNNER_TEMP/perms.txt"; then exit 1; fi
+          python3 ../tools/check-identity.py --artifacts app/build/outputs/apk/release/app-release-unsigned.apk
       - name: Kotlin checks of the stream and bridge code
         run: |
           python3 tools/test-agent-stream.py

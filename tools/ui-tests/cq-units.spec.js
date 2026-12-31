@@ -74,8 +74,8 @@ async function panel(context, { old, appearance, size }) {
   await page.clock.setFixedTime(new Date('2026-11-27T10:42:00'));
   await page.addInitScript((cfg) => {
     localStorage.setItem('cfg', cfg);
-    localStorage.setItem('pb-demo-config', cfg);
-    sessionStorage.setItem('pb-wv-dismissed', '1');
+    localStorage.setItem('orvex-demo-config', cfg);
+    sessionStorage.setItem('orvex-wv-dismissed', '1');
     Math.random = () => 0.5;
   }, JSON.stringify(config(appearance)));
   if (old) {
@@ -176,5 +176,5 @@ test('an engine with container units is left alone', async ({ context }) => {
   const native = await panel(context, { size: { width: 780, height: 360 } });
   await native.waitForTimeout(300);
   await expect(native.locator('style[data-cq-units]')).toHaveCount(0);
-  expect(await native.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pb-cqw'))).toBe('');
+  expect(await native.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--orvex-cqw'))).toBe('');
 });

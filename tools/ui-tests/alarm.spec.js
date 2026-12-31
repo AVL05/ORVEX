@@ -14,7 +14,7 @@ async function openWidget(page, { app = true, alarm = null, display = {}, w = 4,
       pages: [{ id: 'time', title: 'Time', widgets: [{ id: 'al', type: 'alarm', x: 0, y: 0, w, h, options: {} }] }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
     if (!app) return;
     window.__alarm = alarm;
     window.__opened = [];

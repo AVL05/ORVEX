@@ -5,7 +5,7 @@ async function queuedSwitch(page, { rule = true, mode = 'pause' } = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { idleReturnSec: 0, touchGraceSec: 0, minDwellSec: 0, switchCountdownSec: 0 },
       pages: ['one', 'two', 'three'].map(id => ({ id, title: id, widgets: [

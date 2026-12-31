@@ -8,7 +8,7 @@ async function show(page, os, { control = true, language = 'en', on = false } = 
   await page.goto('/panel/style.css');
   await page.evaluate(([control, language]) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { language },
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { language },
       pages: [{ id: 'controls', title: 'Controls', widgets: [{ id: 'eq', type: 'equalizer', x: 0, y: 0, w: 12, h: 6, options: control ? { control: true } : {} }] }] }));
   }, [control, language]);
   await page.goto('/panel/');

@@ -3,10 +3,10 @@
 Fuente única de reglas para Claude Code (implementación) y Codex (revisión independiente y validación de seguridad).
 
 ## Contexto
-- Repositorio: AVL05/ORVEX, con historial Git independiente. PhoneBox es la base tecnológica. Ver la guía de migración en docs/custom/MIGRATION-ORVEX.md.
-- Licencia MIT original y avisos de terceros se conservan. No eliminar `LICENSE` ni `THIRD-PARTY-NOTICES.txt`.
+- Repositorio: AVL05/ORVEX, con historial Git independiente. Deriva de PhoneBox (MIT); identidad y migración en docs/custom/IDENTITY.md.
+- Licencia MIT original y avisos de terceros se conservan. No eliminar `LICENSE`, `THIRD-PARTY-NOTICES.md` ni `THIRD-PARTY-NOTICES.txt`.
 - Objetivo: panel personal en Galaxy Tab A SM-T580 (LineageOS 19.1) para un PC Windows 11.
-- Documentación upstream: `docs/DEVELOPMENT.md`, `docs/RELEASING.md`, `SECURITY.md`. No duplicarla; ver `docs/custom/`.
+- Desarrollo: `docs/DEVELOPMENT.md`, `SECURITY.md`; detalle en `docs/custom/`.
 
 ## Ramas
 - `main`: canal estable. Promociona desde `develop` solo con autorización explícita y una base aprobada.
@@ -20,7 +20,7 @@ Fuente única de reglas para Claude Code (implementación) y Codex (revisión in
 3. Monitorización de sesiones de IA en solo lectura.
 4. Aprobación remota solo mediante el mecanismo específico de la fase 13B (D-13B): desactivada por defecto, interruptor local, permiso por dispositivo, «aprobar una vez»/«rechazar» de una solicitud real y vigente, nunca «siempre»; lo que no se pueda mostrar entero y con seguridad se decide en el PC.
 5. Sin ejecución arbitraria de comandos desde la tablet (widgets de comando, macros, shortcuts con shell deshabilitados en el perfil piloto). Única excepción (D-14): el Deck de pulsaciones fijas definidas en el agente, desactivado por defecto.
-6. Sin acceso innecesario a credenciales (cuotas OAuth desactivadas salvo decisión registrada en `DECISIONS.md`).
+6. Sin acceso innecesario a credenciales (cuotas OAuth desactivadas salvo decisión registrada en `docs/history/DECISIONS.md`).
 7. Ningún secreto en Git (tokens, claves LAN/USB, keystores, perfiles exportados con credenciales).
 8. Procedencia verificada de todo artefacto antes de instalarlo.
 9. Un control oculto en la UI NO es un límite de seguridad: toda restricción se aplica en `RequestGate`/`Lan`/API del agente y se prueba con pruebas negativas.
@@ -54,4 +54,4 @@ Máximo tres, modelo Sonnet, **nunca se invocan automáticamente**: `windows-eng
 Grep antes de leer ficheros grandes; leer solo la documentación necesaria; no releer ficheros sin cambios; limitar la salida de herramientas; agrupar cambios; no pedir aprobación para decisiones rutinarias; parar al cumplir los criterios de aceptación. Nunca sacrificar corrección ni seguridad por ahorrar uso.
 
 ## Comandos oficiales (no ejecutados sin aprobación)
-Ver `docs/DEVELOPMENT.md`: `dotnet test agent/PhoneBox.Agent.Tests`, `cd android && ./gradlew lintDebug assembleDebug testDebugUnitTest`, `python tools/check-release.py`, `cd tools/ui-tests && npm ci && npx playwright test`.
+Ver `docs/DEVELOPMENT.md`: `dotnet test agent/ORVEX.Agent.Tests`, `cd android && ./gradlew lintDebug assembleDebug testDebugUnitTest`, `python tools/check-release.py`, `cd tools/ui-tests && npm ci && npx playwright test`.

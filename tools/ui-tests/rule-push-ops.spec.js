@@ -8,7 +8,7 @@ async function openRules(page, language, rule) {
     const config = await (await fetch('/api/settings')).json();
     config.display.language = language;
     config.rules = [rule];
-    localStorage.setItem('pb-demo-config', JSON.stringify(config));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(config));
   }, { language, rule });
   await page.goto('/settings/#rules');
   const card = page.locator('#ruleList > *').first();

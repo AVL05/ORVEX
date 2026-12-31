@@ -9,9 +9,9 @@ const PAGES = (options, h = 8) => [{ id: 'gh', title: 'GitHub', icon: '', enable
 async function open(page, options, { h = 8, language } = {}) {
   await page.goto('/panel/');
   await page.evaluate(({ pages, language }) => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
     const display = { ...(cfg.display || {}), ...(language ? { language } : {}) };
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, display, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, display, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
   }, { pages: PAGES(options, h), language });
   await page.reload();
   await expect(page.locator('.w-github .gh-pr .rp').first()).toBeVisible();

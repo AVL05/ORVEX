@@ -11,7 +11,7 @@ const config = (opencode) => ({
 
 async function seed(page, cfg) {
   await page.goto('/panel/style.css');
-  await page.evaluate((c) => localStorage.setItem('pb-demo-config', JSON.stringify(c)), cfg);
+  await page.evaluate((c) => localStorage.setItem('orvex-demo-config', JSON.stringify(c)), cfg);
   await page.goto('/settings/#general');
 }
 

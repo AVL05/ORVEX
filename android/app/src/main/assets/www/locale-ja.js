@@ -1,5 +1,5 @@
 // ORVEX interface translations. See docs/DEVELOPMENT.md for the locale checks.
-window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(window.OrvexLocaleData || {}, {
   "ja": {
     "strings": {
       "s.ap.widgetSettingsTab": "設定",
@@ -1056,7 +1056,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.macroHint": "キー:... キーを押す、テキスト:... タイプ、待つ:300ミリ秒待つ、ショートカット:id は他のショートカットを実行します。 if:running:spotify... else... endif は条件が成り立つときだけ中間ステップを実行します (running:program, muted, on:shortcut-id, push:key; ! in front turns it around)。クリップボード:... クリップボードにテキストを入力します。貼り付け:... テキストを貼り付けてコピーしたものを戻します。テキスト、クリップボードまたは貼り付けステップの {clipboard} はクリップボードの内容で置き換えられます。page:id はスマホを指定のページに切り替えます（id、番号、next または prev）。",
       "s.k.textHint": "クリップボードのテキスト（最初の10,000文字）に {clipboard} を置き換えます。",
       "s.k.clipboardWarn": "タイプされたテキストはシステムのタイプツールを通過します。Mac や Linux では、コピーしたパスワードがタイプ中にプロセスリストに表示されます。ターミナルに {clipboard} を入力すると、そこにコピーされたものを実行します。 paste: Windows クリップボード履歴やクラウドクリップボードからそのテキストを除外し、コピーしたテキストを戻します（コピーした画像やファイルは保存されません：クリップボードは空になります）。Mac では Universal Clipboard は他のデバイスと同期します。",
-      "s.k.macosPermission": "macOSは、System Settings › Privacy & Security › Accessibility で PhoneBoxAgent を許可するよう一度だけ要求する。",
+      "s.k.macosPermission": "macOSは、System Settings › Privacy & Security › Accessibility で ORVEX を許可するよう一度だけ要求する。",
       "s.k.linuxNeedsXdotool": "xdotool (X11)、または wtype か ydotool (Wayland。KDE Plasma/GNOME では ydotool) が必要です。",
       "s.k.stateKey": "プッシュされた値からの状態 (オプション)",
       "s.k.offArgs": "切り替えの引数",
@@ -1098,7 +1098,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.adv.phoneApp": "携帯電話アプリ",
       "s.adv.upToDate": "あの あの あの",
       "s.adv.needsUsb": "必要なのは USB)",
-      "s.adv.notInstalledCopy": "これはインストールされているコピーではなく、 %LOCALAPPDATA%\\PhoneBox\\appからのみ自動的に更新されます。",
+      "s.adv.notInstalledCopy": "これはインストールされているコピーではなく、 %LOCALAPPDATA%\\ORVEX\\appからのみ自動的に更新されます。",
       "s.adv.notSeenYet": "まだ見てない",
       "s.adv.log": "ログ",
       "s.kiosk.pin": "パネルをピン: ホームと最近のものはそのままにします (Android が一度尋ねます。バックと概要を同時に押してピンを外します)",
@@ -1549,7 +1549,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Grok": "グロック",
       "Mistral Vibe": "Mistral Vibe",
       "Guided breathing; tap to start or stop.": "ガイド呼吸;タップで開始または停止",
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML (<style> と <script> を使って、phonebox.on('state', fn) がデータを取得します)",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML (<style> と <script> を使って、orvex.on('state', fn) がデータを取得します)",
       "Hacker News": "ハッカーニュース",
       "Haptic feedback": "ハプティックフィードバック",
       "Haptics": "ハプティクス",
@@ -1955,7 +1955,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "World clocks, forecast and calendar.": "世界時計、予報、カレンダー。",
       "Your automation rules: which ones hold right now, and a button to pause them all for an hour.": "自動化ルールは どれが今持ってるか ボタンで1時間一時停止する",
       "Your next calendar event, big, with a countdown; during an event, how much of it is left.": "次のカレンダーイベント、大きなもの、カウントダウンを含む。イベント中に残り時間を表示します。",
-      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.phonebox.": "あなた自身のHTML、CSS、JavaScriptをサンドボックスに入れ、window.phoneboxを通してPCのデータを送信します。",
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.orvex.": "あなた自身のHTML、CSS、JavaScriptをサンドボックスに入れ、window.orvexを通してPCのデータを送信します。",
       "Your own quotes, one per line ('text — author'); empty = built-in": "あなた自身の引用符、一行につき一つ ('text - author'); empty = 内蔵",
       "Your rules and what they push: on-air sign, webhook values and the notification inbox.": "ルールとそれが押すもの: オンエアサイン, webhook値, ノーティフィケーションインボックス.",
       "a GitHub review is requested": "a GitHub 検討を要請します",

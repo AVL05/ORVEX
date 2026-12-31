@@ -74,7 +74,7 @@ test('the reconnect note shows by itself for a library widget inside an enabled 
   });
   for (const enabled of [false, true]) {
     await page.goto('/panel/style.css');
-    await page.evaluate((enabled) => localStorage.setItem('pb-demo-config', JSON.stringify({ display: { language: 'en' },
+    await page.evaluate((enabled) => localStorage.setItem('orvex-demo-config', JSON.stringify({ display: { language: 'en' },
       pages: [{ id: 'p', title: 'P', widgets: [{ id: 's', type: 'stack', x: 0, y: 0, w: 6, h: 6,
         options: { widgets: [{ id: 'l', type: 'spotify-library', enabled }] } }] }] })), enabled);
     await page.goto('/settings/#general');

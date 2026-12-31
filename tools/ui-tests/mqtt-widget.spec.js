@@ -14,7 +14,7 @@ async function open(page, cfg) {
   await page.goto('/panel/');
   await page.evaluate((c) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
   }, cfg);
   await page.reload();
 }

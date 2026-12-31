@@ -1,5 +1,5 @@
 // ORVEX interface translations. See docs/DEVELOPMENT.md for the locale checks.
-window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(window.OrvexLocaleData || {}, {
   "tr": {
     "strings": {
       "s.llamaswap.title": "llama-swap istatistikleri",
@@ -413,7 +413,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.macroHint": "Her satıra bir adım; yukarıdan aşağıya çalışır. Öneki olmayan satır keys: sayılır.\n\nADIMLAR\nkeys:ctrl+shift+m   bir tuş kombinasyonuna basar\ntext:Merhaba   metin yazar\npaste:Merhaba   metni pano üzerinden yapıştırır, sonra önceden kopyalananı geri koyar\nclipboard:Merhaba   metni panoya koyar\nwait:300   300 milisaniye bekler (en çok 10000)\npage:home   telefonu bir sayfaya geçirir: kimliği, numarası (1 = ilk), next veya prev\nshortcut:id   başka bir kısayolu çalıştırır\n\nKOŞULLAR\nif:running:spotify   alttaki satırları yalnızca Spotify çalışıyorsa çalıştırır\nelse   (isteğe bağlı) koşul sağlanmazsa alttaki satırları çalıştırır\nendif   bloğun sonu; bloklar iç içe olabilir\nKoşullar: running:program, muted, on:kısayol-kimliği, push:anahtar. Tersine çevirmek için başına ! koyun, örneğin if:!muted.\n\nYER TUTUCU\ntext, clipboard veya paste adımındaki {clipboard}, panodaki metinle değiştirilir.\n\nÖRNEK: toplantıdan çık ve telefonu Ana sayfaya döndür\nkeys:ctrl+shift+h\nwait:300\npage:home",
       "s.k.textHint": "{clipboard}, panodaki metinle (ilk 10.000 karakter) değiştirilir.",
       "s.k.clipboardWarn": "Yazılan metin sistemin yazma aracından geçer; bu yüzden Mac veya Linux'ta kopyalanmış bir parola yazılırken işlem listesinde görünebilir. {clipboard} bir terminale yazılırsa oraya kopyalanan her şey çalışır. paste: metnini Windows pano geçmişine ve bulut panosuna sokmaz ve ardından önceden kopyalanan metni geri koyar (kopyalanmış resim veya dosyalar korunmaz: pano boş bırakılır); Mac'te Evrensel Pano onu yine de diğer cihazlarınıza eşitleyebilir.",
-      "s.k.macosPermission": "macOS, Sistem Ayarları › Gizlilik ve Güvenlik › Erişilebilirlik bölümünde PhoneBoxAgent'a izin vermek için bir kez sorar.",
+      "s.k.macosPermission": "macOS, Sistem Ayarları › Gizlilik ve Güvenlik › Erişilebilirlik bölümünde ORVEX'a izin vermek için bir kez sorar.",
       "s.k.linuxNeedsXdotool": "xdotool (X11) ya da wtype veya ydotool (Wayland; KDE Plasma/GNOME için ydotool) gerektirir.",
       "s.k.stateKey": "Gönderilen bir değerden durum (isteğe bağlı)",
       "s.k.offArgs": "Kapatma argümanları",
@@ -455,7 +455,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.adv.phoneApp": "Telefon uygulaması",
       "s.adv.upToDate": "(güncel)",
       "s.adv.needsUsb": "(USB gerekir)",
-      "s.adv.notInstalledCopy": "kurulu kopya değil; kendini yalnızca %LOCALAPPDATA%\\PhoneBox\\app konumundan günceller",
+      "s.adv.notInstalledCopy": "kurulu kopya değil; kendini yalnızca %LOCALAPPDATA%\\ORVEX\\app konumundan günceller",
       "s.adv.notSeenYet": "henüz görülmedi",
       "s.adv.log": "Log",
       "s.kiosk.pin": "Paneli sabitle: Ana ekran ve Son uygulamalar tuşları paneli kapatmaz (Android bir kez sorar; sabitlemeyi kaldırmak için Geri ve Son uygulamalar tuşlarını birlikte basılı tutun)",
@@ -855,7 +855,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Grok": "Grok",
       "Mistral Vibe": "Mistral Vibe",
       "Guided breathing; tap to start or stop.": "Rehberli nefes; başlatmak veya durdurmak için dokunun.",
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML (<style> ve <script> ile; phonebox.on('state', fn) veriyi alır)",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML (<style> ve <script> ile; orvex.on('state', fn) veriyi alır)",
       "Hacker News": "Hacker News",
       "Haptic feedback": "Haptik geri bildirim",
       "Haptics": "Haptik",
@@ -1256,7 +1256,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "World clocks, forecast and calendar.": "Dünya saatleri, hava tahmini ve takvim.",
       "Your automation rules: which ones hold right now, and a button to pause them all for an hour.": "Otomasyon kurallarınız: şu an hangilerinin geçerli olduğu ve hepsini bir saatliğine duraklatan bir düğme.",
       "Your next calendar event, big, with a countdown; during an event, how much of it is left.": "Sıradaki takvim etkinliğiniz, büyük ve geri sayımlı; etkinlik sırasında ne kadarının kaldığı.",
-      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.phonebox.": "Kendi HTML, CSS ve JavaScript kodunuz, korumalı bir alanda; bilgisayarın verileri window.phonebox ile gelir.",
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.orvex.": "Kendi HTML, CSS ve JavaScript kodunuz, korumalı bir alanda; bilgisayarın verileri window.orvex ile gelir.",
       "Your own quotes, one per line ('text — author'); empty = built-in": "Kendi alıntılarınız, her satıra bir tane ('metin — yazar'); boş = yerleşik",
       "Your rules and what they push: on-air sign, webhook values and the notification inbox.": "Kurallarınız ve gönderdikleri: yayında işareti, webhook değerleri ve bildirim kutusu.",
       "a GitHub review is requested": "bir GitHub incelemesi istendiğinde",

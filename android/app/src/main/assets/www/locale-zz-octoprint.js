@@ -2,7 +2,7 @@
 // ORVEX interface translations for the OctoPrint printer widget and its settings (docs/OCTOPRINT.md). The widget
 // shares the Klipper printer widget's other strings (locale-zz-klipper.js). See docs/DEVELOPMENT.md for the locale checks.
 // Loads after locale-zz-night.js and uses its deep merge (check-release.py parses the literal below).
-window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(orvexNightMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "s.octoprint.title": "OctoPrint printers",

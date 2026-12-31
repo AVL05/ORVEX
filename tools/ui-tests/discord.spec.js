@@ -26,7 +26,7 @@ async function show(page, { counting = false, pages = ONE_PAGE } = {}) {
   await page.goto('/panel/');
   await page.evaluate((pages) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], pages }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], pages }));
   }, pages);
   await page.reload();
 }
@@ -131,7 +131,7 @@ async function showWith(page, discord, widget) {
   await page.goto('/panel/');
   await page.evaluate(([discord, widget]) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord,
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord,
       pages: [{ id: 'dc', title: 'Discord', enabled: true, widgets: [widget] }] }));
   }, [discord, widget]);
   await page.reload();
@@ -199,11 +199,11 @@ test('settings changed on the computer meanwhile are not written over', async ({
   await expect(star).toBeVisible();
   // another save (the settings page): the panel has not read it yet when the star is tapped
   await page.evaluate(() => {
-    localStorage.setItem('pb-demo-version', JSON.stringify(JSON.parse(localStorage.getItem('pb-demo-version') || '1') + 1));
+    localStorage.setItem('orvex-demo-version', JSON.stringify(JSON.parse(localStorage.getItem('orvex-demo-version') || '1') + 1));
     [...document.querySelectorAll('.dc-block')].find((b) => b.textContent.includes('Work')).querySelector('.dc-headrow > .dc-star').click();
   });
   await expect(page.getByText('The settings were changed on the computer, try again')).toBeVisible();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options.favGuilds)).toBeUndefined();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].widgets[0].options.favGuilds)).toBeUndefined();
 });
 
 test('a favourite is saved after a settings read that overtook the save before it', async ({ page }) => {
@@ -317,7 +317,7 @@ async function showShare(page, { screenShare = true, options = { control: true }
   await page.goto('/panel/');
   await page.evaluate(([screenShare, options, allowControl]) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord: { screenShare, allowControl },
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord: { screenShare, allowControl },
       pages: [{ id: 'dc', title: 'Discord', enabled: true, widgets: [{ id: 'd', type: 'discord', x: 0, y: 0, w: 6, h: 5, options }] }] }));
   }, [screenShare, options, allowControl]);
   await page.reload();
@@ -459,7 +459,7 @@ async function showChat(page, { chat = true, options = { control: true }, answer
   await page.goto('/panel/');
   await page.evaluate(([chat, options, allowControl, screenShare]) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord: { chat, allowControl, screenShare },
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord: { chat, allowControl, screenShare },
       pages: [{ id: 'dc', title: 'Discord', enabled: true, widgets: [{ id: 'd', type: 'discord', x: 0, y: 0, w: 6, h: 5, options }] }] }));
   }, [chat, options, allowControl, screenShare]);
   await page.reload();
@@ -590,7 +590,7 @@ test('a large widget has larger buttons, names and avatars; a usual one keeps it
     await page.goto('/panel/');
     await page.evaluate(([w, h]) => {
       localStorage.clear();
-      localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [],
+      localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [],
         pages: [{ id: 'dc', title: 'Discord', enabled: true, widgets: [{ id: 'd', type: 'discord', x: 0, y: 0, w, h, options: { control: true } }] }] }));
     }, [w, h]);
     await page.reload();

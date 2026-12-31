@@ -5,7 +5,7 @@ async function show(page, options = {}, size = { w: 12, h: 3 }, display = {}) {
   await page.goto('/panel/');
   await page.evaluate(({ options, size, display }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display,
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display,
       pages: [{ id: 'test', title: 'Test', enabled: true, widgets: [{ id: 'sp', type: 'spectrum', x: 0, y: 0, ...size, options }] }] }));
   }, { options, size, display });
   await page.reload();
@@ -69,7 +69,7 @@ async function asks(page, pages) {
   await page.goto('/panel/');
   await page.evaluate((pages) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 }, pages }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 }, pages }));
   }, pages);
   await page.reload();
   await page.evaluate(() => {

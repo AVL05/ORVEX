@@ -14,7 +14,7 @@ Regla de color (10B): **los avisos ámbar/rojo solo se usan cuando la métrica y
 Viewport 1280 × 800 CSS (1920 × 1200 a 1,5×, Galaxy Tab A). Objetivos táctiles ≥ 44 px (los chips de filtro y botones `sm` miden 34–36 px y están separados ≥ 6 px; no son acciones críticas). Texto ≥ 12 px, foco visible (`:focus-visible`), `aria-pressed`/`aria-expanded`/`role=meter` en los controles nuevos, `prefers-reduced-motion` respetado. Sin desbordamiento horizontal (comprobado en cada pantalla). Sin red: todo local.
 
 ## Identidad ORVEX (temporal)
-Rótulo tipográfico `ORVE`**`X`** (JetBrains Mono, espaciado amplio, la `X` en acento) y monograma «O» en las marcas de ORVEX. **No es un logotipo definitivo**: el definitivo lo aportará el propietario. Sustituidos todos los textos JARVIS del prototipo (cabecera, ajustes, acerca de, notificaciones, título del navegador, reloj, claves `orvex.proto.*`). No se renombra nada de producción (espacios de nombres, paquete Android, ejecutables, directorios de configuración).
+Rótulo tipográfico `ORVE`**`X`** (JetBrains Mono, espaciado amplio, la `X` en acento) y monograma «O» en las marcas de ORVEX. **No es un logotipo definitivo**: el definitivo lo aportará el propietario. Sustituidos en el prototipo todos los textos del nombre en clave anterior por ORVEX (cabecera, ajustes, acerca de, notificaciones, título del navegador, reloj, claves `orvex.proto.*`). No se renombra nada de producción (espacios de nombres, paquete Android, ejecutables, directorios de configuración).
 
 ## Inicio (widgets)
 Distribución por defecto intacta: reloj, aprobaciones, red (izquierda) · agentes (centro) · Spotify, hardware (derecha). Todos los widgets **adaptan su contenido a su tamaño** (S/M/L y tamaños libres):

@@ -20,7 +20,7 @@ async function panel(page, widget, shared) {
     const cfg = { night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 },
       pages: [{ id: 'p', title: 'P', widgets: [{ id: 'w', x: 0, y: 0, w: 12, h: 6, ...widget }] }] };
     if (shared !== undefined) cfg.codexBar = { providers: shared, rotate: false, pageSize: 0, rotateInterval: 8 };
-    localStorage.setItem('pb-demo-config', JSON.stringify(cfg));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(cfg));
   }, { widget, shared });
   await page.goto('/panel/');
   await expect(page.locator(`.w-${widget.type}`)).toHaveCount(1);

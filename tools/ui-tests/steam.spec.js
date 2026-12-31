@@ -3,11 +3,11 @@ const { test, expect } = require('@playwright/test');
 async function configureSteamFriends(page, testFlag) {
   await page.goto('/panel/');
   await page.evaluate((flag) => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
     const pages = [{ id: 'steam', title: 'Steam', icon: '🎮', enabled: true, widgets: [
       { id: 'steam-friends', type: 'steam', x: 0, y: 0, w: 6, h: 5, options: { offline: true } },
     ] }];
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, pages, shortcuts: cfg.shortcuts || [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, pages, shortcuts: cfg.shortcuts || [] }));
     localStorage.setItem(flag, '1');
   }, testFlag);
   await page.reload();
@@ -52,7 +52,7 @@ test('Steam friends show avatars, presence, last seen, and recent activity', asy
       return create(...args);
     };
     window.setTimeout = (callback, delay, ...args) => {
-      const holdRefresh = localStorage.getItem('pb-test-steam-fast-refresh') === '1' && delay >= 86_399_900;
+      const holdRefresh = localStorage.getItem('orvex-test-steam-fast-refresh') === '1' && delay >= 86_399_900;
       if (!holdRefresh) return setTimeout(callback, delay, ...args);
       window.__steamAvatarRefreshDelays.push(delay);
       window.__steamAvatarRefreshCallbacks.push(() => callback(...args));
@@ -61,13 +61,13 @@ test('Steam friends show avatars, presence, last seen, and recent activity', asy
   });
   await page.goto('/panel/');
   await page.evaluate(() => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
-    localStorage.setItem('pb-test-steam-fast-refresh', '1');
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
+    localStorage.setItem('orvex-test-steam-fast-refresh', '1');
     const pages = [{ id: 'steam', title: 'Steam', icon: '🎮', enabled: true, widgets: [
       { id: 'steam-friends', type: 'steam', x: 0, y: 0, w: 6, h: 5, options: { offline: true } },
       { id: 'steam-activity', type: 'steam-activity', x: 6, y: 0, w: 6, h: 4, options: {} },
     ] }];
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, pages, shortcuts: cfg.shortcuts || [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, pages, shortcuts: cfg.shortcuts || [] }));
   });
   await page.reload();
 
@@ -124,7 +124,7 @@ test('Steam avatar retries after its cooldown while the portrait remains mounted
     let shortenedSteamRetries = 0;
     window.__steamAvatarShortenedRetries = [];
     window.setTimeout = (callback, delay, ...args) => {
-      const shouldShorten = localStorage.getItem('pb-test-steam-fast-retry') === '1'
+      const shouldShorten = localStorage.getItem('orvex-test-steam-fast-retry') === '1'
         && delay >= 59_900 && delay <= 60_100 && shortenedSteamRetries < 2;
       if (shouldShorten) {
         shortenedSteamRetries++;
@@ -137,7 +137,7 @@ test('Steam avatar retries after its cooldown while the portrait remains mounted
       }, 100);
     };
   });
-  await configureSteamFriends(page, 'pb-test-steam-fast-retry');
+  await configureSteamFriends(page, 'orvex-test-steam-fast-retry');
 
   const avatars = page.locator('.w-steam .st-avatar');
   await expect(page.locator('.w-steam .st-row')).toHaveCount(2);
@@ -155,7 +155,7 @@ test('Steam avatar retry is canceled after its portrait is removed', async ({ pa
     window.__steamAvatarRetryCallbacksRunAt = [];
     window.__steamPortraitsRemoved = false;
     window.setTimeout = (callback, delay, ...args) => {
-      const shouldShorten = localStorage.getItem('pb-test-steam-fast-retry') === '1'
+      const shouldShorten = localStorage.getItem('orvex-test-steam-fast-retry') === '1'
         && delay >= 59_900 && delay <= 60_100;
       if (shouldShorten) window.__steamAvatarShortenedRetries.push(delay);
       const shortened = shouldShorten ? 800 : delay;
@@ -166,7 +166,7 @@ test('Steam avatar retry is canceled after its portrait is removed', async ({ pa
       }, shortened);
     };
   });
-  await configureSteamFriends(page, 'pb-test-steam-fast-retry');
+  await configureSteamFriends(page, 'orvex-test-steam-fast-retry');
 
   await expect(page.locator('.w-steam .st-row')).toHaveCount(2);
   await expect.poll(() => page.evaluate(() => window.__steamAvatarRequests)).toBe(2);

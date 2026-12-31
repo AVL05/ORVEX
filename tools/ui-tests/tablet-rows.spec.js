@@ -11,8 +11,8 @@ async function seed(page, tabletRows) {
   await page.goto('/panel/style.css');
   await page.evaluate(({ PAGE, tabletRows }) => {
     localStorage.clear();
-    localStorage.setItem('pb-editor-screen', 'phone');
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-editor-screen', 'phone');
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       display: { idleReturnSec: 0, tabletRows }, pages: [PAGE] }));
   }, { PAGE, tabletRows });
 }
@@ -87,7 +87,7 @@ test('the screen buttons follow More rows on a tablet', async ({ page }) => {
 async function panelRows(page) {
   await page.goto('/panel/');
   await expect(page.locator('.w-note').first()).toBeVisible();
-  return page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pb-rows').trim());
+  return page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--orvex-rows').trim());
 }
 
 test('a 4:3 tablet gets 10 rows with the setting on and 6 with it off', async ({ page }) => {

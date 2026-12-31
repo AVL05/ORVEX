@@ -10,7 +10,7 @@ async function show(page, widgets, { discord = { screenShare: true, chat: true }
   await page.goto('/panel/');
   await page.evaluate(({ pages, discord }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord, pages }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord, pages }));
   }, { pages: [{ id: 'home', title: 'Home', enabled: true, widgets }, ...more], discord });
   await page.reload();
 }
@@ -94,7 +94,7 @@ test('in the settings live preview it never hides', async ({ page }) => {
     f.src = '/panel/?preview';
     f.style.cssText = 'position:fixed;inset:0;width:780px;height:360px;border:0;z-index:99999;background:#000';
     f.onload = () => {
-      f.contentWindow.postMessage({ type: 'phonebox-preview', page: 0, config: { pages: [{ id: 'home', title: 'Home', enabled: true, widgets }] } }, location.origin);
+      f.contentWindow.postMessage({ type: 'orvex-preview', page: 0, config: { pages: [{ id: 'home', title: 'Home', enabled: true, widgets }] } }, location.origin);
       done();
     };
     document.body.appendChild(f);

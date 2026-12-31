@@ -1,31 +1,27 @@
-# Seguridad del fork — línea base del piloto
+# Controles de seguridad de ORVEX
 
-Reglas normativas en `AGENTS.md`. Hallazgos de origen: auditoría Fase 00 (S01–S08, GHSA-j6qc-pm3p-fhg7 parcheado en 0.9.24).
+Reglas normativas en [AGENTS.md](../../AGENTS.md). Las secciones «Estado Fase …» registran cuándo se implantó cada control y las pruebas de entonces.
 
-## Cómo se aplica cada restricción (capa de autorización, no UI)
-| Restricción | Mecanismo propuesto (Fase 02) | Estado |
-|---|---|---|
-| Sin aprobación remota | `/api/approvals/{id}` (POST) devuelve 403 para el canal panel/Wi-Fi/USB; GET sigue permitido solo lectura. Hoy `Lan.cs:182` permite `/api/approvals` completo al panel. Cambiar en `RequestGate`/`Lan` + prueba negativa en `BridgeGateTests`. | Implementado (7796ac75) |
-| Sin comandos desde tablet | Excluir del perfil/ruta del panel las acciones de shell, `CommandRunner` y macros que los encadenen; allowlist de acciones. | Pendiente (requiere inventario de rutas) |
-| Solo lectura de sesiones | Mantener `SessionMonitor` como lector de ficheros; no habilitar rutas de escritura de sesión. | Verificar |
-| Local-only | Wi-Fi 8766 desactivado; firewall sin reglas de entrada; 8765 solo loopback. Prueba de listeners (`netstat`). | Implementado; medir en 02C |
-| Sin credenciales innecesarias | Desactivar cuota Claude OAuth y similares en la config piloto. | Implementado (7796ac75) |
-| Procedencia | Compilar desde fuente propia o verificar `SHA256SUMS` + `gh attestation verify`. No ejecutar `setup.ps1/setup.sh` upstream (descargan de `main` móvil y Platform Tools sin hash). | Regla vigente |
+## Cómo se aplica cada restricción (en el agente, no en la interfaz)
 
-## Cambios necesarios para Fase 02 (resumen)
-1. Modo "piloto solo lectura" configurable con denegación por defecto en `RequestGate`.
-2. Lista de rutas del panel con ámbitos lectura/control/aprobación.
-3. Pruebas negativas por canal (USB, Wi-Fi, webhook).
-4. Perfil piloto sin tokens en Git; `.gitignore` revisado para configuraciones exportadas.
+| Restricción | Mecanismo |
+| --- | --- |
+| Lista cerrada para la tablet | `PilotProfile` y `RequestGate`: por USB y Wi-Fi solo las rutas enumeradas |
+| Sin comandos arbitrarios | Ninguna ruta de la tablet ejecuta órdenes; el Deck solo envía pulsaciones fijas definidas en el agente |
+| Aprobación remota | Desactivada por defecto; ver la sección de la fase 13B |
+| Sesiones de IA en solo lectura | El agente solo lee sus ficheros |
+| Administración local | Solo loopback y el mismo usuario de Windows |
+| Actualizaciones | Ningún repositorio de confianza en las compilaciones publicables |
+| Procedencia | Compilar desde el código o verificar `SHA256SUMS.txt` |
 
 ## Notas
 - Android: tablet con build `userdebug` y parche de seguridad 2025-03-05 (ver `HARDWARE.md`); tratarla como dispositivo de menor confianza.
 
 ## Estado Fase 02B
-Perfil piloto implementado en `agent/PhoneBox.Agent/PilotProfile.cs`; detalle, pruebas y riesgos restantes en `HANDOFF.md`. Verificación de listeners reales: `tools/pilot-listeners-check.ps1`.
+Perfil piloto implementado en `agent/ORVEX.Agent/PilotProfile.cs`; detalle, pruebas y riesgos restantes en [el relevo histórico](../history/HANDOFF.md). Verificación de listeners reales: `tools/pilot-listeners-check.ps1`.
 
 ## Estado Fase 02B.1
-F02‑01..07 remediados (matriz en `HANDOFF.md`). Procedimiento operativo y reversión: `PILOT-PROCEDURE.md`. Los DTO USB están en `agent/PhoneBox.Agent/PilotApi.cs`: cualquier campo nuevo exige añadirlo ahí a propósito y ampliar los centinelas de `PilotApiWiringTests`.
+F02‑01..07 remediados (matriz en [el relevo histórico](../history/HANDOFF.md)). Procedimiento operativo y reversión: [PILOT-PROCEDURE.md](../history/PILOT-PROCEDURE.md). Los DTO USB están en `agent/ORVEX.Agent/PilotApi.cs`: cualquier campo nuevo exige añadirlo ahí a propósito y ampliar los centinelas de `PilotApiWiringTests`.
 
 ## Estado Fase 02B.3 — identificación USB física en Windows
 `adb` 37 con backend LIBADBUSB no imprime `usb:` en `adb devices -l`. Mecanismo primario sin cambios (campo `usb:`). Respaldo, solo en Windows con servidor ADB local y solo si falta ese campo; exige **todo**: fila `device` con `transport_id` y serial único; `adb -d get-serialno` (selector de transporte USB propio de adb: no selecciona emuladores, TCP ni mDNS y falla si hay varios USB) devuelve ese serial; `adb -t <id> get-serialno`/`get-state` coinciden; y `CM_Get_Device_Interface_List` (solo dispositivos presentes, clase de interfaz ADB) lista exactamente un dispositivo USB con ese serial en su ID de instancia (`USB\VID_xxxx&PID_xxxx\<serial>`; las interfaces `&MI_` se resuelven a su padre). Sin VID/PID/modelo/fabricante fijados. Cualquier fallo o ambigüedad → rechazado. Todas las órdenes del piloto a la tablet pasan por `AdbReverse.AdbOn`: solo tabletas verificadas en la ronda, dirigidas con `-t <id>`, y las que modifican el teléfono van precedidas de una identificación nueva (desconexión, reinicio del servidor, id cambiado, autorización o evidencia USB perdidas ⇒ se rechaza y se descarta la selección). Límites: un USB virtual que Windows presente como dispositivo USB real (p. ej. USB/IP) cumpliría la evidencia; con dos dispositivos USB conectados `-d` falla y el respaldo no acepta ninguno; `PhoneMic` queda desactivado en el piloto (02B.4).
@@ -36,7 +32,7 @@ F02‑01..07 remediados (matriz en `HANDOFF.md`). Procedimiento operativo y reve
 En el piloto: (1) ningún programa `adb` se ejecuta; `AdbServerLink` usa el protocolo de host sobre un servidor local existente y una conexión `track-devices-l` que dura lo que la instancia del servidor: si muere o se sustituye, el enlace queda muerto, se descartan selección y propiedad y se verifica desde cero. El vigilante (watchdog), `kill-server`, terminación del proceso del servidor y arranque automático de servidor desactivados; reconexión acotada con espera creciente. (2) Toda escritura exige `transport_id` verificado en el enlace vivo (sin respaldo por serial), una lista corta de llamadas permitidas, e identificación nueva antes de escribir. (3) `reverse:forward:norebind` solo si la tablet no tiene regla para el puerto (la retirada automática se eliminó en 02B.5, ver abajo). (4) Despertar, panel, inicio, mantener pantalla, standby, suspensión y PhoneMic desactivados. Residual: no es atómico — un servidor sustituido en los milisegundos entre la comprobación y la conexión de la operación se detecta justo después, no antes; la semántica de `norebind` en adbd (rechazo atómico en su tabla de listeners) no se ejercitó en la tablet por restricción de la fase.
 
 ## Estado Fase 02B.5 — sin borrado de reverse y socket de operación atado al proceso del servidor
-(1) El piloto **nunca** envía `reverse:killforward`, `killforward-all` ni equivalente, en ninguna condición; está impedido en dos capas: `AdbReverse.AdbOn` ya no lo traduce y `AdbServerLink` aplica una lista cerrada de servicios de host y de dispositivo (regex cerradas; id de transporte numérico) antes de abrir ningún socket. Los comportamientos fuera del piloto no cambian. La regla creada por el piloto queda huérfana al parar: limitación aceptada (solo apunta a un loopback del PC; sin agente no hay listener; sin la clave del túnel no se obtiene nada). La limpieza es manual (ver `PILOT-PROCEDURE.md`). El motivo: adb no tiene compare-and-delete, así que cualquier borrado automático puede eliminar el mapeo de otro.
+(1) El piloto **nunca** envía `reverse:killforward`, `killforward-all` ni equivalente, en ninguna condición; está impedido en dos capas: `AdbReverse.AdbOn` ya no lo traduce y `AdbServerLink` aplica una lista cerrada de servicios de host y de dispositivo (regex cerradas; id de transporte numérico) antes de abrir ningún socket. Los comportamientos fuera del piloto no cambian. La regla creada por el piloto queda huérfana al parar: limitación aceptada (solo apunta a un loopback del PC; sin agente no hay listener; sin la clave del túnel no se obtiene nada). La limpieza es manual (ver [PILOT-PROCEDURE.md](../history/PILOT-PROCEDURE.md)). El motivo: adb no tiene compare-and-delete, así que cualquier borrado automático puede eliminar el mapeo de otro.
 (2) Cada socket de operación se atribuye al proceso del servidor: la tabla TCP del sistema (`GetExtendedTcpTable`, sin administrador) da el PID que posee el extremo servidor de la conexión loopback; debe igualar al de la conexión `track-devices-l` verificada **antes de enviar** `host:transport-id` o cualquier servicio. El par de una conexión TCP establecida no cambia, por lo que lo comprobado es lo que recibe el servicio. Un servidor sustituido (aunque reutilice puerto, serial y `transport_id`) no recibe nada y el enlace se invalida de forma permanente. Falla cerrado si no se puede determinar (no Windows). Residual: instantánea de la tabla del SO; un proceso malicioso con el mismo PID; `norebind` real en adbd no ejercitado en la tablet; la creación con respuesta perdida no se reclama.
 
 ## Estado Fase 11 — conexión inalámbrica acotada (opcional, desactivada por defecto)
@@ -60,7 +56,7 @@ Detalle completo en [WIRELESS.md](WIRELESS.md). El perfil piloto no se desactiva
 - Lo que sí se verifica, con el sistema operativo y no con lo que dice el mensaje: (1) el emisor es *este mismo ejecutable* del agente (ruta de imagen del cliente de la tubería = la del servidor, y a la inversa); (2) ese proceso desciende, por una cadena de procesos de tiempos de inicio coherentes (sin reutilización de PID), del proceso del producto; (3) la sesión indicada existe, está activa (trabajando/esperando) y corresponde a ese proceso. Límite residual: el ejecutable del agente reside en una ruta que el usuario puede escribir; quien lo sustituya ya es el usuario.
 
 ### Canal del gancho
-- Ya no hay endpoint HTTP, `curl.exe`, proxy ni PATH: el gancho es `"<ruta>\PhoneBoxAgent.exe" --orvex-hook permission`, que habla con el agente por una **tubería con nombre de usuario actual** (`orvex-hook-v1-<hash usuario+ruta>`, `CurrentUserOnly`, primera instancia exclusiva: si el nombre está ocupado, no hay canal). El cliente reduce el evento a los campos necesarios (los demás, incluidas transcripciones, se descartan y nunca se reenvían ni se escriben en logs, ficheros temporales o historial), y sin agente, sin respuesta o ante cualquier anomalía no imprime nada: el aviso original del producto sigue disponible.
+- Ya no hay endpoint HTTP, `curl.exe`, proxy ni PATH: el gancho es `"<ruta>\ORVEX.exe" --orvex-hook permission`, que habla con el agente por una **tubería con nombre de usuario actual** (`orvex-hook-v1-<hash usuario+ruta>`, `CurrentUserOnly`, primera instancia exclusiva: si el nombre está ocupado, no hay canal). El cliente reduce el evento a los campos necesarios (los demás, incluidas transcripciones, se descartan y nunca se reenvían ni se escriben en logs, ficheros temporales o historial), y sin agente, sin respuesta o ante cualquier anomalía no imprime nada: el aviso original del producto sigue disponible.
 - Una conexión = una invocación del gancho: su cierre cancela **esa** solicitud y ninguna otra (dos órdenes idénticas e independientes son dos invocaciones). Los ganchos HTTP del upstream no alimentan la tablet.
 - **Claude Code:** la sesión se liga al PID del propio proceso de la sesión (ancestro verificado). El `PermissionRequest` oficial no trae `tool_use_id`, de modo que no se puede ligar al uso de herramienta concreto: la invocación es el proceso del gancho. **Codex:** el proceso debe ser `codex.exe` del paquete de la Tienda (`Program Files\WindowsApps\OpenAI.Codex_*`, no escribible por el usuario) y el `session_id` debe ser exactamente el hilo de una sesión activa (sin coincidencias parciales); Codex no da PID por hilo, así que ahí la sesión se liga por id exacto, no por proceso. Un Codex CLI fuera del paquete queda informativo.
 
@@ -76,7 +72,7 @@ Detalle completo en [WIRELESS.md](WIRELESS.md). El perfil piloto no se desactiva
 
 ### Instalación y retirada
 - `PilotHooks`: solo el evento `PermissionRequest` (nada de Stop, PostToolUse…), entrada propia reconocida por su forma exacta (`"<ruta>.exe" --orvex-hook permission`), instalación idempotente, retirada selectiva, el resto del fichero intacto, copia previa `*.orvex-<fecha>.bak` (se conservan 5) y comparación del contenido justo antes de reemplazar: si otro programa lo cambió, no se escribe nada. Ventana residual: milisegundos entre esa comprobación y el reemplazo atómico.
-- **Recuperación:** quitar desde `/jarvis` (selectivo) o restaurar la copia: `Copy-Item "<fichero>.orvex-<fecha>.bak" "<fichero>" -Force`.
+- **Recuperación:** quitar desde `/orvex` (selectivo) o restaurar la copia: `Copy-Item "<fichero>.orvex-<fecha>.bak" "<fichero>" -Force`.
 
 ### Pruebas negativas
 `PilotApprovalCoreTests` (atomicidad, revocación en vuelo, desconexión, réplica, concurrencia, dos invocaciones idénticas, enviada≠confirmada, esquemas, identidad por árbol de procesos), `PilotHookChannelTests` (tubería real: emisor ajeno, servidor impostor, sesión falsa/inactiva/ajena, parámetros no representados, desconexión, entrega sin ack), `PilotApprovalRoutesTests` (rutas reales USB y Wi-Fi con tokens de dispositivo) y `PilotHooksInstallTests`.
@@ -118,13 +114,20 @@ Siguen pendientes la revisión independiente de Codex y la validación física; 
 | npm (`tools/ui-tests`) | Sin vulnerabilidades | — |
 | Android, ejecución (12 artefactos) | Sin vulnerabilidades conocidas (OSV) | — |
 | Android, solo pruebas | `org.json` actualizado a 20260719. Quedan avisos en `guava` y `bcprov`, transitivos de las herramientas de prueba; no van en el APK | Revisar al actualizar Robolectric |
-| Python (`assets/brand/tools`, solo genera la marca) | Pillow 13.0.0: CVE-2026-137940 (`ImageMath`), sin versión corregida; el repositorio no usa `ImageMath` | Actualizar cuando exista parche |
+| Python (`assets/brand/tools`, solo genera la marca) | Pillow 13.0.0: CVE-2026-137940, sin versión corregida | No afecta al producto; análisis abajo |
 
 Las alertas de Dependabot sobre Pillow se evalúan contra la rama por defecto, `main`, que conserva 12.1.1. `develop` ya usa 13.0.0; las alertas se cerrarán al promocionar, salvo la que no tiene parche.
 
+**Pillow, CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, media, solo disponibilidad).** La división o el módulo de `ImageMath` sobre una imagen de enteros de 32 bits manipulada detiene el proceso.
+
+- *Distribución:* Pillow no va en el agente, el instalador ni la APK. Solo lo usan `generate.py` y `verify.py`, en desarrollo y en la CI.
+- *Alcance:* ninguno de los dos usa `ImageMath`, y solo abren imágenes versionadas en el repositorio o generadas por ellos. No hay entrada no confiable; en una PR ajena, lo peor sería una CI fallida, sin secretos y con permiso de solo lectura.
+- *Mitigación:* la CI ignora **solo** ese identificador y falla si algún Python del repositorio menciona `ImageMath`. Cualquier otra vulnerabilidad sigue rompiéndola.
+- *Alternativa:* bajar de versión no sirve (afecta a todas) y sustituir Pillow no reduce un riesgo que no es alcanzable. Se actualizará al publicarse el parche.
+
 ### Permisos Android
 
-El manifiesto es el heredado de PhoneBox. Que un permiso esté declarado no significa que esté concedido.
+El manifiesto es el heredado de ORVEX. Que un permiso esté declarado no significa que esté concedido.
 
 | Permiso | Uso | ¿Necesario en el piloto? |
 | --- | --- | --- |
@@ -150,12 +153,12 @@ Las aprobaciones remotas **siguen desactivadas** y la auditoría **no se da por 
 | H2 | Administración local sin autenticar | El puerto local solo atiende conexiones cuyo proceso cliente tiene el SID del usuario del agente (`LocalCaller`, `GetExtendedTcpTable` + token). Si no se puede saber, 403. Cubre activación, hooks, emparejamiento, permisos, revocación y configuración | `AuditFixesTests` | Un proceso hostil **del mismo usuario** no está cubierto. Solo se aplica con el perfil piloto |
 | M1 | Identidad del dispositivo | USB nunca decide (clave compartida del túnel). La identidad Wi-Fi incluye la versión de permisos y solo se acepta respuesta a lo que ese canal tiene ofrecido | `PilotApprovalRoutesTests` | El token Wi-Fi identifica la instalación de la app, no a la persona |
 | M2 | Concurrencia | Punto de no retorno: el consumo bajo el único cerrojo de `PilotApprovals`, después de comprobar autorización y caducidad y de escribir el registro | pruebas de carrera existentes y nuevas | Una revocación posterior a ese punto no deshace la decisión |
-| M3 | Persistencia de `WirelessStore` | Las restricciones se aplican en memoria y se anuncian en disco (`*.restricting`) antes de escribirse; si algo falla, al reiniciar no se confía en ningún dispositivo. Las concesiones que no se guardan no se aplican. El error llega a `/jarvis` | `AuditFixesTests` | Ante un fallo de disco hay que volver a emparejar |
+| M3 | Persistencia de `WirelessStore` | Las restricciones se aplican en memoria y se anuncian en disco (`*.restricting`) antes de escribirse; si algo falla, al reiniciar no se confía en ningún dispositivo. Las concesiones que no se guardan no se aplican. El error llega a `/orvex` | `AuditFixesTests` | Ante un fallo de disco hay que volver a emparejar |
 | Visual | Contenido engañoso | Sin operaciones decidibles no se muestra ninguna tarjeta accionable. Se conserva la delegación de caracteres bidireccionales, de formato y truncados | existentes | **Antes de admitir una operación** hay que resolver la inspección completa y el aislamiento de direccionalidad en la tarjeta |
 | Auditoría | Sin registro persistente | `approvals-audit.jsonl` junto a la configuración: identificadores, canal y resultado, nunca orden, ruta ni digest; 2 × 512 KiB; sin registro no hay decisión | `ADecisionIsOnDisk…` | Un proceso del mismo usuario puede editarlo |
 | Credenciales | `SecretBox` guardaba en claro si fallaba el Keystore | Sin sellado no se guarda (se vuelve a emparejar); un token antiguo en claro se sella al cargar. Windows: DPAPI de usuario | `SecretBoxTest` | Android 5 (sin Keystore AES) debe emparejar tras cada arranque |
 
-**Hooks.** Versiones presentes en este PC: Claude Code 2.1.358 y Codex CLI 0.179.0. No hay ningún hook de ORVEX instalado ni se ha modificado la configuración personal. Sus capacidades reales frente a una aprobación **no se han vuelto a verificar**: con la lista vacía no hay nada que un hook pueda conseguir, y `/jarvis` ya no ofrece instalarlos.
+**Hooks.** Versiones presentes en este PC: Claude Code 2.1.358 y Codex CLI 0.179.0. No hay ningún hook de ORVEX instalado ni se ha modificado la configuración personal. Sus capacidades reales frente a una aprobación **no se han vuelto a verificar**: con la lista vacía no hay nada que un hook pueda conseguir, y `/orvex` ya no ofrece instalarlos.
 
 ## Variante Android de mínimo privilegio (2026-12-29)
 
@@ -165,11 +168,11 @@ Las aprobaciones remotas **siguen desactivadas** y la auditoría **no se da por 
 - El código correspondiente queda inerte con `BuildConfig.MINIMAL`. El límite es el manifiesto: sin declaración, Android no concede el permiso.
 - Componentes exportados restantes: `MainActivity` (lanzador y enlaces de emparejado), `HomeAlias` (desactivado por defecto), `PanelTile` (protegido por `BIND_QUICK_SETTINGS_TILE`) y `UsbKeyProvider` (protegido por `DUMP`).
 - `release` ya no se firma con la clave debug: sin clave propia queda sin firmar.
-- Pendiente de revisión: que un enlace `orvex://pair` de otra app no pueda emparejar sin confirmación (comportamiento heredado, no re-verificado aquí).
+- Revisado el 2026-12-30: un enlace `io.github.avl05.orvex://pair` (el esquema es el package ID, para que la app anterior no reciba el código) de otra app siempre pide confirmación (`MainActivity.askToPair`) y solo admite direcciones locales. Riesgo residual: el nombre del PC del cuadro lo pone el enlace; hay que comprobar el código con el del PC.
 
 ## D-14 · Deck, salida de audio y aprobación de comandos (2026-12-30)
 
-Sustituye, solo cuando el propietario lo activa, a «no hay aprobación remota» y «la tablet no provoca pulsaciones». Decisión en [DECISIONS.md](DECISIONS.md) (14). **Sin revisión independiente.**
+Sustituye, solo cuando el propietario lo activa, a «no hay aprobación remota» y «la tablet no provoca pulsaciones». Decisión en [DECISIONS.md](../history/DECISIONS.md) (14). **Sin revisión independiente.**
 
 | Capacidad | Límite aplicado en el agente |
 | --- | --- |
@@ -184,3 +187,34 @@ Sustituye, solo cuando el propietario lo activa, a «no hay aprobación remota»
 - El Deck escribe en la ventana activa. Entre la comprobación de primer plano y `SendInput` cabe un cambio de ventana. Los perfiles Discord y «Juego y Windows» son globales; incluyen «Escritorio» y «Vista de tareas».
 - Las combinaciones de Discord dependen de que se asignen en Discord; sin asignar, llegan a la aplicación activa.
 - Se consultan nombres de proceso de la ventana activa (no títulos ni rutas) y no salen del PC.
+
+## Fase 14 · Auditoría de cierre sin tablet (2026-12-30)
+
+Revisión del agente principal sobre `c294d29`. **No sustituye a la revisión independiente de Codex.**
+
+| Área | Evidencia | Resultado |
+| --- | --- | --- |
+| Autenticación y emparejamiento | Código de un solo uso, comparación en tiempo constante, aprobación en el PC; secreto guardado como hash con DPAPI | Sin hallazgos |
+| Transporte y TLS | USB y Wi-Fi con huella fijada; filtro de subred antes del handshake | Sin hallazgos; certificado incorrecto sin probar físicamente (V10) |
+| Revocación | Cierra streams y olvida la caché de repetición; escritura fallida no devuelve permisos | Sin hallazgos; V09 pendiente |
+| Acceso a rutas | Lista cerrada en `PilotProfile.PhoneAllowed`; lo no atendido no se enruta | Sin hallazgos |
+| Aprobaciones | Desactivadas por defecto (`RemoteApprovals`, `ApproveCommands`); la lista de operaciones sigue vacía | **Corregido:** apagar «comandos» no cancelaba la orden ya ofrecida |
+| Deck | Combinaciones compiladas; apagado por defecto | Sin hallazgos nuevos |
+| Permisos Android | El manifiesto `release` deja cuatro permisos normales | Sin hallazgos |
+| Secretos y logs | `check-secrets.py` limpio; secret scanning sin alertas; los registros de aprobación no llevan la orden | Sin hallazgos |
+
+**Análisis estático (CodeQL, 14 alertas abiertas en GitHub).** Valoración por lectura del código, pendiente de confirmar por la revisión independiente:
+
+| Alertas | Valoración |
+| --- | --- |
+| `user-controlled-bypass` en `RequestGate`, `WirelessLink`, `PilotApi` | La decisión depende de método, ruta y clave por diseño y falla cerrada |
+| `log-forging` en `RequestGate` y `AdbReverse` | Texto de cabeceras o de `adb`; riesgo bajo, sin efecto en autorización |
+| `cleartext-storage` en `AppPaths` | Ficheros privados del perfil. `wireless-cert.pfx` no lleva contraseña: un proceso del mismo usuario puede leerlo |
+| `xss-through-dom` en `settings.html`, `incomplete-url-substring` en `controls.js` y una prueba | Importación OPML local y trackpad bloqueado por el piloto |
+
+**Otros riesgos residuales**
+
+- El WebView admite HTTP sin cifrar para el widget heredado Custom HTML (`network_security_config.xml`). La conexión con el agente no depende de ello.
+- La APK `debug` permite depurar el WebView por `adb`. Para uso diario, la APK `release` firmada.
+- No hay repositorio de actualizaciones de confianza (`ShippedUpdateRepos` vacío): la autoactualización queda inerte hasta que existan releases firmadas.
+- Pillow (CVE-2026-137940) en las herramientas de marca: no se distribuye ni es alcanzable; ver «Dependencias».

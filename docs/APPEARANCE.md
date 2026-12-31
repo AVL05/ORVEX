@@ -54,7 +54,6 @@ space. Grid spacing uses CSS grid gap, keeping widget coordinates unchanged.
 
 **Settings › Display › Theme › Terminal** turns the panel into an old green-phosphor terminal.
 
-![Terminal theme: clock, media and PC stats](screenshots/terminal-theme-home.png)
 
 - **Type.** Three monospace fonts ship with the panel, so no network is needed: JetBrains Mono for text, VT323 for the
   big pixel numerals (clock, stats, quota percentages) and Share Tech Mono for labels. All three are under the SIL
@@ -74,9 +73,7 @@ space. Grid spacing uses CSS grid gap, keeping widget coordinates unchanged.
 
 | AI quotas | Sessions (status colours kept) |
 |---|---|
-| ![AI quotas in the Terminal theme](screenshots/terminal-theme-ai-quotas.png) | ![Sessions in the Terminal theme: waiting in red, working in amber](screenshots/terminal-theme-sessions.png) |
 | **System** | **Shortcuts** |
-| ![System page in the Terminal theme](screenshots/terminal-theme-system.png) | ![Shortcuts in the Terminal theme](screenshots/terminal-theme-shortcuts.png) |
 
 The screenshots use the web demo's sample data.
 

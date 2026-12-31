@@ -1,7 +1,7 @@
 /* Inicio modular: rejilla 12×6 sin solapes, arrastrar (con intercambio), redimensionar, tamaños S/M/L, catálogo y guardado en localStorage aislado. */
 (function () {
   const { $, $$, ic, esc, logo, S, sessions, STATUS, AGENT, fmtDur, nowHM, dateLong, spark, series, mmss, TRACK, chart, na } = J;
-  const COLS = 12, ROWS = 6, GAP = 8, KEY = 'orvex.proto.home.v1', LEGACY = 'jarvis2.proto.home.v1';
+  const COLS = 12, ROWS = 6, GAP = 8, KEY = 'orvex.proto.home.v1';
   const DEFAULT = [
     { id: 'w1', type: 'clock', x: 0, y: 0, w: 3, h: 2 },
     { id: 'w2', type: 'approvals', x: 0, y: 2, w: 3, h: 2 },
@@ -16,7 +16,7 @@
   /* Carga no destructiva: nunca se descarta un widget guardado; si no cabe tal cual se recoloca o se aparca (parked). */
   function load() {
     let v = null;
-    try { v = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(LEGACY)); } catch (e) {}
+    try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!Array.isArray(v) || !v.length) return clone(DEFAULT);
     const out = [];
     v.forEach((it, i) => {
@@ -51,11 +51,11 @@
       const two = h >= 4, rowH = two ? 74 : 54, rows = Math.max(1, Math.floor((h * 106 - 84 - (h >= 5 ? 120 : 0)) / (rowH + 6)));
       return `<div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip run">${wk} trabajando</span>${aw ? `<span class="chip warn">${aw} te necesita</span>` : ''}<span class="chip off nodot">${L.length} sesiones</span></div>
       <div class="col" style="gap:6px;overflow:hidden">${L.slice(0, rows).map((s) => `<button class="srow ${s.st === 'await' ? 'pend' : ''}" data-act="session:${s.id}">${logo(s.ag, 32)}<span class="grow"><b class="nowrap" style="display:block">${esc(s.proj)}</b>${two ? `<span class="sub clamp2" style="display:block">${esc(s.title)}</span>` : ''}</span><span class="chip ${STATUS[s.st][1]}">${STATUS[s.st][0]}</span></button>`).join('')}</div>${L.length > rows ? `<div class="muted" style="font-size:12px">+${L.length - rows} más en Agentes</div>` : ''}
-      ${h >= 5 ? `<div class="up" style="margin-top:auto">Actividad reciente</div>${[['15:38', 'phonebox pide permiso para un comando', 'warn'], ['15:36', 'phonebox editó los tests de transporte', 'run'], ['15:26', 'dotfiles editó lsp.lua', 'run']].map((t) => `<div class="row sub" style="gap:10px"><span class="muted mono-num">${t[0]}</span><i class="dot ${t[2]}"></i><span class="nowrap">${t[1]}</span></div>`).join('')}` : ''}` } },
+      ${h >= 5 ? `<div class="up" style="margin-top:auto">Actividad reciente</div>${[['15:38', 'orvex pide permiso para un comando', 'warn'], ['15:36', 'orvex editó los tests de transporte', 'run'], ['15:26', 'dotfiles editó lsp.lua', 'run']].map((t) => `<div class="row sub" style="gap:10px"><span class="muted mono-num">${t[0]}</span><i class="dot ${t[2]}"></i><span class="nowrap">${t[1]}</span></div>`).join('')}` : ''}` } },
     approvals: { name: 'Aprobaciones', desc: 'Solicitudes pendientes de revisar', icon: 'shield-check', sizes: { S: [3, 1], M: [3, 2], L: [4, 3] }, min: [2, 1], render: (w, h) => {
       const n = S.agentsActive && S.approvals.s1 === 'pending' && S.pending ? 1 : 0;
       if (!n) return `<div class="row" style="gap:12px"><div class="xl mono-num muted">0</div><div class="grow"><b>Sin pendientes</b>${h >= 2 ? `<div class="sub">Todo al día</div>` : ''}</div></div>`;
-      return `<div class="row" style="gap:10px"><div class="big mono-num" style="color:var(--warn);font-size:34px">1</div><div class="grow"><b>Pendiente</b><div class="sub nowrap">phonebox · Claude Code</div></div><button class="btn sm primary" data-act="approval">Revisar</button></div>${h >= 2 ? `<div class="code mini nowrap"><span class="p">$ </span>dotnet test …PilotUsbTransport</div><div class="muted" style="font-size:12px">Solicitud hace 48 s · solo se aprueba una vez</div>` : ''}` } },
+      return `<div class="row" style="gap:10px"><div class="big mono-num" style="color:var(--warn);font-size:34px">1</div><div class="grow"><b>Pendiente</b><div class="sub nowrap">orvex · Claude Code</div></div><button class="btn sm primary" data-act="approval">Revisar</button></div>${h >= 2 ? `<div class="code mini nowrap"><span class="p">$ </span>dotnet test …PilotUsbTransport</div><div class="muted" style="font-size:12px">Solicitud hace 48 s · solo se aprueba una vez</div>` : ''}` } },
     hardware: { name: 'Hardware', desc: 'CPU, GPU, RAM, VRAM y temperaturas', icon: 'cpu', sizes: { S: [3, 2], M: [4, 3], L: [4, 4] }, min: [3, 2], render: (w, h) =>
       `<div class="col" style="gap:${h >= 3 ? 9 : 6}px">${bar('CPU', 38, h >= 4 ? 'Ryzen 7 5800X' : '')}${bar('GPU', 52, h >= 4 ? 'RTX 3060 12 GB' : '')}${h >= 3 ? bar('RAM', 71, h >= 4 ? '22,7 de 32 GB' : '') + bar('VRAM', 64, h >= 4 ? '7,7 de 12 GB' : '') : ''}</div>${h >= 3 ? `<div class="legend" style="margin-top:2px"><span><i style="background:#A1A1AA"></i>CPU</span><span><i style="background:#A78BFA"></i>GPU</span><span class="muted">% de uso · 60 s</span></div>${chart({ h: 60, yMax: 100, unit: '%', yTicks: 2, xl: ['-60 s', 'ahora'], series: [{ data: cpu, color: '#A1A1AA' }, { data: gpu, color: '#A78BFA', fill: true }] })}<div class="row sub" style="gap:14px;flex-wrap:wrap"><span>CPU 62 °C</span><span>GPU 68 °C</span></div>` : ''}` },
     spotify: { name: 'Spotify', desc: 'Reproducción y controles', icon: 'music', sizes: { S: [3, 2], M: [4, 3], L: [4, 4] }, min: [3, 2], render: (w, h) => {

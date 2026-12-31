@@ -10,7 +10,7 @@ async function show(page, widgets, { discord = { chat: true }, display = {}, mor
   await page.goto('/panel/');
   await page.evaluate(({ pages, discord, display }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord, display, pages }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], discord, display, pages }));
   }, { pages: [{ id: 'home', title: 'Home', enabled: true, widgets }, ...more], discord, display });
   await page.reload();
 }
@@ -269,7 +269,7 @@ test('clear state is isolated per page when two pages reuse the same widget ID',
   await page.goto('/panel/');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], discord: { chat: false },
       pages: [
         { id: 'page-a', title: 'Page A', enabled: true, widgets: [{ id: 'discord-pings', type: 'discord-pings', x: 0, y: 0, w: 12, h: 1, options: { autoHide: false } }] },

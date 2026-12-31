@@ -49,7 +49,7 @@ W.phoneapps = {
 
     // Fetched with the panel header: a widget's iframe must not probe installed apps through image load/error.
     const loadIcon = (el) => {
-      const tile = el && el.pbTile;
+      const tile = el && el.orvexTile;
       if (!tile || tile.icon || destroyed) return;
       tile.icon = true;
       const letter = () => { if (tile.img.parentNode) tile.img.replaceWith(h('span', 'ap-ico ap-letter', (tile.name || '?').slice(0, 1).toUpperCase())); };
@@ -89,7 +89,7 @@ W.phoneapps = {
       el.title = a.name;
       const entry = { id: a.id, name: a.name, version: a.iconVersion == null ? '' : String(a.iconVersion), img, el, label: name,
         fold: foldName(a.name), key: JSON.stringify([a.name, a.iconVersion ?? '']), icon: false };
-      el.pbTile = entry;
+      el.orvexTile = entry;
       el.addEventListener('click', () => {
         if (!confirm || armed === a.id) { clearTimeout(armTimer); armed = null; open(a); return; }
         haptic();

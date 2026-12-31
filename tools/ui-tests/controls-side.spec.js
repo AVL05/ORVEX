@@ -9,7 +9,7 @@ async function show(page, display, { n = 5, width = 800, height = 400 } = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate(({ pages, display }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], pages,
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], pages,
       display: { idleReturnSec: 0, minDwellSec: 0, switchCountdownSec: 0, ...display } }));
   }, { pages: pagesOf(n), display });
   await page.goto('/panel/');
@@ -39,7 +39,7 @@ for (const side of ['left', 'right']) {
   for (const [width, height] of [[800, 400], [360, 640]]) {
     test(`${side}: Allow and Deny are stacked beside the request at ${width}x${height}`, async ({ page }) => {
       await show(page, { controlsSide: side }, { width, height });
-      await page.evaluate(() => window.PhoneBoxDemo.ask({ tool: 'Run a command', detail: 'git status', description: '', project: 'demo' }));
+      await page.evaluate(() => window.OrvexDemo.ask({ tool: 'Run a command', detail: 'git status', description: '', project: 'demo' }));
       const prompt = page.locator('#approval');
       await expect(prompt).toBeVisible();
       const allow = await prompt.getByRole('button', { name: 'Allow' }).boundingBox();
@@ -59,7 +59,7 @@ for (const side of ['left', 'right']) {
 test('on a very short screen the prompt keeps its buttons in a row along the bottom, inside the screen', async ({ page }) => {
   await show(page, { controlsSide: 'right' }, { width: 640, height: 260 });
   // a fixed low-risk prompt: a random sample may be high-risk, whose Allow wants a second tap
-  await page.evaluate(() => window.PhoneBoxDemo.ask({ tool: 'Run a command', detail: 'git status', description: '', project: 'demo' }));
+  await page.evaluate(() => window.OrvexDemo.ask({ tool: 'Run a command', detail: 'git status', description: '', project: 'demo' }));
   const prompt = page.locator('#approval');
   await expect(prompt).toBeVisible();
   const allow = await prompt.getByRole('button', { name: 'Allow' }).boundingBox();
@@ -127,7 +127,7 @@ test('a page bar opened by a touch opens on the same side', async ({ page }) => 
 
 test('settings grey out "at the top" while a side is chosen, since the side wins', async ({ page }) => {
   await page.goto('/panel/style.css');
-  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate(() => localStorage.setItem('orvex-demo-config', JSON.stringify({
     display: { language: 'en', theme: 'default', controlsTop: true, controlsSide: 'left' }, pages: [] })));
   await page.goto('/settings/#general');
   const top = page.locator('[data-bind="display.controlsTop"]');

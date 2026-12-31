@@ -6,7 +6,7 @@ async function show(page, settings = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate((settings) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], ...settings,
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], ...settings,
       pages: [{ id: 'controls', title: 'Controls', widgets: [
         { id: 'privacy', type: 'mics-camera-off', x: 0, y: 0, w: 6, h: 6, options: {} },
         { id: 'camera', type: 'obs-camera', x: 6, y: 0, w: 6, h: 6, options: { control: true } },

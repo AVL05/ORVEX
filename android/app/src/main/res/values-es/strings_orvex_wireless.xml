@@ -21,7 +21,7 @@
     <string name="wl_forget_confirm">¿Olvidar %1$s? Esta tablet dejará de conectarse a él por Wi-Fi hasta que se vuelva a emparejar.</string>
     <string name="wl_pair_title">Emparejar un equipo nuevo</string>
     <string name="wl_pair_hint">En el PC: ajustes de ORVEX › Conexión inalámbrica › Iniciar emparejamiento. Escanea su código QR con la app de cámara o pega aquí el enlace. Comprueba que el código que aparece aquí coincide con el del PC.</string>
-    <string name="wl_pair_paste_hint">orvex://pair?…</string>
+    <string name="wl_pair_paste_hint">io.github.avl05.orvex://pair?…</string>
     <string name="wl_pair_button">Emparejar</string>
     <string name="wl_pair_invalid">Ese no es un enlace de emparejamiento de ORVEX.</string>
     <string name="wl_discover_button">Buscar equipos ORVEX</string>

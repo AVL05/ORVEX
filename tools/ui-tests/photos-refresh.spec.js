@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 test('refreshing an empty photo folder clears the last displayed photo', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') });
   await page.goto('/panel/style.css');
-  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate(() => localStorage.setItem('orvex-demo-config', JSON.stringify({
     night: { enabled: false },
     pages: [{ id: 'p', title: 'Photos', enabled: true, widgets: [
       { id: 'photo', type: 'photos', x: 0, y: 0, w: 6, h: 4, options: { interval: 5, shuffle: false } },

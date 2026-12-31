@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package io.github.avl05.orvex
 
 import java.io.InputStream
 import java.util.concurrent.CopyOnWriteArrayList

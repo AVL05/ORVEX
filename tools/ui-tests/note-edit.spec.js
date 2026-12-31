@@ -4,7 +4,7 @@ async function openNote(page) {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: 'en' },
       pages: [{ id: 'one', title: 'One', enabled: true, widgets: [
@@ -88,8 +88,8 @@ test('typing and Escape inside Note editor do not trigger global shortcuts and s
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-version', '1');
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-version', '1');
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: 'en', idleReturnSec: 0 },
       pages: [

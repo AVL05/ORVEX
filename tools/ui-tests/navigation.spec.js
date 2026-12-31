@@ -11,7 +11,7 @@ async function show(page, display = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate(({ pages, display }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], pages,
       display: { idleReturnSec: 0, minDwellSec: 0, touchGraceSec: 20, switchCountdownSec: 3, ...display },
     }));
@@ -33,7 +33,7 @@ async function stepUntil(page, fn, max = 10_000) {
   for (let t = 0; t < max; t += 250) { if (await fn()) return; await page.clock.fastForward(250); }
   expect(await fn()).toBe(true);
 }
-const emit = (page, kind, data) => page.evaluate(([k, d]) => window.PhoneBoxDemo.emit(k, d), [kind, data]);
+const emit = (page, kind, data) => page.evaluate(([k, d]) => window.OrvexDemo.emit(k, d), [kind, data]);
 // the demo's agent never lists this rule as active, like a rule that has ended
 const holdThree = (page) => emit(page, 'goto', { page: 'three', rule: 'r1', name: 'R1', hold: true, countdown: 0, priority: 5 });
 

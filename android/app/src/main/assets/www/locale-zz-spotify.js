@@ -1,7 +1,7 @@
 'use strict';
 // ORVEX interface translations for the Spotify library widget and its note in Settings › Control Deck (#1283).
 // Loads after locale-zz-night.js and uses its deep merge (check-release.py parses the literal below).
-window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(orvexNightMerge(window.OrvexLocaleData || {}, {
   "en": {
     "strings": {
       "w.spl.playlists": "Playlists",

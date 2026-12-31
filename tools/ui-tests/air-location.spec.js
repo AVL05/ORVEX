@@ -10,7 +10,7 @@ test('air quality clears the old reading and uses the newly saved weather locati
       ] }],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   });
   let releaseNewReading;
   const newReading = new Promise(resolve => { releaseNewReading = resolve; });
@@ -24,9 +24,9 @@ test('air quality clears the old reading and uses the newly saved weather locati
   await expect(widget.locator('.w-sub')).toHaveText('First City');
   await expect(widget.locator('.aq-v')).toHaveText('10');
   await page.evaluate(async () => {
-    const config = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const config = JSON.parse(localStorage.getItem('orvex-demo-config'));
     config.weather = { city: 'Second City', lat: 21, lon: 31 };
-    localStorage.setItem('pb-demo-config', JSON.stringify(config));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(config));
     const main = await import('/panel/main.js');
     await main.loadConfig();
     main.emit('tick');

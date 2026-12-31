@@ -1,5 +1,5 @@
 // ORVEX interface translations. See docs/DEVELOPMENT.md for the locale checks.
-window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(window.OrvexLocaleData || {}, {
   "zh-Hant": {
     "strings": {
       "s.ap.widgetSettingsTab": "設定",
@@ -1048,7 +1048,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wifi.step1": "1. 安裝應用程式(如果已安裝,請跳過)",
       "s.wifi.step1Hint": "下載 ORVEX 應用程式。 Android 會提示一次允許從瀏覽器安裝應用程式",
       "s.wifi.step2": "2. 用手機的相機掃描",
-      "s.wifi.step2Hint": "打開它顯示的連結 ， 然後選擇 PhoneBox電話會要求你確認密碼 ",
+      "s.wifi.step2Hint": "打開它顯示的連結 ， 然後選擇 ORVEX電話會要求你確認密碼 ",
       "s.wifi.noCableHint": "不需要 USB 傳輸線、開發人員選項或 adb。手機和這台電腦必須在同一個網路上（或兩者都在 Tailscale 上）。",
       "s.wh.nothingPushed": "還沒有推出任何東西 。",
       "s.k.newShortcut": "新快捷方式",
@@ -1056,7 +1056,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.macroHint": "keys:… 按下按鍵，text:… 輸入文字，wait:300 等待（毫秒），shortcut:id 執行另一個快捷方式。if:running:spotify … else … endif 只在條件成立時執行中間的步驟（running:program、muted、on:shortcut-id、push:key；前面加 ! 表示反向條件）。clipboard:… 將文字放到剪貼簿，paste:… 透過剪貼簿貼上文字，之後還原原本複製的內容。text、clipboard 或 paste 步驟中的 {clipboard} 會換成剪貼簿的內容。page:id 讓手機切換到某個頁面（id、編號、next 或 prev）。",
       "s.k.textHint": "{clipboard} 會被剪貼板上的文本(前10,000個字元)取代。",
       "s.k.clipboardWarn": "輸入的文字會經過系統的輸入工具，因此在 Mac 或 Linux 上，複製的密碼可以在進程列表中顯示。 在終端中輸入 {clipboard} 會執行任何已複製的東西。 paste：將其文本從 Windows 剪貼板歷史和雲剪貼板中移除，然後重新放回被複製的文本（不保留複製的圖片或文件：剪貼板是空的）；在 Mac 上，通用剪貼板仍可同步到其他裝置。",
-      "s.k.macosPermission": "macOS要求一次允許PhoneBoxAgent在系統設定 › 隱私與安全 › 輔助功能。",
+      "s.k.macosPermission": "macOS要求一次允許ORVEX在系統設定 › 隱私與安全 › 輔助功能。",
       "s.k.linuxNeedsXdotool": "需要 xdotool (X11)，或 wtype 或 ydotool (Wayland；KDE Plasma/GNOME 需要 ydotool)。",
       "s.k.stateKey": "推送值的狀態 (可選)",
       "s.k.offArgs": "關閉的參數",
@@ -1098,7 +1098,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.adv.phoneApp": "電話應用程式",
       "s.adv.upToDate": "(最新)",
       "s.adv.needsUsb": "需要 USB)",
-      "s.adv.notInstalledCopy": "不是安裝的副本，只從%LOCALAPPDATA%\\ PhoneBox\\ app更新",
+      "s.adv.notInstalledCopy": "不是安裝的副本，只從%LOCALAPPDATA%\\ ORVEX\\ app更新",
       "s.adv.notSeenYet": "還沒看過",
       "s.adv.log": "記錄",
       "s.kiosk.pin": "固定面板: 主頁和最近使用的程式保留在它上 (Android 提問一次;按住回到和概述一起解除固定)",
@@ -1549,7 +1549,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Grok": "Grok",
       "Mistral Vibe": "Mistral Vibe",
       "Guided breathing; tap to start or stop.": "引導呼吸 ， 點擊開始或停止 。",
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML <style> 以及 <script>; phonebox.on ( ' state', fn) 取得資料",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML <style> 以及 <script>; orvex.on ( ' state', fn) 取得資料",
       "Hacker News": "駭客新聞",
       "Haptic feedback": "觸覺反饋",
       "Haptics": "觸覺",
@@ -1955,7 +1955,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "World clocks, forecast and calendar.": "世界時鐘 ， 預報和日曆 。",
       "Your automation rules: which ones hold right now, and a button to pause them all for an hour.": "你的自動化規則 ： 哪些是現在持有的 ， 還有一個按鈕可以暫停它們一小時 。",
       "Your next calendar event, big, with a countdown; during an event, how much of it is left.": "你的下一個日曆事件，大，有倒數計時；在事件期間，它剩下多少。",
-      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.phonebox.": "你的HTML,CSS和JavaScript在沙盒中,透過window.phonebox給電腦的資料。",
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.orvex.": "你的HTML,CSS和JavaScript在沙盒中,透過window.orvex給電腦的資料。",
       "Your own quotes, one per line ('text — author'); empty = built-in": "您自己的引用,每行一個 ( ' text - author ' ) ;空=內建",
       "Your rules and what they push: on-air sign, webhook values and the notification inbox.": "你的規則和它們推送的東西 ： 廣播標誌 ， webhook值 和通知收件箱 。",
       "a GitHub review is requested": "a GitHub 請求審查",

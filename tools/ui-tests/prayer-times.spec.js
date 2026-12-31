@@ -5,7 +5,7 @@ const { test, expect } = require('@playwright/test');
 async function showPage(page, widgets, { display = {}, weather } = {}) {
   await page.goto('/panel/');
   await page.evaluate(({ widgets, display, weather }) => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
     const next = {
       ...cfg,
       display: { ...(cfg.display || {}), ...display },
@@ -13,7 +13,7 @@ async function showPage(page, widgets, { display = {}, weather } = {}) {
       shortcuts: cfg.shortcuts || [],
     };
     if (weather !== undefined) next.weather = weather;
-    localStorage.setItem('pb-demo-config', JSON.stringify(next));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(next));
   }, { widgets, display, weather });
   await page.reload();
 }

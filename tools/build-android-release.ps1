@@ -16,14 +16,14 @@ $secret = Read-Host 'Contraseña de la clave' -AsSecureString
 $plain = (New-Object Net.NetworkCredential('', $secret)).Password
 $version = [regex]::Match((Get-Content (Join-Path $repo 'android\app\build.gradle.kts') -Raw), 'versionName = "([^"]+)"').Groups[1].Value
 try {
-    $env:PHONEBOX_STORE_FILE = $KeyStore
-    $env:PHONEBOX_KEY_ALIAS = $Alias
-    $env:PHONEBOX_STORE_PASSWORD = $plain
-    $env:PHONEBOX_KEY_PASSWORD = $plain
+    $env:ORVEX_STORE_FILE = $KeyStore
+    $env:ORVEX_KEY_ALIAS = $Alias
+    $env:ORVEX_STORE_PASSWORD = $plain
+    $env:ORVEX_KEY_PASSWORD = $plain
     Push-Location (Join-Path $repo 'android')
     try { & .\gradlew.bat --no-daemon -q assembleRelease; if ($LASTEXITCODE) { throw "Gradle falló ($LASTEXITCODE)" } } finally { Pop-Location }
 } finally {
-    Remove-Item Env:PHONEBOX_STORE_FILE, Env:PHONEBOX_KEY_ALIAS, Env:PHONEBOX_STORE_PASSWORD, Env:PHONEBOX_KEY_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Item Env:ORVEX_STORE_FILE, Env:ORVEX_KEY_ALIAS, Env:ORVEX_STORE_PASSWORD, Env:ORVEX_KEY_PASSWORD -ErrorAction SilentlyContinue
 }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $apk = Join-Path $OutDir "ORVEX-$version.apk"

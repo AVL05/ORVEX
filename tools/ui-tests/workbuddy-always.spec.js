@@ -3,7 +3,7 @@
 // (ClaudeHook.DecideAsync, WorkBuddyAlways.ForSettings).
 const { test, expect } = require('@playwright/test');
 
-const CARD = { source: 'WorkBuddy', project: 'phonebox-dev', cwd: '/Users/me/work/phonebox-dev', tool: 'Read a file',
+const CARD = { source: 'WorkBuddy', project: 'orvex-dev', cwd: '/Users/me/work/orvex-dev', tool: 'Read a file',
   detail: 'src/config/quota.json', description: '', always: true };
 
 async function setAlwaysAllow(page, on) {
@@ -21,7 +21,7 @@ test('a WorkBuddy card offers Always allow only while the switch is on', async (
   const always = prompt.locator('#apAlways');
 
   // off by default: two buttons
-  await page.evaluate((card) => window.PhoneBoxDemo.ask(card), CARD);
+  await page.evaluate((card) => window.OrvexDemo.ask(card), CARD);
   await expect(prompt).toBeVisible();
   await expect(page.locator('#apSource')).toHaveText('WorkBuddy');
   await expect(prompt.getByRole('button', { name: 'Allow', exact: true })).toBeVisible();
@@ -31,7 +31,7 @@ test('a WorkBuddy card offers Always allow only while the switch is on', async (
 
   // on: the third button, also for WorkBuddy's read-only request only
   await setAlwaysAllow(page, true);
-  await page.evaluate((card) => window.PhoneBoxDemo.ask(card), CARD);
+  await page.evaluate((card) => window.OrvexDemo.ask(card), CARD);
   await expect(prompt).toBeVisible();
   await expect(always).toBeVisible();
   await expect(always).toHaveText('Always allow');
@@ -39,7 +39,7 @@ test('a WorkBuddy card offers Always allow only while the switch is on', async (
   await expect(prompt).toBeHidden();
 
   // a high-risk request never gets it, switch or not
-  await page.evaluate((card) => window.PhoneBoxDemo.ask({ ...card, tool: 'Write a file', highRisk: true }), CARD);
+  await page.evaluate((card) => window.OrvexDemo.ask({ ...card, tool: 'Write a file', highRisk: true }), CARD);
   await expect(prompt).toBeVisible();
   await expect(always).toBeHidden();
 });
@@ -51,7 +51,7 @@ test('the settings page lists what Allow always remembered, with Forget and Forg
   await expect(page.locator('[data-bind="workBuddy.alwaysAllow"]')).not.toBeChecked();
   const rows = page.locator('#workBuddyAlwaysList .wb-always');
   await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toContainText('phonebox-dev');
+  await expect(rows.first()).toContainText('orvex-dev');
   await expect(rows.first()).toContainText('Read');
   await expect(page.locator('#workBuddyAlwaysNone')).toBeHidden();
 

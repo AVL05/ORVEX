@@ -9,7 +9,7 @@ const config = (options, extra = {}) => ({ night: { enabled: false }, shortcuts:
 
 async function open(page, url, options, extra) {
   await page.goto(url);
-  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify(c)); }, config(options, extra));
+  await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('orvex-demo-config', JSON.stringify(c)); }, config(options, extra));
   await page.reload();
 }
 
@@ -101,7 +101,7 @@ test('each widget decides for itself: the one with starting off never asks the a
   await page.goto('/panel/');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages: [{ id: 'test', title: 'Test', enabled: true, widgets: [
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages: [{ id: 'test', title: 'Test', enabled: true, widgets: [
       { id: 'on', type: 'steam-library', x: 0, y: 0, w: 6, h: 6, options: { allowLaunch: true, confirm: false, limit: 2 } },
       { id: 'off', type: 'steam-library', x: 6, y: 0, w: 6, h: 6, options: { allowLaunch: false, confirm: false, limit: 2 } }] }] }));
   });
@@ -133,7 +133,7 @@ test('each widget decides for itself: the one with starting off never asks the a
 test('the agent checks the option of the widget named in the request, not of any other', async ({ page }) => {
   await page.goto('/panel/');
   await page.evaluate(() => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages: [
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages: [
       { id: 'hidden', title: 'Off', enabled: false, widgets: [{ id: 'a', type: 'steam-library', x: 0, y: 0, w: 6, h: 4, options: { allowLaunch: true } }] },
       { id: 'test', title: 'On', enabled: true, widgets: [
         { id: 'on', type: 'steam-library', x: 0, y: 0, w: 6, h: 4, options: { allowLaunch: true } },
@@ -141,7 +141,7 @@ test('the agent checks the option of the widget named in the request, not of any
   });
   await page.reload();
   const launch = (widget) => page.evaluate(async (widget) => {
-    const res = await fetch('/agent/api/steam/launch?id=900020' + (widget ? '&widget=' + encodeURIComponent(widget) : ''), { method: 'POST', headers: { 'X-PhoneBox-Panel': '1' } });
+    const res = await fetch('/agent/api/steam/launch?id=900020' + (widget ? '&widget=' + encodeURIComponent(widget) : ''), { method: 'POST', headers: { 'X-Orvex-Panel': '1' } });
     return { status: res.status, code: (await res.json()).code };
   }, widget);
   expect(await launch('test/off')).toEqual({ status: 400, code: 'off' });
@@ -197,7 +197,7 @@ test('the settings editor picks favorite games from the installed list', async (
   await boxes.filter({ hasText: 'Deep Circuit' }).locator('input').uncheck();
   await boxes.filter({ hasText: 'Iron Meadow' }).locator('input').check();
   await page.locator('#save').click();
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options.favorites);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].widgets[0].options.favorites);
   expect(saved).toEqual(['555', '900030', '900100']); // in the order they were ticked
   expect(errors).toEqual([]);
 });
@@ -304,7 +304,7 @@ test('starting the games found outside Steam is an option of its own, on top of 
   // the agent (here the demo) checks the asking widget's own option for an "x:" id too
   const launch = (id) => page.evaluate(async (id) => {
     const res = await fetch('/agent/api/steam/launch?id=' + encodeURIComponent(id) + '&widget=' + encodeURIComponent('test/lib'),
-      { method: 'POST', headers: { 'X-PhoneBox-Panel': '1' } });
+      { method: 'POST', headers: { 'X-Orvex-Panel': '1' } });
     return { status: res.status, code: (await res.json()).code };
   }, id);
   expect(await launch('x:1b2c3d4e5f607182')).toEqual({ status: 400, code: 'othersoff' });

@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
       ],
     });
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   });
   await page.goto('/panel/');
   await expect(page.locator('[data-id="media-test"] .w-media')).toBeVisible();

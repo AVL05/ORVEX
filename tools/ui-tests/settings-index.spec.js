@@ -110,7 +110,7 @@ test('on a narrow screen the index stacks above the setting instead of a fixed c
 const seeded = { display: { language: 'en', theme: 'default' }, pages: [], night: { enabled: true }, lan: { enabled: false } };
 async function seed(page, cfg) {
   await page.goto('/panel/style.css');
-  await page.evaluate((c) => localStorage.setItem('pb-demo-config', JSON.stringify(c)), cfg);
+  await page.evaluate((c) => localStorage.setItem('orvex-demo-config', JSON.stringify(c)), cfg);
 }
 
 test('a closed setting states its own value in the index', async ({ page }) => {
@@ -136,9 +136,9 @@ test('a locale that has no translation for the new strings keeps the English one
   // every shipped locale is complete, so drop the two keys at runtime and re-render: the fallback itself is what this
   // checks, not a half-translated dictionary that the completeness specs would reject
   await page.evaluate(() => {
-    delete window.PhoneBoxI18n.STRINGS.de['s.area.device'];
-    delete window.PhoneBoxI18n.STRINGS.de['s.idx.filter'];
-    window.PhoneBoxI18n.applyDom();
+    delete window.OrvexI18n.STRINGS.de['s.area.device'];
+    delete window.OrvexI18n.STRINGS.de['s.idx.filter'];
+    window.OrvexI18n.applyDom();
     buildIndex();
   });
   await expect(page.locator('#nav .idx-title').nth(3)).toHaveText('Device');
@@ -439,7 +439,7 @@ test('opening a setting in a closed area shows it open for that visit only', asy
   const layout = page.locator('#idx-toggle-layout');
   await layout.click();
   await expect(layout).toHaveAttribute('aria-expanded', 'false');
-  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('pb-settings-index-collapsed') || '[]'));
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('orvex-settings-index-collapsed') || '[]'));
   // plain /settings/ lands on the Pages editor, inside Layout
   await page.goto('/settings/');
   await expect(layout).toHaveAttribute('aria-expanded', 'true');
@@ -463,7 +463,7 @@ test('an area shown for the open setting can still be closed and opened', async 
   await expect(connections).toHaveAttribute('aria-expanded', 'false');
   await connections.click();
   await expect(connections).toHaveAttribute('aria-expanded', 'true');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pb-settings-index-collapsed') || '[]')))
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-settings-index-collapsed') || '[]')))
     .not.toContain('connections');
 });
 
@@ -581,7 +581,7 @@ test('undoing a website name edit keeps the saved id', async ({ page }) => {
   await page.locator('#save').click();
   await expect(page.locator('#save')).toBeDisabled();
   await page.reload();
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config') || '{}').websites?.sites?.[0]);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config') || '{}').websites?.sites?.[0]);
   expect(saved?.id).toBe('status-2');
   expect(saved?.name).toBe('Status');
 });
@@ -599,7 +599,7 @@ test('undoing a name edit keeps the saved id after rows are rebuilt', async ({ p
   await page.locator('.website-site input[aria-label="Name"]').fill('Home Server'); // undo the edit before saving
   await page.locator('#save').click();
   await expect(page.locator('#save')).toBeDisabled();
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config') || '{}').websites?.sites);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config') || '{}').websites?.sites);
   expect(saved).toHaveLength(1);
   expect(saved[0].id).toBe('home-server-2');
 });

@@ -4,7 +4,7 @@ plugins {
 }
 
 // Release signing: values come from ~/.gradle/gradle.properties or environment variables
-// (PHONEBOX_STORE_FILE, PHONEBOX_STORE_PASSWORD, PHONEBOX_KEY_ALIAS, PHONEBOX_KEY_PASSWORD).
+// (ORVEX_STORE_FILE, ORVEX_STORE_PASSWORD, ORVEX_KEY_ALIAS, ORVEX_KEY_PASSWORD).
 // Without them a release build is left unsigned, which Android will not install: it is never signed with the debug key.
 fun signingValue(name: String): String? =
     (project.findProperty(name) as String?) ?: System.getenv(name)
@@ -13,11 +13,11 @@ fun signingValue(name: String): String? =
 val minimalDebug = project.findProperty("orvex.minimal") == "true"
 
 android {
-    namespace = "net.oxog.phonebox.deskpanel"
+    namespace = "io.github.avl05.orvex"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "net.oxog.phonebox.deskpanel"
+        applicationId = "io.github.avl05.orvex"
         minSdk = 21 // Android 5.0; see CONTRIBUTING.md before changing it
         targetSdk = 35
         versionCode = 69
@@ -26,13 +26,13 @@ android {
     }
 
     signingConfigs {
-        val storeFile = signingValue("PHONEBOX_STORE_FILE")
+        val storeFile = signingValue("ORVEX_STORE_FILE")
         if (storeFile != null && file(storeFile).exists()) {
             create("release") {
                 this.storeFile = file(storeFile)
-                storePassword = signingValue("PHONEBOX_STORE_PASSWORD")
-                keyAlias = signingValue("PHONEBOX_KEY_ALIAS")
-                keyPassword = signingValue("PHONEBOX_KEY_PASSWORD")
+                storePassword = signingValue("ORVEX_STORE_PASSWORD")
+                keyAlias = signingValue("ORVEX_KEY_ALIAS")
+                keyPassword = signingValue("ORVEX_KEY_PASSWORD")
             }
         }
     }

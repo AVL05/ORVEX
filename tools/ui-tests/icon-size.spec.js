@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 
 async function open(page, iconSize) {
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [],
     shortcuts: [{ id: 'k', label: 'Key', icon: '🎚️', color: '#6b7280', cmd: 'builtin:keys', ...(iconSize ? { iconSize } : {}) }],
     pages: [{ id: 'size-test', title: 'Keys', widgets: [{ id: 'b0', type: 'button', x: 0, y: 0, w: 4, h: 6, options: { id: 'k' } }] }],
@@ -37,7 +37,7 @@ test('the maximum size keeps an emoji icon inside its key', async ({ page }) => 
 // used to come out smaller than "large" (its padding followed the key's width) and large ran into the label.
 test('the sizes grow in order and stay inside a short, wide key', async ({ page }) => {
   const sizes = ['', 'm', 'l', 'max'];
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [],
     shortcuts: sizes.map((s) => ({ id: 'k' + s, label: 'Key', icon: '🎚️', color: '#6b7280', cmd: 'builtin:keys', ...(s ? { iconSize: s } : {}) })),
     pages: [{ id: 'size-test', title: 'Keys', widgets: sizes.map((s, i) => ({ id: 'b' + i, type: 'button', x: i * 3, y: 0, w: 3, h: 2, options: { id: 'k' + s } })) }],
@@ -59,7 +59,7 @@ test('the sizes grow in order and stay inside a short, wide key', async ({ page 
 // Even on a very short key (about 50px) "maximum" is never smaller than "large".
 test('the maximum is not smaller than large on a very short key', async ({ page }) => {
   const sizes = ['l', 'max'];
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [],
     shortcuts: sizes.map((s) => ({ id: 'k' + s, label: 'Key', icon: '🎚️', color: '#6b7280', cmd: 'builtin:keys', iconSize: s })),
     pages: [{ id: 'size-test', title: 'Keys', widgets: sizes.map((s, i) => ({ id: 'b' + i, type: 'button', x: i * 6, y: 0, w: 6, h: 1, options: { id: 'k' + s } })) }],
@@ -91,7 +91,7 @@ for (const [name, value] of [['an array', ['m']], ['an object with a null toStri
 // On a very short key (about 40px) a picture at "maximum" is not smaller than at "large" either.
 test('the maximum picture is not smaller than large on a very short key', async ({ page }) => {
   const sizes = ['l', 'max'];
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [],
     shortcuts: sizes.map((s) => ({ id: 'k' + s, label: 'Key', icon: '🎚️', color: '#6b7280', cmd: 'builtin:keys', iconSize: s, iconRev: 1 })),
     pages: [{ id: 'size-test', title: 'Keys', widgets: sizes.map((s, i) => ({ id: 'b' + i, type: 'button', x: i * 6, y: 0, w: 6, h: 1, options: { id: 'k' + s } })) }],
@@ -112,7 +112,7 @@ const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256
 /** Opens a page with the given shortcuts and widgets; every icon request is answered with a large picture. */
 async function openPage(page, shortcuts, widgets, viewport = { width: 1000, height: 700 }) {
   await page.route((url) => url.pathname.endsWith('/agent/api/shortcuts/icon'), (r) => r.fulfill({ contentType: 'image/svg+xml', body: PICTURE }));
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts,
     pages: [{ id: 'size-test', title: 'Keys', widgets }],
   }));

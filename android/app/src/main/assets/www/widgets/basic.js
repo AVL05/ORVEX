@@ -33,7 +33,7 @@ function bindCpuDetails(box) {
     const dismiss = () => {
       backdrop.remove();
       document.removeEventListener('keydown', onKey);
-      window.removeEventListener('phonebox-state', onState);
+      window.removeEventListener('orvex-state', onState);
     };
     const onKey = (e) => { if (e.key === 'Escape') dismiss(); };
     close.addEventListener('click', dismiss);
@@ -67,7 +67,7 @@ function bindCpuDetails(box) {
     const onState = (e) => render(e.detail?.pc);
     panel.append(h('div', 'session-panel-head', h('span', null, tp('CPU hardware')), close), heading, readings);
     render(pc);
-    window.addEventListener('phonebox-state', onState);
+    window.addEventListener('orvex-state', onState);
     backdrop.append(panel);
     document.body.append(backdrop);
     close.focus();

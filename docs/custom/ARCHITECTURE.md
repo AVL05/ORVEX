@@ -1,12 +1,32 @@
-# Arquitectura (resumen para el fork)
+# Arquitectura
 
-Solo puntos relevantes para el fork; el detalle está en `docs/DEVELOPMENT.md` y en la auditoría de Fase 00.
+Resumen de lo propio de ORVEX; el detalle de desarrollo está en [docs/DEVELOPMENT.md](../DEVELOPMENT.md).
 
-- Agente: C# / ASP.NET Core / .NET 10 (`agent/PhoneBox.Agent`), TFMs `net10.0-windows10.0.19041.0` y `net10.0`.
-- Android: Kotlin, JVM 17, AGP 8.7.3, Kotlin 2.0.21, Gradle 8.11.1, compile/target SDK 35, minSdk 21. WebView carga assets del APK.
-- UI: `android/app/src/main/assets/www/` (HTML/CSS/JS), compartida con la previsualización del editor.
-- Canales: USB (ADB reverse → TLS loopback con pin), Wi-Fi (8766, TLS + bearer, desactivado por defecto), admin HTTP loopback 8765.
-- Puntos de cambio de autorización: `RequestGate.cs`, `Lan.cs` (lista de rutas del panel, línea ~182), `Program.cs` (rutas `/api/approvals`, líneas ~1370), `ApprovalStore.cs`.
-- Pruebas: 270 archivos `.cs` en `PhoneBox.Agent.Tests`, `tools/ui-tests` (Playwright), `tools/kotlin-tests`, scripts Python en `tools/`.
+## Componentes
 
-Política de divergencia: parches pequeños y aislados; perfiles y temas fuera del núcleo.
+| Parte | Tecnología |
+| --- | --- |
+| Agente (`agent/ORVEX.Agent`) | C#, ASP.NET Core y Kestrel en .NET 10; TFM `net10.0-windows10.0.19041.0` y `net10.0` |
+| App (`android/`) | Kotlin, JVM 17, compile/target SDK 35, minSdk 21; el WebView carga los assets del APK |
+| Panel (`android/app/src/main/assets/www`) | HTML, CSS y JavaScript sin framework |
+
+## Canales
+
+| Canal | Autenticación | Alcance |
+| --- | --- | --- |
+| Local `127.0.0.1:8765` | Proceso cliente del mismo usuario de Windows | Administración (`/orvex`, ajustes) |
+| USB (`adb reverse`, TLS con huella fijada) | Clave creada por la app | Lista cerrada de `PilotProfile` |
+| Wi-Fi (puerto propio, solo si se activa) | TLS con huella fijada y token por tablet | La misma lista, más permisos por dispositivo |
+| Tubería con nombre | Usuario actual y ejecutable del agente en ambos extremos | Gancho `PermissionRequest` de Claude Code |
+
+El puerto Wi-Fi general (8766) no se abre con el perfil piloto.
+
+## Puntos de cambio de autorización
+
+`PilotProfile.cs` (lista de rutas), `RequestGate.cs`, `WirelessLink.cs`, `PilotApi.cs`, `PilotApprovals.cs`, `PilotApprovalPolicy.cs`, `PilotDeck.cs`, `Program.cs` (orden de los middleware) y `AndroidManifest.xml`. Un cambio en ellos lleva pruebas negativas.
+
+## Pruebas
+
+`agent/ORVEX.Agent.Tests` (xUnit), `tools/ui-tests` (Playwright), `tools/kotlin-tests`, pruebas JVM de Android y scripts en `tools/`.
+
+Política de cambios: pequeños y aislados.

@@ -43,7 +43,7 @@ body:
     attributes:
       label: Agent log
       description: >-
-        The end of agent.log: %LOCALAPPDATA%\PhoneBox (Windows), ~/.local/share/PhoneBox (Linux),
-        ~/Library/Application Support/PhoneBox (macOS). Remove anything private first (keys, tokens, calendar URLs,
+        The end of agent.log: %LOCALAPPDATA%\ORVEX (Windows), ~/.local/share/ORVEX (Linux),
+        ~/Library/Application Support/ORVEX (macOS). Remove anything private first (keys, tokens, calendar URLs,
         names of your files or sessions).
       render: text

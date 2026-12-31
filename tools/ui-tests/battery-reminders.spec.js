@@ -32,7 +32,7 @@ async function setupAndroid(page, { route, level, idleDimMin = 0 }) {
       transport: () => window.route,
       battery: () => JSON.stringify(window.reading),
     };
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       charge: { enabled: false, reminders: true, reminderAutoDismiss: true, min: 35, max: 95 },
       display: { idleDimMin },
       pages: [{ id: 'home', title: 'Home', enabled: true, widgets: [] }],
@@ -92,7 +92,7 @@ for (const { name, selector } of [
 
     await page.evaluate((selector) => {
       if (selector === '#approval') {
-        window.PhoneBoxDemo.ask({ tool: 'Run command', detail: 'Demo approval' });
+        window.OrvexDemo.ask({ tool: 'Run command', detail: 'Demo approval' });
       } else {
         const backdrop = document.createElement('div');
         backdrop.className = 'session-backdrop';

@@ -26,8 +26,8 @@ async function open(page, initial = null, pages = PAGES) {
   await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') });
   await page.goto('/panel/');
   await page.evaluate((pages) => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, pages, rules: [], shortcuts: cfg.shortcuts || [] }));
   }, pages);
   await page.reload();
   await expect(page.locator('.m-title').first()).toBeVisible();
@@ -222,7 +222,7 @@ test('a keyboard seek begun on the phone\'s song is dropped when the source chan
 
 const HTML_PAGES = [{ id: 'music', title: 'Music', icon: '', enabled: true, widgets: [
   { id: 'm', type: 'media', x: 0, y: 0, w: 6, h: 6 },
-  { id: 'h', type: 'html', x: 6, y: 0, w: 6, h: 6, options: { html: '<script>addEventListener("message",function(e){var d=e.data;if(d&&d.phonebox==="data"&&d.kind==="state")parent.postMessage({probe:JSON.stringify(d.value&&d.value.media)},"*")})</script>' } },
+  { id: 'h', type: 'html', x: 6, y: 0, w: 6, h: 6, options: { html: '<script>addEventListener("message",function(e){var d=e.data;if(d&&d.orvex==="data"&&d.kind==="state")parent.postMessage({probe:JSON.stringify(d.value&&d.value.media)},"*")})</script>' } },
 ] }];
 
 test('a Custom HTML widget never gets the phone\'s song: its frame sees the agent\'s media only', async ({ page }) => {

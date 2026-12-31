@@ -33,7 +33,7 @@ async function open(page, widgets) {
     if (status !== 200) return route.fulfill({ status, body: '' });
     route.fulfill({ contentType: 'image/svg+xml', body: svg(SIZES[id] || 256) });
   });
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: SHORTCUTS,
     pages: [{ id: 'cover-test', title: 'Buttons', widgets: widgets.map((w, i) => ({ id: 'b' + i, type: 'button', ...w })) }],
   }));

@@ -6,7 +6,7 @@ async function layout(page, widgets, extra = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate(({ widgets, extra }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, ...extra, pages: [{ id: 'test', title: 'Test', enabled: true, widgets }], shortcuts: [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, ...extra, pages: [{ id: 'test', title: 'Test', enabled: true, widgets }], shortcuts: [] }));
   }, { widgets, extra });
   await page.goto('/panel/');
   await expect(page.locator('.w').first()).toBeVisible();
@@ -38,7 +38,7 @@ test('a list of done texts saved before the fix still means the same rows', asyn
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, pages: [{ id: 'test', title: 'Test', enabled: true, widgets: [{ id: 'cl', type: 'checklist', x: 0, y: 0, w: 12, h: 6, options: { items: 'Stretch\nStretch\nWater the plants' } }] }], shortcuts: [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, pages: [{ id: 'test', title: 'Test', enabled: true, widgets: [{ id: 'cl', type: 'checklist', x: 0, y: 0, w: 12, h: 6, options: { items: 'Stretch\nStretch\nWater the plants' } }] }], shortcuts: [] }));
     // saved by the old code, when done held the item texts
     localStorage.setItem('cl:test/cl', JSON.stringify({ day: new Date().toDateString(), done: ['Stretch', 'Water the plants'] }));
   });

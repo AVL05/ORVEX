@@ -5,7 +5,7 @@ async function layout(page, widgets, extra = {}) {
   await page.evaluate(({ widgets, extra }) => {
     localStorage.clear();
     // Widget interaction tests must not depend on the host's wall-clock night schedule.
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, ...extra, pages: [{ id: 'test', title: 'Test', enabled: true, widgets }], shortcuts: [] }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, ...extra, pages: [{ id: 'test', title: 'Test', enabled: true, widgets }], shortcuts: [] }));
   }, { widgets, extra });
   await page.goto('/panel/');
   await expect(page.locator('.w').first()).toBeVisible();
@@ -33,7 +33,7 @@ test('double-clicking a CPU widget opens live CPU hardware details', async ({ pa
   await expect(dialog).toContainText('4.89 GHz');
   await expect(dialog).not.toContainText('Unavailable');
 
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('phonebox-state', { detail: { pc: { cpuName: 'Intel Core i9-10900K', cpuTemp: 72, cpuPower: 100 } } })));
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('orvex-state', { detail: { pc: { cpuName: 'Intel Core i9-10900K', cpuTemp: 72, cpuPower: 100 } } })));
   await expect(dialog).toContainText('72°C');
 });
 
@@ -42,7 +42,7 @@ test('the memory widget selects one GPU VRAM while keeping RAM, swap and disks v
   await page.evaluate(() => {
     localStorage.clear();
     const widget = (type) => ({ id: type, type, x: 0, y: 0, w: 12, h: 6, options: {} });
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, pages: [
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, pages: [
       { id: 'system', title: 'System', enabled: true, widgets: [widget('meters')] },
       { id: 'processes', title: 'Processes', enabled: true, widgets: [widget('processes')] },
     ], shortcuts: [] }));
@@ -117,7 +117,7 @@ test('stack rotates with the panel clock and an empty stack stays empty', async 
 test('a timer in a stack rings when another page is active', async ({ page }) => {
   await page.clock.install();
   await page.addInitScript(() => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 },
       pages: [
         { id: 'timer', title: 'Timer', widgets: [{ id: 'stack', type: 'stack', x: 0, y: 0, w: 12, h: 6, options: { widgets: [{ type: 'timer', options: { presets: '1' } }] } }] },
@@ -305,7 +305,7 @@ for (const hour12 of [false, true]) {
 test('clock times follow display.hour12 ("auto") via Android.is24Hour bridge and react to system changes', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 780, height: 360 }, timezoneId: 'UTC' });
   await ctx.addInitScript(() => {
-    window.__phoneboxKey = 'pb-key-test';
+    window.__orvexKey = 'orvex-key-test';
     window.__phone24h = false;
     window.Android = {
       battery: () => '{}',
@@ -315,7 +315,7 @@ test('clock times follow display.hour12 ("auto") via Android.is24Hour bridge and
       buzz() {},
       setBrightness() {},
       setVolumeKeys() {},
-      is24Hour: (key) => (key === 'pb-key-test' ? window.__phone24h : true),
+      is24Hour: (key) => (key === 'orvex-key-test' ? window.__phone24h : true),
     };
   });
   const page = await ctx.newPage();
@@ -343,7 +343,7 @@ test('clock times follow display.hour12 ("auto") via Android.is24Hour bridge and
   // Calls without a matching panel bridge key fail closed to 24-hour.
   await page.evaluate(() => {
     window.__phone24h = false;
-    window.__phoneboxKey = 'wrong-key';
+    window.__orvexKey = 'wrong-key';
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(page.locator('.clock .hh')).toHaveText('14');
@@ -362,17 +362,17 @@ test('settings Display Time format select saves false, true and auto', async ({ 
   await sel.selectOption('true');
   await page.locator('#save').click();
   await expect(page.locator('#save')).toBeDisabled();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).display.hour12)).toBe(true);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).display.hour12)).toBe(true);
 
   await sel.selectOption('false');
   await page.locator('#save').click();
   await expect(page.locator('#save')).toBeDisabled();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).display.hour12)).toBe(false);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).display.hour12)).toBe(false);
 
   await sel.selectOption('auto');
   await page.locator('#save').click();
   await expect(page.locator('#save')).toBeDisabled();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).display.hour12)).toBe('auto');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).display.hour12)).toBe('auto');
 
   await page.reload();
   await expect(sel).toHaveValue('auto');
@@ -409,7 +409,7 @@ test('multi option preserves saved unlisted quota provider IDs when toggling cho
   await codexCheckbox.check();
   await page.locator('#save').click();
   await expect(page.locator('#save')).toBeDisabled();
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options.providers);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].widgets[0].options.providers);
   expect(saved).toContain('claude');
   expect(saved).toContain('codex');
   expect(saved).toContain('alibaba');
@@ -483,8 +483,8 @@ test('a new weather location never shows the previous place\'s forecast', async 
 
   fail = true;
   await page.evaluate(async () => {
-    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...c, weather: { city: 'Beta', lat: 20, lon: 20 } }));
+    const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...c, weather: { city: 'Beta', lat: 20, lon: 20 } }));
     const m = await import('./main.js');
     await m.loadConfig();
   });
@@ -515,8 +515,8 @@ test('the weather shows Fahrenheit when the settings say so', async ({ page }) =
 
   // the settings page saved Celsius: the next config poll redraws from the cached forecast, with no new request
   await page.evaluate(async () => {
-    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...c, weather: { ...c.weather, unit: 'celsius' } }));
+    const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...c, weather: { ...c.weather, unit: 'celsius' } }));
     const m = await import('./main.js');
     await m.loadConfig();
   });
@@ -553,8 +553,8 @@ test('the weather asks Open-Meteo for the model the settings pick', async ({ pag
   expect(urls).toEqual(['gfs_seamless']);
 
   await page.evaluate(async () => {
-    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...c, weather: { ...c.weather, model: '' } }));
+    const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...c, weather: { ...c.weather, model: '' } }));
     const m = await import('./main.js');
     await m.loadConfig();
   });
@@ -640,8 +640,8 @@ for (const [mode, rainy] of [['daily', true], ['hourly', true], ['daily', false]
       // The weather becomes unavailable while the container keeps "vert": the message takes the whole width.
       fail = true;
       await page.evaluate(async () => {
-        const c = JSON.parse(localStorage.getItem('pb-demo-config'));
-        localStorage.setItem('pb-demo-config', JSON.stringify({ ...c, weather: { city: 'Beta', lat: 20, lon: 20 } }));
+        const c = JSON.parse(localStorage.getItem('orvex-demo-config'));
+        localStorage.setItem('orvex-demo-config', JSON.stringify({ ...c, weather: { city: 'Beta', lat: 20, lon: 20 } }));
         const main = await import('./main.js');
         await main.loadConfig();
       });
@@ -725,14 +725,14 @@ test('a failed weather fetch and fallback leaves the widget unavailable, not loa
 test('the Computers widget lists paired computers and switches between them', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 780, height: 360 } });
   await ctx.addInitScript(() => {
-    window.__phoneboxKey = 'pb-key-test';
+    window.__orvexKey = 'orvex-key-test';
     window.__route = 'wifi';
     window.__selected = [];
     window.Android = {
       battery: () => '{}', version: () => 'test', haptic() {}, buzz() {}, setBrightness() {}, setVolumeKeys() {}, is24Hour: () => true,
       transport: () => window.__route,
-      pcs: (key) => (key === 'pb-key-test' ? JSON.stringify([{ id: 'a', name: 'Desk PC', active: true }, { id: 'b', name: 'MacBook', active: false }]) : '[]'),
-      selectPc: (key, id) => { if (key === 'pb-key-test') window.__selected.push(id); },
+      pcs: (key) => (key === 'orvex-key-test' ? JSON.stringify([{ id: 'a', name: 'Desk PC', active: true }, { id: 'b', name: 'MacBook', active: false }]) : '[]'),
+      selectPc: (key, id) => { if (key === 'orvex-key-test') window.__selected.push(id); },
     };
   });
   const page = await ctx.newPage();
@@ -874,7 +874,7 @@ test('news feeds open only from a widget whose own option allows it', async ({ p
   // the only widget that allows opening sits on a disabled page: the demo refuses like the agent does
   await page.goto('/panel/');
   await page.evaluate(() => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages: [
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], pages: [
       { id: 'on', title: 'On', enabled: true, widgets: [{ id: 'x', type: 'feeds', x: 0, y: 0, w: 12, h: 6, options: { open: false } }] },
       { id: 'off', title: 'Off', enabled: false, widgets: [{ id: 'y', type: 'feeds', x: 0, y: 0, w: 12, h: 6, options: { open: true } }] },
     ] }));
@@ -918,12 +918,12 @@ test('a photo frame on a hidden Smart Stack card fetches nothing', async ({ page
 test('the Trackpad widget sends a tap through the phone bridge when mouse control is on', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 780, height: 360 } });
   await ctx.addInitScript(() => {
-    window.__phoneboxKey = 'pb-key-test';
+    window.__orvexKey = 'orvex-key-test';
     window.__tp = [];
     window.Android = {
       battery: () => '{}', version: () => 'test', haptic() {}, buzz() {}, setBrightness() {}, setVolumeKeys() {}, is24Hour: () => true,
       transport: () => 'usb', pcs: () => '[]',
-      trackpad: (key, type) => { if (key === 'pb-key-test') window.__tp.push(type); },
+      trackpad: (key, type) => { if (key === 'orvex-key-test') window.__tp.push(type); },
     };
   });
   const page = await ctx.newPage();
@@ -943,12 +943,12 @@ test('the Trackpad widget sends a tap through the phone bridge when mouse contro
 test('the Trackpad widget sends multi-finger gestures: swipes, spread and pinch', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 780, height: 360 } });
   await ctx.addInitScript(() => {
-    window.__phoneboxKey = 'pb-key-test';
+    window.__orvexKey = 'orvex-key-test';
     window.__tp = [];
     window.Android = {
       battery: () => '{}', version: () => 'test', haptic() {}, buzz() {}, setBrightness() {}, setVolumeKeys() {}, is24Hour: () => true,
       transport: () => 'usb', pcs: () => '[]',
-      trackpad: (key, type) => { if (key === 'pb-key-test') window.__tp.push(type); },
+      trackpad: (key, type) => { if (key === 'orvex-key-test') window.__tp.push(type); },
     };
   });
   const page = await ctx.newPage();
@@ -995,12 +995,12 @@ test('the Trackpad widget sends multi-finger gestures: swipes, spread and pinch'
 test('a gesture is judged on all the fingers together, and the fingers left down do nothing after it fires', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 780, height: 360 } });
   await ctx.addInitScript(() => {
-    window.__phoneboxKey = 'pb-key-test';
+    window.__orvexKey = 'orvex-key-test';
     window.__tp = [];
     window.Android = {
       battery: () => '{}', version: () => 'test', haptic() {}, buzz() {}, setBrightness() {}, setVolumeKeys() {}, is24Hour: () => true,
       transport: () => 'usb', pcs: () => '[]',
-      trackpad: (key, type) => { if (key === 'pb-key-test') window.__tp.push(type); },
+      trackpad: (key, type) => { if (key === 'orvex-key-test') window.__tp.push(type); },
     };
   });
   const page = await ctx.newPage();
@@ -1139,7 +1139,7 @@ for (const { options, os = 'macos', extra, click, gesture, scroll } of [
   test(`the Trackpad widget vibrates for a click, a gesture and a scroll as set: ${JSON.stringify(options)} on ${os}${extra ? ' with vibration off' : ''}`, async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ baseURL, viewport: { width: 780, height: 360 } });
     await ctx.addInitScript((os) => {
-      window.__phoneboxKey = 'pb-key-test';
+      window.__orvexKey = 'orvex-key-test';
       window.__demoOs = os;
       window.__feel = [];
       window.Android = {
@@ -1184,14 +1184,14 @@ for (const { options, os = 'macos', extra, click, gesture, scroll } of [
 test('the Trackpad widget supports double-tap and drag when doubleTapDrag is enabled', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 780, height: 360 } });
   await ctx.addInitScript(() => {
-    window.__phoneboxKey = 'pb-key-test';
+    window.__orvexKey = 'orvex-key-test';
     window.__tp = [];
     window.__feel = [];
     window.Android = {
-      battery: () => '{}', version: () => 'test', haptic() { window.__feel.push('tick'); }, buzz(key, p) { if (key === 'pb-key-test') window.__feel.push(p); },
+      battery: () => '{}', version: () => 'test', haptic() { window.__feel.push('tick'); }, buzz(key, p) { if (key === 'orvex-key-test') window.__feel.push(p); },
       setBrightness() {}, setVolumeKeys() {}, is24Hour: () => true,
       transport: () => 'usb', pcs: () => '[]',
-      trackpad: (key, type) => { if (key === 'pb-key-test') window.__tp.push(type); },
+      trackpad: (key, type) => { if (key === 'orvex-key-test') window.__tp.push(type); },
     };
   });
   const page = await ctx.newPage();
@@ -1276,13 +1276,13 @@ test('the Trackpad widget supports double-tap and drag when doubleTapDrag is ena
 test('the Trackpad widget does not drift the cursor during staggered 2-finger scrolling and coasts with inertia after a flick', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 780, height: 360 } });
   await ctx.addInitScript(() => {
-    window.__phoneboxKey = 'pb-key-test';
+    window.__orvexKey = 'orvex-key-test';
     window.__tpEvents = [];
     window.Android = {
       battery: () => '{}', version: () => 'test', haptic() {}, buzz() {}, setBrightness() {}, setVolumeKeys() {}, is24Hour: () => true,
       transport: () => 'usb', pcs: () => '[]',
       trackpad: (key, type, dx, dy, delta) => {
-        if (key === 'pb-key-test') window.__tpEvents.push({ type, dx, dy, delta });
+        if (key === 'orvex-key-test') window.__tpEvents.push({ type, dx, dy, delta });
       },
     };
   });

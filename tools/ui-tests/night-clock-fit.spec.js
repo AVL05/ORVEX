@@ -7,7 +7,7 @@ async function openNight(page, size, hour12) {
   await page.goto('/panel/');
   await expect(page.locator('#dots i')).not.toHaveCount(0);
   await page.evaluate(async (hour12) => {
-    const key = 'pb-demo-config'; // the demo reloads its saved config every so often: keep the settings there as well
+    const key = 'orvex-demo-config'; // the demo reloads its saved config every so often: keep the settings there as well
     const night = { enabled: true, start: '00:00', end: '23:59', brightness: 0.02 };
     const saved = JSON.parse(localStorage.getItem(key) || '{}');
     const display = { ...(saved.display || {}), hour12 };

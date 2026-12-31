@@ -15,11 +15,11 @@ test('loading the demo catalog does not overwrite a layout saved while it loads'
     window.demoSettings = fetch('/api/settings').then(response => response.json());
   });
   await requested;
-  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate(() => localStorage.setItem('orvex-demo-config', JSON.stringify({
     pages: [{ id: 'saved', title: 'Saved layout', widgets: [] }],
   })));
   releaseCatalog();
   const loaded = await page.evaluate(() => window.demoSettings);
   expect(loaded.pages.map(page => page.id)).toEqual(['saved']);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].id)).toBe('saved');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('orvex-demo-config')).pages[0].id)).toBe('saved');
 });

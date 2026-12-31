@@ -15,7 +15,7 @@ async function open(page, shortcut, widget = {}) {
     if (q.get('upload') === 'true' && served.picture !== UPLOAD) return route.fulfill({ status: 404, body: '' });
     route.fulfill({ contentType: 'image/svg+xml', body: served.picture });
   });
-  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+  await page.addInitScript((config) => localStorage.setItem('orvex-demo-config', config), JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: [shortcut],
     pages: [{ id: 'icon-test', title: 'Keys', widgets: [{ id: 'b0', type: 'button', x: 0, y: 0, w: 4, h: 6, options: { id: shortcut.id, ...widget } }] }],
   }));
@@ -25,10 +25,10 @@ async function open(page, shortcut, widget = {}) {
 
 /** Changes the shortcut the way the agent's config does after an upload changed, as the settings page's save would. */
 const settingsChanged = (page, change) => page.evaluate((c) => {
-  const cfg = JSON.parse(localStorage.getItem('pb-demo-config'));
+  const cfg = JSON.parse(localStorage.getItem('orvex-demo-config'));
   Object.assign(cfg.shortcuts[0], c);
-  localStorage.setItem('pb-demo-config', JSON.stringify(cfg));
-  localStorage.setItem('pb-demo-version', JSON.stringify(JSON.parse(localStorage.getItem('pb-demo-version') || '1') + 1));
+  localStorage.setItem('orvex-demo-config', JSON.stringify(cfg));
+  localStorage.setItem('orvex-demo-version', JSON.stringify(JSON.parse(localStorage.getItem('orvex-demo-version') || '1') + 1));
 }, change);
 
 const naturalWidth = (img) => img.evaluate((el) => el.complete ? el.naturalWidth : 0);

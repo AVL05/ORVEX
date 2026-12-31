@@ -74,7 +74,7 @@ test('a settings save can be retried after the connection recovers', async ({ pa
 
 test('a partial settings load and repeated Revert leave the form clean', async ({ page }) => {
   await page.goto('/panel/style.css');
-  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate(() => localStorage.setItem('orvex-demo-config', JSON.stringify({
     display: { language: 'en', theme: 'default' },
     pages: [],
   })));

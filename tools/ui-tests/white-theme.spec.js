@@ -26,7 +26,7 @@ test('white quota cards use contrasting arcs and labels', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 600 });
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, shortcuts: [], display: { theme: 'white' },
       pages: [{ id: 'contrast', title: 'Contrast', widgets: [
         { id: 'quotas', type: 'quotas', x: 0, y: 0, w: 8, h: 6, options: { providers: ['codex'] } },
@@ -72,7 +72,7 @@ test('white quota cards use contrasting arcs and labels', async ({ page }) => {
 test('white chart swatches match their curves even when the first metric has no samples', async ({ page }) => {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, shortcuts: [], display: { theme: 'white' },
       pages: [{ id: 'chart', title: 'Chart', widgets: [
         { id: 'chart', type: 'chart', x: 0, y: 0, w: 12, h: 6, options: { metrics: ['cpu', 'ram', 'down', 'up'] } }
@@ -120,14 +120,14 @@ test('the white theme keeps the seek tooltip and MQTT action readable', async ({
 });
 test('white preserves wallpaper and album tint and keeps the approval command readable', async ({ page }) => {
   await page.goto('/panel/');
-  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('pb-demo-config'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('orvex-demo-config'))).toBe(true);
   await page.evaluate(async () => {
-    const demo = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const demo = JSON.parse(localStorage.getItem('orvex-demo-config'));
     demo.display = { ...demo.display, theme: 'white', artTint: true };
     demo.pages = [{ id: 'plain', title: 'Plain', widgets: [
       { id: 'note', type: 'note', x: 0, y: 0, w: 6, h: 6, options: { text: 'White' } }
     ] }];
-    localStorage.setItem('pb-demo-config', JSON.stringify(demo));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(demo));
     const { loadConfig, setArtColor } = await import('/panel/main.js');
     await loadConfig();
     setArtColor('48, 96, 144');
@@ -145,9 +145,9 @@ test('white preserves wallpaper and album tint and keeps the approval command re
   }
   await expect(page.locator('#white-review .danger')).toHaveCSS('color', 'rgb(163, 33, 42)');
   await page.evaluate(async () => {
-    const demo = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const demo = JSON.parse(localStorage.getItem('orvex-demo-config'));
     demo.wallpaperRev = '1';
-    localStorage.setItem('pb-demo-config', JSON.stringify(demo));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(demo));
     const { loadConfig } = await import('/panel/main.js');
     await loadConfig();
   });
@@ -158,7 +158,7 @@ test('white preserves wallpaper and album tint and keeps the approval command re
 test('switching themes without reload rebuilds stat and meter colours and changes the glass mesh', async ({ page }) => {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, shortcuts: [], display: { theme: 'white', appearance: { style: 'glass' } },
       pages: [{ id: 'metrics', title: 'Metrics', widgets: [
         { id: 'stat', type: 'stat', x: 0, y: 0, w: 6, h: 6, options: { metric: 'cpu' } },
@@ -175,9 +175,9 @@ test('switching themes without reload rebuilds stat and meter colours and change
   expect(await mesh()).toBe('rgb(255, 255, 255)');
 
   await page.evaluate(async () => {
-    const demo = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const demo = JSON.parse(localStorage.getItem('orvex-demo-config'));
     demo.display.theme = 'default';
-    localStorage.setItem('pb-demo-config', JSON.stringify(demo));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(demo));
     const { loadConfig } = await import('/panel/main.js');
     await loadConfig();
   });
@@ -207,7 +207,7 @@ test('date, weather and widget headings have readable contrast in the demo templ
     const pages = templates.filter(template => ids.includes(template.id)).map(template => ({
       ...template, widgets: template.widgets.map((widget, index) => ({ ...widget, id: String(index) }))
     }));
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       pages, shortcuts: [], night: { enabled: false }, display: { theme: 'white' }
     }));
   });

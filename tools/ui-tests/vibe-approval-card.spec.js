@@ -22,7 +22,7 @@ test('a high-risk Vibe approval choice needs a second tap, deny stays immediate'
   await expect(page.locator('.w').first()).toBeVisible();
   const prompt = page.locator('#approval');
 
-  await page.evaluate((card) => window.PhoneBoxDemo.ask(card), VIBE_APPROVAL);
+  await page.evaluate((card) => window.OrvexDemo.ask(card), VIBE_APPROVAL);
   await expect(prompt).toBeVisible();
   await expect(page.locator('#apRisk')).toBeVisible(); // the high-risk badge
   await expect(prompt.getByRole('button', { name: 'Allow' })).toBeHidden(); // a question card has no Allow
@@ -43,7 +43,7 @@ test('a high-risk Vibe approval choice needs a second tap, deny stays immediate'
   await expect(await pendingCount(page)).toBe(0);
 
   // deny is never held back: one tap posts it
-  await page.evaluate((card) => window.PhoneBoxDemo.ask(card), VIBE_APPROVAL);
+  await page.evaluate((card) => window.OrvexDemo.ask(card), VIBE_APPROVAL);
   await expect(prompt).toBeVisible();
   await prompt.locator('.ap-opt').nth(3).click(); // deny
   await expect(prompt).toBeHidden();
@@ -55,7 +55,7 @@ test('an ordinary Vibe question answers on the first tap', async ({ page }) => {
   await expect(page.locator('.w').first()).toBeVisible();
   const prompt = page.locator('#approval');
 
-  await page.evaluate(() => window.PhoneBoxDemo.ask({ source: 'Mistral Vibe', kind: 'question',
+  await page.evaluate(() => window.OrvexDemo.ask({ source: 'Mistral Vibe', kind: 'question',
     tool: 'Vibe has a question', options: [{ value: 'yes', label: 'yes' }, { value: 'no', label: 'no' }] }));
   await expect(prompt).toBeVisible();
 

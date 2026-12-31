@@ -11,7 +11,7 @@ param(
     [int]$TraceSec = 0
 )
 $ErrorActionPreference = 'Stop'
-$package = 'net.oxog.phonebox.deskpanel'
+$package = 'io.github.avl05.orvex'
 if (-not $Serial) {
     $devices = @(adb devices | Select-String '^(\S+)\s+device$' | ForEach-Object { $_.Matches[0].Groups[1].Value })
     if ($devices.Count -ne 1) { throw "Expected exactly one device, found $($devices.Count): pass -Serial" }

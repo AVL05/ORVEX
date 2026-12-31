@@ -12,7 +12,7 @@ Las propuestas y los errores son bienvenidos en [Issues](https://github.com/AVL0
 ## Pruebas
 
 ```bash
-dotnet test agent/PhoneBox.Agent.Tests
+dotnet test agent/ORVEX.Agent.Tests
 ```
 
 ```bash
@@ -23,4 +23,4 @@ cd android && ./gradlew lintDebug testDebugUnitTest
 cd tools/ui-tests && npm ci && npx playwright test
 ```
 
-La guía detallada del proyecto original está en [upstream/CONTRIBUTING-phonebox.md](upstream/CONTRIBUTING-phonebox.md).
+La guía de desarrollo está en [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).

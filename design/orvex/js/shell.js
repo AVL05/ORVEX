@@ -89,8 +89,8 @@
     'session': (a) => { S.selected = a[0]; if (S.screen !== 'agents') S.screen = 'agents'; refresh(); },
     'approval': () => { S.approvalOpen = true; refresh(); },
     'approval-close': () => { S.approvalOpen = false; refresh(); },
-    'approve': () => { S.approvals.s1 = 'approved'; S.pending = false; S.approvalOpen = false; settleNotif('Aprobada una vez (simulación)'); J.toast({ srcKey: 'claude', msg: 'Solicitud aprobada una vez · phonebox', kind: 'resolved', ttl: 3000 }); },
-    'reject': () => { S.approvals.s1 = 'rejected'; S.pending = false; S.approvalOpen = false; settleNotif('Rechazada (simulación)'); J.toast({ srcKey: 'claude', msg: 'Solicitud rechazada · phonebox', kind: 'resolved', ttl: 3000 }); },
+    'approve': () => { S.approvals.s1 = 'approved'; S.pending = false; S.approvalOpen = false; settleNotif('Aprobada una vez (simulación)'); J.toast({ srcKey: 'claude', msg: 'Solicitud aprobada una vez · orvex', kind: 'resolved', ttl: 3000 }); },
+    'reject': () => { S.approvals.s1 = 'rejected'; S.pending = false; S.approvalOpen = false; settleNotif('Rechazada (simulación)'); J.toast({ srcKey: 'claude', msg: 'Solicitud rechazada · orvex', kind: 'resolved', ttl: 3000 }); },
     'media': (a) => { if (a[0] === 'toggle') S.playing = !S.playing; else S.media.pos = 0; refresh(); },
     'mute': () => { S.media.muted = !S.media.muted; refresh(); },
     'appmute': (a) => { const x = S.media.apps.find((p) => p.id === a[0]); x.m = !x.m; refresh(); },
@@ -125,8 +125,8 @@
       if (a[0] === 'claude') J.toast({ srcKey: 'claude', msg: 'dotfiles: sesión completada', detail: 'Migrar la configuración de Neovim a Lua · 21 min', kind: 'resolved' });
       if (a[0] === 'codex') J.toast({ srcKey: 'codex', msg: 'api-gateway: la sesión terminó con un error', detail: 'Límite de peticiones por cliente · revisa el PC', kind: 'info' });
       if (a[0] === 'orvex') J.toast({ srcKey: 'orvex', msg: 'OBS se ha cerrado en el PC', kind: 'info' });
-      if (a[0] === 'approval') { S.agentsActive = true; S.pending = true; S.approvals.s1 = 'pending'; S.selected = 's1'; J.toast({ srcKey: 'claude', msg: 'phonebox necesita tu permiso para ejecutar un comando', detail: 'dotnet test agent/PhoneBox.Agent.Tests …', kind: 'pending', approval: true }); }
-      if (a[0] === 'expire') { if (S.approvals.s1 === 'pending') { S.approvals.s1 = 'expired'; S.pending = false; settleNotif('Caducada', 'expired'); J.toast({ srcKey: 'claude', msg: 'La solicitud de phonebox ha caducado', kind: 'expired', ttl: 3200 }); } }
+      if (a[0] === 'approval') { S.agentsActive = true; S.pending = true; S.approvals.s1 = 'pending'; S.selected = 's1'; J.toast({ srcKey: 'claude', msg: 'orvex necesita tu permiso para ejecutar un comando', detail: 'dotnet test agent/ORVEX.Agent.Tests …', kind: 'pending', approval: true }); }
+      if (a[0] === 'expire') { if (S.approvals.s1 === 'pending') { S.approvals.s1 = 'expired'; S.pending = false; settleNotif('Caducada', 'expired'); J.toast({ srcKey: 'claude', msg: 'La solicitud de orvex ha caducado', kind: 'expired', ttl: 3200 }); } }
     },
     'devreset': () => { Object.assign(S, { connected: true, agentsActive: true, pending: true, game: 'active', playing: true, obs: true, obsOpen: null, fAgent: 'all', fStatus: 'all', fps: 144 }); S.prefs.dnd = false; S.battery = { pct: 78, charging: true }; S.approvals = { s1: 'pending' }; S.notifs = []; S.toasts = []; S.approvalOpen = false; refresh(); }
   });

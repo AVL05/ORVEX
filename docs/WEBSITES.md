@@ -84,7 +84,7 @@ same way.
 
 If you already run [Uptime Kuma](https://github.com/louislam/uptime-kuma), you don't need these checks: a **Webhook**
 notification in Uptime Kuma can post to `/api/push/<key>` or `/api/notify` with the webhook key, so the **Pushed value**
-widget and a **push** rule show its monitors. See [Webhooks](GUIDE.md#webhooks).
+widget and a **push** rule show its monitors. See Webhooks.
 
 ## Privacy
 

@@ -5,7 +5,7 @@ async function load(page, language = 'en') {
   await page.goto('/panel/');
   await page.evaluate((lang) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: lang },
       pages: [{ id: 'one', title: 'One', widgets: [{ id: 's', type: 'sessions', x: 0, y: 0, w: 7, h: 6, options: {} }] }],
@@ -59,7 +59,7 @@ test('the finished and unknown counts are translated', async ({ page }) => {
 test('every language translates the finished and unknown counts, Romanian from both of its dictionaries', async ({ page }) => {
   await load(page);
   const result = await page.evaluate(async () => {
-    const I18n = window.PhoneBoxI18n;
+    const I18n = window.OrvexI18n;
     const { tp } = await import('/panel/main.js');
     const missing = [];
     const ro = {};

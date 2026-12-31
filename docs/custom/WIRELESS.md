@@ -13,10 +13,10 @@ Tablet (app) ──TLS fijado por huella──▶ listener inalámbrico ORVEX (p
                                          └ 4. valla final: todo lo demás → 404 (no se enruta jamás)
 ```
 
-- **No es la API Wi-Fi heredada.** El listener `lan` de PhoneBox (puerto 8766) sigue sin abrirse con el perfil piloto activo. El listener nuevo es otro `Listen` de Kestrel, con otro certificado (`wireless-cert.pfx`, ECDSA P-256) y su propia cadena de middleware (`WirelessLink`).
+- **No es la API Wi-Fi heredada.** El listener `lan` de ORVEX (puerto 8766) sigue sin abrirse con el perfil piloto activo. El listener nuevo es otro `Listen` de Kestrel, con otro certificado (`wireless-cert.pfx`, ECDSA P-256) y su propia cadena de middleware (`WirelessLink`).
 - **Reutiliza lo seguro:** `PilotApi` (proyecciones DTO minimizadas, SSE de 1 s), `PilotProfile.PhoneAllowed` (lista cerrada de rutas), `RequestGate.PhoneAllowed` (revalidación de streams cada segundo), `PilotMedia`/`PilotQuick` (validación de esquemas, tamaños y rangos), `PairingCodes.Svg` (QR) y el modelo de enlace de emparejamiento de la app (`PairLink`/`claim`), cuya fuente de confianza es la huella del certificado.
 - **Estado en disco** (carpeta de la configuración del agente): `wireless.json` (interruptores, sin secretos), `wireless-cert.pfx` (clave privada, solo propietario), `wireless-devices.dat` (dispositivos, cifrado con DPAPI del usuario de Windows).
-- **Administración local:** `/jarvis` y `/api/jarvis/wireless/*` existen solo en el puerto local 8765 (loopback). `WirelessLink` termina toda petición del puerto inalámbrico antes del enrutado y la valla final devuelve 404 a lo que no atendió `PilotApi`.
+- **Administración local:** `/orvex` y `/api/orvex/wireless/*` existen solo en el puerto local 8765 (loopback). `WirelessLink` termina toda petición del puerto inalámbrico antes del enrutado y la valla final devuelve 404 a lo que no atendió `PilotApi`.
 
 ## Modelo de amenazas
 
@@ -36,8 +36,8 @@ Fuera de alcance: un atacante con control del PC del usuario o de la tablet desb
 
 ## Protocolo de emparejamiento
 
-1. El propietario activa la conexión inalámbrica en `/jarvis › Conexión inalámbrica`, elige **adaptadores permitidos** y reinicia el agente (el listener solo existe tras reiniciar).
-2. Pulsa **Iniciar emparejamiento**. El PC muestra un QR y el enlace `orvex://pair?v=1&pc=ORVEX&fp=<huella>&port=<puerto>&h=<IPv4,…>&c=<código>` y la comprobación de huella `AB12 CD34`.
+1. El propietario activa la conexión inalámbrica en `/orvex › Conexión inalámbrica`, elige **adaptadores permitidos** y reinicia el agente (el listener solo existe tras reiniciar).
+2. Pulsa **Iniciar emparejamiento**. El PC muestra un QR y el enlace `io.github.avl05.orvex://pair?v=1&pc=ORVEX&fp=<huella>&port=<puerto>&h=<IPv4,…>&c=<código>` y la comprobación de huella `AB12 CD34`.
 3. En la tablet: escanear el QR con la app de cámara del sistema (abre el enlace) **o** pegarlo en *Conexión de ORVEX › Emparejar un equipo nuevo*. Sin permiso de cámara. La app muestra la comprobación de huella para comparar.
 4. La app conecta con el certificado fijado por la huella del enlace y envía `POST /api/pair/claim {code}`. El agente valida el código (tiempo constante, un solo uso) y **espera la decisión del propietario** (hasta 60 s).
 5. El PC muestra «“<modelo>” (<IP>) solicita emparejarse»; el propietario marca permisos de escritura opcionales (ninguno por defecto) y pulsa **Aprobar**.
@@ -93,13 +93,13 @@ El agente **no** modifica el firewall ni se ejecuta como administrador. Reglas p
 - `ORVEX Wireless`: TCP 8767.
 - `ORVEX Wireless mDNS`: UDP 5353.
 
-Aplicación (PowerShell **elevado**, con tu autorización): `tools\orvex-wireless-firewall.ps1 -Action Add -ProgramPath "<ruta\PhoneBoxAgent.exe>"`. Consulta sin privilegios: `-Action Show` o el panel `/jarvis`. **Eliminación:** `tools\orvex-wireless-firewall.ps1 -Action Remove` (borra solo esas dos reglas por nombre). No cambia el perfil de red de ninguna conexión: si tu Wi-Fi está como Pública, la regla no se aplica (no se expone en Pública).
+Aplicación (PowerShell **elevado**, con tu autorización): `tools\orvex-wireless-firewall.ps1 -Action Add -ProgramPath "<ruta\ORVEX.exe>"`. Consulta sin privilegios: `-Action Show` o el panel `/orvex`. **Eliminación:** `tools\orvex-wireless-firewall.ps1 -Action Remove` (borra solo esas dos reglas por nombre). No cambia el perfil de red de ninguna conexión: si tu Wi-Fi está como Pública, la regla no se aplica (no se expone en Pública).
 
 ## Instalación (resumen)
 
 1. Verifica SHA-256 de los artefactos de la fase y haz copia del agente y de `config.json`.
-2. Instala el agente sobre `%LOCALAPPDATA%\PhoneBoxPilot\PhoneBoxAgent.exe` (procedimiento del piloto) y la APK con `adb install -r` (misma firma).
-3. `/jarvis › Conexión inalámbrica`: activa, elige el adaptador de casa, reinicia el agente.
+2. Instala el agente sobre `%LOCALAPPDATA%\ORVEX\ORVEX.exe` (procedimiento del piloto) y la APK con `adb install -r` (misma firma).
+3. `/orvex › Conexión inalámbrica`: activa, elige el adaptador de casa, reinicia el agente.
 4. Con tu autorización, crea las reglas de firewall.
 5. Empareja la tablet (arriba) y concede permisos de escritura si los quieres.
 
@@ -116,11 +116,11 @@ Aplicación (PowerShell **elevado**, con tu autorización): `tools\orvex-wireles
 
 ## Revocación
 
-`/jarvis › Dispositivos de confianza › Revocar`: elimina el dispositivo, cierra sus streams y rechaza su token. En la tablet, *Olvidar* quita el equipo. Para revocar todo: desactiva la conexión inalámbrica (el listener se rechaza al instante y desaparece al reiniciar) o borra `wireless-devices.dat` con el agente parado.
+`/orvex › Dispositivos de confianza › Revocar`: elimina el dispositivo, cierra sus streams y rechaza su token. En la tablet, *Olvidar* quita el equipo. Para revocar todo: desactiva la conexión inalámbrica (el listener se rechaza al instante y desaparece al reiniciar) o borra `wireless-devices.dat` con el agente parado.
 
 ## Reversión
 
-Agente: restaurar `PhoneBoxAgent.09C-febd4ce7.exe.bak` y la copia de `config.json`. Sin activar la conexión inalámbrica, el comportamiento es el de la fase 09. APK: reinstalar la anterior con `adb install -r` (misma firma; los emparejamientos Wi-Fi quedan en la tablet pero inertes). Firewall: `-Action Remove`.
+Agente: restaurar `ORVEX.09C-febd4ce7.exe.bak` y la copia de `config.json`. Sin activar la conexión inalámbrica, el comportamiento es el de la fase 09. APK: reinstalar la anterior con `adb install -r` (misma firma; los emparejamientos Wi-Fi quedan en la tablet pero inertes). Firewall: `-Action Remove`.
 
 ## Límites conocidos
 

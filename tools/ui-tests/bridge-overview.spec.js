@@ -15,7 +15,7 @@ async function openPanel(page, { app = true, bridge } = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate((b) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en' },
       ...(b === undefined ? {} : { bridge: b }),
       pages: [{ id: 'one', title: 'One', enabled: true, widgets: [

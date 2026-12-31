@@ -1,6 +1,6 @@
 # Bambu Lab printers
 
-[Back to PhoneBox](../README.md) · [User guide](GUIDE.md) · [MQTT](MQTT.md)
+[Back to ORVEX](../README.md) · User guide · [MQTT](MQTT.md)
 
 The **Bambu Lab printer** widget shows your printers on the phone: whether each one is printing, the progress, the time
 left and the clock time it will be done, the layer, the file name and the nozzle, bed and chamber temperatures.

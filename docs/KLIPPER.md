@@ -7,7 +7,6 @@ and when the print will be done, the layer, the file name and the temperatures. 
 such as the Snapmaker U1, each head gets a chip with the colour and the material of the filament loaded in it, and the
 one in use stands out.
 
-<p align="center"><img src="screenshots/klipper.png" width="780" alt="Klipper printer widgets at four sizes: a Snapmaker U1 halfway through a print and a Voron that finished"><br>
 <sub>Demo data. From the left: 6 × 4, 4 × 3, 2 × 2 and, in the bottom row beside the metric tiles, 3 × 2.</sub></p>
 
 The agent on the computer asks the printer, never the phone, and it only reads: it sends no G-code and calls nothing
@@ -25,7 +24,6 @@ that changes the printer, so it cannot start, pause, stop or change a print.
 5. Add the **Klipper printer** widget to a page (**Web & data**). With **Printer name** empty it shows every printer;
    with a name, only that one. Its options also hide the file name or the temperatures.
 
-<p align="center"><img src="screenshots/klipper-settings.png" width="780" alt="The Klipper printers card in Settings › General with one printer and the answer of Test"></p>
 
 Up to four printers can be added. The printer has to be on your local network: a private IPv4 address (`10.x`,
 `172.16–31.x`, `192.168.x`), a link-local one, an IPv6 unique local one (`fd…`) or this computer. Any other address is
@@ -44,7 +42,7 @@ removes it when you save.
 Two things to know about the key:
 - Moonraker's API is plain HTTP, so the key crosses the local network unencrypted, as it does from Mainsail or Fluidd.
 - A Moonraker key allows control as well as reading: whoever has it can send G-code, start, pause or cancel a print.
-  PhoneBox only reads with it, and it stays on this computer for that reason.
+  ORVEX only reads with it, and it stays on this computer for that reason.
 
 ## What the widget shows
 

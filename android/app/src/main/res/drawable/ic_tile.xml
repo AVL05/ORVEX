@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quick Settings tile: a phone on its side with a grid of widgets. Single colour; the system tints it. -->
+<!-- Quick Settings tile and notification action: the ORVEX mark. Single colour; the system tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M3,5h18a2,2 0,0 1,2 2v10a2,2 0,0 1,-2 2H3a2,2 0,0 1,-2 -2V7a2,2 0,0 1,2 -2zM3,7v10h18V7zM5,9h6v3H5zM13,9h6v3h-6zM5,13h6v2H5zM13,13h6v2h-6z" />
+    android:viewportWidth="116"
+    android:viewportHeight="116">
+    <group android:translateX="-4.27" android:translateY="8">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M69.355 23.7441 A36.5 36.5 0 1 0 69.355 76.2559 L63.1031 69.7818 A27.5 27.5 0 1 1 63.1031 30.2182 Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M62.0601 29.2109 L110.7766 76.2559 L117.0285 69.7818 L68.312 22.7368 Z M68.312 77.2632 L117.0285 30.2182 L110.7766 23.7441 L62.0601 70.7891 Z"/>
+    </group>
 </vector>

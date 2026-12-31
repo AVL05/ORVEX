@@ -1,5 +1,5 @@
 // ORVEX interface translations. See docs/DEVELOPMENT.md for the locale checks.
-window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
+window.OrvexLocaleData = Object.assign(window.OrvexLocaleData || {}, {
   "id": {
     "strings": {
       "s.ap.widgetSettingsTab": "Pengaturan",
@@ -1056,7 +1056,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.macroHint": "keys:… menekan tombol, teks:… tipe, tunggu:300 menunggu (milidetik), shortcut:id menjalankan jalan pintas lain. if:running:spotify … else … endif menjalankan langkah-langkah di antara hanya ketika kondisinya tetap (running:program, muted, on:shortcut-id, push:key; ! in front turns it around). clipboard:… meletakkan teks pada papan klip, paste:… menempelkan teks melaluinya dan memasukkan kembali apa yang telah disalin. {clipboard} dalam sebuah teks, papan klip atau langkah menempel diganti dengan apa yang ada di papan klip. page:id memindahkan ponsel ke sebuah halaman (id, nomor, next, atau prev).",
       "s.k.textHint": "{clipboard} digantikan oleh teks di clipboard (10.000 karakter pertama).",
       "s.k.clipboardWarn": "Teks yang ditiks akan melalui alat mengetik sistem, jadi pada Mac atau Linux sandi yang disalin dapat muncul dalam daftar proses saat ditiks. Memasukkan {clipboard} ke terminal menjalankan apa pun yang telah disalin di sana. paste: menyimpan teksnya dari sejarah papan klip Windows dan papan klip awan dan kemudian meletakkan kembali teks yang telah disalin (gambar atau berkas yang disalin tidak disimpan: papan klip ditinggalkan kosong); pada Mac, Universal Clipboard masih bisa menyensorkannya ke perangkat lain Anda.",
-      "s.k.macosPermission": "macOS meminta sekali untuk mengizinkan PhoneBoxAgent di System Settings › Privacy & Security › Accessibility.",
+      "s.k.macosPermission": "macOS meminta sekali untuk mengizinkan ORVEX di System Settings › Privacy & Security › Accessibility.",
       "s.k.linuxNeedsXdotool": "Perlu xdotool (X11), atau wtype atau ydotool (Wayland; KDE Plasma/GNOME perlu ydotool).",
       "s.k.stateKey": "Status dari nilai yang didorong (opsional)",
       "s.k.offArgs": "Argumen untuk dimatikan",
@@ -1549,7 +1549,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Grok": "Kuning",
       "Mistral Vibe": "Mistral Vibe",
       "Guided breathing; tap to start or stop.": "Pernapasan yang dipandu; tekan untuk mulai atau berhenti.",
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML (dengan <style> dan <script> ; phonebox.on('state', fn) mendapatkan data)",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML (dengan <style> dan <script> ; orvex.on('state', fn) mendapatkan data)",
       "Hacker News": "Berita Hacker",
       "Haptic feedback": "Feedback Haptik",
       "Haptics": "Haptik",
@@ -1955,7 +1955,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "World clocks, forecast and calendar.": "Jam dunia, ramalan dan kalender.",
       "Your automation rules: which ones hold right now, and a button to pause them all for an hour.": "Aturan otomatisasimu: yang mana yang masih ada sekarang, dan tombol untuk menghentikan semuanya selama satu jam.",
       "Your next calendar event, big, with a countdown; during an event, how much of it is left.": "Peristiwa kalender Anda berikutnya, besar, dengan hitung mundur; selama suatu peristiwa, berapa banyak yang tersisa.",
-      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.phonebox.": "HTML, CSS dan JavaScript Anda sendiri di sandbox, diberi makan dengan data PC melalui window.phonebox.",
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.orvex.": "HTML, CSS dan JavaScript Anda sendiri di sandbox, diberi makan dengan data PC melalui window.orvex.",
       "Your own quotes, one per line ('text — author'); empty = built-in": "Kutipan Anda sendiri, satu per baris ('text — author'); kosong = tertanam",
       "Your rules and what they push: on-air sign, webhook values and the notification inbox.": "Aturanmu dan apa yang mereka lakukan: tanda di udara, nilai webhook dan kotak masuk pemberitahuan.",
       "a GitHub review is requested": "a GitHub review diminta",

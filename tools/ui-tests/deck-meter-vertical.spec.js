@@ -5,7 +5,7 @@ async function show(page, options) {
   await page.goto('/panel/style.css');
   await page.evaluate((options) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'controls', title: 'Controls', widgets: [{ id: 'mixer', type: 'audio-mixer', x: 0, y: 0, w: 12, h: 6, options }] }] }));
   }, options);
   await page.goto('/panel/');

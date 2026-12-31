@@ -7,8 +7,8 @@ async function open(page, options, w = 12, h = 6) {
   await page.setViewportSize({ width: 900, height: 420 });
   await page.goto('/panel/');
   await page.evaluate(({ options, w, h }) => {
-    const cfg = JSON.parse(localStorage.getItem('pb-demo-config') || 'null') || {};
-    localStorage.setItem('pb-demo-config', JSON.stringify({ ...cfg, rules: [], shortcuts: cfg.shortcuts || [], pages: [
+    const cfg = JSON.parse(localStorage.getItem('orvex-demo-config') || 'null') || {};
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ ...cfg, rules: [], shortcuts: cfg.shortcuts || [], pages: [
       { id: 'home', title: 'Home', icon: '', enabled: true, widgets: [{ id: 'media', type: 'media', x: 0, y: 0, w, h, options }] }] }));
   }, { options, w, h });
   await page.reload();

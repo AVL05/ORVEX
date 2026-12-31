@@ -1,5 +1,5 @@
 // The GitHub stars widget: each listed repository's star count and its changes from /api/github-stars (the demo makes
-// the numbers up from the names: ersinkoc/phonebox has 10,234 stars, a name with "missing" is not found and one with
+// the numbers up from the names: AVL05/ORVEX has 11,646 stars, a name with "missing" is not found and one with
 // "new" has no earlier count), rows that don't fit left out whole, and what it says without repositories.
 const { test, expect } = require('@playwright/test');
 
@@ -14,18 +14,18 @@ async function open(page, cfg) {
   await page.goto('/panel/');
   await page.evaluate((c) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(c));
   }, cfg);
   await page.reload();
 }
 
 test('each repository gets its star count and the changes since yesterday and over a week', async ({ page }) => {
-  await open(page, config(widget(['ersinkoc/phonebox', 'https://github.com/dotnet/runtime.git'])));
+  await open(page, config(widget(['AVL05/ORVEX', 'https://github.com/dotnet/runtime.git'])));
   const rows = page.locator('.w-github-stars .gs-row');
   await expect(rows).toHaveCount(2);
   const first = rows.nth(0);
-  await expect(first.locator('.gs-name')).toHaveText('ersinkoc/phonebox');
-  await expect(first.locator('.gs-count')).toHaveText('★10,234');
+  await expect(first.locator('.gs-name')).toHaveText('AVL05/ORVEX');
+  await expect(first.locator('.gs-count')).toHaveText('★11,646');
   await expect(first.locator('.gs-chg').nth(0)).toHaveText(/^\+\d+ today$/);
   await expect(first.locator('.gs-chg').nth(1)).toHaveText(/^\+\d+ in 7 days$/);
   await expect(first.locator('.gs-chg.up')).toHaveCount(2);
@@ -46,15 +46,15 @@ test('without an earlier count there is no change, and a missing or mistyped rep
 });
 
 test('the changes can be turned off, and without repositories the widget says how to add them', async ({ page }) => {
-  await open(page, config(widget(['ersinkoc/phonebox'], { w: 6, h: 6 }, { changes: false })));
-  await expect(page.locator('.w-github-stars .gs-count')).toHaveText('★10,234');
+  await open(page, config(widget(['AVL05/ORVEX'], { w: 6, h: 6 }, { changes: false })));
+  await expect(page.locator('.w-github-stars .gs-count')).toHaveText('★11,646');
   await expect(page.locator('.w-github-stars .gs-changes')).toHaveCount(0);
   await open(page, config(widget([])));
   await expect(page.locator('.w-github-stars .empty')).toHaveText("List repositories (owner/name) in the widget's options");
 });
 
 test('in a small widget the rows that do not fit are left out whole, and a short one drops the changes', async ({ page }) => {
-  const repos = ['ersinkoc/phonebox', 'dotnet/runtime', 'microsoft/vscode', 'torvalds/linux', 'rust-lang/rust', 'golang/go'];
+  const repos = ['AVL05/ORVEX', 'dotnet/runtime', 'microsoft/vscode', 'torvalds/linux', 'rust-lang/rust', 'golang/go'];
   await open(page, config(widget(repos, { w: 3, h: 2 })));
   const box = page.locator('.w-github-stars');
   await expect(box.locator('.gs-count').first()).toBeVisible();
@@ -64,16 +64,16 @@ test('in a small widget the rows that do not fit are left out whole, and a short
   // nothing is cut in half: every row that shows ends inside the widget
   const bottom = await box.evaluate((b) => b.getBoundingClientRect().bottom);
   for (const r of await shown.all()) expect((await r.boundingBox()).y + (await r.boundingBox()).height).toBeLessThanOrEqual(bottom + 1);
-  await open(page, config(widget(['ersinkoc/phonebox'], { w: 3, h: 1 })));
+  await open(page, config(widget(['AVL05/ORVEX'], { w: 3, h: 1 })));
   await expect(page.locator('.w-github-stars .gs-count')).toBeVisible();
   await expect(page.locator('.w-github-stars .gs-changes')).toBeHidden();
 });
 
 test('it speaks the panel language and formats the count for it', async ({ page }) => {
-  await open(page, config(widget(['ersinkoc/phonebox']), { language: 'de' }));
+  await open(page, config(widget(['AVL05/ORVEX']), { language: 'de' }));
   const row = page.locator('.w-github-stars .gs-row').first();
   await expect(page.locator('.w-github-stars .w-title')).toContainText('GitHub-Sterne');
-  await expect(row.locator('.gs-count')).toHaveText('★10.234');
+  await expect(row.locator('.gs-count')).toHaveText('★11.646');
   await expect(row.locator('.gs-chg').nth(0)).toHaveText(/^\+\d+ heute$/);
   await expect(row.locator('.gs-chg').nth(1)).toHaveText(/^\+\d+ in 7 Tagen$/);
 });

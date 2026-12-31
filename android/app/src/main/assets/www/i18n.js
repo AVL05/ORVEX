@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const LOCALE_DATA = window.PhoneBoxLocaleData || {};
+  const LOCALE_DATA = window.OrvexLocaleData || {};
   const LANGUAGES = Object.freeze([
     { code: 'en', name: 'English', nativeName: 'English', locale: 'en-GB' },
     { code: 'tr', name: 'Turkish', nativeName: 'Türkçe', locale: 'tr-TR' },
@@ -1132,7 +1132,7 @@
       's.k.macroHint': 'One step per line, run from top to bottom. A line without a prefix counts as keys:.\n\nSTEPS\nkeys:ctrl+shift+m   press a key combination\ntext:Hello   type text\npaste:Hello   paste text through the clipboard, then restore what was copied\nclipboard:Hello   put text on the clipboard\nwait:300   wait 300 milliseconds (max 10000)\npage:home   switch the phone to a page: its id, its number (1 = first), next or prev\nshortcut:id   run another shortcut\n\nCONDITIONS\nif:running:spotify   run the lines below only when Spotify is running\nelse   (optional) run the lines below when the condition is not met\nendif   end of the block; blocks can be nested\nConditions: running:program, muted, on:shortcut-id, push:key. Put ! in front to reverse one, for example if:!muted.\n\nPLACEHOLDER\n{clipboard} in a text, clipboard or paste step is replaced by what is on the clipboard.\n\nEXAMPLE: leave a meeting and send the phone back to the Home page\nkeys:ctrl+shift+h\nwait:300\npage:home',
       's.k.textHint': '{clipboard} is replaced by the text on the clipboard (the first 10,000 characters).',
       's.k.clipboardWarn': 'Typed text goes through the system\'s typing tool, so on a Mac or Linux a copied password can show in the process list while it is typed. Typing {clipboard} into a terminal runs whatever was copied there. paste: keeps its text out of Windows clipboard history and the cloud clipboard and afterwards puts back the text that was copied (a copied picture or files are not kept: the clipboard is left empty); on a Mac, Universal Clipboard may still sync it to your other devices.',
-      's.k.macosPermission': 'macOS asks once to allow PhoneBoxAgent in System Settings › Privacy & Security › Accessibility.',
+      's.k.macosPermission': 'macOS asks once to allow ORVEX in System Settings › Privacy & Security › Accessibility.',
       's.k.linuxNeedsXdotool': 'Needs xdotool (X11), or wtype or ydotool (Wayland; KDE Plasma and GNOME need ydotool).',
       's.k.stateKey': 'State from a pushed value (optional)',
       's.k.offArgs': 'Arguments to switch off',
@@ -1174,7 +1174,7 @@
       's.adv.phoneApp': 'Phone app',
       's.adv.upToDate': '(up to date)',
       's.adv.needsUsb': '(needs USB)',
-      's.adv.notInstalledCopy': 'not the installed copy, updates itself only from %LOCALAPPDATA%\\PhoneBox\\app',
+      's.adv.notInstalledCopy': 'not the installed copy, updates itself only from %LOCALAPPDATA%\\ORVEX\\app',
       's.adv.notSeenYet': 'not seen yet',
       's.adv.log': 'Log',
       's.kiosk.pin': 'Pin the panel: Home and Recents stay on it (Android asks once; hold Back and Overview together to unpin)',
@@ -1487,7 +1487,7 @@
       'w.discord.share': 'Ekran paylaşımı',
       'w.discord.closeShare': 'Geri',
       'w.discord.shareOff': 'Ekran paylaşımını Ayarlar › Genel › Discord\'dan açın',
-      'w.discord.shareApprove': 'Ekranınızı paylaşmak için Discord\'da PhoneBox\'ı onaylayın',
+      'w.discord.shareApprove': 'Ekranınızı paylaşmak için Discord\'da ORVEX\'ı onaylayın',
       'w.discord.sharePick': 'Bilgisayarda seç',
       'w.discord.shareStop': 'Paylaşımı durdur',
       'w.discord.sharing': '{name} paylaşılıyor',
@@ -1498,11 +1498,11 @@
       'w.discord.shareAlready': 'Zaten paylaşım yapıyorsunuz',
       'w.discord.shareGone': 'Bu uygulama artık listede değil',
       'w.discord.shareNotDirect': 'Discord bu uygulamayı doğrudan paylaşamıyor: Bilgisayarda seç\'i kullanın',
-      'w.discord.shareRefused': 'Bu Discord, PhoneBox\'ın ekran paylaşımlarını izlemesine izin vermiyor',
+      'w.discord.shareRefused': 'Bu Discord, ORVEX\'ın ekran paylaşımlarını izlemesine izin vermiyor',
       'w.discord.chat': 'Sohbet',
       'w.discord.closeChat': 'Kanallara dön',
       'w.discord.chatOff': 'Sohbeti Ayarlar › Genel › Discord\'dan açın',
-      'w.discord.chatApprove': 'Sohbeti görmek için Discord\'da PhoneBox\'ı onaylayın',
+      'w.discord.chatApprove': 'Sohbeti görmek için Discord\'da ORVEX\'ı onaylayın',
       'w.discord.pickChannel': 'Bir kanal seçin',
       'w.discord.voiceChat': 'Ses kanalı sohbeti',
       'w.discord.voiceChannel': 'Ses kanalı',
@@ -1534,15 +1534,15 @@
       'w.discord.channels': '{n} kanal',
       's.discord.title': 'Discord',
       's.discord.enable': 'Bu bilgisayardaki Discord uygulamasına bağlan (Discord widget\'ı için)',
-      's.discord.hint': 'discord.com/developers/applications adresinde bir uygulama oluşturun, OAuth2 altına http://127.0.0.1 yönlendirmesini ekleyin ve istemci kimliğini ve gizli anahtarını buraya kopyalayın. Discord, PhoneBox\'ı bir kez onaylamanızı ister. Girişi reddederse hesabınızı uygulamanın App Testers listesine ekleyin. Adım adım: docs/DISCORD.md.',
+      's.discord.hint': 'discord.com/developers/applications adresinde bir uygulama oluşturun, OAuth2 altına http://127.0.0.1 yönlendirmesini ekleyin ve istemci kimliğini ve gizli anahtarını buraya kopyalayın. Discord, ORVEX\'ı bir kez onaylamanızı ister. Girişi reddederse hesabınızı uygulamanın App Testers listesine ekleyin. Adım adım: docs/DISCORD.md.',
       's.discord.clientId': 'İstemci kimliği',
       's.discord.clientSecret': 'İstemci gizli anahtarı',
       's.discord.allowControl': 'Kısayolların ve özel widget\'ların Discord\'u Discord widget\'ı olmadan kontrol etmesine izin ver',
       's.discord.allowControlHint': 'Ajanın /api/discord eylemleri için: sessize alma, sağırlaştırma, giriş modu, ayrılma ve katılma. Kapalı: yalnızca etkin bir sayfada Kontrol\'ü açık bir Discord widget\'ı varken çalışırlar. Açık: widget olmadan da çalışırlar. Her iki durumda da yalnızca widget değil, ajanı çağırabilen her şey bunları kullanabilir: eşleştirilmiş telefon (USB veya Wi-Fi) ve bu bilgisayardaki programlar.',
       's.discord.screenShare': 'Discord ekran paylaşımını telefondan başlat ve durdur',
-      's.discord.screenShareHint': 'Discord\'dan ekran paylaşımı başlatma izni ister, bu yüzden Discord PhoneBox\'ı bir kez daha onaylamanızı ister. Paylaşım görünümü telefonda açıkken ORVEX bu bilgisayarda penceresi olan uygulamaları listeler (yalnızca adları). Neyi doğrudan paylaşabileceğine Discord karar verir; diğerleri için bilgisayardaki seçicisini kullanın. Kontrol\'ü açık bir Discord widget\'ı de gerekir.',
+      's.discord.screenShareHint': 'Discord\'dan ekran paylaşımı başlatma izni ister, bu yüzden Discord ORVEX\'ı bir kez daha onaylamanızı ister. Paylaşım görünümü telefonda açıkken ORVEX bu bilgisayarda penceresi olan uygulamaları listeler (yalnızca adları). Neyi doğrudan paylaşabileceğine Discord karar verir; diğerleri için bilgisayardaki seçicisini kullanın. Kontrol\'ü açık bir Discord widget\'ı de gerekir.',
       's.discord.chat': 'Discord sohbetini ve yeni mesaj noktalarını telefonda göster (salt okunur)',
-      's.discord.chatHint': 'Discord widget\'ında açtığınız kanalların — ve ekranda Discord hızlı görünüm widget\'ı varken seçili sohbetin ya da aktif ses kanalı veya aramanızın — metnini telefona gönderir. Discord\'dan mesajları okuma izni ister, bu yüzden Discord PhoneBox\'ı bir kez daha onaylamanızı ister. Metin yalnızca bellekte kalır (asla dosyada ya da günlükte değil) ve Discord bağlantısı kesildiğinde ya da bu kapatıldığında silinir. Reddederseniz yalnızca sohbet kapalı kalır.',
+      's.discord.chatHint': 'Discord widget\'ında açtığınız kanalların — ve ekranda Discord hızlı görünüm widget\'ı varken seçili sohbetin ya da aktif ses kanalı veya aramanızın — metnini telefona gönderir. Discord\'dan mesajları okuma izni ister, bu yüzden Discord ORVEX\'ı bir kez daha onaylamanızı ister. Metin yalnızca bellekte kalır (asla dosyada ya da günlükte değil) ve Discord bağlantısı kesildiğinde ya da bu kapatıldığında silinir. Reddederseniz yalnızca sohbet kapalı kalır.',
       'w.steam.turnOn': 'Steam\'i Ayarlar › Genel bölümünden bağlayın',
       'w.steam.stale': 'Steam yenilenemedi; eski veriler gösteriliyor',
       'w.steam.onlineCount': '{online} çevrimiçi · {total} arkadaş',
@@ -1833,7 +1833,7 @@
       's.claude.hookTargets': '"Kancayı yükle" ve "Kancayı kaldır" şu dosyalara yazar:',
       's.claude.hookTargetMissing': 'klasör bulunamadı, atlandı',
       's.claude.hookTargetStopped': 'dağıtım çalışmıyor',
-      's.claude.wslHookHint': 'WSL\'de kancalar PhoneBox\'a yalnızca yansıtılmış ağ ile (.wslconfig içinde networkingMode=mirrored) ve dağıtımda curl kuruluyken ulaşır.',
+      's.claude.wslHookHint': 'WSL\'de kancalar ORVEX\'a yalnızca yansıtılmış ağ ile (.wslconfig içinde networkingMode=mirrored) ve dağıtımda curl kuruluyken ulaşır.',
       's.claude.hookRemoveFirst': 'Bir hesabı silmeden önce kancayı kaldırın: Kaldır yalnızca burada listelenen klasörlere ulaşır.',
       's.cursor.watchWsl': 'Cursor\'ı WSL içinde de izle (Remote - WSL ile açılan projeler; kapalı bir dağıtım bunun için asla başlatılmaz)',
       's.display.wallpaper': 'Duvar kâğıdı',
@@ -1986,8 +1986,8 @@
       'panel.computerNotConnected': 'Computer nicht verbunden',
       'panel.wake': 'PC aufwecken',
       'panel.waking': 'Wird aufgeweckt…',
-      'panel.wakeFailed': 'Nicht aufgewacht. Funktioniert nur im Netzwerk des PCs selbst; prüfe BIOS und Netzwerkadapter-Einstellungen (PhoneBox-Anleitung: Wake-on-LAN).',
-      'panel.offlineHelp': 'Läuft der PhoneBox-Agent? USB-Kabel anschließen oder per WLAN koppeln: In den PhoneBox-Einstellungen am PC unter Wi-Fi & Tailscale › Telefon per WLAN koppeln den QR-Code scannen.',
+      'panel.wakeFailed': 'Nicht aufgewacht. Funktioniert nur im Netzwerk des PCs selbst; prüfe BIOS und Netzwerkadapter-Einstellungen (ORVEX-Anleitung: Wake-on-LAN).',
+      'panel.offlineHelp': 'Läuft der ORVEX-Agent? USB-Kabel anschließen oder per WLAN koppeln: In den ORVEX-Einstellungen am PC unter Wi-Fi & Tailscale › Telefon per WLAN koppeln den QR-Code scannen.',
       'panel.webviewWarn': 'Veraltetes WebView — aktualisieren Sie Android System WebView oder Google Chrome.',
       'panel.switchingPc': 'Wechsle zu {name}…',
       'panel.otherComputer': 'anderem Computer',
@@ -2081,7 +2081,7 @@
       'w.dictate.permissionBlocked': 'Schalte das Mikrofon für ORVEX in den Android-App-Einstellungen ein',
       'w.dictate.unavailable': 'Dieses Telefon hat keine Spracherkennung',
       'w.dictate.offlineUnsupported': 'Erkennung nur auf dem Telefon braucht Android 12 oder neuer',
-      'w.dictate.update': 'Aktualisiere die PhoneBox-App, um zu diktieren',
+      'w.dictate.update': 'Aktualisiere die ORVEX-App, um zu diktieren',
       'w.dictate.tooLong': 'Das war zu lang, um es auf einmal zu tippen. Diktiere es in kürzeren Teilen',
       'w.dictate.controlOff': 'Schalte „Text auf dem Computer tippen“ in den Einstellungen dieses Widgets ein',
       'w.dictate.field': 'Hier tippen',
@@ -2380,7 +2380,7 @@
       's.lhm.port': 'Port',
       's.pages.screenHidden': '{n} Widgets liegen auf Zeilen, die dieser Bildschirm nicht zeigt.',
       's.display.tabletRows': 'Mehr Zeilen auf einem Tablet',
-      's.display.tabletRowsHint': 'Ein Tablet im Querformat behält die 12 Spalten und bekommt mehr Zeilen (je nach Bildschirm etwa 8 bis 10), sodass eine Seite mehr Widgets aufnimmt; hochkant ordnet es 12 nebeneinander an. Widgets unterhalb der oberen 6 Zeilen erscheinen nur auf einem Tablet: Ein Telefon lässt sie ohne Hinweis weg. Aktualisieren Sie zuerst die PhoneBox-App auf dem Tablet, denn eine ältere App quetscht diese Widgets in zusätzliche Zeilen.',
+      's.display.tabletRowsHint': 'Ein Tablet im Querformat behält die 12 Spalten und bekommt mehr Zeilen (je nach Bildschirm etwa 8 bis 10), sodass eine Seite mehr Widgets aufnimmt; hochkant ordnet es 12 nebeneinander an. Widgets unterhalb der oberen 6 Zeilen erscheinen nur auf einem Tablet: Ein Telefon lässt sie ohne Hinweis weg. Aktualisieren Sie zuerst die ORVEX-App auf dem Tablet, denn eine ältere App quetscht diese Widgets in zusätzliche Zeilen.',
       's.pages.screenRowsVary': 'Die tatsächliche Zeilenzahl hängt vom Bildschirm des Tablets ab, zum Beispiel 7 bei 1280 × 720 oder 9 bei 1200 × 800.',
       's.shortcuts.lead': 'Die Tasten, die die Widgets „Shortcut grid" und „Big button" anzeigen. Klicken Sie eine Taste zum Bearbeiten, ziehen Sie zum Umsortieren. Das Telefon sendet nur die Kennung der Taste; Befehle verlassen diesen Computer nie.',
       's.rules.lead': 'Lassen Sie das Panel auf Geschehnisse auf diesem Computer reagieren: zeigen Sie die AI-Seite, wenn Claude Sie braucht, die Musikseite, wenn etwas spielt, ein „On Air"-Zeichen während Anrufen. Eine Regel wird ausgelöst, wenn ihre Bedingung beginnt; mit „nur solange sie gilt" kehrt das Telefon zu seinem vorherigen Zustand zurück (und ein gesendeter Wert wird entfernt), wenn die Bedingung endet.',
@@ -6196,7 +6196,7 @@
       's.k.macroHint': 'keys:… pressiona teclas, text:… digita, wait:300 espera (milissegundos), shortcut:id executa outro atalho. if:running:spotify … else … endif executa os passos entre eles só quando a condição vale (running:programa, muted, on:id-do-atalho, push:chave; ! na frente inverte). clipboard:… coloca texto na área de transferência, paste:… cola texto por ela e devolve o que estava copiado. {clipboard} em um passo text, clipboard ou paste é trocado pelo que está na área de transferência. page:id muda o telefone para uma página (o id, o número, next ou prev).',
       's.k.textHint': '{clipboard} é trocado pelo texto da área de transferência (os primeiros 10.000 caracteres).',
       's.k.clipboardWarn': 'O texto digitado passa pela ferramenta de digitação do sistema, então no Mac ou no Linux uma senha copiada pode aparecer na lista de processos enquanto é digitada. Digitar {clipboard} em um terminal executa o que tiver sido copiado. paste: mantém o texto fora do histórico e da área de transferência na nuvem do Windows e depois devolve o texto que estava copiado (uma imagem ou arquivos copiados não são mantidos: a área de transferência fica vazia); no Mac, a Área de Transferência Universal ainda pode sincronizá-lo com seus outros dispositivos.',
-      's.k.macosPermission': 'O macOS pergunta uma vez se pode permitir o PhoneBoxAgent em Ajustes do Sistema › Privacidade e Segurança › Acessibilidade.',
+      's.k.macosPermission': 'O macOS pergunta uma vez se pode permitir o ORVEX em Ajustes do Sistema › Privacidade e Segurança › Acessibilidade.',
       's.k.linuxNeedsXdotool': 'Precisa do xdotool (X11), ou do wtype ou do ydotool (Wayland; o KDE Plasma/GNOME precisa do ydotool).',
       's.k.stateKey': 'Estado a partir de um valor enviado (push) (opcional)',
       's.k.offArgs': 'Argumentos para desligar',
@@ -6238,7 +6238,7 @@
       's.adv.phoneApp': 'Aplicativo do telefone',
       's.adv.upToDate': '(atualizado)',
       's.adv.needsUsb': '(precisa de USB)',
-      's.adv.notInstalledCopy': 'não é a cópia instalada, só se atualiza sozinho a partir de %LOCALAPPDATA%\\PhoneBox\\app',
+      's.adv.notInstalledCopy': 'não é a cópia instalada, só se atualiza sozinho a partir de %LOCALAPPDATA%\\ORVEX\\app',
       's.adv.notSeenYet': 'ainda não visto',
       's.adv.log': 'Log',
       's.kiosk.pin': 'Fixar o painel: Início e Recentes ficam travados nele (o Android pergunta uma vez; segure Voltar e Visão geral juntos para desafixar)',
@@ -6502,8 +6502,8 @@
       'panel.computerNotConnected': 'Computer niet verbonden',
       'panel.wake': 'PC wakker maken',
       'panel.waking': 'Wordt wakker gemaakt…',
-      'panel.wakeFailed': 'Niet wakker geworden. Werkt alleen op het netwerk van de pc zelf; controleer het BIOS en de instellingen van de netwerkadapter (PhoneBox-handleiding: Wake-on-LAN).',
-      'panel.offlineHelp': 'Draait de PhoneBox-agent? Sluit de USB-kabel aan of koppel via Wi-Fi in de pc-instellingen (Wi-Fi & Tailscale › Telefoon koppelen via Wi-Fi) en scan de QR-code.',
+      'panel.wakeFailed': 'Niet wakker geworden. Werkt alleen op het netwerk van de pc zelf; controleer het BIOS en de instellingen van de netwerkadapter (ORVEX-handleiding: Wake-on-LAN).',
+      'panel.offlineHelp': 'Draait de ORVEX-agent? Sluit de USB-kabel aan of koppel via Wi-Fi in de pc-instellingen (Wi-Fi & Tailscale › Telefoon koppelen via Wi-Fi) en scan de QR-code.',
       'panel.webviewWarn': 'Verouderde WebView — werk Android System WebView of Google Chrome bij.',
       'panel.switchingPc': 'Schakelen naar {name}…',
       'panel.otherComputer': 'de andere computer',
@@ -6597,7 +6597,7 @@
       'w.dictate.permissionBlocked': 'Zet de microfoon voor ORVEX aan in de app-instellingen van Android',
       'w.dictate.unavailable': 'Deze telefoon heeft geen spraakherkenning',
       'w.dictate.offlineUnsupported': 'Alleen op de telefoon herkennen vraagt Android 12 of nieuwer',
-      'w.dictate.update': 'Werk de PhoneBox-app bij om te dicteren',
+      'w.dictate.update': 'Werk de ORVEX-app bij om te dicteren',
       'w.dictate.tooLong': 'Dat was te lang om in één keer te typen. Dicteer het in kortere stukken',
       'w.dictate.controlOff': 'Zet “Tekst op de computer typen” aan in de instellingen van deze widget',
       'w.dictate.field': 'Typ hier',
@@ -6896,7 +6896,7 @@
       's.lhm.port': 'Poort',
       's.pages.screenHidden': '{n} widgets staan op rijen die dit scherm niet toont.',
       's.display.tabletRows': 'Meer rijen op een tablet',
-      's.display.tabletRowsHint': 'Een liggende tablet houdt de 12 kolommen en krijgt meer rijen (ongeveer 8 tot 10, afhankelijk van het scherm), zodat er meer widgets op een pagina passen; rechtop zet hij er 12 naast elkaar. Widgets onder de bovenste 6 rijen verschijnen alleen op een tablet: een telefoon laat ze zonder melding weg. Werk eerst de PhoneBox-app op de tablet bij, want een oudere app propt die widgets op extra rijen.',
+      's.display.tabletRowsHint': 'Een liggende tablet houdt de 12 kolommen en krijgt meer rijen (ongeveer 8 tot 10, afhankelijk van het scherm), zodat er meer widgets op een pagina passen; rechtop zet hij er 12 naast elkaar. Widgets onder de bovenste 6 rijen verschijnen alleen op een tablet: een telefoon laat ze zonder melding weg. Werk eerst de ORVEX-app op de tablet bij, want een oudere app propt die widgets op extra rijen.',
       's.pages.screenRowsVary': 'Het echte aantal rijen hangt af van het scherm van de tablet, bijvoorbeeld 7 bij 1280 × 720 of 9 bij 1200 × 800.',
       's.shortcuts.lead': 'De toetsen die de widgets „Shortcut grid" en „Big button" tonen. Klik op een toets om die te bewerken, sleep om te herschikken. De telefoon stuurt alleen de id van de toets; opdrachten verlaten deze computer nooit.',
       's.rules.lead': 'Laat het paneel reageren op wat er op deze computer gebeurt: toon de AI-pagina wanneer Claude je nodig heeft, de muziekpagina wanneer er iets speelt, een „on air"-bord tijdens gesprekken. Een regel gaat af wanneer zijn voorwaarde begint; met „alleen zolang het duurt" gaat de telefoon terug naar waar hij was (en wordt een verzonden waarde verwijderd) wanneer de voorwaarde eindigt.',
@@ -9410,7 +9410,7 @@
       's.k.macroHint': 'keys:… πατά πλήκτρα, text:… πληκτρολογεί, wait:300 περιμένει (χιλιοστά του δευτερολέπτου), shortcut:id εκτελεί άλλη συντόμευση. Το if:running:spotify … else … endif εκτελεί τα ενδιάμεσα βήματα μόνο όταν ισχύει η συνθήκη (running:πρόγραμμα, muted, on:id-συντόμευσης, push:κλειδί· το ! μπροστά την αντιστρέφει). Το clipboard:… βάζει κείμενο στο πρόχειρο, το paste:… επικολλά κείμενο μέσω αυτού και επαναφέρει ό,τι είχες αντιγράψει. Το {clipboard} σε βήμα text, clipboard ή paste αντικαθίσταται από ό,τι υπάρχει στο πρόχειρο. page:id αλλάζει το τηλέφωνο σε μια σελίδα (το id, τον αριθμό, next ή prev).',
       's.k.textHint': 'Το {clipboard} αντικαθίσταται από το κείμενο του προχείρου (οι πρώτοι 10.000 χαρακτήρες).',
       's.k.clipboardWarn': 'Το κείμενο που πληκτρολογείται περνά από το εργαλείο πληκτρολόγησης του συστήματος, οπότε σε Mac ή Linux ένας αντιγραμμένος κωδικός μπορεί να φανεί στη λίστα διεργασιών όσο πληκτρολογείται. Αν πληκτρολογήσεις το {clipboard} σε τερματικό, θα εκτελεστεί ό,τι είχε αντιγραφεί. Το paste: κρατά το κείμενό του εκτός ιστορικού και cloud πρόχειρου των Windows και επαναφέρει μετά το κείμενο που είχε αντιγραφεί (μια αντιγραμμένη εικόνα ή αρχεία δεν διατηρούνται: το πρόχειρο μένει άδειο)· σε Mac, το Universal Clipboard μπορεί να το συγχρονίσει στις άλλες συσκευές σου.',
-      's.k.macosPermission': 'Το macOS θα σου ζητήσει μία φορά να επιτρέψεις το PhoneBoxAgent στις Ρυθμίσεις συστήματος › Απόρρητο και ασφάλεια › Προσβασιμότητα.',
+      's.k.macosPermission': 'Το macOS θα σου ζητήσει μία φορά να επιτρέψεις το ORVEX στις Ρυθμίσεις συστήματος › Απόρρητο και ασφάλεια › Προσβασιμότητα.',
       's.k.linuxNeedsXdotool': 'Χρειάζεται το xdotool (X11), ή το wtype ή το ydotool (Wayland· το KDE Plasma/GNOME χρειάζεται το ydotool).',
       's.k.stateKey': 'Κατάσταση από τιμή που στέλνεται με push (προαιρετικό)',
       's.k.offArgs': 'Ορίσματα για απενεργοποίηση',
@@ -9452,7 +9452,7 @@
       's.adv.phoneApp': 'Εφαρμογή τηλεφώνου',
       's.adv.upToDate': '(ενημερωμένο)',
       's.adv.needsUsb': '(χρειάζεται USB)',
-      's.adv.notInstalledCopy': 'δεν είναι το εγκατεστημένο αντίγραφο· αυτοενημερώνεται μόνο από το %LOCALAPPDATA%\\PhoneBox\\app',
+      's.adv.notInstalledCopy': 'δεν είναι το εγκατεστημένο αντίγραφο· αυτοενημερώνεται μόνο από το %LOCALAPPDATA%\\ORVEX\\app',
       's.adv.notSeenYet': 'δεν έχει εντοπιστεί ακόμη',
       's.adv.log': 'Αρχείο καταγραφής',
       's.kiosk.pin': 'Καρφίτσωμα του πίνακα: μένει στην οθόνη ακόμη και με τα κουμπιά Αρχική και Πρόσφατα (το Android ρωτά μία φορά· για ξεκαρφίτσωμα κράτα πατημένα μαζί τα Πίσω και Επισκόπηση)',
@@ -10710,7 +10710,7 @@
       's.k.macroHint': 'keys:… nhấn phím, text:… gõ chữ, wait:300 chờ (mili giây), shortcut:id chạy một shortcut khác. if:running:spotify … else … endif chỉ chạy các bước ở giữa khi điều kiện đúng (running:program, muted, on:shortcut-id, push:key; dấu ! đứng trước sẽ đảo điều kiện). clipboard:… đưa văn bản vào clipboard, paste:… dán văn bản qua clipboard rồi trả lại nội dung đã chép. {clipboard} trong bước text, clipboard hoặc paste được thay bằng nội dung đang có trong clipboard. page:id chuyển điện thoại sang một trang (id, số thứ tự, next hoặc prev).',
       's.k.textHint': '{clipboard} được thay bằng văn bản trong clipboard (10.000 ký tự đầu tiên).',
       's.k.clipboardWarn': 'Văn bản được gõ đi qua công cụ gõ phím của hệ thống, nên trên Mac hoặc Linux mật khẩu đã chép có thể hiện trong danh sách tiến trình khi đang gõ. Gõ {clipboard} vào terminal sẽ chạy bất cứ thứ gì đã chép. paste: giữ văn bản ngoài lịch sử clipboard và clipboard đám mây của Windows rồi trả lại văn bản đã chép trước đó (ảnh hoặc tệp đã chép không được giữ: clipboard để trống); trên Mac, Universal Clipboard vẫn có thể đồng bộ nó sang thiết bị khác của bạn.',
-      's.k.macosPermission': 'macOS sẽ hỏi một lần để cho phép PhoneBoxAgent trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Trợ năng.',
+      's.k.macosPermission': 'macOS sẽ hỏi một lần để cho phép ORVEX trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Trợ năng.',
       's.k.linuxNeedsXdotool': 'Cần xdotool (X11), hoặc wtype hay ydotool (Wayland; KDE Plasma/GNOME cần ydotool).',
       's.k.stateKey': 'Trạng thái từ một giá trị được đẩy tới (tùy chọn)',
       's.k.offArgs': 'Tham số để tắt',
@@ -10752,7 +10752,7 @@
       's.adv.phoneApp': 'Ứng dụng điện thoại',
       's.adv.upToDate': '(đã mới nhất)',
       's.adv.needsUsb': '(cần USB)',
-      's.adv.notInstalledCopy': 'không phải bản đã cài, chỉ tự cập nhật từ %LOCALAPPDATA%\\PhoneBox\\app',
+      's.adv.notInstalledCopy': 'không phải bản đã cài, chỉ tự cập nhật từ %LOCALAPPDATA%\\ORVEX\\app',
       's.adv.notSeenYet': 'chưa thấy',
       's.adv.log': 'Nhật ký',
       's.kiosk.pin': 'Ghim bảng điều khiển: Home và Recents luôn ở đó (Android hỏi một lần; giữ Back và Overview cùng lúc để bỏ ghim)',
@@ -12450,7 +12450,7 @@
       'World clocks, forecast and calendar.': 'Παγκόσμια ρολόγια, πρόγνωση και ημερολόγιο.',
       'Your automation rules: which ones hold right now, and a button to pause them all for an hour.': 'Οι κανόνες αυτοματισμού σου: ποιοι ισχύουν αυτή τη στιγμή και ένα κουμπί για να τους θέσεις όλους σε παύση για μία ώρα.',
       'Your next calendar event, big, with a countdown; during an event, how much of it is left.': 'Το επόμενο συμβάν του ημερολογίου σου, σε μεγάλο μέγεθος, με αντίστροφη μέτρηση· κατά τη διάρκεια ενός συμβάντος, πόσο απομένει.',
-      'Your own HTML, CSS and JavaScript in a sandbox, fed with the PC\'s data through window.phonebox.': 'Δικός σου κώδικας HTML, CSS και JavaScript σε sandbox, με τα δεδομένα του PC μέσω του window.phonebox.',
+      'Your own HTML, CSS and JavaScript in a sandbox, fed with the PC\'s data through window.orvex.': 'Δικός σου κώδικας HTML, CSS και JavaScript σε sandbox, με τα δεδομένα του PC μέσω του window.orvex.',
       'Your own quotes, one per line (\'text — author\'); empty = built-in': 'Τα δικά σου ρητά, ένα ανά γραμμή (\'κείμενο — συγγραφέας\')· κενό = τα ενσωματωμένα',
       'Your rules and what they push: on-air sign, webhook values and the notification inbox.': 'Οι κανόνες σου και ό,τι στέλνουν: ένδειξη on-air, τιμές webhook και τα εισερχόμενα ειδοποιήσεων.',
       '…or while this pushed value is on (empty = none)': '…ή όσο αυτή η τιμή που στάλθηκε είναι ενεργή (κενό = καμία)',
@@ -12459,7 +12459,7 @@
       'Console': 'Κονσόλα',
       'Smart Stack': 'Smart Stack',
       'Key (POST /api/push/<key>)': 'Κλειδί (POST /api/push/<key>)',
-      'HTML (with <style> and <script>; phonebox.on(\'state\', fn) gets the data)': 'HTML (με <style> και <script>· το phonebox.on(\'state\', fn) λαμβάνει τα δεδομένα)',
+      'HTML (with <style> and <script>; orvex.on(\'state\', fn) gets the data)': 'HTML (με <style> και <script>· το orvex.on(\'state\', fn) λαμβάνει τα δεδομένα)',
       'Pomodoro': 'Pomodoro',
       'Ping': 'Ping',
       'GPU': 'GPU',
@@ -13179,7 +13179,7 @@
       'World clocks, forecast and calendar.': 'Đồng hồ thế giới, dự báo và lịch.',
       'Your automation rules: which ones hold right now, and a button to pause them all for an hour.': 'Các quy tắc tự động hóa của bạn: quy tắc nào đang có hiệu lực, và nút tạm dừng tất cả trong một giờ.',
       'Your next calendar event, big, with a countdown; during an event, how much of it is left.': 'Sự kiện lịch kế tiếp, cỡ lớn, kèm đếm ngược; khi đang diễn ra, còn bao lâu.',
-      'Your own HTML, CSS and JavaScript in a sandbox, fed with the PC\'s data through window.phonebox.': 'HTML, CSS và JavaScript của bạn trong sandbox, nhận dữ liệu từ PC qua window.phonebox.',
+      'Your own HTML, CSS and JavaScript in a sandbox, fed with the PC\'s data through window.orvex.': 'HTML, CSS và JavaScript của bạn trong sandbox, nhận dữ liệu từ PC qua window.orvex.',
       'Your own quotes, one per line (\'text — author\'); empty = built-in': 'Trích dẫn của bạn, mỗi dòng một câu (\'nội dung — tác giả\'); trống = dùng sẵn có',
       'Your rules and what they push: on-air sign, webhook values and the notification inbox.': 'Các quy tắc của bạn và những gì chúng đẩy: biển on-air, giá trị webhook và hộp thông báo.',
       '…or while this pushed value is on (empty = none)': '…hoặc trong khi giá trị đẩy này bật (trống = không)',
@@ -13190,7 +13190,7 @@
       'Console': 'Bảng điều khiển',
       'Smart Stack': 'Smart Stack',
       'Key (POST /api/push/<key>)': 'Khóa (POST /api/push/<key>)',
-      "HTML (with <style> and <script>; phonebox.on('state', fn) gets the data)": "HTML (kèm <style> và <script>; phonebox.on('state', fn) nhận dữ liệu)",
+      "HTML (with <style> and <script>; orvex.on('state', fn) gets the data)": "HTML (kèm <style> và <script>; orvex.on('state', fn) nhận dữ liệu)",
       'Pomodoro': 'Pomodoro',
       'Ping': 'Ping',
       'GPU': 'GPU',
@@ -13889,7 +13889,7 @@
       'World clocks, forecast and calendar.': 'Relógios mundiais, previsão e calendário.',
       'Your automation rules: which ones hold right now, and a button to pause them all for an hour.': 'Suas regras de automação: quais estão ativas agora, e um botão para pausar todas por uma hora.',
       'Your next calendar event, big, with a countdown; during an event, how much of it is left.': 'Seu próximo evento do calendário, grande, com contagem regressiva; durante um evento, quanto falta para terminar.',
-      'Your own HTML, CSS and JavaScript in a sandbox, fed with the PC\'s data through window.phonebox.': 'Seu próprio HTML, CSS e JavaScript em um sandbox, alimentado com os dados do PC através de window.phonebox.',
+      'Your own HTML, CSS and JavaScript in a sandbox, fed with the PC\'s data through window.orvex.': 'Seu próprio HTML, CSS e JavaScript em um sandbox, alimentado com os dados do PC através de window.orvex.',
       'Your own quotes, one per line (\'text — author\'); empty = built-in': 'Suas próprias frases, uma por linha (\'texto — autor\'); vazio = usar as padrão',
       'Your rules and what they push: on-air sign, webhook values and the notification inbox.': 'Suas regras e o que elas enviam: aviso no ar, valores de webhook e a caixa de notificações.',
       '…or while this pushed value is on (empty = none)': '…ou enquanto este valor enviado estiver ativo (vazio = nenhum)',
@@ -13898,7 +13898,7 @@
       'Console': 'Console',
       'Smart Stack': 'Smart Stack',
       'Key (POST /api/push/<key>)': 'Chave (POST /api/push/<key>)',
-      'HTML (with <style> and <script>; phonebox.on(\'state\', fn) gets the data)': 'HTML (com <style> e <script>; phonebox.on(\'state\', fn) recebe os dados)',
+      'HTML (with <style> and <script>; orvex.on(\'state\', fn) gets the data)': 'HTML (com <style> e <script>; orvex.on(\'state\', fn) recebe os dados)',
       'Pomodoro': 'Pomodoro',
       'Ping': 'Ping',
       'GPU': 'GPU',
@@ -16879,7 +16879,7 @@
     vi: ['Ollama (tắt theo mặc định) cần một khóa API: tạo khóa tại ollama.com/settings/keys rồi dán vào bên dưới, hoặc đặt biến môi trường OLLAMA_API_KEY. Khóa chỉ ghi được: trang này sẽ không bao giờ hiển thị lại. ORVEX chỉ hỏi ollama.com khi một trang đang bật hiển thị hạn mức Ollama, và không bao giờ gửi khóa sang điện thoại hay ghi vào nhật ký.', 'Khóa API Ollama', 'Xóa khóa đã lưu'],
     zh: ['Ollama（默认关闭）需要 API 密钥：在 ollama.com/settings/keys 创建后粘贴到下方，或设置环境变量 OLLAMA_API_KEY。密钥只能写入：此页面不会再显示它。ORVEX 只在已启用的页面显示 Ollama 配额时才查询 ollama.com，且从不把密钥发送到手机或写入日志。', 'Ollama API 密钥', '删除已保存的密钥'],
     ja: ['Ollama（既定ではオフ）には API キーが必要です。ollama.com/settings/keys で作成して下に貼り付けるか、環境変数 OLLAMA_API_KEY を設定してください。キーは書き込み専用で、このページに再表示されることはありません。ORVEX は有効なページが Ollama のクォータを表示している間だけ ollama.com に問い合わせ、キーをスマートフォンやログに送ることはありません。', 'Ollama API キー', '保存したキーを削除'],
-    ko: ['Ollama(기본값은 꺼짐)에는 API 키가 필요합니다. ollama.com/settings/keys에서 만든 뒤 아래에 붙여 넣거나 환경 변수 OLLAMA_API_KEY를 설정하세요. 키는 쓰기 전용이라 이 페이지에 다시 표시되지 않습니다. PhoneBox는 활성화된 페이지에 Ollama 할당량이 표시될 때만 ollama.com에 요청하며, 키를 휴대폰이나 로그로 보내지 않습니다.', 'Ollama API 키', '저장된 키 삭제'],
+    ko: ['Ollama(기본값은 꺼짐)에는 API 키가 필요합니다. ollama.com/settings/keys에서 만든 뒤 아래에 붙여 넣거나 환경 변수 OLLAMA_API_KEY를 설정하세요. 키는 쓰기 전용이라 이 페이지에 다시 표시되지 않습니다. ORVEX는 활성화된 페이지에 Ollama 할당량이 표시될 때만 ollama.com에 요청하며, 키를 휴대폰이나 로그로 보내지 않습니다.', 'Ollama API 키', '저장된 키 삭제'],
     id: ['Ollama (nonaktif secara bawaan) memerlukan kunci API: buat di ollama.com/settings/keys lalu tempel di bawah, atau atur variabel lingkungan OLLAMA_API_KEY. Kunci hanya bisa ditulis: halaman ini tidak akan menampilkannya lagi. ORVEX hanya menghubungi ollama.com selama halaman aktif menampilkan kuota Ollama, dan tidak pernah mengirim kunci ke ponsel atau log.', 'Kunci API Ollama', 'Hapus kunci tersimpan'],
     th: ['Ollama (ปิดอยู่โดยค่าเริ่มต้น) ต้องใช้คีย์ API: สร้างได้ที่ ollama.com/settings/keys แล้ววางด้านล่าง หรือตั้งค่าตัวแปรสภาพแวดล้อม OLLAMA_API_KEY คีย์นี้เขียนได้อย่างเดียว: หน้านี้จะไม่แสดงอีก ORVEX จะสอบถาม ollama.com เฉพาะเมื่อหน้าที่เปิดใช้งานแสดงโควตา Ollama เท่านั้น และไม่ส่งคีย์ไปยังโทรศัพท์หรือบันทึก', 'คีย์ API ของ Ollama', 'ลบคีย์ที่บันทึกไว้'],
     uk: ['Ollama (типово вимкнено) потребує API-ключа: створіть його на ollama.com/settings/keys і вставте нижче або задайте змінну середовища OLLAMA_API_KEY. Ключ лише для запису: ця сторінка більше його не покаже. ORVEX звертається до ollama.com, лише поки активна сторінка показує ліміти Ollama, і ніколи не надсилає ключ на телефон чи в журнал.', 'API-ключ Ollama', 'Видалити збережений ключ'],
@@ -16908,13 +16908,13 @@
     PANEL[lang] = { ...PANEL[lang], Session: session, Monthly: monthly, '${n} left': left, 'Purchased ${n}': purchased };
   }
 
-  delete window.PhoneBoxLocaleData;
+  delete window.OrvexLocaleData;
 
   let pref = 'auto';
   let active = 'en';
 
   try {
-    const saved = localStorage.getItem('pb-lang');
+    const saved = localStorage.getItem('orvex-lang');
     if (saved) pref = saved;
   } catch (_) {}
 
@@ -16925,7 +16925,7 @@
       ? navigator.languages
       : [navigator.language || 'en'];
     // The APK can have its own system language on Android 13+, independent of WebView's defaults.
-    const native = Array.isArray(window.__phoneboxLanguages) ? window.__phoneboxLanguages : [];
+    const native = Array.isArray(window.__orvexLanguages) ? window.__orvexLanguages : [];
     for (const raw of [...native, ...navs]) {
       if (!raw) continue;
       const lower = String(raw).toLowerCase().replace(/_/g, '-');
@@ -16952,7 +16952,7 @@
     pref = (typeof nextPref === 'string' && BY_CODE_LOWER.get(nextPref.toLowerCase())) || 'auto';
     const prev = active;
     active = resolveLang(pref);
-    try { localStorage.setItem('pb-lang', pref); } catch (_) {}
+    try { localStorage.setItem('orvex-lang', pref); } catch (_) {}
     applyLanguageAttributes();
     return active !== prev;
   }
@@ -17041,7 +17041,7 @@
   active = resolveLang(pref);
   applyLanguageAttributes();
 
-  window.PhoneBoxI18n = Object.freeze({
+  window.OrvexI18n = Object.freeze({
     LANGUAGES,
     STRINGS,
     CATALOG,

@@ -19,7 +19,7 @@ async function panel(page, options, shared) {
     const cfg = { night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 },
       pages: [{ id: 'p', title: 'P', widgets: [{ id: 'w', x: 0, y: 0, w: 12, h: 6, type: 'quotas', options: { rotate: false, pageSize: 0, ...options } }] }] };
     if (shared !== undefined) cfg.codexBar = { providers: shared, rotate: false, pageSize: 0, rotateInterval: 8 };
-    localStorage.setItem('pb-demo-config', JSON.stringify(cfg));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(cfg));
   }, { options, shared });
   await page.goto('/panel/');
   await expect(page.locator('.w-quotas')).toHaveCount(1);
@@ -53,7 +53,7 @@ test('the dollars left in the Ollama subtitle follow the panel language', async 
   await expect(plan).toHaveText('$14.50 left');
   expect(await page.evaluate(async () => {
     const { quotaText } = await import('/panel/main.js');
-    window.PhoneBoxI18n.setLang('fr');
+    window.OrvexI18n.setLang('fr');
     return [quotaText('$14.50 left'), quotaText('Purchased $25.00'), quotaText('Max')];
   })).toEqual(['$14.50 restants', 'Acheté $25.00', 'Max']);
 });

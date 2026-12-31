@@ -10,7 +10,7 @@ async function panel(page, { route, bridge = true, version = '0.0.1', update = {
     window.Android = { transport: () => route };
     if (version) window.Android.version = () => version;
     if (bridge) window.Android.updateApp = () => { window.__updates++; };
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'home', title: 'Home', enabled: true, widgets: [{ id: 'c', type: 'clock', x: 0, y: 0, w: 12, h: 6, options: {} }] }] }));
   }, { route, bridge, version, update });
   await page.goto('/panel/');

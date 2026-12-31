@@ -8,7 +8,7 @@ async function load(page, url, config = {}) {
   await page.goto('/panel/style.css');
   await page.evaluate((config) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'a', title: 'A', widgets: [] }, { id: 'b', title: 'B', widgets: [] }],
       ...config, display: { idleReturnSec: 0, ...(config.display || {}) } }));
   }, config);
@@ -19,14 +19,14 @@ async function load(page, url, config = {}) {
 test('a device name in the address is sent with every request', async ({ page }) => {
   await load(page, '/panel/?device=monitor');
   const h = await headers(page);
-  expect(h['X-PhoneBox-Device']).toBe('monitor');
-  expect(h['X-PhoneBox-Panel']).toBe('1');
+  expect(h['X-Orvex-Device']).toBe('monitor');
+  expect(h['X-Orvex-Panel']).toBe('1');
 });
 
 test('without a device, or with a name the agent would refuse, nothing is sent', async ({ page }) => {
   for (const url of ['/panel/', '/panel/?device=../etc', '/panel/?device=' + 'a'.repeat(33)]) {
     await load(page, url);
-    expect(await headers(page)).toEqual({ 'X-PhoneBox-Panel': '1' });
+    expect(await headers(page)).toEqual({ 'X-Orvex-Panel': '1' });
   }
 });
 
@@ -56,7 +56,7 @@ test("the agent's home page wins over the cached one the app opened with (#1017)
     const pages = [{ id: 'a', title: 'A', widgets: [] }, { id: 'b', title: 'B', widgets: [] }];
     // what the panel kept from its last run names A; the agent now says B
     localStorage.setItem('cfg', JSON.stringify({ pages, shortcuts: [], night: { enabled: false }, homePage: 'a', display: { idleReturnSec: 0 } }));
-    localStorage.setItem('pb-demo-config', JSON.stringify({ pages, shortcuts: [], night: { enabled: false }, homePage: 'b', display: { idleReturnSec: 0 } }));
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ pages, shortcuts: [], night: { enabled: false }, homePage: 'b', display: { idleReturnSec: 0 } }));
   });
   await page.goto('/panel/?device=monitor');
   await expect(page.locator('#dots i').nth(1)).toHaveClass('on');

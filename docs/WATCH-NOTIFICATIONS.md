@@ -2,13 +2,13 @@
 
 A full-screen page that shows a notification the way a smartwatch does: the sending app's icon large in the middle,
 the app's name, the title and one line of text. A tap shows the whole text; untouched, it closes by itself after
-6 seconds and the panel goes back to the home page. It is a [Custom HTML](GUIDE.md#widgets) widget fed by a
-[pushed value](GUIDE.md#webhooks), so it needs no change to the agent or the app.
+6 seconds and the panel goes back to the home page. It is a Custom HTML widget fed by a
+pushed value, so it needs no change to the agent or the app.
 
 ## Set it up
 
 1. In the settings, open **Pages**, click **Import** and choose [watch-notification-page.json](watch-notification-page.json).
-   PhoneBox asks whether to keep the Custom HTML: choose OK. Save.
+   ORVEX asks whether to keep the Custom HTML: choose OK. Save.
 2. Note the new page's id (or its number) in **Pages**; the examples below call it `watch`.
 
 ## Send a notification

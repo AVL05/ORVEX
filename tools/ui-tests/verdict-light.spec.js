@@ -12,7 +12,7 @@ async function load(page, { sessions = true, showProgress = true } = {}) {
     });
     localStorage.clear();
     localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    localStorage.setItem('orvex-demo-config', config);
   }, { sessions, showProgress, phoneApprovals: false, onlyWhenAway: false });
   await page.goto('/panel/');
   await expect(page.locator('.w-sessions')).toBeVisible();
@@ -100,9 +100,9 @@ test('turning session sharing off removes the light without a page reload', asyn
   await expect(light).toHaveCount(0);
 
   const shareSessions = (sessions) => page.evaluate(async (enabled) => {
-    const config = JSON.parse(localStorage.getItem('pb-demo-config'));
+    const config = JSON.parse(localStorage.getItem('orvex-demo-config'));
     config.workBuddy.sessions = enabled;
-    localStorage.setItem('pb-demo-config', JSON.stringify(config));
+    localStorage.setItem('orvex-demo-config', JSON.stringify(config));
     await (await import('/panel/main.js')).loadConfig();
   }, sessions);
 
@@ -119,7 +119,7 @@ test('turning session sharing off removes the light without a page reload', asyn
 // holds the light to it. The prompt goes in through the demo's own store and then through the real list request the
 // panel polls: a page.route stub would never fire, because the demo answers every same-origin path itself.
 const askApproval = async (page, sample) => page.evaluate(async (s) => {
-  window.PhoneBoxDemo.ask(s);
+  window.OrvexDemo.ask(s);
   await (await import('/panel/main.js')).loadApprovals();
 }, sample);
 

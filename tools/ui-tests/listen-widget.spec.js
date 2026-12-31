@@ -8,7 +8,7 @@ test('the listen request names the widget as page/widget', async ({ page }) => {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+    localStorage.setItem('orvex-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
       pages: [{ id: 'deck', title: 'Deck', widgets: [{ id: 'ears', type: 'pc-listen', x: 0, y: 0, w: 6, h: 4, options: {} }] }] }));
   });
   await page.goto('/panel/');
@@ -34,7 +34,7 @@ test('the listen request names the widget as page/widget', async ({ page }) => {
 async function settings(page, os, controls) {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/panel/style.css');
-  await page.evaluate((c) => localStorage.setItem('pb-demo-config', JSON.stringify({
+  await page.evaluate((c) => localStorage.setItem('orvex-demo-config', JSON.stringify({
     display: { language: 'en', theme: 'default' }, pages: [], controls: c })), controls);
   await page.goto('/settings/#general');
   await page.evaluate(async (osName) => {

@@ -8,7 +8,7 @@ const config = (antigravity) => ({
 
 async function seed(page, cfg) {
   await page.goto('/panel/style.css');
-  await page.evaluate((c) => localStorage.setItem('pb-demo-config', JSON.stringify(c)), cfg);
+  await page.evaluate((c) => localStorage.setItem('orvex-demo-config', JSON.stringify(c)), cfg);
   await page.goto('/settings/#general');
 }
 
@@ -34,7 +34,7 @@ test('AI sessions widget renders Antigravity glyph, title and token note', async
   await page.goto('/panel/');
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({
+    localStorage.setItem('orvex-demo-config', JSON.stringify({
       night: { enabled: false }, rules: [], shortcuts: [],
       display: { language: 'en' },
       pages: [{ id: 'one', title: 'One', widgets: [{ id: 's', type: 'sessions', x: 0, y: 0, w: 7, h: 6, options: {} }] }],
@@ -46,7 +46,7 @@ test('AI sessions widget renders Antigravity glyph, title and token note', async
     window.onAppPause(true); // stop the work poll, or the demo's sessions can replace the fixture
     D.work = {
       sessions: [{
-        id: 'antigravity:conv-1', tool: 'antigravity', name: 'phonebox-conv', project: 'phonebox',
+        id: 'antigravity:conv-1', tool: 'antigravity', name: 'orvex-conv', project: 'orvex',
         status: 'busy', waitingFor: null, since: Date.now() - 10_000, startedAt: Date.now() - 120_000,
         model: 'gemini-4-carbon-medium', totalTokens: 4200, inputTokens: 3000, outputTokens: 1200,
       }],
@@ -58,7 +58,7 @@ test('AI sessions widget renders Antigravity glyph, title and token note', async
   const row = page.locator('button.sess');
   await expect(row).toHaveCount(1);
   await expect(row.locator('.tl.antigravity')).toHaveText('✦');
-  await expect(row.locator('.nm')).toHaveText('phonebox');
+  await expect(row.locator('.nm')).toHaveText('orvex');
 
   await row.click();
   const dialog = page.getByRole('dialog');
