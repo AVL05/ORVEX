@@ -147,6 +147,21 @@ test('AI: a long session title never hides what happened to it', async ({ page }
   expect(w.x + w.width).toBeLessThanOrEqual(r.x + r.width + 1);
 });
 
+test('AI: a permission request and its answer are told in Spanish', async ({ page }) => {
+  await open(page, { lang: 'es' });
+  await section(page, 2);
+  await quiet(page);
+  const show = (pending, recent) => page.evaluate(async ([p, r]) => { const m = await import('/panel/main.js'), now = Date.now(), base = { id: 'aaaaaaaaaaaa', tool: 'claude', session: 'x', project: 'demo', title: null, action: 'Run a command' };
+    m.applyWork({ sessions: [], approvals: { now, pending: p ? [{ ...base, digest: 'bbbbbbbbbbbbbbbb', detail: 'mkdir a', highRisk: true, createdAt: now, expiresAt: now + 60000 }] : [], recent: r ? [{ ...base, outcome: 'sent', decision: 'deny', at: now }] : [] } }); }, [pending, recent]);
+  const ai = page.locator('.ox-ai');
+  await show(false, false);
+  await show(true, false);
+  await expect(ai.locator('.ai-apa')).toHaveText('Ejecutar un comando');
+  await show(false, true);
+  await expect(ai.locator('.ai-apo')).toContainText('Ejecutar un comando');
+  await expect(ai.locator('.ai-ev-x span').first()).toHaveText('rechazo enviado');
+});
+
 test('AI: Spanish labels', async ({ page }) => {
   await open(page, { lang: 'es' });
   await section(page, 2);

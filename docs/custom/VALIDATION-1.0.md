@@ -1,8 +1,22 @@
 # Validación física (ORVEX 1.0, fase 01)
 
-Candidato: `91b779a`. Artefactos y hashes: `%USERPROFILE%\ORVEX-pilot-artifacts\10-01-91b779a\`. Las aprobaciones remotas permanecen **desactivadas** durante toda la validación (auditoría de Codex pendiente).
+Candidato: `91b779a`. Artefactos y hashes: `%USERPROFILE%\ORVEX-pilot-artifacts\10-01-91b779a\`. Las aprobaciones remotas permanecen **desactivadas**, salvo durante la prueba V23 (auditoría de Codex pendiente).
 
 Estados: ✅ superada · ❌ fallida · ⏳ pendiente · ⛔ bloqueada.
+
+## Sesión con ORVEX 1.0.0 (2026-12-31)
+
+APK firmada y agente de `62a2b91`. Los defectos hallados se corrigen en el PR #2 y se vuelven a comprobar con la versión final.
+
+- V23, aprobaciones de Claude Code por Wi-Fi, en un repositorio de prueba. Hora y resultado según `agent.log`, `approvals-audit.jsonl` y el registro de cada sesión:
+  - Aprobar una vez: cinco órdenes `mkdir` aprobadas desde la tablet entre las 12:01:33 y las 12:03:31; las cinco se ejecutaron.
+  - Rechazar (toque enviado por ADB): 12:05:38; Claude Code recibió «Denied from the ORVEX tablet» y la orden no se ejecutó.
+  - Apagar «Ofrecer comandos» con una orden en espera: cancelada a las 12:04:11; una respuesta de la tablet posterior se descartó (`Gone`) y decidió el PC.
+  - Retirar el permiso de la tablet con una orden en espera: cancelada a las 12:04:55; la siguiente se dejó al PC (`no authorized tablet`).
+  - La orden se ve entera, con carpeta y aviso de que puede cambiar el PC.
+  - Al terminar: aprobaciones apagadas, permiso retirado y gancho desinstalado; el resto de `~/.claude/settings.json` queda idéntico a la copia previa.
+  - Defecto corregido: «Run a command» y «sent-deny» salían sin traducir.
+  - Sin probar: aprobaciones por USB y Codex.
 
 ## Candidato en curso (2026-12-30)
 
@@ -49,7 +63,7 @@ Los ejecuta el propietario, como usuario estándar, siguiendo la [guía de insta
 | V20 | Deck | Activar el Deck; pulsar en Photoshop, Premiere, VS Code, navegador, Discord y juego | Cada botón hace lo esperado; fuera de su aplicación no actúa | ⏳ |
 | V21 | Salida de audio | Con controles multimedia activos, cambiar de salida | Windows cambia a la salida elegida | ⏳ |
 | V22 | Avisos sonoros | Terminar una sesión de agente; calentar la GPU | Suena en la SM-T580 | ⏳ |
-| V23 | Aprobación de comandos | **Solo tras la revisión de Codex**: activar, instalar el gancho, aprobar y rechazar; apagar «comandos» con una orden esperando | Claude Code respeta la respuesta; al apagar, decide el PC | ⛔ |
+| V23 | Aprobación de comandos | **Solo tras la revisión de Codex**: activar, instalar el gancho, aprobar y rechazar; apagar «comandos» con una orden esperando | Claude Code respeta la respuesta; al apagar, decide el PC | ✅ 2026-12-31 por Wi-Fi (USB sin probar); no sustituye a la revisión de Codex |
 | V24 | APK `release` firmada | Instalar desde cero y emparejar | Cuatro permisos normales; panel operativo | ⛔ sin clave de firma |
 | V25 | Instalador y vuelta atrás | Actualizar el agente y ejecutar `-Rollback` en el PC | Vuelve la versión anterior con la configuración intacta | ⏳ |
 
