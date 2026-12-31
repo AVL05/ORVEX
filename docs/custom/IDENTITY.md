@@ -43,7 +43,7 @@ El agente nuevo ocupa además el mutex del anterior mientras corre, así que no 
 
 Instaladores (`Install-Orvex.ps1` y `ORVEX-Setup.exe`): se detienen si el agente anterior está en ejecución, sustituyen su inicio automático por el de ORVEX (conservando la elección) y no tocan su carpeta. `ORVEX-Setup.exe` tiene un `AppId` nuevo: una instalación hecha con el instalador anterior sigue apareciendo en «Aplicaciones instaladas». Su desinstalador borra accesos directos llamados `ORVEX`, así que, si lo usas, hazlo **antes** de instalar la versión nueva o vuelve a ejecutar el instalador después.
 
-Manual tras migrar: repetir la regla de firewall con la ruta nueva y reinstalar el gancho de aprobaciones si estaba instalado.
+Manual tras migrar: repetir la regla de firewall con la ruta nueva. Si el agente anterior tenía instalado su gancho de aprobaciones, quitarlo a mano de `~/.claude/settings.json` (ORVEX solo retira el suyo) y, si se van a usar, instalar el de ORVEX.
 
 ### Volver al agente anterior
 

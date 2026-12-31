@@ -158,7 +158,7 @@ Las aprobaciones remotas **siguen desactivadas** y la auditoría **no se da por 
 | Auditoría | Sin registro persistente | `approvals-audit.jsonl` junto a la configuración: identificadores, canal y resultado, nunca orden, ruta ni digest; 2 × 512 KiB; sin registro no hay decisión | `ADecisionIsOnDisk…` | Un proceso del mismo usuario puede editarlo |
 | Credenciales | `SecretBox` guardaba en claro si fallaba el Keystore | Sin sellado no se guarda (se vuelve a emparejar); un token antiguo en claro se sella al cargar. Windows: DPAPI de usuario | `SecretBoxTest` | Android 5 (sin Keystore AES) debe emparejar tras cada arranque |
 
-**Hooks.** Versiones presentes en este PC: Claude Code 2.1.358 y Codex CLI 0.179.0. No hay ningún hook de ORVEX instalado ni se ha modificado la configuración personal. Sus capacidades reales frente a una aprobación **no se han vuelto a verificar**: con la lista vacía no hay nada que un hook pueda conseguir, y `/orvex` ya no ofrece instalarlos.
+**Hooks.** Versiones presentes en este PC: Claude Code 2.1.358 y Codex CLI 0.179.0. No hay ningún hook de ORVEX instalado: el de la prueba V23 (2026-12-31) se retiró al terminar. Sus capacidades reales frente a una aprobación **no se han vuelto a verificar**: con la lista vacía no hay nada que un hook pueda conseguir, y `/orvex` ya no ofrece instalarlos.
 
 ## Variante Android de mínimo privilegio (2026-12-29)
 
